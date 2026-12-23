@@ -86,7 +86,9 @@ static func parse_gu(h: DataValidationHelpers, file_name: String, rows: Array, t
 		def.id = id
 		def.name = h.require_string(file_name, id, d, "name")
 		def.path_id = h.require_string(file_name, id, d, "path_id")
-		def.rank = h.require_int(file_name, id, d, "rank", 1, 3)
+		def.is_special_dormant = h.optional_bool(file_name, id, d, "is_special_dormant", false)
+		var max_rank: int = 9 if def.is_special_dormant else 3
+		def.rank = h.require_int(file_name, id, d, "rank", 1, max_rank)
 		def.tags = h.parse_string_array(file_name, id, d, "tags", true, 1)
 		def.essence_cost = h.require_int(file_name, id, d, "essence_cost", 1, 9999)
 		def.daily_hunger = h.require_int(file_name, id, d, "daily_hunger", 1, 100)

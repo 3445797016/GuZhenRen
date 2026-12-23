@@ -54,6 +54,8 @@ static func refine_gu(
 	var inst: GuInstance = master.get_gu_by_uid(gu_uid)
 	if inst == null or not inst.alive:
 		return {"ok": false, "reason": "蛊不存在或已死亡", "spent": 0, "progress_added": 0.0, "completed": false, "hp_lost": 0}
+	if inst.is_dormant_special:
+		return {"ok": false, "reason": "沉睡奇蛊无需炼化", "spent": 0, "progress_added": 0.0, "completed": false, "hp_lost": 0}
 	if inst.is_refined():
 		return {"ok": false, "reason": "该蛊已完成炼化", "spent": 0, "progress_added": 0.0, "completed": false, "hp_lost": 0}
 	var gu_def: GuDef = ctx.tables.get_gu(inst.gu_id)
@@ -114,6 +116,8 @@ static func feed_gu(
 	var inst: GuInstance = master.get_gu_by_uid(gu_uid)
 	if inst == null or not inst.alive:
 		return {"ok": false, "reason": "蛊不存在或已死亡", "restored": 0, "new_satiety": 0}
+	if inst.is_dormant_special:
+		return {"ok": false, "reason": "沉睡奇蛊无需喂食", "restored": 0, "new_satiety": inst.satiety}
 	var gu_def: GuDef = ctx.tables.get_gu(inst.gu_id)
 	var b: BalanceDef = ctx.tables.get_balance()
 	if gu_def == null:

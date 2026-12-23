@@ -186,6 +186,8 @@ func _exec_use_gu(actor: CombatantState, defender: CombatantState, gu_uid: Strin
 	var gu_def: GuDef = ctx.tables.get_gu(inst.gu_id)
 	if gu_def == null:
 		return {"ok": false, "reason": "蛊配置缺失"}
+	if inst.is_dormant_special or gu_def.is_special_dormant:
+		return {"ok": false, "reason": "沉睡奇蛊不可主动催动"}
 	var cost: int = ComboMatcher.calc_gu_essence_cost(actor.master, gu_def, ctx.tables)
 	if cost < 0:
 		return {"ok": false, "reason": "转数相差悬殊"}
@@ -231,7 +233,7 @@ func _exec_use_combo(
 			return {"ok": false, "reason": "同一只蛊不能同时占据两个槽位"}
 		seen[uid] = true
 		var inst: GuInstance = actor.master.get_gu_by_uid(uid)
-		if inst == null or not inst.alive or not inst.is_refined():
+		if inst == null or not inst.alive or not inst.is_refined() or inst.is_dormant_special:
 			return {"ok": false, "reason": "合击包含不可用蛊"}
 
 	var cost: int = ComboMatcher.calc_combo_essence_cost(actor.master, combo, final_uids, ctx.tables)

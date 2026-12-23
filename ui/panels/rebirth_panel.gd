@@ -35,13 +35,18 @@ func _init() -> void:
 func show_summary(summary: Dictionary) -> void:
 	visible = true
 	var intel_list: Array = summary.get("new_intel", []) as Array
-	var lines: Array[String] = [
+	var lines: Array[String] = []
+	var wake: String = str(summary.get("dormant_awakening_line", ""))
+	if not wake.is_empty():
+		lines.append("【%s】" % wake)
+		lines.append("")
+	lines.append_array([
 		"结果：%s" % UiTexts.format_cause(str(summary.get("cause", ""))),
 		"世界种子：%s | 累计轮回：第 %d 世" % [str(summary.get("world_seed", 0)), int(summary.get("rebirth_count", 1))],
 		"存活天数：%d 天 | 最高境界：%s" % [int(summary.get("days_survived", 1)), UiTexts.format_stage(int(summary.get("max_rank", 1)), int(summary.get("max_sub_stage", 0)))],
 		"",
 		"【本世新增永久情报（保留至下世）】",
-	]
+	])
 	if intel_list.is_empty():
 		lines.append("- 本世未新增情报（已拥有情报仍全数保留）")
 	else:

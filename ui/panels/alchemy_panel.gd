@@ -107,7 +107,7 @@ func refresh(world: WorldState) -> void:
 
 	var gu_counts: Dictionary = {}
 	for g: GuInstance in world.player.gu_list:
-		if g.alive:
+		if g.alive and not g.is_dormant_special:
 			gu_counts[g.gu_id] = int(gu_counts.get(g.gu_id, 0)) + 1
 	for gk: Variant in gu_counts.keys():
 		var gid: String = str(gk)

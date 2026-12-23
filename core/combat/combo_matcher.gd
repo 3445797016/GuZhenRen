@@ -7,10 +7,10 @@ extends RefCounted
 static func get_eligible_gu(master: GuMaster, tables: DataTables) -> Array[GuInstance]:
 	var out: Array[GuInstance] = []
 	for inst: GuInstance in master.gu_list:
-		if not inst.alive or not inst.is_refined():
+		if not inst.alive or not inst.is_refined() or inst.is_dormant_special:
 			continue
 		var def: GuDef = tables.get_gu(inst.gu_id)
-		if def == null:
+		if def == null or def.is_special_dormant:
 			continue
 		if def.rank <= master.rank + 1:
 			out.append(inst)

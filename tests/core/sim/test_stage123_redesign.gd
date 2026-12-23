@@ -200,7 +200,12 @@ func test_memory_cannot_replace_evidence_and_combat_blocks_save_and_v2_migration
 func test_hunger_forecast_and_transit_travel_timing() -> void:
 	var w: WorldState = WorldState.create_new(50, _tables, "旅人", "talent_c")
 	EventService.apply_choice(w, "evt_awakening", "pick_ember")
-	var spark: GuInstance = w.player.gu_list[0]
+	var spark: GuInstance = null
+	for g: GuInstance in w.player.gu_list:
+		if not g.is_dormant_special:
+			spark = g
+			break
+	assert_not_null(spark)
 	var fc: Dictionary = GuLifecycleService.forecast_gu_hunger(spark, w.player, _tables)
 	assert_eq(int(fc["days_to_starving"]), 14, "饱食 75 日耗 4，第 14 天降至 19 进入饥饿")
 	assert_gt(int(fc["days_to_death"]), int(fc["days_to_starving"]))

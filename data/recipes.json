@@ -82,5 +82,89 @@
     "known_by_default": true,
     "unlock_hint": "石芦寨学堂传授的基础辅材炼方。",
     "description": "三味凡料调和成醒元散，冲关大境界时可稳固灵窍。"
+  },
+  {
+    "id": "rec_glaze_snail",
+    "name": "拓釉螺炼方",
+    "primary_path": "frost",
+    "inputs": [
+      { "kind": "gu", "ref_id": "frost_needle", "count": 1, "is_primary": true },
+      { "kind": "item", "ref_id": "item_rime_petal", "count": 2 },
+      { "kind": "item", "ref_id": "item_glaze_shard", "count": 1 }
+    ],
+    "outputs": [
+      { "kind": "gu", "ref_id": "frost_glaze_snail", "count": 1 }
+    ],
+    "base_success_rate": 0.75,
+    "essence_cost": 25,
+    "days_cost": 2,
+    "fail_policy": "refund_partial",
+    "dao_mark_reward": 8,
+    "known_by_default": false,
+    "unlock_hint": "冷溪滩查验白泥残刻或推演可得（注意：使用原件裂片会消耗物证）。",
+    "description": "以霜针虫承霜花瓣与薄釉裂片，升炼二转拓釉螺。"
+  },
+  {
+    "id": "rec_smolder_borer",
+    "name": "闷炉蠹炼方",
+    "primary_path": "ember",
+    "inputs": [
+      { "kind": "gu", "ref_id": "ember_spark", "count": 1, "is_primary": true },
+      { "kind": "item", "ref_id": "item_char_ore", "count": 2 },
+      { "kind": "item", "ref_id": "item_gu_remnant", "count": 1 }
+    ],
+    "outputs": [
+      { "kind": "gu", "ref_id": "ember_smolder_borer", "count": 1 }
+    ],
+    "base_success_rate": 0.70,
+    "essence_cost": 25,
+    "days_cost": 2,
+    "fail_policy": "refund_partial",
+    "dao_mark_reward": 8,
+    "known_by_default": false,
+    "unlock_hint": "废窑坡冷炉残录或自由推演领悟。",
+    "description": "借死蛊残壳闷住灰烬虫燥火，合炼二转闷炉蠹。"
+  },
+  {
+    "id": "rec_pulse_leech",
+    "name": "寄脉蛭炼方",
+    "primary_path": "moss",
+    "inputs": [
+      { "kind": "gu", "ref_id": "moss_dew_pill", "count": 1, "is_primary": true },
+      { "kind": "item", "ref_id": "item_shadow_fungus", "count": 1 },
+      { "kind": "item", "ref_id": "item_wet_moss", "count": 2 }
+    ],
+    "outputs": [
+      { "kind": "gu", "ref_id": "moss_pulse_leech", "count": 1 }
+    ],
+    "base_success_rate": 0.65,
+    "essence_cost": 30,
+    "days_cost": 3,
+    "fail_policy": "refund_partial",
+    "dao_mark_reward": 10,
+    "known_by_default": false,
+    "unlock_hint": "黑竹岭伤员线索或自由推演领悟。",
+    "description": "融幽影菌与阴石苔入青露蛊，凝成二转寄脉蛭。"
+  },
+  {
+    "id": "rec_vault_clam",
+    "name": "沉匣蚌炼方",
+    "primary_path": "frost",
+    "inputs": [
+      { "kind": "gu", "ref_id": "frost_rime_shell", "count": 1, "is_primary": true },
+      { "kind": "item", "ref_id": "item_ice_marrow", "count": 1 },
+      { "kind": "item", "ref_id": "item_gu_remnant", "count": 2 }
+    ],
+    "outputs": [
+      { "kind": "gu", "ref_id": "frost_vault_clam", "count": 1 }
+    ],
+    "base_success_rate": 0.65,
+    "essence_cost": 30,
+    "days_cost": 3,
+    "fail_policy": "refund_partial",
+    "dao_mark_reward": 10,
+    "known_by_default": false,
+    "unlock_hint": "沉渊井沿残匣记录或自由推演领悟。",
+    "description": "以残壳为匣、冻脉脂为封，将寒釉蛊炼作二转沉匣蚌。"
   }
 ]

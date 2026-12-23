@@ -48,7 +48,8 @@
     "gather_drops": [
       { "kind": "item", "ref_id": "item_sulfur_crumb", "weight": 55.0, "min_count": 1, "max_count": 2 },
       { "kind": "item", "ref_id": "item_char_ore", "weight": 35.0, "min_count": 1, "max_count": 2 },
-      { "kind": "gu", "ref_id": "ember_scorch_scale", "weight": 10.0, "min_count": 1, "max_count": 1 }
+      { "kind": "gu", "ref_id": "ember_scorch_scale", "weight": 6.0, "min_count": 1, "max_count": 1 },
+      { "kind": "gu", "ref_id": "ember_kiln_moth", "weight": 4.0, "min_count": 1, "max_count": 1 }
     ]
   },
   {
@@ -66,8 +67,9 @@
       { "location_id": "iron_bamboo_ridge", "days": 2 }
     ],
     "gather_drops": [
-      { "kind": "item", "ref_id": "item_cold_dew", "weight": 55.0, "min_count": 1, "max_count": 2 },
-      { "kind": "item", "ref_id": "item_rime_petal", "weight": 35.0, "min_count": 1, "max_count": 2 },
+      { "kind": "item", "ref_id": "item_cold_dew", "weight": 50.0, "min_count": 1, "max_count": 2 },
+      { "kind": "item", "ref_id": "item_rime_petal", "weight": 30.0, "min_count": 1, "max_count": 2 },
+      { "kind": "item", "ref_id": "item_glaze_shard", "weight": 10.0, "min_count": 1, "max_count": 1 },
       { "kind": "gu", "ref_id": "frost_needle", "weight": 5.0, "min_count": 1, "max_count": 1 },
       { "kind": "gu", "ref_id": "frost_rime_shell", "weight": 5.0, "min_count": 1, "max_count": 1 }
     ]
@@ -86,10 +88,11 @@
       { "location_id": "iron_bamboo_ridge", "days": 2 }
     ],
     "gather_drops": [
-      { "kind": "item", "ref_id": "item_wet_moss", "weight": 55.0, "min_count": 1, "max_count": 2 },
-      { "kind": "item", "ref_id": "item_rotten_bark", "weight": 35.0, "min_count": 1, "max_count": 2 },
+      { "kind": "item", "ref_id": "item_wet_moss", "weight": 52.0, "min_count": 1, "max_count": 2 },
+      { "kind": "item", "ref_id": "item_rotten_bark", "weight": 34.0, "min_count": 1, "max_count": 2 },
       { "kind": "gu", "ref_id": "moss_dew_pill", "weight": 5.0, "min_count": 1, "max_count": 1 },
-      { "kind": "gu", "ref_id": "moss_spore_mite", "weight": 5.0, "min_count": 1, "max_count": 1 }
+      { "kind": "gu", "ref_id": "moss_spore_mite", "weight": 5.0, "min_count": 1, "max_count": 1 },
+      { "kind": "gu", "ref_id": "moss_track_ant", "weight": 4.0, "min_count": 1, "max_count": 1 }
     ]
   },
   {

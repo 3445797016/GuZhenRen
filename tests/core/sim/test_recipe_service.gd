@@ -160,7 +160,17 @@ func test_deduce_learns_unknown_recipe_without_destroying_inputs() -> void:
 	assert_false(bool(d_wrong["matched"]))
 	assert_eq(int(d_wrong["best_match_count"]), 1)
 
-	# 5. 已学会的炼方不会再次被命中
+	# 5. 已学会的炼方不会再次被命中（分支炼方 rec_glaze_snail 共享 2 项，rec_vault_clam 共享 item_ice_marrow 1 项）
 	var d_known: Dictionary = RecipeService.deduce(m_hit, offered, ctx_hit, false)
 	assert_false(bool(d_known["matched"]))
-	assert_eq(int(d_known["best_match_count"]), 0)
+	assert_eq(int(d_known["best_match_count"]), 2)
+	ctx_hit.learn_recipe("rec_glaze_snail")
+	m_hit.set_essence(m_hit.get_max_essence(_tables), ctx_hit)
+	var d_after_snail: Dictionary = RecipeService.deduce(m_hit, offered, ctx_hit, false)
+	assert_false(bool(d_after_snail["matched"]))
+	assert_eq(int(d_after_snail["best_match_count"]), 1)
+	ctx_hit.learn_recipe("rec_vault_clam")
+	m_hit.set_essence(m_hit.get_max_essence(_tables), ctx_hit)
+	var d_all_known: Dictionary = RecipeService.deduce(m_hit, offered, ctx_hit, false)
+	assert_false(bool(d_all_known["matched"]))
+	assert_eq(int(d_all_known["best_match_count"]), 0)

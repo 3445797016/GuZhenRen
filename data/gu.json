@@ -226,5 +226,138 @@
       { "type": "dispel", "power": 0, "target": "self", "params": { "dispel_type": "debuff", "count": 99 } },
       { "type": "apply_buff", "power": 6, "target": "self", "buff_id": "ward", "stacks": 1, "duration": 3, "params": { "defense_delta": 6 } }
     ]
+  },
+  {
+    "id": "ember_kiln_moth",
+    "name": "听窑蛾",
+    "path_id": "ember",
+    "rank": 1,
+    "tags": ["support", "attack"],
+    "essence_cost": 6,
+    "daily_hunger": 4,
+    "food_item_id": "item_sulfur_crumb",
+    "food_restore": 48,
+    "alt_food_item_ids": ["item_char_ore"],
+    "base_price": 28,
+    "description": "对余温极敏的灰蛾，可察敌方蓄势并辨近两日窑火残热。",
+    "acquisition_hint": "废窑坡偶得，或修窑/商墟购入",
+    "effects": [
+      { "type": "damage", "power": 9, "target": "enemy" },
+      { "type": "apply_buff", "power": 15, "target": "enemy", "buff_id": "exposed", "stacks": 1, "duration": 2, "params": { "damage_taken_mult": 1.15 } }
+    ]
+  },
+  {
+    "id": "moss_track_ant",
+    "name": "沿辙蚁",
+    "path_id": "moss",
+    "rank": 1,
+    "tags": ["debuff", "support"],
+    "essence_cost": 6,
+    "daily_hunger": 4,
+    "food_item_id": "item_rotten_bark",
+    "food_restore": 48,
+    "alt_food_item_ids": ["item_wet_moss"],
+    "base_price": 26,
+    "description": "沿重车压痕觅迹的细蚁，战内留踪减速，战外追查货车去向。",
+    "acquisition_hint": "青苔洼采集，或救护脚夫获赠",
+    "effects": [
+      { "type": "damage", "power": 8, "target": "enemy" },
+      { "type": "apply_buff", "power": 4, "target": "enemy", "buff_id": "tracked", "stacks": 1, "duration": 2, "params": { "speed_delta": -4 } }
+    ]
+  },
+  {
+    "id": "frost_glaze_snail",
+    "name": "拓釉螺",
+    "path_id": "frost",
+    "rank": 2,
+    "tags": ["shield", "support"],
+    "essence_cost": 10,
+    "daily_hunger": 5,
+    "food_item_id": "item_rime_petal",
+    "food_restore": 48,
+    "alt_food_item_ids": ["item_cold_dew"],
+    "base_price": 95,
+    "description": "螺壳覆有薄釉寒霜，能稳固护盾并还原被抹去的窑号印痕。",
+    "acquisition_hint": "由霜针虫与薄釉裂片合炼所得",
+    "effects": [
+      { "type": "shield", "power": 24, "target": "self", "duration": 3 },
+      { "type": "dispel", "power": 0, "target": "self", "params": { "dispel_type": "debuff", "count": 1 } }
+    ]
+  },
+  {
+    "id": "ember_smolder_borer",
+    "name": "闷炉蠹",
+    "path_id": "ember",
+    "rank": 2,
+    "tags": ["attack", "debuff"],
+    "essence_cost": 12,
+    "daily_hunger": 5,
+    "food_item_id": "item_char_ore",
+    "food_restore": 48,
+    "alt_food_item_ids": ["item_sulfur_crumb"],
+    "base_price": 105,
+    "description": "擅长封火蓄热的蠹虫，能闷藏灼烧并于下击猛烈引爆。",
+    "acquisition_hint": "由灰烬虫、焦炭碎与死蛊残壳合炼所得",
+    "effects": [
+      { "type": "damage", "power": 18, "target": "enemy", "params": { "consume_buff": "burn", "bonus_per_stack": 10 } },
+      { "type": "apply_buff", "power": 6, "target": "enemy", "buff_id": "burn", "stacks": 2, "duration": 2, "params": { "power_per_turn": 6 } }
+    ]
+  },
+  {
+    "id": "moss_pulse_leech",
+    "name": "寄脉蛭",
+    "path_id": "moss",
+    "rank": 2,
+    "tags": ["heal", "support"],
+    "essence_cost": 12,
+    "daily_hunger": 6,
+    "food_item_id": "item_shadow_fungus",
+    "food_restore": 48,
+    "alt_food_item_ids": ["item_wet_moss"],
+    "base_price": 108,
+    "description": "替宿主暂缓重伤的寄脉水蛭，兼有持续再生与稳住伤员之效。",
+    "acquisition_hint": "由青露蛊、幽影菌与阴石苔合炼所得",
+    "effects": [
+      { "type": "heal", "power": 22, "target": "self" },
+      { "type": "apply_buff", "power": 6, "target": "self", "buff_id": "regen", "stacks": 1, "duration": 2, "params": { "power_per_turn": 6 } }
+    ]
+  },
+  {
+    "id": "frost_vault_clam",
+    "name": "沉匣蚌",
+    "path_id": "frost",
+    "rank": 2,
+    "tags": ["shield", "drain"],
+    "essence_cost": 14,
+    "daily_hunger": 6,
+    "food_item_id": "item_ice_marrow",
+    "food_restore": 48,
+    "alt_food_item_ids": ["item_rime_petal"],
+    "base_price": 118,
+    "description": "双壳紧闭如冰匣，战内固守回元，战外可临时封存非系命副蛊。",
+    "acquisition_hint": "由寒釉蛊、冻脉脂与死蛊残壳合炼所得",
+    "effects": [
+      { "type": "shield", "power": 28, "target": "self", "duration": 2 },
+      { "type": "restore_essence", "power": 12, "target": "self" }
+    ]
+  },
+  {
+    "id": "chronicle_dormant_cicada",
+    "name": "岁灰茧",
+    "path_id": "chronicle",
+    "rank": 6,
+    "is_special_dormant": true,
+    "tags": ["support", "mystery"],
+    "essence_cost": 999,
+    "daily_hunger": 1,
+    "food_item_id": "item_spirit_amber",
+    "food_restore": 100,
+    "alt_food_item_ids": [],
+    "base_price": 0,
+    "description": "【内测专属 · 六转宙序奇蛊】沉睡于灵窍最深处的残茧，不占凡蛊容量、无需喂养亦无法主动催动。唯有宿主濒死或寿尽刹那，方会微震逆流、携前世记忆重返光阴起点。",
+    "acquisition_hint": "内测玩家初始自带（独立特殊槽）",
+    "effects": [
+      { "type": "restore_essence", "power": 1, "target": "self" }
+    ]
   }
 ]

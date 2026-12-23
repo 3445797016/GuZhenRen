@@ -33,18 +33,21 @@ var trace_tags: Array[String] = []
 var causal_log: Array[Dictionary] = []
 var in_transit: bool = false
 var prev_life_boss_gu_ids: Array[String] = []
+var beta_mode: bool = true
 
 
-## 创建全新世界（固定世界种子，支持可选注入永久已知炼方与情报）。
+## 创建全新世界（固定世界种子，支持可选注入永久已知炼方与内测沉睡奇蛊）。
 static func create_new(
 	seed_value: int,
 	tables: DataTables,
 	player_name: String = "",
 	forced_talent_id: String = "",
-	inherited_recipes: Array[String] = []
+	inherited_recipes: Array[String] = [],
+	p_beta_mode: bool = true
 ) -> WorldState:
 	var w: WorldState = WorldState.new()
 	w.world_seed = seed_value
+	w.beta_mode = p_beta_mode
 	w.ctx = SimContext.new(tables, RngService.new(seed_value))
 	for rid: String in inherited_recipes:
 		w.ctx.known_recipes[rid] = true
@@ -56,6 +59,8 @@ static func create_new(
 	w.peak_stones = w.player.spirit_stones
 	w.max_rank_reached = w.player.rank
 	w.max_sub_stage_reached = w.player.sub_stage
+	if p_beta_mode:
+		_inject_dormant_special_gu(w)
 
 	for loc: LocationDef in tables.get_all_locations():
 		if not loc.is_secret:
@@ -77,8 +82,13 @@ static func create_new(
 
 
 ## 创建阶段③「药庐失窃→商路改签→炉心蝉断粮」D135 试玩起点。
-static func create_demo_d135(seed_value: int, tables: DataTables, inherited_recipes: Array[String] = []) -> WorldState:
-	var w: WorldState = create_new(seed_value, tables, "试玩修士", "talent_c", inherited_recipes)
+static func create_demo_d135(
+	seed_value: int,
+	tables: DataTables,
+	inherited_recipes: Array[String] = [],
+	p_beta_mode: bool = true
+) -> WorldState:
+	var w: WorldState = create_new(seed_value, tables, "试玩修士", "talent_c", inherited_recipes, p_beta_mode)
 	w.pending_events.clear()
 	w.triggered_events["evt_awakening"] = 1
 	w.ctx.calendar.total_days = 135
@@ -91,6 +101,8 @@ static func create_demo_d135(seed_value: int, tables: DataTables, inherited_reci
 	w.player.set_hp(w.player.get_max_hp(tables), w.ctx)
 	w.player.set_essence(w.player.get_max_essence(tables), w.ctx)
 	w.player.gu_list.clear()
+	if p_beta_mode:
+		_inject_dormant_special_gu(w)
 	GuLifecycleService.acquire_gu(w.player, "ember_spark", w.ctx, true)
 	GuLifecycleService.acquire_gu(w.player, "ember_scorch_scale", w.ctx, true)
 	w.player.add_item("item_sulfur_crumb", 5)
@@ -111,6 +123,24 @@ static func create_demo_d135(seed_value: int, tables: DataTables, inherited_reci
 	w.add_causal_entry(135, "试玩起点 D135：距药庐失窃还有 5 天，可向杭阿丑取口供或赴冷溪滩复验窑签。", "demo")
 	w.update_records()
 	return w
+
+
+static func _inject_dormant_special_gu(w: WorldState) -> void:
+	var dormant_id: String = "chronicle_dormant_cicada"
+	if w.ctx.tables.get_gu(dormant_id) == null:
+		return
+	var inst: GuInstance = GuInstance.new()
+	inst.uid = "special_dormant_gu"
+	inst.gu_id = dormant_id
+	inst.owner_id = w.player.id
+	inst.refine_progress = 1.0
+	inst.satiety = GuInstance.MAX_SATIETY
+	inst.starve_days = 0
+	inst.alive = true
+	inst.acquired_order = -1
+	inst.refined_order = -1
+	inst.is_dormant_special = true
+	w.player.gu_list.append(inst)
 
 
 ## 绑定每日推进钩子（新创建或反序列化恢复后必须调用）。
@@ -338,6 +368,7 @@ func to_dict() -> Dictionary:
 		"trace_tags": trace_tags.duplicate(),
 		"causal_log": causal_log.duplicate(true),
 		"prev_life_boss_gu_ids": prev_life_boss_gu_ids.duplicate(),
+		"beta_mode": beta_mode,
 	}
 
 
@@ -385,6 +416,7 @@ static func from_dict(data: Dictionary, tables: DataTables) -> WorldState:
 	w.trace_tags = _load_str_array(data.get("trace_tags", []))
 	w.causal_log = _load_dict_array(data.get("causal_log", []))
 	w.prev_life_boss_gu_ids = _load_str_array(data.get("prev_life_boss_gu_ids", []))
+	w.beta_mode = bool(data.get("beta_mode", false))
 	w.bind_hooks()
 	return w
 

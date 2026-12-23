@@ -9,7 +9,7 @@ static func calc_power_score(master: GuMaster, tables: DataTables) -> float:
 	var w: Dictionary = b.offscreen_power_weights
 	var refined_gu: int = 0
 	for g: GuInstance in master.gu_list:
-		if g.alive and g.is_refined():
+		if g.alive and g.is_refined() and not g.is_dormant_special:
 			refined_gu += 1
 	var dao_sum: float = 0.0
 	var dao_cnt: int = 0

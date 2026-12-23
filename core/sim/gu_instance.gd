@@ -13,6 +13,7 @@ var starve_days: int = 0
 var alive: bool = true
 var acquired_order: int = 0
 var refined_order: int = -1
+var is_dormant_special: bool = false
 
 
 ## 判断该蛊是否已完成炼化。
@@ -20,9 +21,9 @@ func is_refined() -> bool:
 	return refine_progress >= 1.0 - 0.000001
 
 
-## 判断该蛊当前是否处于饥饿状态。
+## 判断该蛊当前是否处于饥饿状态（沉睡特殊蛊永不饥饿）。
 func is_starving(starve_threshold: int) -> bool:
-	return alive and satiety <= starve_threshold
+	return alive and not is_dormant_special and satiety <= starve_threshold
 
 
 ## 获取该蛊允许连续饥饿的最大天数（优先使用 gu.json 覆写值）。
@@ -33,10 +34,12 @@ func get_max_starve_days(gu_def: GuDef, balance: BalanceDef) -> int:
 	return balance.max_starve_days_by_rank[idx]
 
 
-## 推进一天的饥饿结算，返回 "ok" / "starving" / "starved" / "dead"。
+## 推进一天的饥饿结算，返回 "ok" / "starving" / "starved" / "dead" / "dormant"。
 func tick_hunger_day(gu_def: GuDef, balance: BalanceDef) -> String:
 	if not alive:
 		return "dead"
+	if is_dormant_special or gu_def.is_special_dormant:
+		return "dormant"
 	satiety = maxi(0, satiety - gu_def.daily_hunger)
 	if satiety <= balance.starve_threshold:
 		starve_days += 1
@@ -69,6 +72,7 @@ func to_dict() -> Dictionary:
 		"alive": alive,
 		"acquired_order": acquired_order,
 		"refined_order": refined_order,
+		"is_dormant_special": is_dormant_special,
 	}
 
 
@@ -84,4 +88,5 @@ static func from_dict(data: Dictionary) -> GuInstance:
 	inst.alive = bool(data.get("alive", true))
 	inst.acquired_order = int(data.get("acquired_order", 0))
 	inst.refined_order = int(data.get("refined_order", -1))
+	inst.is_dormant_special = bool(data.get("is_dormant_special", false))
 	return inst

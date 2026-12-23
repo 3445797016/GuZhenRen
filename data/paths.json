@@ -19,5 +19,12 @@
     "description": "主持续回复、寄生削弱与辅助续航，中立且不与另外两道冲突。",
     "color_hex": "#6B9E5C",
     "conflict_paths": []
+  },
+  {
+    "id": "chronicle",
+    "name": "宙序道",
+    "description": "司掌光阴回溯与记忆留痕的隐世流派，中立不与三道冲突（MVP 仅承载沉睡奇蛊）。",
+    "color_hex": "#D4AF37",
+    "conflict_paths": []
   }
 ]

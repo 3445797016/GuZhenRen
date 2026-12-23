@@ -101,7 +101,7 @@ func refresh(world: WorldState) -> void:
 	for c: Node in _gu_box.get_children():
 		c.queue_free()
 	for inst: GuInstance in p.master.gu_list:
-		if not inst.alive:
+		if not inst.alive or inst.is_dormant_special:
 			continue
 		var def: GuDef = t.get_gu(inst.gu_id)
 		var btn: Button = Button.new()

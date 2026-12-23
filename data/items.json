@@ -132,5 +132,12 @@
     "category": "material",
     "base_price": 20,
     "description": "盖有纪长风指印的契书，注明护送对象为「人」或「货」，越界不保。"
+  },
+  {
+    "id": "item_glaze_shard",
+    "name": "薄釉裂片",
+    "category": "material",
+    "base_price": 8,
+    "description": "冷溪滩窑烧出的薄釉残片，遇寒显出二封纹路，亦是合炼拓釉螺的主材。"
   }
 ]

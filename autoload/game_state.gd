@@ -9,9 +9,10 @@ var world: WorldState = null
 var meta: MetaProgress = MetaProgress.new()
 var last_rebirth_summary: Dictionary = {}
 
-## 用户设置（音量与文字速度）。
+## 用户设置（音量、文字速度与内测模式）。
 var master_volume: float = 0.8
 var text_speed: float = 1.0
+var beta_mode: bool = true
 
 
 func _ready() -> void:
@@ -31,21 +32,21 @@ func load_meta_or_default() -> void:
 func start_new_game(seed_value: int = 20261223, player_name: String = "", forced_talent_id: String = "") -> void:
 	meta = MetaProgress.new()
 	SaveManager.save_meta(meta)
-	world = WorldState.create_new(seed_value, DataDB.get_tables(), player_name, forced_talent_id, [])
+	world = WorldState.create_new(seed_value, DataDB.get_tables(), player_name, forced_talent_id, [], beta_mode)
 	_bind_world(world)
 	SaveManager.save_run(world)
 
 
 ## 开启阶段③ D135「药庐失窃→商路改签→炉心蝉断粮」试玩起点。
 func start_demo_d135(seed_value: int = 20261223) -> void:
-	world = WorldState.create_demo_d135(seed_value, DataDB.get_tables(), meta.get_known_recipes())
+	world = WorldState.create_demo_d135(seed_value, DataDB.get_tables(), meta.get_known_recipes(), beta_mode)
 	_bind_world(world)
 	SaveManager.save_run(world)
 
 
 ## 兼容阶段 3 旧测试入口：仅初始化玩家与 SimContext。
 func start_new_run(seed_value: int, player_name: String = "", forced_talent_id: String = "") -> void:
-	world = WorldState.create_new(seed_value, DataDB.get_tables(), player_name, forced_talent_id, [])
+	world = WorldState.create_new(seed_value, DataDB.get_tables(), player_name, forced_talent_id, [], beta_mode)
 	_bind_world(world)
 
 
@@ -55,6 +56,7 @@ func continue_game() -> Dictionary:
 	if not bool(res["ok"]):
 		return res
 	world = res["world"] as WorldState
+	beta_mode = world.beta_mode
 	_bind_world(world)
 	return {"ok": true, "error": ""}
 
@@ -88,7 +90,7 @@ func settle_rebirth(cause: String) -> Dictionary:
 ## 按同一世界种子开启下一世（携带全部永久情报）。
 func begin_next_life(player_name: String = "", forced_talent_id: String = "") -> void:
 	var seed_val: int = world.world_seed if world != null else world_seed
-	world = RebirthService.start_next_life(seed_val, meta, DataDB.get_tables(), player_name, forced_talent_id)
+	world = RebirthService.start_next_life(seed_val, meta, DataDB.get_tables(), player_name, forced_talent_id, beta_mode)
 	_bind_world(world)
 	SaveManager.save_run(world)
 

@@ -17,3 +17,4 @@ var base_price: int = 0
 var description: String = ""
 var effects: Array[EffectDef] = []
 var acquisition_hint: String = ""
+var is_special_dormant: bool = false

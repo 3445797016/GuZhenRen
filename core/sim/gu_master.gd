@@ -135,13 +135,21 @@ func get_gu_slot_cap(tables: DataTables) -> int:
 	return b.gu_slot_cap_by_rank[r_idx]
 
 
-## 返回当前存活蛊数量。
+## 返回当前存活的凡蛊数量（独立沉睡特殊蛊不占普通灵窍容量）。
 func get_alive_gu_count() -> int:
 	var count: int = 0
 	for g: GuInstance in gu_list:
-		if g.alive:
+		if g.alive and not g.is_dormant_special:
 			count += 1
 	return count
+
+
+## 返回独立特殊槽位中的沉睡奇蛊实例（若无则返回 null）。
+func get_dormant_special_gu() -> GuInstance:
+	for g: GuInstance in gu_list:
+		if g.alive and g.is_dormant_special:
+			return g
+	return null
 
 
 ## 计算灵窍本元上限（经 StatBlock 修正值计算）。
@@ -220,7 +228,7 @@ func get_dominant_refined_path(tables: DataTables) -> String:
 	var counts: Dictionary = {}
 	var earliest: Dictionary = {}
 	for g: GuInstance in gu_list:
-		if not g.alive or not g.is_refined():
+		if not g.alive or not g.is_refined() or g.is_dormant_special:
 			continue
 		var def: GuDef = tables.get_gu(g.gu_id)
 		if def == null:

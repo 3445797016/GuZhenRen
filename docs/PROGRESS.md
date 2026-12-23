@@ -64,12 +64,23 @@
   - [items.json](../data/items.json) 新增 `罐底拓样`、`回窑木签`、`护送契`（18 种物品）；[events.json](../data/events.json) 升级 `药庐失窃`、`碎石墟劫商`、`旧友借石` 并新增 `evt_cinder_ridge_check`（山脊听蝉，18 个事件）。
   - [title_overlay.gd](../ui/panels/title_overlay.gd)、[intel_panel.gd](../ui/panels/intel_panel.gd)、[combat_panel.gd](../ui/panels/combat_panel.gd)、[main.gd](../ui/main.gd) 接入 `试玩：D135 药庐线`、三层情报展示、战前「和上世不同的地方」、取证/护送契行动及 0/1/2 份醒元散成功率预览。
 
+### 6 只原创战术蛊、4 张炼方与内测沉睡六转奇蛊「岁灰茧」（2026-12-23）
+- **配置扩展**（`4` 流派 / `19` 物品 / `19` 蛊 / `6` 合击 / `8` 炼方）：
+  - [paths.json](../data/paths.json) 新增中性隐世流派 `chronicle`（**宙序道**）；[items.json](../data/items.json) 新增 `item_glaze_shard`（**薄釉裂片**）。
+  - [gu.json](../data/gu.json) 新增 6 只改造方案原创蛊（听窑蛾、沿辙蚁、拓釉螺、闷炉蠹、寄脉蛭、沉匣蚌）及内测专属沉睡六转奇蛊 `chronicle_dormant_cicada`（**岁灰茧**）；[recipes.json](../data/recipes.json) 新增 4 张升炼炼方；[locations.json](../data/locations.json) 补充听窑蛾、沿辙蚁与薄釉裂片探索掉落。
+- **独立「沉睡特殊槽」与安全隔离**：
+  - [gu_def.gd](../core/data/defs/gu_def.gd) 与 [data_table_parsers.gd](../core/data/data_table_parsers.gd) 支持 `is_special_dormant`（开启时放开 `rank` 至 `1..9`，凡蛊保持 `1..3`）。
+  - [gu_instance.gd](../core/sim/gu_instance.gd)、[gu_master.gd](../core/sim/gu_master.gd)、[gu_lifecycle_service.gd](../core/sim/gu_lifecycle_service.gd)、[combo_matcher.gd](../core/combat/combo_matcher.gd)、[combat_session.gd](../core/combat/combat_session.gd)、[offscreen_combat.gd](../core/ai/offscreen_combat.gd) 全链路隔离 `is_dormant_special`：不占普通 4 格容量、永不饥饿、不污染主修流派与屏幕外战力、禁止炼化/喂食/合击/战斗主动催动。
+  - [world_state.gd](../core/sim/world_state.gd)、[rebirth_service.gd](../core/save/rebirth_service.gd)、[game_state.gd](../autoload/game_state.gd) 接入 `beta_mode` 开关与序列化（旧存档缺失字段默认 `false`），注入固定 UID `special_dormant_gu`（不消耗 RNG 与 `uid_counter`），轮回结算时生成岁灰茧苏醒演出文案。
+- **界面联动**：[aperture_panel.gd](../ui/panels/aperture_panel.gd) 顶部新增金色「特殊槽 · 沉睡本命」横幅（凡蛊计数独立显示）；[rebirth_panel.gd](../ui/panels/rebirth_panel.gd) 展示苏醒演出；[combat_panel.gd](../ui/panels/combat_panel.gd) 与 [alchemy_panel.gd](../ui/panels/alchemy_panel.gd) 隐藏沉睡奇蛊；[title_overlay.gd](../ui/panels/title_overlay.gd) 设置页新增内测模式勾选开关。
+
 ---
 
 ## 全量测试与实测结果
 
-- **GUT 测试**：**51/51 通过**（10 个测试脚本，488 断言，0 警告，0 孤儿节点，4.346s），含新增 [test_stage123_redesign.gd](../tests/core/sim/test_stage123_redesign.gd)。
+- **GUT 测试**：**56/56 通过**（11 个测试脚本，600 断言，0 警告，0 孤儿节点，5.1s），含新增 [test_new_gu_and_dormant_slot.gd](../tests/core/sim/test_new_gu_and_dormant_slot.gd)（同步更新 [test_data_loader.gd](../tests/core/data/test_data_loader.gd)、[test_recipe_service.gd](../tests/core/sim/test_recipe_service.gd)、[test_world_and_ai.gd](../tests/core/ai/test_world_and_ai.gd)、[test_stage123_redesign.gd](../tests/core/sim/test_stage123_redesign.gd)）。
 - **资源导入与冒烟**：`godot --headless --path . --import` 与 `--quit-after 5` 正常退出无报错。
+- **代码卫生检查**：0 违禁原著专有名词、`core/` 0 节点/场景树/autoload 引用、0 `TODO`/`FIXME`/`print(`。
 - **阶段 ② 100 种子 D340 实测（seed 1000–1099）**：在世首领 `100/100`，至少 2 可用招式 **`100/100`**，炉心蝉存活 `100/100`，属性越界人数 **`0`**（邵独眼本元 `259/259`），平均全体 NPC 活蛊 **`22.0`**（原版为 `0.0`）。
 - **阶段 ③ D175→D205 同种子（20261223）对照**：
   - 左 · 救药车（`escort_cart`）：碎石墟焰浆膏库存 `17`，石芦寨赤炭髓库存 `0`，杭口供 `true`，邵独眼四蛊完好。

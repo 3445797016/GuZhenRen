@@ -7,6 +7,7 @@ signal action_performed(message: String)
 
 var _world: WorldState = null
 var _selected_uid: String = ""
+var _dormant_label: Label = null
 var _grid: GridContainer = null
 var _detail_label: Label = null
 var _cap_label: Label = null
@@ -32,6 +33,12 @@ func _build_ui() -> void:
 	close_btn.text = UiTexts.BTN_CLOSE
 	close_btn.pressed.connect(func() -> void: closed.emit())
 	header.add_child(close_btn)
+
+	_dormant_label = Label.new()
+	_dormant_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_dormant_label.add_theme_color_override("font_color", UiTheme.TEXT_GOLD)
+	_dormant_label.visible = false
+	root.add_child(_dormant_label)
 
 	var scroll: ScrollContainer = ScrollContainer.new()
 	scroll.custom_minimum_size = Vector2(560, 220)
@@ -64,7 +71,7 @@ func _build_ui() -> void:
 	btn_row.add_child(_refine_btn)
 
 
-## 刷新灵窍面板显示。
+## 刷新灵窍面板显示（沉睡奇蛊独立置于顶部特殊槽，不占凡蛊容量）。
 func refresh(world: WorldState) -> void:
 	_world = world
 	if world == null:
@@ -72,9 +79,25 @@ func refresh(world: WorldState) -> void:
 	for child: Node in _grid.get_children():
 		child.queue_free()
 	var cap: int = world.player.get_gu_slot_cap(world.ctx.tables)
-	_cap_label.text = "灵窍（存活蛊 %d / %d）" % [world.player.get_alive_gu_count(), cap]
+	_cap_label.text = "灵窍（存活凡蛊 %d / %d）" % [world.player.get_alive_gu_count(), cap]
+
+	var dormant: GuInstance = world.player.get_dormant_special_gu()
+	if dormant != null:
+		var ddef: GuDef = world.ctx.tables.get_gu(dormant.gu_id)
+		var pdef: PathDef = world.ctx.tables.get_path(ddef.path_id) if ddef != null else null
+		_dormant_label.visible = true
+		_dormant_label.text = "◆ [特殊槽 · 沉睡本命] %s（%d转 · %s）| 不占凡蛊容量 · 永不饥毙\n%s" % [
+			ddef.name if ddef != null else dormant.gu_id,
+			ddef.rank if ddef != null else 6,
+			pdef.name if pdef != null else "宙序道",
+			ddef.description if ddef != null else "",
+		]
+	else:
+		_dormant_label.visible = false
 
 	for inst: GuInstance in world.player.gu_list:
+		if inst.is_dormant_special:
+			continue
 		var def: GuDef = world.ctx.tables.get_gu(inst.gu_id)
 		var path_def: PathDef = world.ctx.tables.get_path(def.path_id) if def != null else null
 		var card: Button = Button.new()

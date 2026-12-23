@@ -144,6 +144,12 @@ func _init() -> void:
 	spd_slider.value_changed.connect(func(v: float) -> void: GameState.text_speed = v)
 	_settings_box.add_child(spd_slider)
 
+	var beta_chk: CheckBox = CheckBox.new()
+	beta_chk.text = "内测模式（灵窍自带沉睡六转奇蛊「岁灰茧」）"
+	beta_chk.button_pressed = GameState.beta_mode
+	beta_chk.toggled.connect(func(pressed: bool) -> void: GameState.beta_mode = pressed)
+	_settings_box.add_child(beta_chk)
+
 	_error_label = Label.new()
 	_error_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(_error_label)

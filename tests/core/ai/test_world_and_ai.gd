@@ -62,8 +62,14 @@ func test_offscreen_combat_and_event_choices() -> void:
 	var ev_res: Dictionary = EventService.apply_choice(w, "evt_awakening", "pick_ember")
 	assert_true(bool(ev_res["ok"]))
 	assert_eq(w.player.get_alive_gu_count(), 1)
-	assert_eq(w.player.gu_list[0].gu_id, "ember_spark")
-	assert_true(w.player.gu_list[0].is_refined())
+	var mortal_gu: GuInstance = null
+	for g: GuInstance in w.player.gu_list:
+		if not g.is_dormant_special:
+			mortal_gu = g
+			break
+	assert_not_null(mortal_gu)
+	assert_eq(mortal_gu.gu_id, "ember_spark")
+	assert_true(mortal_gu.is_refined())
 
 
 func test_same_seed_60_days_world_simulation_is_completely_deterministic() -> void:
