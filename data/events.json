@@ -1,0 +1,580 @@
+[
+  {
+    "id": "evt_awakening",
+    "name": "开山启灵礼",
+    "text": "石芦寨启灵台前石灯幽暗，长老将三只一转幼蛊摆在案上。寒毒已入骨脉，此生余日无多，择一虫护身吧。",
+    "trigger_type": "fixed",
+    "trigger_days": [1],
+    "location_ids": ["stone_reed_village"],
+    "record_intel": false,
+    "conditions": { "once_per_run": true },
+    "choices": [
+      {
+        "id": "pick_ember",
+        "label": "选灰烬虫（烬道·爆发）",
+        "outcomes": {
+          "text": "灰烬虫钻入灵窍，掌心生出一线燥热。",
+          "grant_gu_ids": ["ember_spark"],
+          "grant_items": { "item_sulfur_crumb": 3 }
+        }
+      },
+      {
+        "id": "pick_frost",
+        "label": "选霜针虫（霜道·控守）",
+        "outcomes": {
+          "text": "霜针虫凝寒落窍，周身凉意骤起。",
+          "grant_gu_ids": ["frost_needle"],
+          "grant_items": { "item_cold_dew": 3 }
+        }
+      },
+      {
+        "id": "pick_moss",
+        "label": "选青露蛊（苔道·续航）",
+        "outcomes": {
+          "text": "青露蛊化作清润微光栖于灵窍之中。",
+          "grant_gu_ids": ["moss_dew_pill"],
+          "grant_items": { "item_wet_moss": 3 }
+        }
+      }
+    ]
+  },
+  {
+    "id": "evt_monthly_spar",
+    "name": "寨内月考小比",
+    "text": "演武场锣声敲响，同辈弟子齐聚。岑砚秋笑着向你拱手，袖口却似沾着淡淡青灰。",
+    "trigger_type": "fixed",
+    "trigger_days": [30, 60, 90],
+    "location_ids": ["stone_reed_village"],
+    "involved_npc_ids": ["npc_cen_yanqiu", "npc_hang_achou"],
+    "record_intel": true,
+    "intel_hint": "D30/60/90 石芦寨举行小比，岑砚秋可能暗下手段。",
+    "choices": [
+      {
+        "id": "spar_yanqiu",
+        "label": "迎战岑砚秋",
+        "outcomes": {
+          "text": "你踏上青石台，决定正面拆招。",
+          "start_combat_npc_id": "npc_cen_yanqiu",
+          "spirit_stones": 20,
+          "reputation_delta": 8,
+          "allow_flee": true
+        }
+      },
+      {
+        "id": "counter_yanqiu_trick",
+        "label": "点破暗手（需知岑砚秋底细）",
+        "requirements": { "knows_npc_secret": "npc_cen_yanqiu" },
+        "outcomes": {
+          "text": "你提前揭穿迟缓毒粉，众目睽睽下岑砚秋失措，你白得奖赏并折损其威望。",
+          "spirit_stones": 30,
+          "reputation_delta": 14,
+          "relation_deltas": { "npc_cen_yanqiu": { "affinity": -20, "grudge": 25 } }
+        }
+      },
+      {
+        "id": "spar_achou",
+        "label": "择杭阿丑稳妥一战",
+        "outcomes": {
+          "text": "杭阿丑战意寥寥，点到为止。",
+          "start_combat_npc_id": "npc_hang_achou",
+          "spirit_stones": 12,
+          "reputation_delta": 3,
+          "allow_flee": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "evt_frost_tide",
+    "name": "寒雾返潮",
+    "text": "冷溪滩寒气倒灌，石隙间浮现旧年残刻与野生霜蛊踪迹，已有散修闻风而动。",
+    "trigger_type": "fixed",
+    "trigger_days": [45],
+    "location_ids": ["rime_creek"],
+    "involved_npc_ids": ["npc_cen_yanqiu", "npc_pei_zhaoying"],
+    "record_intel": true,
+    "intel_hint": "D45 冷溪滩寒雾返潮，可获冰镜蛾炼方线索。",
+    "conditions": { "once_per_run": true },
+    "choices": [
+      {
+        "id": "seize_recipe",
+        "label": "冒寒拓录石刻炼方",
+        "outcomes": {
+          "text": "寒意刺骨，但你终于抄下冰镜蛾炼方！",
+          "hp_delta": -10,
+          "unlock_recipe_ids": ["rec_mirror_moth"],
+          "grant_items": { "item_rime_petal": 2 }
+        }
+      },
+      {
+        "id": "collect_dew",
+        "label": "只收外围灵露与霜花",
+        "outcomes": {
+          "text": "你稳妥收走一批寒雾结晶，未与人争锋。",
+          "grant_items": { "item_cold_dew": 3, "item_rime_petal": 2 }
+        }
+      }
+    ]
+  },
+  {
+    "id": "evt_caravan",
+    "name": "商队入墟",
+    "text": "远方商队停驻碎石墟，陆缺牙压低声音招揽熟客，暗示手里有一页泛黄残图。",
+    "trigger_type": "fixed",
+    "trigger_days": [75],
+    "location_ids": ["quarry_market"],
+    "involved_npc_ids": ["npc_lu_queya"],
+    "record_intel": true,
+    "intel_hint": "D75 碎石墟商队到来，陆缺牙可售卖雾冢残图。",
+    "conditions": { "once_per_run": true },
+    "choices": [
+      {
+        "id": "buy_tomb_clue",
+        "label": "花 40 灵石买下雾冢残图",
+        "requirements": { "spirit_stones": 40 },
+        "outcomes": {
+          "text": "残图直指冷溪滩与黑竹岭之间的重雾深处。",
+          "spirit_stones": -40,
+          "unlock_location_ids": ["fog_tomb"],
+          "reveal_npc_secrets": ["npc_lu_queya"]
+        }
+      },
+      {
+        "id": "buy_supply",
+        "label": "低价囤购稀缺辅材（25 灵石）",
+        "requirements": { "spirit_stones": 25 },
+        "outcomes": {
+          "text": "你以商队折扣换得醒元散与二转食料。",
+          "spirit_stones": -25,
+          "grant_items": { "item_clear_essence_powder": 1, "item_ember_nectar": 1, "item_ice_marrow": 1 }
+        }
+      },
+      {
+        "id": "pass_by",
+        "label": "冷眼旁观，暂不交易",
+        "outcomes": {
+          "text": "你记下商队动向便转身离去。"
+        }
+      }
+    ]
+  },
+  {
+    "id": "evt_beast_raid",
+    "name": "黑竹兽扰",
+    "text": "纪长风传檄各弟子赴黑竹岭清剿兽潮，斩获归己，但刀剑无眼。",
+    "trigger_type": "fixed",
+    "trigger_days": [110],
+    "location_ids": ["iron_bamboo_ridge", "stone_reed_village"],
+    "involved_npc_ids": ["npc_ji_changfeng"],
+    "record_intel": true,
+    "intel_hint": "D110 黑竹岭兽扰，应征可获灵材与纪长风信任。",
+    "conditions": { "once_per_run": true },
+    "choices": [
+      {
+        "id": "join_hunt",
+        "label": "应征出战，搏取战利",
+        "outcomes": {
+          "text": "一场厮杀后你挂彩退下，收获灵石、灵材与纪长风敬重。",
+          "hp_delta": -18,
+          "spirit_stones": 35,
+          "reputation_delta": 12,
+          "grant_items": { "item_shadow_fungus": 2, "item_ember_nectar": 1 },
+          "relation_deltas": { "npc_ji_changfeng": { "affinity": 18, "trust": 20 } }
+        }
+      },
+      {
+        "id": "skip_hunt",
+        "label": "称病避战",
+        "outcomes": {
+          "text": "你保住了气血，却惹来寨中议论。",
+          "reputation_delta": -8,
+          "relation_deltas": { "npc_ji_changfeng": { "affinity": -10, "trust": -12 } }
+        }
+      }
+    ]
+  },
+  {
+    "id": "evt_apothecary_theft",
+    "name": "药庐失窃",
+    "text": "药庐锁链被撬，温执炉脸色阴沉，借机盘查外姓弟子并暗指与你有关。",
+    "trigger_type": "fixed",
+    "trigger_days": [140],
+    "location_ids": ["stone_reed_village"],
+    "involved_npc_ids": ["npc_wen_zhilu", "npc_hang_achou"],
+    "record_intel": true,
+    "intel_hint": "D140 石芦寨药庐失窃，掌握温执炉或杭阿丑底细可反制。",
+    "conditions": { "once_per_run": true },
+    "choices": [
+      {
+        "id": "blackmail_wen",
+        "label": "亮出证据反制（需知温或杭底细）",
+        "requirements": { "knows_npc_secret": "npc_hang_achou" },
+        "outcomes": {
+          "text": "温执炉投鼠忌器，暗中塞来燎原蜂炼方与封口灵石。",
+          "spirit_stones": 45,
+          "reputation_delta": 10,
+          "unlock_recipe_ids": ["rec_flare_wasp"],
+          "reveal_npc_secrets": ["npc_wen_zhilu"]
+        }
+      },
+      {
+        "id": "pay_off",
+        "label": "破财息事（25 灵石）",
+        "requirements": { "spirit_stones": 25 },
+        "outcomes": {
+          "text": "温执炉冷哼一声收下灵石，放你离开。",
+          "spirit_stones": -25,
+          "reputation_delta": -4
+        }
+      },
+      {
+        "id": "refuse_search",
+        "label": "强硬拒检，与温执炉翻脸",
+        "outcomes": {
+          "text": "双方气机骤冷，药庐外骤然剑拔弩张。",
+          "start_combat_npc_id": "npc_wen_zhilu",
+          "unlock_recipe_ids": ["rec_flare_wasp"],
+          "allow_flee": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "evt_bandit_ambush",
+    "name": "蚀谷劫商",
+    "text": "火光骤起，邵独眼率蚀谷群盗突袭碎石墟，商客哭嚎四散。",
+    "trigger_type": "fixed",
+    "trigger_days": [175],
+    "location_ids": ["quarry_market"],
+    "involved_npc_ids": ["npc_shao_duyan", "npc_ji_changfeng"],
+    "record_intel": true,
+    "intel_hint": "D175 邵独眼突袭碎石墟，宜避开或提前联手反伏击。",
+    "conditions": { "once_per_run": true },
+    "choices": [
+      {
+        "id": "flee_early",
+        "label": "借混乱脱身",
+        "outcomes": {
+          "text": "你贴着石墙遁逃，虽遭余波擦伤仍捡回性命。",
+          "hp_delta": -15
+        }
+      },
+      {
+        "id": "loot_chaos",
+        "label": "趁乱摸取散落资财",
+        "outcomes": {
+          "text": "你从倾覆货车拖出灵石与稀材，但也被火浪波及。",
+          "hp_delta": -24,
+          "spirit_stones": 50,
+          "grant_items": { "item_red_coal_heart": 1 }
+        }
+      },
+      {
+        "id": "expose_mole",
+        "label": "联合纪长风反伏击（需知邵底细）",
+        "requirements": { "knows_npc_secret": "npc_shao_duyan" },
+        "outcomes": {
+          "text": "你提前预警并设伏重创劫匪，缴获炉心蝉残方！",
+          "spirit_stones": 65,
+          "reputation_delta": 18,
+          "unlock_recipe_ids": ["rec_furnace_core"],
+          "relation_deltas": { "npc_ji_changfeng": { "affinity": 20, "trust": 25 } }
+        }
+      }
+    ]
+  },
+  {
+    "id": "evt_well_eruption",
+    "name": "沉渊井裂",
+    "text": "古井轰鸣，地底寒脉直冲夜空，冰晶与雾气中隐现三转玄甲的轮廓。",
+    "trigger_type": "fixed",
+    "trigger_days": [220],
+    "location_ids": ["sunken_well"],
+    "involved_npc_ids": ["npc_pei_zhaoying", "npc_cen_shoushan"],
+    "record_intel": true,
+    "intel_hint": "D220 沉渊井寒脉喷发，现身冰渊甲与渊底冰核。",
+    "conditions": { "once_per_run": true },
+    "choices": [
+      {
+        "id": "dive_core",
+        "label": "冒险深入井裂夺取冰渊甲",
+        "outcomes": {
+          "text": "寒脉割肌，你终究抓住了沉渊重宝。",
+          "hp_delta": -30,
+          "grant_gu_ids": ["frost_glacier_beetle"],
+          "grant_items": { "item_abyss_crystal": 2 },
+          "grant_dao_marks": { "frost": 15 }
+        }
+      },
+      {
+        "id": "skim_edge",
+        "label": "仅在井沿收割冻脉脂",
+        "outcomes": {
+          "text": "避开了最烈寒流，稳获珍稀食料。",
+          "grant_items": { "item_ice_marrow": 2, "item_abyss_crystal": 1 }
+        }
+      }
+    ]
+  },
+  {
+    "id": "evt_tomb_opening",
+    "name": "雾冢雾散",
+    "text": "笼罩无名雾冢的惨白雾墙裂开缝隙，前朝石碑显现，仅余三十日可入。",
+    "trigger_type": "fixed",
+    "trigger_days": [270],
+    "window_days": 30,
+    "location_ids": ["fog_tomb"],
+    "record_intel": true,
+    "intel_hint": "D270 无名雾冢开启 30 天，藏有枯荣籽与远遁遗诏。",
+    "conditions": { "once_per_run": true },
+    "choices": [
+      {
+        "id": "claim_seed",
+        "label": "破禁取走枯荣籽与前朝遗诏",
+        "outcomes": {
+          "text": "古碑崩裂，枯荣籽与离山秘钥皆入你囊中！",
+          "hp_delta": -20,
+          "grant_gu_ids": ["moss_ancient_seed"],
+          "grant_items": { "item_spirit_amber": 2 },
+          "grant_dao_marks": { "moss": 20 },
+          "trigger_ending_id": "ending_fog_escape"
+        }
+      },
+      {
+        "id": "take_amber_only",
+        "label": "只带走岁木琥珀与寿香退出",
+        "outcomes": {
+          "text": "你未动核心禁制，稳妥取走延寿灵物。",
+          "grant_items": { "item_spirit_amber": 1, "item_life_incense": 1 }
+        }
+      }
+    ]
+  },
+  {
+    "id": "evt_elder_test",
+    "name": "寨主试炼",
+    "text": "岑守山在祖祠召见众骨干，目光如霜刃扫过，暗示石芦寨容不得离心之人。",
+    "trigger_type": "fixed",
+    "trigger_days": [300],
+    "location_ids": ["stone_reed_village"],
+    "involved_npc_ids": ["npc_cen_shoushan", "npc_cen_yanqiu"],
+    "record_intel": true,
+    "intel_hint": "D300 岑守山举行寨主试炼，考量继任或清除异己。",
+    "conditions": { "once_per_run": true },
+    "choices": [
+      {
+        "id": "pledge_loyal",
+        "label": "献策表忠，暂借寨势",
+        "outcomes": {
+          "text": "岑守山微微颔首，赐下冲关辅材与声望。",
+          "reputation_delta": 12,
+          "grant_items": { "item_clear_essence_powder": 2 },
+          "relation_deltas": { "npc_cen_shoushan": { "affinity": 15, "trust": 20 } }
+        }
+      },
+      {
+        "id": "challenge_elder",
+        "label": "当众质询，争抢寨主权柄",
+        "outcomes": {
+          "text": "祖祠杀机骤爆，你直面三转老寨主。",
+          "start_combat_npc_id": "npc_cen_shoushan",
+          "reputation_delta": 30,
+          "allow_flee": false
+        }
+      }
+    ]
+  },
+  {
+    "id": "evt_final_crisis",
+    "name": "赤炭崩塌 · 外寇压境",
+    "text": "地鸣震碎山门，邵独眼趁赤炭地裂率众压境，石芦寨存亡在此一战。",
+    "trigger_type": "fixed",
+    "trigger_days": [340],
+    "location_ids": ["stone_reed_village", "cinder_pit"],
+    "involved_npc_ids": ["npc_shao_duyan", "npc_ji_changfeng"],
+    "record_intel": true,
+    "intel_hint": "D340 邵独眼总攻石芦寨，为正战路线终局决战。",
+    "conditions": { "once_per_run": true },
+    "choices": [
+      {
+        "id": "stand_and_fight",
+        "label": "正面迎战邵独眼（死战）",
+        "outcomes": {
+          "text": "你踏出寨门，誓要斩破此局！",
+          "start_combat_npc_id": "npc_shao_duyan",
+          "allow_flee": false,
+          "trigger_ending_id": "ending_village_rule"
+        }
+      },
+      {
+        "id": "escape_via_fog",
+        "label": "借雾冢秘钥抽身远遁（需知雾冢）",
+        "requirements": { "knows_location": "fog_tomb" },
+        "outcomes": {
+          "text": "你趁乱穿入重雾，回首时山寨已沦为火海。",
+          "trigger_ending_id": "ending_fog_escape"
+        }
+      },
+      {
+        "id": "break_out",
+        "label": "孤身强突重围",
+        "outcomes": {
+          "text": "重重围杀之下你拼尽本元杀出血路，却也身受重创。",
+          "hp_delta": -45,
+          "reputation_delta": -20
+        }
+      }
+    ]
+  },
+  {
+    "id": "evt_cond_starve_backlash",
+    "name": "饥蛊反噬",
+    "text": "灵窍内饿极的蛊虫躁动啃噬壁膜，刺痛直贯灵台。",
+    "trigger_type": "conditional",
+    "conditions": { "requires_starving_gu": true, "probability": 0.45, "repeatable": true },
+    "choices": [
+      {
+        "id": "endure",
+        "label": "咬牙硬撑",
+        "outcomes": { "text": "你耗费心神稳住灵窍，但气血有损。", "hp_delta": -8 }
+      },
+      {
+        "id": "soothe_stones",
+        "label": "砸碎 5 灵石应急安抚",
+        "requirements": { "spirit_stones": 5 },
+        "outcomes": { "text": "溢散灵气暂缓了躁动。", "spirit_stones": -5 }
+      }
+    ]
+  },
+  {
+    "id": "evt_cond_cliff_remains",
+    "name": "断崖遗骸",
+    "text": "你在岩缝发现一具干枯骸骨，指骨紧扣着半枚刻着雾纹的玉简。",
+    "trigger_type": "conditional",
+    "location_ids": ["iron_bamboo_ridge", "sunken_well", "rime_creek"],
+    "conditions": { "min_day": 25, "probability": 0.14, "once_per_run": true },
+    "choices": [
+      {
+        "id": "inspect",
+        "label": "搜检遗骸",
+        "outcomes": {
+          "text": "玉简中记录着无名雾冢的方位与几块散落灵石。",
+          "spirit_stones": 18,
+          "unlock_location_ids": ["fog_tomb"]
+        }
+      },
+      {
+        "id": "leave",
+        "label": "恐有禁制，转身离开",
+        "outcomes": { "text": "你稳妥避开未知风险。" }
+      }
+    ]
+  },
+  {
+    "id": "evt_cond_market_page",
+    "name": "黑市残页",
+    "text": "地摊角落混着一张熏黑兽皮，隐约画着火蜂与焦炭的合炼草图。",
+    "trigger_type": "conditional",
+    "location_ids": ["quarry_market"],
+    "conditions": { "min_day": 20, "probability": 0.18, "once_per_run": true },
+    "choices": [
+      {
+        "id": "buy_page",
+        "label": "花 22 灵石买下残页",
+        "requirements": { "spirit_stones": 22 },
+        "outcomes": {
+          "text": "细细辨认后，你悟出了燎原蜂炼方！",
+          "spirit_stones": -22,
+          "unlock_recipe_ids": ["rec_flare_wasp"]
+        }
+      },
+      {
+        "id": "ignore_page",
+        "label": "疑为伪造，不予理会",
+        "outcomes": { "text": "你未冒受骗之险。" }
+      }
+    ]
+  },
+  {
+    "id": "evt_cond_friend_loan",
+    "name": "旧友借石",
+    "text": "杭阿丑面色焦急拦住你，低声恳求借些灵石为蛊虫买粮。",
+    "trigger_type": "conditional",
+    "location_ids": ["stone_reed_village", "moss_grotto"],
+    "involved_npc_ids": ["npc_hang_achou"],
+    "conditions": { "min_day": 15, "max_day": 160, "probability": 0.15, "once_per_run": true },
+    "choices": [
+      {
+        "id": "lend_stones",
+        "label": "借出 15 灵石",
+        "requirements": { "spirit_stones": 15 },
+        "outcomes": {
+          "text": "杭阿丑感激涕零，压低声音吐露了药庐夜里的见闻。",
+          "spirit_stones": -15,
+          "relation_deltas": { "npc_hang_achou": { "affinity": 25, "trust": 40 } },
+          "reveal_npc_secrets": ["npc_hang_achou"]
+        }
+      },
+      {
+        "id": "refuse",
+        "label": "冷言拒绝",
+        "outcomes": {
+          "text": "杭阿丑黯然退下。",
+          "relation_deltas": { "npc_hang_achou": { "affinity": -10, "trust": -15 } }
+        }
+      }
+    ]
+  },
+  {
+    "id": "evt_cond_road_ambush",
+    "name": "山道伏击",
+    "text": "林影微动，一名蒙面劫修拦住去路，眼神紧盯你的行囊。",
+    "trigger_type": "conditional",
+    "location_ids": ["ash_kiln_slope", "cinder_pit", "iron_bamboo_ridge"],
+    "conditions": { "min_day": 35, "probability": 0.10, "repeatable": true },
+    "choices": [
+      {
+        "id": "fight_bandit",
+        "label": "迎战击退",
+        "outcomes": {
+          "text": "你负伤逼退劫修，反获其遗落袋物。",
+          "hp_delta": -16,
+          "spirit_stones": 22
+        }
+      },
+      {
+        "id": "pay_toll",
+        "label": "破财 18 灵石消灾",
+        "requirements": { "spirit_stones": 18 },
+        "outcomes": {
+          "text": "劫修接过灵石退入林间。",
+          "spirit_stones": -18
+        }
+      }
+    ]
+  },
+  {
+    "id": "evt_cond_quake_salvage",
+    "name": "地裂捡宝",
+    "text": "微弱地动震开新裂隙，裸露出温热炭矿与几点微亮灵石。",
+    "trigger_type": "conditional",
+    "location_ids": ["ash_kiln_slope", "cinder_pit"],
+    "conditions": { "min_day": 40, "probability": 0.12, "repeatable": true },
+    "choices": [
+      {
+        "id": "salvage",
+        "label": "迅速挖掘",
+        "outcomes": {
+          "text": "你赶在余震前抢出一批灵石与焦炭碎。",
+          "spirit_stones": 15,
+          "grant_items": { "item_char_ore": 2 }
+        }
+      },
+      {
+        "id": "skip",
+        "label": "谨防塌方，迅速远离",
+        "outcomes": { "text": "裂隙片刻后便合拢了。" }
+      }
+    ]
+  }
+]

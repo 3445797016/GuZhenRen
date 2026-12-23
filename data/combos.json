@@ -1,0 +1,96 @@
+[
+  {
+    "id": "combo_ash_surge",
+    "name": "焚壳连环",
+    "description": "以攻击烬蛊引燃护壳余热，攻防一体并叠加灼烧。",
+    "primary_path": "ember",
+    "path_mode": "primary",
+    "essence_cost_mult": 0.90,
+    "flat_essence_cost": 0,
+    "slots": [
+      { "path_id": "ember", "tags_all": ["attack"], "min_rank": 1 },
+      { "path_id": "ember", "tags_all": ["shield"], "min_rank": 1 }
+    ],
+    "effects": [
+      { "type": "damage", "power": 32, "target": "enemy" },
+      { "type": "shield", "power": 14, "target": "self", "duration": 2 },
+      { "type": "apply_buff", "power": 6, "target": "enemy", "buff_id": "burn", "stacks": 2, "duration": 3, "params": { "power_per_turn": 6 } }
+    ]
+  },
+  {
+    "id": "combo_frost_lock",
+    "name": "凝冰锁脉",
+    "description": "以霜针虫为引，辅以护御或汲元霜蛊，稳控敌势并回元。",
+    "primary_path": "frost",
+    "path_mode": "primary",
+    "essence_cost_mult": 0.90,
+    "flat_essence_cost": 0,
+    "slots": [
+      { "gu_id": "frost_needle", "min_rank": 1 },
+      { "path_id": "frost", "tags_any": ["shield", "drain"], "min_rank": 1 }
+    ],
+    "effects": [
+      { "type": "damage", "power": 26, "target": "enemy" },
+      { "type": "apply_buff", "power": 3, "target": "enemy", "buff_id": "chill", "stacks": 1, "duration": 2, "params": { "speed_delta": -3 } },
+      { "type": "shield", "power": 22, "target": "self", "duration": 2 },
+      { "type": "restore_essence", "power": 10, "target": "self" }
+    ]
+  },
+  {
+    "id": "combo_moss_blight",
+    "name": "腐苔共生",
+    "description": "苔道双虫互济，蚀敌气力同时滋养己身。",
+    "primary_path": "moss",
+    "path_mode": "primary",
+    "essence_cost_mult": 0.85,
+    "flat_essence_cost": 0,
+    "slots": [
+      { "path_id": "moss", "tags_all": ["heal"], "min_rank": 1 },
+      { "path_id": "moss", "tags_any": ["debuff", "drain"], "min_rank": 1 }
+    ],
+    "effects": [
+      { "type": "damage", "power": 22, "target": "enemy" },
+      { "type": "apply_buff", "power": 20, "target": "enemy", "buff_id": "weak", "stacks": 1, "duration": 2, "params": { "damage_mult": 0.8 } },
+      { "type": "heal", "power": 26, "target": "self" }
+    ]
+  },
+  {
+    "id": "combo_steam_rift",
+    "name": "烬霜裂隙",
+    "description": "高风险跨道合击，冷热对冲撕裂敌方护盾；低道纹前期爆发极强。",
+    "primary_path": "ember",
+    "path_mode": "hybrid_average",
+    "hybrid_paths": ["ember", "frost"],
+    "essence_cost_mult": 1.00,
+    "flat_essence_cost": 4,
+    "slots": [
+      { "path_id": "ember", "tags_all": ["attack"], "min_rank": 1 },
+      { "path_id": "frost", "tags_any": ["attack", "drain"], "min_rank": 1 }
+    ],
+    "effects": [
+      { "type": "dispel", "power": 0, "target": "enemy", "params": { "dispel_type": "shield", "count": 99 } },
+      { "type": "damage", "power": 44, "target": "enemy" }
+    ]
+  },
+  {
+    "id": "combo_three_veins",
+    "name": "炉渊青生",
+    "description": "以苔道为桥调和二转以上的烬霜之力，攻守兼备的终局合击。",
+    "primary_path": "moss",
+    "path_mode": "primary",
+    "universal_bonus": 0.15,
+    "essence_cost_mult": 0.88,
+    "flat_essence_cost": 6,
+    "slots": [
+      { "path_id": "ember", "min_rank": 2 },
+      { "path_ids": ["frost", "moss"], "min_rank": 2 },
+      { "path_id": "moss", "tags_any": ["heal", "support"], "min_rank": 1 }
+    ],
+    "effects": [
+      { "type": "damage", "power": 52, "target": "enemy" },
+      { "type": "shield", "power": 32, "target": "self", "duration": 2 },
+      { "type": "heal", "power": 28, "target": "self" },
+      { "type": "dispel", "power": 0, "target": "self", "params": { "dispel_type": "debuff", "count": 1 } }
+    ]
+  }
+]

@@ -1,0 +1,86 @@
+[
+  {
+    "id": "rec_flare_wasp",
+    "name": "燎原蜂炼方",
+    "primary_path": "ember",
+    "inputs": [
+      { "kind": "gu", "ref_id": "ember_spark", "count": 1, "is_primary": true },
+      { "kind": "item", "ref_id": "item_char_ore", "count": 2 },
+      { "kind": "item", "ref_id": "item_ember_nectar", "count": 1 }
+    ],
+    "outputs": [
+      { "kind": "gu", "ref_id": "ember_flare_wasp", "count": 1 }
+    ],
+    "base_success_rate": 0.65,
+    "essence_cost": 30,
+    "days_cost": 3,
+    "fail_policy": "refund_partial",
+    "dao_mark_reward": 10,
+    "known_by_default": false,
+    "unlock_hint": "可从药庐失窃事件、温执炉底细或自行推演领悟。",
+    "description": "以灰烬虫为胚，融焦炭碎与焰浆膏，升炼二转燎原蜂。"
+  },
+  {
+    "id": "rec_mirror_moth",
+    "name": "冰镜蛾炼方",
+    "primary_path": "frost",
+    "inputs": [
+      { "kind": "gu", "ref_id": "frost_needle", "count": 1, "is_primary": true },
+      { "kind": "item", "ref_id": "item_rime_petal", "count": 2 },
+      { "kind": "item", "ref_id": "item_ice_marrow", "count": 1 }
+    ],
+    "outputs": [
+      { "kind": "gu", "ref_id": "frost_mirror_moth", "count": 1 }
+    ],
+    "base_success_rate": 0.65,
+    "essence_cost": 30,
+    "days_cost": 3,
+    "fail_policy": "refund_partial",
+    "dao_mark_reward": 10,
+    "known_by_default": false,
+    "unlock_hint": "冷溪滩寒雾返潮时有残页现世，亦可自行推演。",
+    "description": "以霜针虫承霜花与冻脉脂，凝化二转冰镜蛾。"
+  },
+  {
+    "id": "rec_furnace_core",
+    "name": "炉心蝉炼方",
+    "primary_path": "ember",
+    "inputs": [
+      { "kind": "gu", "ref_id": "ember_flare_wasp", "count": 1, "is_primary": true },
+      { "kind": "gu", "ref_id": "ember_scorch_scale", "count": 1 },
+      { "kind": "item", "ref_id": "item_red_coal_heart", "count": 2 }
+    ],
+    "outputs": [
+      { "kind": "gu", "ref_id": "ember_furnace_core", "count": 1 }
+    ],
+    "base_success_rate": 0.45,
+    "essence_cost": 60,
+    "days_cost": 5,
+    "fail_policy": "lose_all",
+    "dao_mark_reward": 24,
+    "known_by_default": false,
+    "unlock_hint": "温执炉私藏此方，赤炭坑深处亦偶有遗录。",
+    "description": "高风险三转烬道合炼，失败则主副蛊与火髓尽毁。"
+  },
+  {
+    "id": "rec_clear_powder",
+    "name": "醒元散炼方",
+    "primary_path": "moss",
+    "inputs": [
+      { "kind": "item", "ref_id": "item_wet_moss", "count": 2 },
+      { "kind": "item", "ref_id": "item_cold_dew", "count": 1 },
+      { "kind": "item", "ref_id": "item_sulfur_crumb", "count": 1 }
+    ],
+    "outputs": [
+      { "kind": "item", "ref_id": "item_clear_essence_powder", "count": 2 }
+    ],
+    "base_success_rate": 0.80,
+    "essence_cost": 15,
+    "days_cost": 2,
+    "fail_policy": "refund_partial",
+    "dao_mark_reward": 4,
+    "known_by_default": true,
+    "unlock_hint": "石芦寨学堂传授的基础辅材炼方。",
+    "description": "三味凡料调和成醒元散，冲关大境界时可稳固灵窍。"
+  }
+]

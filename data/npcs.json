@@ -1,0 +1,232 @@
+[
+  {
+    "id": "npc_cen_shoushan",
+    "name": "岑守山",
+    "title": "石芦寨寨主",
+    "rank": 3,
+    "sub_stage": 0,
+    "talent_id": "talent_b",
+    "primary_path": "frost",
+    "home_location_id": "stone_reed_village",
+    "roam_location_ids": ["stone_reed_village", "sunken_well"],
+    "personality": { "greed": 0.35, "caution": 0.80, "loyalty": 0.70, "ambition": 0.55 },
+    "initial_gu": ["frost_needle", "frost_rime_shell", "frost_mirror_moth", "frost_glacier_beetle"],
+    "initial_items": {
+      "item_cold_dew": 3,
+      "item_rime_petal": 3,
+      "item_ice_marrow": 2,
+      "item_abyss_crystal": 1
+    },
+    "initial_stones": 180,
+    "initial_dao_marks": { "frost": 55 },
+    "secrets": [
+      {
+        "id": "sec_shoushan_lifespan",
+        "text": "寿元将近，暗中寻觅续命之物，也急于敲定继任或清除隐患。"
+      }
+    ],
+    "initial_player_relation": { "affinity": 10, "trust": 25, "grudge": 0 },
+    "description": "执掌石芦寨二十余年的老修，面色冷硬，深谋远虑。"
+  },
+  {
+    "id": "npc_cen_yanqiu",
+    "name": "岑砚秋",
+    "title": "寨内嫡传弟子",
+    "rank": 1,
+    "sub_stage": 2,
+    "talent_id": "talent_b",
+    "primary_path": "frost",
+    "home_location_id": "stone_reed_village",
+    "roam_location_ids": ["stone_reed_village", "rime_creek"],
+    "personality": { "greed": 0.60, "caution": 0.55, "loyalty": 0.40, "ambition": 0.85 },
+    "initial_gu": ["frost_needle", "frost_rime_shell"],
+    "initial_items": {
+      "item_cold_dew": 3,
+      "item_rime_petal": 2,
+      "item_clear_essence_powder": 1
+    },
+    "initial_stones": 55,
+    "initial_dao_marks": { "frost": 16 },
+    "secrets": [
+      {
+        "id": "sec_yanqiu_cheat",
+        "text": "表面温厚，实则嫉贤妒能，拟在月考小比中暗下迟缓毒粉。"
+      }
+    ],
+    "initial_player_relation": { "affinity": 5, "trust": 15, "grudge": 5 },
+    "description": "寨主族侄，天资出众，急欲坐实继承之位。"
+  },
+  {
+    "id": "npc_wen_zhilu",
+    "name": "温执炉",
+    "title": "药庐管事",
+    "rank": 2,
+    "sub_stage": 2,
+    "talent_id": "talent_c",
+    "primary_path": "ember",
+    "home_location_id": "stone_reed_village",
+    "roam_location_ids": ["stone_reed_village", "ash_kiln_slope"],
+    "personality": { "greed": 0.85, "caution": 0.65, "loyalty": 0.30, "ambition": 0.50 },
+    "initial_gu": ["ember_spark", "ember_scorch_scale", "ember_flare_wasp"],
+    "initial_items": {
+      "item_sulfur_crumb": 3,
+      "item_char_ore": 4,
+      "item_ember_nectar": 2,
+      "item_clear_essence_powder": 2
+    },
+    "initial_stones": 120,
+    "initial_dao_marks": { "ember": 36 },
+    "secrets": [
+      {
+        "id": "sec_wen_recipe",
+        "text": "私藏炉心蝉与燎原蜂炼方，借药庐失窃之名打压外姓子弟。",
+        "unlocks_recipe_id": "rec_flare_wasp"
+      }
+    ],
+    "initial_player_relation": { "affinity": -5, "trust": 10, "grudge": 10 },
+    "description": "掌控寨内丹材与炉火的中年管事，眼中只有灵石。"
+  },
+  {
+    "id": "npc_lu_queya",
+    "name": "陆缺牙",
+    "title": "黑市游商",
+    "rank": 2,
+    "sub_stage": 0,
+    "talent_id": "talent_c",
+    "primary_path": "moss",
+    "home_location_id": "quarry_market",
+    "roam_location_ids": ["quarry_market", "stone_reed_village"],
+    "personality": { "greed": 0.75, "caution": 0.90, "loyalty": 0.45, "ambition": 0.25 },
+    "initial_gu": ["moss_dew_pill", "moss_vine_leech"],
+    "initial_items": {
+      "item_wet_moss": 3,
+      "item_shadow_fungus": 3,
+      "item_life_incense": 1
+    },
+    "initial_stones": 150,
+    "initial_dao_marks": { "moss": 24 },
+    "secrets": [
+      {
+        "id": "sec_lu_tomb_map",
+        "text": "握有无名雾冢外围入口残图，价高者得。",
+        "unlocks_location_id": "fog_tomb"
+      }
+    ],
+    "initial_player_relation": { "affinity": 0, "trust": 20, "grudge": 0 },
+    "description": "笑面缺牙的行脚蛊师，倒卖稀缺食料与半真半假的消息。"
+  },
+  {
+    "id": "npc_ji_changfeng",
+    "name": "纪长风",
+    "title": "巡山头目",
+    "rank": 2,
+    "sub_stage": 1,
+    "talent_id": "talent_c",
+    "primary_path": "ember",
+    "home_location_id": "iron_bamboo_ridge",
+    "roam_location_ids": ["iron_bamboo_ridge", "stone_reed_village"],
+    "personality": { "greed": 0.40, "caution": 0.45, "loyalty": 0.85, "ambition": 0.45 },
+    "initial_gu": ["ember_spark", "ember_scorch_scale", "ember_flare_wasp"],
+    "initial_items": {
+      "item_sulfur_crumb": 2,
+      "item_char_ore": 2,
+      "item_ember_nectar": 2
+    },
+    "initial_stones": 70,
+    "initial_dao_marks": { "ember": 28 },
+    "secrets": [
+      {
+        "id": "sec_ji_oath",
+        "text": "极重守寨诺言，一旦获知内鬼与邵独眼勾结，会毫不犹豫反戈相助。"
+      }
+    ],
+    "initial_player_relation": { "affinity": 15, "trust": 30, "grudge": 0 },
+    "description": "常年在黑竹岭带队巡猎的粗豪修士，脾气急但信守承诺。"
+  },
+  {
+    "id": "npc_pei_zhaoying",
+    "name": "裴照影",
+    "title": "外来散修",
+    "rank": 2,
+    "sub_stage": 2,
+    "talent_id": "talent_b",
+    "primary_path": "moss",
+    "home_location_id": "quarry_market",
+    "roam_location_ids": ["quarry_market", "sunken_well", "rime_creek"],
+    "personality": { "greed": 0.50, "caution": 0.85, "loyalty": 0.20, "ambition": 0.70 },
+    "initial_gu": ["moss_dew_pill", "moss_spore_mite", "moss_vine_leech"],
+    "initial_items": {
+      "item_wet_moss": 2,
+      "item_rotten_bark": 2,
+      "item_shadow_fungus": 3
+    },
+    "initial_stones": 95,
+    "initial_dao_marks": { "moss": 34 },
+    "secrets": [
+      {
+        "id": "sec_pei_motive",
+        "text": "专为探寻无名雾冢而来，遇弱即夺，遇强则可暂结盟约。",
+        "unlocks_location_id": "fog_tomb"
+      }
+    ],
+    "initial_player_relation": { "affinity": -5, "trust": 10, "grudge": 0 },
+    "description": "行踪飘忽的外乡散修，行事审慎，绝不吃亏。"
+  },
+  {
+    "id": "npc_hang_achou",
+    "name": "杭阿丑",
+    "title": "同届垫底弟子",
+    "rank": 1,
+    "sub_stage": 0,
+    "talent_id": "talent_d",
+    "primary_path": "moss",
+    "home_location_id": "moss_grotto",
+    "roam_location_ids": ["moss_grotto", "stone_reed_village"],
+    "personality": { "greed": 0.30, "caution": 0.75, "loyalty": 0.65, "ambition": 0.20 },
+    "initial_gu": ["moss_spore_mite"],
+    "initial_items": {
+      "item_rotten_bark": 3,
+      "item_wet_moss": 2
+    },
+    "initial_stones": 18,
+    "initial_dao_marks": { "moss": 8 },
+    "secrets": [
+      {
+        "id": "sec_hang_witness",
+        "text": "受岑砚秋胁迫放风，亲眼目睹药庐失窃的真正去向。",
+        "unlocks_recipe_id": "rec_flare_wasp"
+      }
+    ],
+    "initial_player_relation": { "affinity": 20, "trust": 35, "grudge": 0 },
+    "description": "资质丁等的孤苦弟子，胆怯却重情，若被逼到绝境也会反咬。"
+  },
+  {
+    "id": "npc_shao_duyan",
+    "name": "邵独眼",
+    "title": "蚀谷盗首",
+    "rank": 3,
+    "sub_stage": 0,
+    "talent_id": "talent_b",
+    "primary_path": "ember",
+    "home_location_id": "cinder_pit",
+    "roam_location_ids": ["cinder_pit", "quarry_market"],
+    "personality": { "greed": 0.95, "caution": 0.35, "loyalty": 0.10, "ambition": 0.80 },
+    "initial_gu": ["ember_spark", "ember_scorch_scale", "ember_flare_wasp", "ember_furnace_core"],
+    "initial_items": {
+      "item_char_ore": 4,
+      "item_ember_nectar": 3,
+      "item_red_coal_heart": 2
+    },
+    "initial_stones": 220,
+    "initial_dao_marks": { "ember": 60 },
+    "secrets": [
+      {
+        "id": "sec_shao_mole",
+        "text": "曾与石芦寨内奸暗通消息，约期伏击商墟并觊觎炉心秘方。",
+        "unlocks_recipe_id": "rec_furnace_core"
+      }
+    ],
+    "initial_player_relation": { "affinity": -60, "trust": 0, "grudge": 40 },
+    "description": "盘踞赤炭坑的凶悍盗首，嗜利如命，是石芦寨的心腹大患。"
+  }
+]

@@ -1,0 +1,42 @@
+[
+  {
+    "id": "talent_d",
+    "name": "丁等",
+    "aperture_cap_ratio": 0.30,
+    "regen_mult": 0.75,
+    "breakthrough_bonus": -0.12,
+    "comprehension_bonus": 0,
+    "weight": 30.0,
+    "description": "灵窍壁薄狭小，本元恢复缓慢，但求道之途并非绝路。"
+  },
+  {
+    "id": "talent_c",
+    "name": "丙等",
+    "aperture_cap_ratio": 0.50,
+    "regen_mult": 1.00,
+    "breakthrough_bonus": 0.00,
+    "comprehension_bonus": 0,
+    "weight": 40.0,
+    "description": "寻常资质，根基尚稳，成败全看筹谋与机缘。"
+  },
+  {
+    "id": "talent_b",
+    "name": "乙等",
+    "aperture_cap_ratio": 0.72,
+    "regen_mult": 1.25,
+    "breakthrough_bonus": 0.10,
+    "comprehension_bonus": 1,
+    "weight": 24.0,
+    "description": "上佳之资，灵窍宽厚，常遭同门忌惮与算计。"
+  },
+  {
+    "id": "talent_a",
+    "name": "甲等",
+    "aperture_cap_ratio": 0.90,
+    "regen_mult": 1.55,
+    "breakthrough_bonus": 0.20,
+    "comprehension_bonus": 2,
+    "weight": 6.0,
+    "description": "罕见天才，本元浑厚且冲关易成，最易成为众人眼中钉。"
+  }
+]

@@ -1,0 +1,23 @@
+[
+  {
+    "id": "ember",
+    "name": "烬道",
+    "description": "主高爆发、灼烧与破盾，耗元较高，与霜道互相削弱。",
+    "color_hex": "#D94E3B",
+    "conflict_paths": ["frost"]
+  },
+  {
+    "id": "frost",
+    "name": "霜道",
+    "description": "主护盾、迟缓、汲取本元与稳守反制，与烬道互相削弱。",
+    "color_hex": "#4DA6CC",
+    "conflict_paths": ["ember"]
+  },
+  {
+    "id": "moss",
+    "name": "苔道",
+    "description": "主持续回复、寄生削弱与辅助续航，中立且不与另外两道冲突。",
+    "color_hex": "#6B9E5C",
+    "conflict_paths": []
+  }
+]

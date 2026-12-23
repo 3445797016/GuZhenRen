@@ -1,0 +1,115 @@
+[
+  {
+    "id": "item_sulfur_crumb",
+    "name": "硫渣屑",
+    "category": "food",
+    "base_price": 6,
+    "description": "废窑旁析出的淡黄硫屑，是灰烬虫的主食。"
+  },
+  {
+    "id": "item_char_ore",
+    "name": "焦炭碎",
+    "category": "food_material",
+    "base_price": 8,
+    "description": "暗红灼手的小块矿炭，可喂养炙壳蛊，亦用于炼制燎原蜂。"
+  },
+  {
+    "id": "item_ember_nectar",
+    "name": "焰浆膏",
+    "category": "food_material",
+    "base_price": 18,
+    "description": "辛辣温热的赤色虫浆，是燎原蜂的食料与关键炼材。"
+  },
+  {
+    "id": "item_red_coal_heart",
+    "name": "赤炭髓",
+    "category": "food_material",
+    "base_price": 42,
+    "description": "赤炭坑深处凝成的火髓，可供炉心蝉吞食及高阶合炼。"
+  },
+  {
+    "id": "item_cold_dew",
+    "name": "寒溪露",
+    "category": "food",
+    "base_price": 6,
+    "description": "清晨凝于冷溪石壁的凉露，是霜针虫的主食。"
+  },
+  {
+    "id": "item_rime_petal",
+    "name": "霜花瓣",
+    "category": "food_material",
+    "base_price": 8,
+    "description": "覆着薄冰的白瓣山花，可喂养寒釉蛊并充当二转霜材。"
+  },
+  {
+    "id": "item_ice_marrow",
+    "name": "冻脉脂",
+    "category": "food_material",
+    "base_price": 18,
+    "description": "阴井寒脉凝出的乳白油脂，冰镜蛾赖以为生。"
+  },
+  {
+    "id": "item_abyss_crystal",
+    "name": "渊底冰核",
+    "category": "food_material",
+    "base_price": 42,
+    "description": "极寒裂隙所孕的澄澈冰晶，供养冰渊甲的稀世珍品。"
+  },
+  {
+    "id": "item_wet_moss",
+    "name": "阴石苔",
+    "category": "food_material",
+    "base_price": 6,
+    "description": "潮湿石洼随处可见的青苔，是青露蛊的主食，亦可用于合炼醒元散。"
+  },
+  {
+    "id": "item_rotten_bark",
+    "name": "朽竹皮",
+    "category": "food",
+    "base_price": 7,
+    "description": "半腐潮湿的旧竹外皮，是蚀苔螨偏爱的食料。"
+  },
+  {
+    "id": "item_shadow_fungus",
+    "name": "幽影菌",
+    "category": "food_material",
+    "base_price": 16,
+    "description": "生于黑竹背阴处的暗紫小菌，供养缠藤蛭的上等材料。"
+  },
+  {
+    "id": "item_spirit_amber",
+    "name": "岁木琥珀",
+    "category": "food_material",
+    "base_price": 45,
+    "description": "凝封古树生机的暖黄琥珀，枯荣籽的唯一主食。"
+  },
+  {
+    "id": "item_clear_essence_powder",
+    "name": "醒元散",
+    "category": "consumable",
+    "base_price": 25,
+    "description": "大境界冲关辅材，每份提升 15% 成功率（单次最多投入 2 份）。",
+    "effects": {
+      "breakthrough_bonus": 0.15,
+      "max_per_breakthrough": 2
+    }
+  },
+  {
+    "id": "item_life_incense",
+    "name": "续命线香",
+    "category": "consumable",
+    "base_price": 60,
+    "description": "焚尽可暂缓体内寒毒侵蚀，延寿 45 天（单世限用 2 次）。",
+    "effects": {
+      "lifespan_gain_days": 45,
+      "max_uses_per_run": 2
+    }
+  },
+  {
+    "id": "item_gu_remnant",
+    "name": "死蛊残壳",
+    "category": "junk",
+    "base_price": 3,
+    "description": "蛊虫饥毙后留下的空壳，已失灵性，只可低价回收。"
+  }
+]

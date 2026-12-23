@@ -1,0 +1,230 @@
+[
+  {
+    "id": "ember_spark",
+    "name": "灰烬虫",
+    "path_id": "ember",
+    "rank": 1,
+    "tags": ["attack"],
+    "essence_cost": 8,
+    "daily_hunger": 4,
+    "food_item_id": "item_sulfur_crumb",
+    "food_restore": 50,
+    "alt_food_item_ids": ["item_char_ore"],
+    "base_price": 35,
+    "description": "甲壳似灰烬的火虫，催动时弹射炙热火星。",
+    "acquisition_hint": "启灵可选，或石芦寨坊市购买",
+    "effects": [
+      { "type": "damage", "power": 14, "target": "enemy" }
+    ]
+  },
+  {
+    "id": "ember_scorch_scale",
+    "name": "炙壳蛊",
+    "path_id": "ember",
+    "rank": 1,
+    "tags": ["shield", "burn"],
+    "essence_cost": 10,
+    "daily_hunger": 5,
+    "food_item_id": "item_char_ore",
+    "food_restore": 50,
+    "alt_food_item_ids": ["item_sulfur_crumb"],
+    "base_price": 45,
+    "description": "背负赤鳞的小甲虫，护身同时能令近身来敌沾染灼意。",
+    "acquisition_hint": "废窑坡采集，或石芦寨坊市购买",
+    "effects": [
+      { "type": "shield", "power": 12, "target": "self", "duration": 2 },
+      { "type": "apply_buff", "power": 1, "target": "self", "buff_id": "burn_reflect", "stacks": 1, "duration": 2, "params": { "reflect_burn_stacks": 1 } }
+    ]
+  },
+  {
+    "id": "ember_flare_wasp",
+    "name": "燎原蜂",
+    "path_id": "ember",
+    "rank": 2,
+    "tags": ["attack", "burn"],
+    "essence_cost": 18,
+    "daily_hunger": 7,
+    "food_item_id": "item_ember_nectar",
+    "food_restore": 48,
+    "alt_food_item_ids": ["item_char_ore"],
+    "base_price": 120,
+    "description": "翼泛火纹的凶蜂，蛰刺处烈焰难熄。",
+    "acquisition_hint": "合炼「燎原蜂炼方」，或击败温执炉概率获取",
+    "effects": [
+      { "type": "damage", "power": 28, "target": "enemy" },
+      { "type": "apply_buff", "power": 6, "target": "enemy", "buff_id": "burn", "stacks": 2, "duration": 3, "params": { "power_per_turn": 6 } }
+    ]
+  },
+  {
+    "id": "ember_furnace_core",
+    "name": "炉心蝉",
+    "path_id": "ember",
+    "rank": 3,
+    "tags": ["attack", "burst"],
+    "essence_cost": 36,
+    "daily_hunger": 10,
+    "food_item_id": "item_red_coal_heart",
+    "food_restore": 45,
+    "alt_food_item_ids": ["item_ember_nectar"],
+    "base_price": 320,
+    "description": "腹腔宛如小炉的珍稀烬蛊，鸣响时可引爆敌身余烬。",
+    "acquisition_hint": "合炼「炉心蝉炼方」，或赤炭坑强敌战利",
+    "effects": [
+      { "type": "damage", "power": 58, "target": "enemy", "params": { "consume_buff": "burn", "bonus_per_stack": 12 } }
+    ]
+  },
+  {
+    "id": "frost_needle",
+    "name": "霜针虫",
+    "path_id": "frost",
+    "rank": 1,
+    "tags": ["attack", "control"],
+    "essence_cost": 8,
+    "daily_hunger": 4,
+    "food_item_id": "item_cold_dew",
+    "food_restore": 50,
+    "alt_food_item_ids": ["item_rime_petal"],
+    "base_price": 35,
+    "description": "尾如细冰针的幽虫，击中后寒气滞缓对手身法。",
+    "acquisition_hint": "启灵可选，或冷溪滩采集",
+    "effects": [
+      { "type": "damage", "power": 12, "target": "enemy" },
+      { "type": "apply_buff", "power": 3, "target": "enemy", "buff_id": "chill", "stacks": 1, "duration": 2, "params": { "speed_delta": -3 } }
+    ]
+  },
+  {
+    "id": "frost_rime_shell",
+    "name": "寒釉蛊",
+    "path_id": "frost",
+    "rank": 1,
+    "tags": ["shield", "defense"],
+    "essence_cost": 9,
+    "daily_hunger": 5,
+    "food_item_id": "item_rime_petal",
+    "food_restore": 50,
+    "alt_food_item_ids": ["item_cold_dew"],
+    "base_price": 45,
+    "description": "分泌寒釉覆体的蚌状小蛊，防御稳健。",
+    "acquisition_hint": "冷溪滩采集，或石芦寨坊市购买",
+    "effects": [
+      { "type": "shield", "power": 18, "target": "self", "duration": 2 }
+    ]
+  },
+  {
+    "id": "frost_mirror_moth",
+    "name": "冰镜蛾",
+    "path_id": "frost",
+    "rank": 2,
+    "tags": ["drain", "control"],
+    "essence_cost": 16,
+    "daily_hunger": 7,
+    "food_item_id": "item_ice_marrow",
+    "food_restore": 48,
+    "alt_food_item_ids": ["item_rime_petal"],
+    "base_price": 125,
+    "description": "翅面如冰镜的灵蛾，轻扇可寒锁敌方灵窍、汲回本元。",
+    "acquisition_hint": "合炼「冰镜蛾炼方」，或击败岑砚秋概率获取",
+    "effects": [
+      { "type": "damage", "power": 18, "target": "enemy" },
+      { "type": "drain_essence", "power": 14, "target": "enemy", "params": { "restore_ratio": 0.6 } }
+    ]
+  },
+  {
+    "id": "frost_glacier_beetle",
+    "name": "冰渊甲",
+    "path_id": "frost",
+    "rank": 3,
+    "tags": ["shield", "burst"],
+    "essence_cost": 34,
+    "daily_hunger": 10,
+    "food_item_id": "item_abyss_crystal",
+    "food_restore": 45,
+    "alt_food_item_ids": ["item_ice_marrow"],
+    "base_price": 320,
+    "description": "沉渊寒脉孕出的玄甲巨虫，守势如铁且能清解杂症回元。",
+    "acquisition_hint": "沉渊井裂事件或无名雾冢获取",
+    "effects": [
+      { "type": "shield", "power": 45, "target": "self", "duration": 3 },
+      { "type": "dispel", "power": 0, "target": "self", "params": { "dispel_type": "debuff", "count": 1 } },
+      { "type": "restore_essence", "power": 20, "target": "self" }
+    ]
+  },
+  {
+    "id": "moss_dew_pill",
+    "name": "青露蛊",
+    "path_id": "moss",
+    "rank": 1,
+    "tags": ["heal", "support"],
+    "essence_cost": 10,
+    "daily_hunger": 4,
+    "food_item_id": "item_wet_moss",
+    "food_restore": 55,
+    "alt_food_item_ids": ["item_rotten_bark"],
+    "base_price": 35,
+    "description": "形如青玉露丸的温和灵虫，可迅速弥合创口。",
+    "acquisition_hint": "启灵可选，或青苔洼采集",
+    "effects": [
+      { "type": "heal", "power": 20, "target": "self" },
+      { "type": "apply_buff", "power": 6, "target": "self", "buff_id": "regen", "stacks": 1, "duration": 1, "params": { "power_per_turn": 6 } }
+    ]
+  },
+  {
+    "id": "moss_spore_mite",
+    "name": "蚀苔螨",
+    "path_id": "moss",
+    "rank": 1,
+    "tags": ["debuff", "attack"],
+    "essence_cost": 8,
+    "daily_hunger": 5,
+    "food_item_id": "item_rotten_bark",
+    "food_restore": 50,
+    "alt_food_item_ids": ["item_wet_moss"],
+    "base_price": 40,
+    "description": "潜伏于朽木间的孢子微虫，令中招者浑身乏力。",
+    "acquisition_hint": "青苔洼采集，或杭阿丑随身持有",
+    "effects": [
+      { "type": "damage", "power": 10, "target": "enemy" },
+      { "type": "apply_buff", "power": 20, "target": "enemy", "buff_id": "weak", "stacks": 1, "duration": 2, "params": { "damage_mult": 0.8 } }
+    ]
+  },
+  {
+    "id": "moss_vine_leech",
+    "name": "缠藤蛭",
+    "path_id": "moss",
+    "rank": 2,
+    "tags": ["drain", "heal"],
+    "essence_cost": 16,
+    "daily_hunger": 7,
+    "food_item_id": "item_shadow_fungus",
+    "food_restore": 48,
+    "alt_food_item_ids": ["item_rotten_bark"],
+    "base_price": 115,
+    "description": "状如细藤的水蛭，刺入敌躯的同时反哺气血与本元。",
+    "acquisition_hint": "黑竹岭采集，或碎石墟偶售",
+    "effects": [
+      { "type": "damage", "power": 20, "target": "enemy" },
+      { "type": "heal", "power": 12, "target": "self" },
+      { "type": "drain_essence", "power": 8, "target": "enemy", "params": { "restore_ratio": 1.0 } }
+    ]
+  },
+  {
+    "id": "moss_ancient_seed",
+    "name": "枯荣籽",
+    "path_id": "moss",
+    "rank": 3,
+    "tags": ["heal", "dispel", "support"],
+    "essence_cost": 32,
+    "daily_hunger": 9,
+    "food_item_id": "item_spirit_amber",
+    "food_restore": 50,
+    "alt_food_item_ids": ["item_shadow_fungus"],
+    "base_price": 340,
+    "description": "前朝遗冢深处蕴生的灵种，枯木逢春、荡除百邪。",
+    "acquisition_hint": "无名雾冢核心机缘",
+    "effects": [
+      { "type": "heal", "power": 48, "target": "self" },
+      { "type": "dispel", "power": 0, "target": "self", "params": { "dispel_type": "debuff", "count": 99 } },
+      { "type": "apply_buff", "power": 6, "target": "self", "buff_id": "ward", "stacks": 1, "duration": 3, "params": { "defense_delta": 6 } }
+    ]
+  }
+]

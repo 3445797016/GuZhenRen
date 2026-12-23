@@ -1,0 +1,199 @@
+[
+  {
+    "id": "stone_reed_village",
+    "name": "石芦寨",
+    "description": "依山而筑的古老山寨，设有基础坊市、药庐炼室与清静石屋。",
+    "danger_level": 0,
+    "is_secret": false,
+    "is_safe_zone": true,
+    "has_market": true,
+    "has_alchemy_room": true,
+    "price_mult": 1.0,
+    "map_pos": [0.48, 0.45],
+    "actions": ["cultivate", "trade", "alchemy", "deduce", "intel", "rest"],
+    "intel_cost": 10,
+    "neighbors": [
+      { "location_id": "ash_kiln_slope", "days": 1 },
+      { "location_id": "rime_creek", "days": 1 },
+      { "location_id": "moss_grotto", "days": 1 },
+      { "location_id": "sunken_well", "days": 2 }
+    ],
+    "shop_items": [
+      { "kind": "item", "ref_id": "item_sulfur_crumb", "stock": 0 },
+      { "kind": "item", "ref_id": "item_char_ore", "stock": 0 },
+      { "kind": "item", "ref_id": "item_cold_dew", "stock": 0 },
+      { "kind": "item", "ref_id": "item_rime_petal", "stock": 0 },
+      { "kind": "item", "ref_id": "item_wet_moss", "stock": 0 },
+      { "kind": "item", "ref_id": "item_rotten_bark", "stock": 0 },
+      { "kind": "item", "ref_id": "item_clear_essence_powder", "stock": 3 },
+      { "kind": "gu", "ref_id": "ember_spark", "stock": 1 },
+      { "kind": "gu", "ref_id": "ember_scorch_scale", "stock": 1 },
+      { "kind": "gu", "ref_id": "frost_rime_shell", "stock": 1 }
+    ]
+  },
+  {
+    "id": "ash_kiln_slope",
+    "name": "废窑坡",
+    "description": "弃置多年的烧陶斜坡，地缝间偶冒硫烟与碎炭。",
+    "danger_level": 1,
+    "is_secret": false,
+    "is_safe_zone": false,
+    "map_pos": [0.76, 0.42],
+    "actions": ["gather", "cultivate", "rest"],
+    "neighbors": [
+      { "location_id": "stone_reed_village", "days": 1 },
+      { "location_id": "cinder_pit", "days": 2 },
+      { "location_id": "quarry_market", "days": 2 }
+    ],
+    "gather_drops": [
+      { "kind": "item", "ref_id": "item_sulfur_crumb", "weight": 55.0, "min_count": 1, "max_count": 2 },
+      { "kind": "item", "ref_id": "item_char_ore", "weight": 35.0, "min_count": 1, "max_count": 2 },
+      { "kind": "gu", "ref_id": "ember_scorch_scale", "weight": 10.0, "min_count": 1, "max_count": 1 }
+    ]
+  },
+  {
+    "id": "rime_creek",
+    "name": "冷溪滩",
+    "description": "常年笼罩寒雾的山涧浅滩，晨露结霜，最宜霜蛊滋长。",
+    "danger_level": 1,
+    "is_secret": false,
+    "is_safe_zone": false,
+    "map_pos": [0.22, 0.44],
+    "actions": ["gather", "cultivate", "rest"],
+    "neighbors": [
+      { "location_id": "stone_reed_village", "days": 1 },
+      { "location_id": "fog_tomb", "days": 2 },
+      { "location_id": "iron_bamboo_ridge", "days": 2 }
+    ],
+    "gather_drops": [
+      { "kind": "item", "ref_id": "item_cold_dew", "weight": 55.0, "min_count": 1, "max_count": 2 },
+      { "kind": "item", "ref_id": "item_rime_petal", "weight": 35.0, "min_count": 1, "max_count": 2 },
+      { "kind": "gu", "ref_id": "frost_needle", "weight": 5.0, "min_count": 1, "max_count": 1 },
+      { "kind": "gu", "ref_id": "frost_rime_shell", "weight": 5.0, "min_count": 1, "max_count": 1 }
+    ]
+  },
+  {
+    "id": "moss_grotto",
+    "name": "青苔洼",
+    "description": "潮湿阴凉的浅层溶洼，青苔厚积，是低阶蛊师最稳妥的采粮处。",
+    "danger_level": 1,
+    "is_secret": false,
+    "is_safe_zone": false,
+    "map_pos": [0.48, 0.68],
+    "actions": ["gather", "cultivate", "rest"],
+    "neighbors": [
+      { "location_id": "stone_reed_village", "days": 1 },
+      { "location_id": "iron_bamboo_ridge", "days": 2 }
+    ],
+    "gather_drops": [
+      { "kind": "item", "ref_id": "item_wet_moss", "weight": 55.0, "min_count": 1, "max_count": 2 },
+      { "kind": "item", "ref_id": "item_rotten_bark", "weight": 35.0, "min_count": 1, "max_count": 2 },
+      { "kind": "gu", "ref_id": "moss_dew_pill", "weight": 5.0, "min_count": 1, "max_count": 1 },
+      { "kind": "gu", "ref_id": "moss_spore_mite", "weight": 5.0, "min_count": 1, "max_count": 1 }
+    ]
+  },
+  {
+    "id": "quarry_market",
+    "name": "碎石墟",
+    "description": "三寨交界的自由散市，鱼龙混杂，可购稀缺食料与探听秘辛。",
+    "danger_level": 2,
+    "is_secret": false,
+    "is_safe_zone": false,
+    "has_market": true,
+    "price_mult": 1.12,
+    "map_pos": [0.70, 0.84],
+    "actions": ["trade", "intel", "rest"],
+    "intel_cost": 15,
+    "neighbors": [
+      { "location_id": "ash_kiln_slope", "days": 2 },
+      { "location_id": "cinder_pit", "days": 2 },
+      { "location_id": "iron_bamboo_ridge", "days": 2 }
+    ],
+    "shop_items": [
+      { "kind": "item", "ref_id": "item_ember_nectar", "stock": 3 },
+      { "kind": "item", "ref_id": "item_ice_marrow", "stock": 3 },
+      { "kind": "item", "ref_id": "item_shadow_fungus", "stock": 3 },
+      { "kind": "item", "ref_id": "item_clear_essence_powder", "stock": 4 },
+      { "kind": "item", "ref_id": "item_life_incense", "stock": 2 },
+      { "kind": "gu", "ref_id": "moss_vine_leech", "stock": 1 }
+    ]
+  },
+  {
+    "id": "iron_bamboo_ridge",
+    "name": "黑竹岭",
+    "description": "瘴雾弥漫的密林山脊，常有野兽巡游，出产二转灵材。",
+    "danger_level": 2,
+    "is_secret": false,
+    "is_safe_zone": false,
+    "map_pos": [0.34, 0.84],
+    "actions": ["gather", "explore", "cultivate", "rest"],
+    "neighbors": [
+      { "location_id": "moss_grotto", "days": 2 },
+      { "location_id": "rime_creek", "days": 2 },
+      { "location_id": "quarry_market", "days": 2 },
+      { "location_id": "fog_tomb", "days": 2 }
+    ],
+    "gather_drops": [
+      { "kind": "item", "ref_id": "item_shadow_fungus", "weight": 42.0, "min_count": 1, "max_count": 2 },
+      { "kind": "item", "ref_id": "item_ember_nectar", "weight": 30.0, "min_count": 1, "max_count": 1 },
+      { "kind": "item", "ref_id": "item_rotten_bark", "weight": 20.0, "min_count": 1, "max_count": 2 },
+      { "kind": "gu", "ref_id": "moss_vine_leech", "weight": 8.0, "min_count": 1, "max_count": 1 }
+    ]
+  },
+  {
+    "id": "sunken_well",
+    "name": "沉渊井",
+    "description": "裂谷中深不见底的古井，寒脉暗涌，非稳健之辈不敢久留。",
+    "danger_level": 3,
+    "is_secret": false,
+    "is_safe_zone": false,
+    "map_pos": [0.48, 0.16],
+    "actions": ["gather", "explore", "cultivate", "rest"],
+    "neighbors": [
+      { "location_id": "stone_reed_village", "days": 2 }
+    ],
+    "gather_drops": [
+      { "kind": "item", "ref_id": "item_ice_marrow", "weight": 55.0, "min_count": 1, "max_count": 2 },
+      { "kind": "item", "ref_id": "item_rime_petal", "weight": 30.0, "min_count": 1, "max_count": 2 },
+      { "kind": "item", "ref_id": "item_abyss_crystal", "weight": 15.0, "min_count": 1, "max_count": 1 }
+    ]
+  },
+  {
+    "id": "cinder_pit",
+    "name": "赤炭坑",
+    "description": "地热塌陷形成的焦黑深坑，邵独眼率众盘踞于此，杀机四伏。",
+    "danger_level": 3,
+    "is_secret": false,
+    "is_safe_zone": false,
+    "map_pos": [0.86, 0.68],
+    "actions": ["gather", "explore", "rest"],
+    "neighbors": [
+      { "location_id": "ash_kiln_slope", "days": 2 },
+      { "location_id": "quarry_market", "days": 2 }
+    ],
+    "gather_drops": [
+      { "kind": "item", "ref_id": "item_ember_nectar", "weight": 50.0, "min_count": 1, "max_count": 2 },
+      { "kind": "item", "ref_id": "item_red_coal_heart", "weight": 35.0, "min_count": 1, "max_count": 1 },
+      { "kind": "item", "ref_id": "item_char_ore", "weight": 15.0, "min_count": 2, "max_count": 3 }
+    ]
+  },
+  {
+    "id": "fog_tomb",
+    "name": "无名雾冢",
+    "description": "隐于重雾中的前朝遗冢，藏有枯荣籽与离山秘钥，凶险异常。",
+    "danger_level": 4,
+    "is_secret": true,
+    "is_safe_zone": false,
+    "map_pos": [0.14, 0.72],
+    "actions": ["gather", "explore", "rest"],
+    "neighbors": [
+      { "location_id": "rime_creek", "days": 2 },
+      { "location_id": "iron_bamboo_ridge", "days": 2 }
+    ],
+    "gather_drops": [
+      { "kind": "item", "ref_id": "item_spirit_amber", "weight": 50.0, "min_count": 1, "max_count": 1 },
+      { "kind": "item", "ref_id": "item_abyss_crystal", "weight": 35.0, "min_count": 1, "max_count": 1 },
+      { "kind": "gu", "ref_id": "frost_glacier_beetle", "weight": 15.0, "min_count": 1, "max_count": 1 }
+    ]
+  }
+]

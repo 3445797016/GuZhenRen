@@ -38,3 +38,14 @@
 - **问题**：阶段 1 验收要求运行游戏显示一个空的主界面且不报错，同时确定分辨率与渲染器。
 - **决定**：使用 `gl_compatibility`（兼容无 GPU/虚拟显示环境与桌面端），基准分辨率 `1280x720`，`canvas_items` 拉伸模式；主界面 `ui/main.tscn` 为仅含纯色背景与标题占位 `Label` 的极简节点树。
 - **理由**：最小可行、不引入多余依赖，便于后续阶段 9 扩展为完整占位 UI；在 headless 与 Linux 软渲染环境下兼容性最佳。
+
+---
+
+## 2026-12-23：配置表容器格式与 `get_path_def` 命名
+
+- **问题**：9 个列表型 JSON 表需统一顶层结构；且 `DataDB` 继承 `Node`，`Node` 已自带 `get_path() -> NodePath`。
+- **决定**：
+  1. 除 `balance.json` 为顶层 JSON 对象外，其余 9 个表顶层统一为 JSON 数组。
+  2. `DataDB` 查询流派的方法命名为 `get_path_def(id: String) -> PathDef`，避免与 `Node.get_path()` 冲突；同时 `core/data/data_validation_helpers.gd` 对要求 `int` 的 JSON 数字采用精确 `f == floor(f)` 判断。
+- **理由**：避免冗余包装键；规避 GDScript 签名覆盖冲突；确保如 `8.0001` 等微小数也能被准确拦截。
+
