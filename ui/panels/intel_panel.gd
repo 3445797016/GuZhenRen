@@ -101,4 +101,20 @@ func refresh(world: WorldState, meta: MetaProgress) -> void:
 		var info: Dictionary = ev_map[ek] as Dictionary
 		lines.append("- 事件日程 %s（日期 %s）：%s" % [str(info.get("name", ek)), str(info.get("trigger_days", [])), str(info.get("hint", ""))])
 
+	lines.append("")
+	lines.append("【四 · 高转奇蛊图鉴（4–10 转预留 · 暂不参与凡局掉落）】")
+	var arch_gu: Array[GuDef] = []
+	for gdef: GuDef in t.get_all_gu():
+		if gdef.is_legend_archive or gdef.is_special_dormant:
+			arch_gu.append(gdef)
+	arch_gu.sort_custom(func(a: GuDef, b: GuDef) -> bool:
+		if a.rank != b.rank:
+			return a.rank < b.rank
+		return a.id < b.id
+	)
+	for ag: GuDef in arch_gu:
+		var pd: PathDef = t.get_path(ag.path_id)
+		var tag_str: String = "沉睡奇蛊" if ag.is_special_dormant else "图鉴预留"
+		lines.append("- [%d转 · %s · %s] %s：%s" % [ag.rank, pd.name if pd != null else ag.path_id, tag_str, ag.name, ag.description])
+
 	_body.text = "\n".join(lines)

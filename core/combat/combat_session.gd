@@ -188,6 +188,8 @@ func _exec_use_gu(actor: CombatantState, defender: CombatantState, gu_uid: Strin
 		return {"ok": false, "reason": "蛊配置缺失"}
 	if inst.is_dormant_special or gu_def.is_special_dormant:
 		return {"ok": false, "reason": "沉睡奇蛊不可主动催动"}
+	if gu_def.is_legend_archive:
+		return {"ok": false, "reason": "图鉴奇蛊不可主动催动"}
 	var cost: int = ComboMatcher.calc_gu_essence_cost(actor.master, gu_def, ctx.tables)
 	if cost < 0:
 		return {"ok": false, "reason": "转数相差悬殊"}
@@ -309,8 +311,18 @@ func _advance_turn() -> void:
 		var amount: int = int(round(buff.power_per_turn * float(buff.stacks)))
 		if buff.has_tag("debuff"):
 			var dot_actor_id: String = _opponent_of(next_actor.master.id).master.id
-			var ab: Dictionary = next_actor.absorb_damage(amount, ctx)
-			var lost: int = int(ab["hp_lost"])
+			var lost: int = 0
+			if bool(buff.params.get("ignores_shield", false)):
+				var target_hp: int = next_actor.master.hp - amount
+				if next_actor.non_lethal and target_hp < 1:
+					lost = maxi(0, next_actor.master.hp - 1)
+					target_hp = 1
+				else:
+					lost = mini(next_actor.master.hp, amount)
+				next_actor.master.set_hp(target_hp, ctx, "combat_defeat")
+			else:
+				var ab: Dictionary = next_actor.absorb_damage(amount, ctx)
+				lost = int(ab["hp_lost"])
 			if lost > 0:
 				_damage_dealt_by[dot_actor_id] = int(_damage_dealt_by.get(dot_actor_id, 0)) + lost
 			_append_log("dot", next_actor.master.id, "buff_tick", buff.id, "持续效果 %s 造成 %d 伤害（生命损失 %d）" % [buff.id, amount, lost], amount)

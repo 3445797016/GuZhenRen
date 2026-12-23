@@ -28,12 +28,12 @@ func test_mvp_data_loads_cleanly_with_expected_counts() -> void:
 	assert_eq(result.errors.size(), 0)
 
 	var t: DataTables = result.tables
-	assert_eq(t.get_all_paths().size(), 4, "应有 4 个流派（含宙序道）")
+	assert_eq(t.get_all_paths().size(), 14, "应有 14 个流派（含烬/霜/苔/宙序及 10 条扩展流派）")
 	assert_eq(t.get_all_talents().size(), 4, "应有 4 档资质")
-	assert_eq(t.get_all_items().size(), 19, "应有 19 种物品（含薄釉裂片与 3 件证物道具）")
-	assert_eq(t.get_all_gu().size(), 19, "应有 19 种蛊（含 6 只原创战术蛊与岁灰茧）")
-	assert_eq(t.get_all_combos().size(), 6, "应有 6 个合击（含苔封余焰）")
-	assert_eq(t.get_all_recipes().size(), 8, "应有 8 个炼方")
+	assert_eq(t.get_all_items().size(), 26, "应有 26 种物品（含新流派食料、薄釉裂片与 3 件证物）")
+	assert_eq(t.get_all_gu().size(), 73, "应有 73 种蛊（62 凡蛊 + 岁灰茧 + 10 高转图鉴蛊）")
+	assert_eq(t.get_all_combos().size(), 12, "应有 12 个合击")
+	assert_eq(t.get_all_recipes().size(), 20, "应有 20 个炼方")
 	assert_eq(t.get_all_locations().size(), 9, "应有 9 个地点")
 	assert_eq(t.get_all_npcs().size(), 8, "应有 8 名 NPC")
 	assert_eq(t.get_all_events().size(), 18, "应有 18 个事件（含山脊听蝉）")
@@ -44,7 +44,12 @@ func test_mvp_data_loads_cleanly_with_expected_counts() -> void:
 	assert_eq(spark.path_id, "ember")
 	assert_eq(spark.food_item_id, "item_sulfur_crumb")
 	assert_eq(t.get_balance().starting_lifespan_days, 450, "绝地短命初始寿元应为 450 天")
-	assert_eq(t.get_path("ember").conflict_paths, ["frost"])
+	assert_eq(t.get_path("ember").conflict_paths, ["frost", "tide"])
+	for pdef: PathDef in t.get_all_paths():
+		for cid: String in pdef.conflict_paths:
+			var other: PathDef = t.get_path(cid)
+			assert_not_null(other)
+			assert_true(other.conflict_paths.has(pdef.id), "流派冲突须对称：%s <-> %s" % [pdef.id, cid])
 
 
 func test_location_graph_is_symmetric_and_connected() -> void:

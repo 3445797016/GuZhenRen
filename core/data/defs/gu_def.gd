@@ -18,3 +18,5 @@ var description: String = ""
 var effects: Array[EffectDef] = []
 var acquisition_hint: String = ""
 var is_special_dormant: bool = false
+var is_legend_archive: bool = false
+var use_effect: Dictionary = {}

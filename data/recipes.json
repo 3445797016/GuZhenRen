@@ -4,12 +4,29 @@
     "name": "燎原蜂炼方",
     "primary_path": "ember",
     "inputs": [
-      { "kind": "gu", "ref_id": "ember_spark", "count": 1, "is_primary": true },
-      { "kind": "item", "ref_id": "item_char_ore", "count": 2 },
-      { "kind": "item", "ref_id": "item_ember_nectar", "count": 1 }
+      {
+        "kind": "gu",
+        "ref_id": "ember_spark",
+        "count": 1,
+        "is_primary": true
+      },
+      {
+        "kind": "item",
+        "ref_id": "item_char_ore",
+        "count": 2
+      },
+      {
+        "kind": "item",
+        "ref_id": "item_ember_nectar",
+        "count": 1
+      }
     ],
     "outputs": [
-      { "kind": "gu", "ref_id": "ember_flare_wasp", "count": 1 }
+      {
+        "kind": "gu",
+        "ref_id": "ember_flare_wasp",
+        "count": 1
+      }
     ],
     "base_success_rate": 0.65,
     "essence_cost": 30,
@@ -25,12 +42,29 @@
     "name": "冰镜蛾炼方",
     "primary_path": "frost",
     "inputs": [
-      { "kind": "gu", "ref_id": "frost_needle", "count": 1, "is_primary": true },
-      { "kind": "item", "ref_id": "item_rime_petal", "count": 2 },
-      { "kind": "item", "ref_id": "item_ice_marrow", "count": 1 }
+      {
+        "kind": "gu",
+        "ref_id": "frost_needle",
+        "count": 1,
+        "is_primary": true
+      },
+      {
+        "kind": "item",
+        "ref_id": "item_rime_petal",
+        "count": 2
+      },
+      {
+        "kind": "item",
+        "ref_id": "item_ice_marrow",
+        "count": 1
+      }
     ],
     "outputs": [
-      { "kind": "gu", "ref_id": "frost_mirror_moth", "count": 1 }
+      {
+        "kind": "gu",
+        "ref_id": "frost_mirror_moth",
+        "count": 1
+      }
     ],
     "base_success_rate": 0.65,
     "essence_cost": 30,
@@ -46,12 +80,29 @@
     "name": "炉心蝉炼方",
     "primary_path": "ember",
     "inputs": [
-      { "kind": "gu", "ref_id": "ember_flare_wasp", "count": 1, "is_primary": true },
-      { "kind": "gu", "ref_id": "ember_scorch_scale", "count": 1 },
-      { "kind": "item", "ref_id": "item_red_coal_heart", "count": 2 }
+      {
+        "kind": "gu",
+        "ref_id": "ember_flare_wasp",
+        "count": 1,
+        "is_primary": true
+      },
+      {
+        "kind": "gu",
+        "ref_id": "ember_scorch_scale",
+        "count": 1
+      },
+      {
+        "kind": "item",
+        "ref_id": "item_red_coal_heart",
+        "count": 2
+      }
     ],
     "outputs": [
-      { "kind": "gu", "ref_id": "ember_furnace_core", "count": 1 }
+      {
+        "kind": "gu",
+        "ref_id": "ember_furnace_core",
+        "count": 1
+      }
     ],
     "base_success_rate": 0.45,
     "essence_cost": 60,
@@ -67,14 +118,30 @@
     "name": "醒元散炼方",
     "primary_path": "moss",
     "inputs": [
-      { "kind": "item", "ref_id": "item_wet_moss", "count": 2 },
-      { "kind": "item", "ref_id": "item_cold_dew", "count": 1 },
-      { "kind": "item", "ref_id": "item_sulfur_crumb", "count": 1 }
+      {
+        "kind": "item",
+        "ref_id": "item_wet_moss",
+        "count": 2
+      },
+      {
+        "kind": "item",
+        "ref_id": "item_cold_dew",
+        "count": 1
+      },
+      {
+        "kind": "item",
+        "ref_id": "item_sulfur_crumb",
+        "count": 1
+      }
     ],
     "outputs": [
-      { "kind": "item", "ref_id": "item_clear_essence_powder", "count": 2 }
+      {
+        "kind": "item",
+        "ref_id": "item_clear_essence_powder",
+        "count": 2
+      }
     ],
-    "base_success_rate": 0.80,
+    "base_success_rate": 0.8,
     "essence_cost": 15,
     "days_cost": 2,
     "fail_policy": "refund_partial",
@@ -88,12 +155,29 @@
     "name": "拓釉螺炼方",
     "primary_path": "frost",
     "inputs": [
-      { "kind": "gu", "ref_id": "frost_needle", "count": 1, "is_primary": true },
-      { "kind": "item", "ref_id": "item_rime_petal", "count": 2 },
-      { "kind": "item", "ref_id": "item_glaze_shard", "count": 1 }
+      {
+        "kind": "gu",
+        "ref_id": "frost_needle",
+        "count": 1,
+        "is_primary": true
+      },
+      {
+        "kind": "item",
+        "ref_id": "item_rime_petal",
+        "count": 2
+      },
+      {
+        "kind": "item",
+        "ref_id": "item_glaze_shard",
+        "count": 1
+      }
     ],
     "outputs": [
-      { "kind": "gu", "ref_id": "frost_glaze_snail", "count": 1 }
+      {
+        "kind": "gu",
+        "ref_id": "frost_glaze_snail",
+        "count": 1
+      }
     ],
     "base_success_rate": 0.75,
     "essence_cost": 25,
@@ -109,14 +193,31 @@
     "name": "闷炉蠹炼方",
     "primary_path": "ember",
     "inputs": [
-      { "kind": "gu", "ref_id": "ember_spark", "count": 1, "is_primary": true },
-      { "kind": "item", "ref_id": "item_char_ore", "count": 2 },
-      { "kind": "item", "ref_id": "item_gu_remnant", "count": 1 }
+      {
+        "kind": "gu",
+        "ref_id": "ember_spark",
+        "count": 1,
+        "is_primary": true
+      },
+      {
+        "kind": "item",
+        "ref_id": "item_char_ore",
+        "count": 2
+      },
+      {
+        "kind": "item",
+        "ref_id": "item_gu_remnant",
+        "count": 1
+      }
     ],
     "outputs": [
-      { "kind": "gu", "ref_id": "ember_smolder_borer", "count": 1 }
+      {
+        "kind": "gu",
+        "ref_id": "ember_smolder_borer",
+        "count": 1
+      }
     ],
-    "base_success_rate": 0.70,
+    "base_success_rate": 0.7,
     "essence_cost": 25,
     "days_cost": 2,
     "fail_policy": "refund_partial",
@@ -130,12 +231,29 @@
     "name": "寄脉蛭炼方",
     "primary_path": "moss",
     "inputs": [
-      { "kind": "gu", "ref_id": "moss_dew_pill", "count": 1, "is_primary": true },
-      { "kind": "item", "ref_id": "item_shadow_fungus", "count": 1 },
-      { "kind": "item", "ref_id": "item_wet_moss", "count": 2 }
+      {
+        "kind": "gu",
+        "ref_id": "moss_dew_pill",
+        "count": 1,
+        "is_primary": true
+      },
+      {
+        "kind": "item",
+        "ref_id": "item_shadow_fungus",
+        "count": 1
+      },
+      {
+        "kind": "item",
+        "ref_id": "item_wet_moss",
+        "count": 2
+      }
     ],
     "outputs": [
-      { "kind": "gu", "ref_id": "moss_pulse_leech", "count": 1 }
+      {
+        "kind": "gu",
+        "ref_id": "moss_pulse_leech",
+        "count": 1
+      }
     ],
     "base_success_rate": 0.65,
     "essence_cost": 30,
@@ -151,12 +269,29 @@
     "name": "沉匣蚌炼方",
     "primary_path": "frost",
     "inputs": [
-      { "kind": "gu", "ref_id": "frost_rime_shell", "count": 1, "is_primary": true },
-      { "kind": "item", "ref_id": "item_ice_marrow", "count": 1 },
-      { "kind": "item", "ref_id": "item_gu_remnant", "count": 2 }
+      {
+        "kind": "gu",
+        "ref_id": "frost_rime_shell",
+        "count": 1,
+        "is_primary": true
+      },
+      {
+        "kind": "item",
+        "ref_id": "item_ice_marrow",
+        "count": 1
+      },
+      {
+        "kind": "item",
+        "ref_id": "item_gu_remnant",
+        "count": 2
+      }
     ],
     "outputs": [
-      { "kind": "gu", "ref_id": "frost_vault_clam", "count": 1 }
+      {
+        "kind": "gu",
+        "ref_id": "frost_vault_clam",
+        "count": 1
+      }
     ],
     "base_success_rate": 0.65,
     "essence_cost": 30,
@@ -166,5 +301,461 @@
     "known_by_default": false,
     "unlock_hint": "沉渊井沿残匣记录或自由推演领悟。",
     "description": "以残壳为匣、冻脉脂为封，将寒釉蛊炼作二转沉匣蚌。"
+  },
+  {
+    "id": "rec_four_brew",
+    "name": "四味酿虫炼方",
+    "primary_path": "edict",
+    "inputs": [
+      {
+        "kind": "gu",
+        "ref_id": "edict_brew_grub",
+        "count": 2,
+        "is_primary": true
+      },
+      {
+        "kind": "item",
+        "ref_id": "item_bamboo_liquor",
+        "count": 2
+      }
+    ],
+    "outputs": [
+      {
+        "kind": "gu",
+        "ref_id": "edict_four_brew",
+        "count": 1
+      }
+    ],
+    "base_success_rate": 0.72,
+    "essence_cost": 26,
+    "days_cost": 2,
+    "fail_policy": "refund_partial",
+    "dao_mark_reward": 10,
+    "known_by_default": false,
+    "unlock_hint": "石芦寨坊市打听或自由推演",
+    "description": "以两只青竹酿虫融青竹酿，升炼二转四味酿虫。"
+  },
+  {
+    "id": "rec_seven_brew",
+    "name": "七香酿虫炼方",
+    "primary_path": "edict",
+    "inputs": [
+      {
+        "kind": "gu",
+        "ref_id": "edict_four_brew",
+        "count": 1,
+        "is_primary": true
+      },
+      {
+        "kind": "item",
+        "ref_id": "item_bamboo_liquor",
+        "count": 3
+      },
+      {
+        "kind": "item",
+        "ref_id": "item_spirit_amber",
+        "count": 1
+      }
+    ],
+    "outputs": [
+      {
+        "kind": "gu",
+        "ref_id": "edict_seven_brew",
+        "count": 1
+      }
+    ],
+    "base_success_rate": 0.58,
+    "essence_cost": 42,
+    "days_cost": 3,
+    "fail_policy": "refund_partial",
+    "dao_mark_reward": 14,
+    "known_by_default": false,
+    "unlock_hint": "高阶炼方推演或秘地残卷",
+    "description": "借岁木琥珀凝酒香七重，晋升三转七香酿虫。"
+  },
+  {
+    "id": "rec_lunar_crest",
+    "name": "耀月芒炼方",
+    "primary_path": "lunar",
+    "inputs": [
+      {
+        "kind": "gu",
+        "ref_id": "lunar_blade_gu",
+        "count": 1,
+        "is_primary": true
+      },
+      {
+        "kind": "gu",
+        "ref_id": "lunar_glint_gu",
+        "count": 2
+      },
+      {
+        "kind": "item",
+        "ref_id": "item_moon_orchid",
+        "count": 2
+      }
+    ],
+    "outputs": [
+      {
+        "kind": "gu",
+        "ref_id": "lunar_crest_gu",
+        "count": 1
+      }
+    ],
+    "base_success_rate": 0.75,
+    "essence_cost": 25,
+    "days_cost": 2,
+    "fail_policy": "refund_partial",
+    "dao_mark_reward": 10,
+    "known_by_default": false,
+    "unlock_hint": "冷溪滩月华秘录或自由推演",
+    "description": "以孤月刃聚微光萤之力，凝作二转耀月芒。"
+  },
+  {
+    "id": "rec_lunar_raiment",
+    "name": "月岚衣炼方",
+    "primary_path": "lunar",
+    "inputs": [
+      {
+        "kind": "gu",
+        "ref_id": "might_jade_skin",
+        "count": 1,
+        "is_primary": true
+      },
+      {
+        "kind": "gu",
+        "ref_id": "lunar_blade_gu",
+        "count": 1
+      },
+      {
+        "kind": "item",
+        "ref_id": "item_moon_orchid",
+        "count": 1
+      }
+    ],
+    "outputs": [
+      {
+        "kind": "gu",
+        "ref_id": "lunar_raiment_gu",
+        "count": 1
+      }
+    ],
+    "base_success_rate": 0.74,
+    "essence_cost": 24,
+    "days_cost": 2,
+    "fail_policy": "refund_partial",
+    "dao_mark_reward": 10,
+    "known_by_default": false,
+    "unlock_hint": "月华道防具炼方，自由推演可得",
+    "description": "玉皮融月辉，化作兼能护御与净化的月岚衣。"
+  },
+  {
+    "id": "rec_white_jade",
+    "name": "白玉甲炼方",
+    "primary_path": "might",
+    "inputs": [
+      {
+        "kind": "gu",
+        "ref_id": "might_white_boar",
+        "count": 1,
+        "is_primary": true
+      },
+      {
+        "kind": "gu",
+        "ref_id": "might_jade_skin",
+        "count": 1
+      },
+      {
+        "kind": "item",
+        "ref_id": "item_beast_tusk",
+        "count": 1
+      }
+    ],
+    "outputs": [
+      {
+        "kind": "gu",
+        "ref_id": "might_white_jade",
+        "count": 1
+      }
+    ],
+    "base_success_rate": 0.72,
+    "essence_cost": 26,
+    "days_cost": 2,
+    "fail_policy": "refund_partial",
+    "dao_mark_reward": 10,
+    "known_by_default": false,
+    "unlock_hint": "磐力道经典防具炼方，自由推演可得",
+    "description": "白豕力融温玉皮与野獠牙，炼成二转白玉甲。"
+  },
+  {
+    "id": "rec_dark_mane",
+    "name": "黑鬃铠炼方",
+    "primary_path": "gloom",
+    "inputs": [
+      {
+        "kind": "gu",
+        "ref_id": "gloom_shadow_hair",
+        "count": 1,
+        "is_primary": true
+      },
+      {
+        "kind": "gu",
+        "ref_id": "might_black_boar",
+        "count": 1
+      },
+      {
+        "kind": "item",
+        "ref_id": "item_iron_sand",
+        "count": 1
+      }
+    ],
+    "outputs": [
+      {
+        "kind": "gu",
+        "ref_id": "gloom_dark_mane",
+        "count": 1
+      }
+    ],
+    "base_success_rate": 0.72,
+    "essence_cost": 26,
+    "days_cost": 2,
+    "fail_policy": "refund_partial",
+    "dao_mark_reward": 10,
+    "known_by_default": false,
+    "unlock_hint": "暗影道护甲炼方，自由推演可得",
+    "description": "墨丝蓑合玄豕力与赤铁砂，铸成二转黑鬃铠。"
+  },
+  {
+    "id": "rec_spiral_lance",
+    "name": "旋骨枪炼方",
+    "primary_path": "bone",
+    "inputs": [
+      {
+        "kind": "gu",
+        "ref_id": "bone_spear_gu",
+        "count": 1,
+        "is_primary": true
+      },
+      {
+        "kind": "item",
+        "ref_id": "item_beast_tusk",
+        "count": 2
+      },
+      {
+        "kind": "item",
+        "ref_id": "item_gu_remnant",
+        "count": 1
+      }
+    ],
+    "outputs": [
+      {
+        "kind": "gu",
+        "ref_id": "bone_spiral_lance",
+        "count": 1
+      }
+    ],
+    "base_success_rate": 0.7,
+    "essence_cost": 26,
+    "days_cost": 2,
+    "fail_policy": "refund_partial",
+    "dao_mark_reward": 10,
+    "known_by_default": false,
+    "unlock_hint": "骨锋道升炼方，自由推演可得",
+    "description": "骨锥虫淬野獠牙与死蛊残壳，化作二转旋骨枪。"
+  },
+  {
+    "id": "rec_heart_parting",
+    "name": "离愁剧毒炼方",
+    "primary_path": "venom",
+    "inputs": [
+      {
+        "kind": "gu",
+        "ref_id": "moss_vital_leaf",
+        "count": 1,
+        "is_primary": true
+      },
+      {
+        "kind": "gu",
+        "ref_id": "venom_widow_spider",
+        "count": 1
+      },
+      {
+        "kind": "gu",
+        "ref_id": "venom_red_scorpion",
+        "count": 1
+      },
+      {
+        "kind": "item",
+        "ref_id": "item_venom_sac",
+        "count": 1
+      }
+    ],
+    "outputs": [
+      {
+        "kind": "gu",
+        "ref_id": "venom_heart_parting",
+        "count": 1
+      }
+    ],
+    "base_success_rate": 0.62,
+    "essence_cost": 32,
+    "days_cost": 3,
+    "fail_policy": "refund_partial",
+    "dao_mark_reward": 12,
+    "known_by_default": false,
+    "unlock_hint": "毒瘴道绝密炼方，自由推演可得",
+    "description": "生机入死毒相生相克，凝成无视护盾的离愁剧毒。"
+  },
+  {
+    "id": "rec_nine_leaf",
+    "name": "九叶青元炼方",
+    "primary_path": "moss",
+    "inputs": [
+      {
+        "kind": "gu",
+        "ref_id": "moss_vital_leaf",
+        "count": 2,
+        "is_primary": true
+      },
+      {
+        "kind": "item",
+        "ref_id": "item_wet_moss",
+        "count": 2
+      },
+      {
+        "kind": "item",
+        "ref_id": "item_shadow_fungus",
+        "count": 1
+      }
+    ],
+    "outputs": [
+      {
+        "kind": "gu",
+        "ref_id": "moss_nine_leaf",
+        "count": 1
+      }
+    ],
+    "base_success_rate": 0.75,
+    "essence_cost": 24,
+    "days_cost": 2,
+    "fail_policy": "refund_partial",
+    "dao_mark_reward": 9,
+    "known_by_default": false,
+    "unlock_hint": "药庐草蛊炼方，自由推演可得",
+    "description": "两片青息叶借幽影菌与阴石苔抽芽，成二转九叶青元。"
+  },
+  {
+    "id": "rec_blood_moon",
+    "name": "血月残刃炼方",
+    "primary_path": "crimson",
+    "inputs": [
+      {
+        "kind": "gu",
+        "ref_id": "lunar_crest_gu",
+        "count": 1,
+        "is_primary": true
+      },
+      {
+        "kind": "item",
+        "ref_id": "item_blood_lotus",
+        "count": 2
+      },
+      {
+        "kind": "item",
+        "ref_id": "item_moon_orchid",
+        "count": 1
+      }
+    ],
+    "outputs": [
+      {
+        "kind": "gu",
+        "ref_id": "crimson_blood_moon",
+        "count": 1
+      }
+    ],
+    "base_success_rate": 0.56,
+    "essence_cost": 44,
+    "days_cost": 3,
+    "fail_policy": "refund_partial",
+    "dao_mark_reward": 15,
+    "known_by_default": false,
+    "unlock_hint": "血煞道禁传炼方，自由推演可得",
+    "description": "以赤血蕊浸染耀月芒，炼成三转血月残刃。"
+  },
+  {
+    "id": "rec_canopy_mail",
+    "name": "天罡金铠炼方",
+    "primary_path": "metal",
+    "inputs": [
+      {
+        "kind": "gu",
+        "ref_id": "might_white_jade",
+        "count": 1,
+        "is_primary": true
+      },
+      {
+        "kind": "gu",
+        "ref_id": "tide_dome_shell",
+        "count": 1
+      },
+      {
+        "kind": "item",
+        "ref_id": "item_iron_sand",
+        "count": 2
+      }
+    ],
+    "outputs": [
+      {
+        "kind": "gu",
+        "ref_id": "metal_canopy_mail",
+        "count": 1
+      }
+    ],
+    "base_success_rate": 0.54,
+    "essence_cost": 48,
+    "days_cost": 4,
+    "fail_policy": "refund_partial",
+    "dao_mark_reward": 16,
+    "known_by_default": false,
+    "unlock_hint": "金锐道重甲炼方，自由推演可得",
+    "description": "白玉甲合圆水罩与赤铁砂，升炼三转天罡金铠。"
+  },
+  {
+    "id": "rec_iron_marrow",
+    "name": "玄铁骨炼方",
+    "primary_path": "bone",
+    "inputs": [
+      {
+        "kind": "gu",
+        "ref_id": "might_beast_hide",
+        "count": 1,
+        "is_primary": true
+      },
+      {
+        "kind": "item",
+        "ref_id": "item_iron_sand",
+        "count": 3
+      },
+      {
+        "kind": "item",
+        "ref_id": "item_beast_tusk",
+        "count": 2
+      }
+    ],
+    "outputs": [
+      {
+        "kind": "gu",
+        "ref_id": "bone_iron_marrow",
+        "count": 1
+      }
+    ],
+    "base_success_rate": 0.6,
+    "essence_cost": 40,
+    "days_cost": 3,
+    "fail_policy": "refund_partial",
+    "dao_mark_reward": 14,
+    "known_by_default": false,
+    "unlock_hint": "锻体骨道炼方，自由推演可得",
+    "description": "粗兽皮引铁砂与獠牙入髓，炼成三转玄铁骨。"
   }
 ]

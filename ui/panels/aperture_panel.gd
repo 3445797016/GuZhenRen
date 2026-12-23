@@ -14,6 +14,7 @@ var _cap_label: Label = null
 var _feed_main_btn: Button = null
 var _feed_alt_btn: Button = null
 var _refine_btn: Button = null
+var _use_btn: Button = null
 
 
 func _init() -> void:
@@ -70,6 +71,11 @@ func _build_ui() -> void:
 	_refine_btn.pressed.connect(_on_refine)
 	btn_row.add_child(_refine_btn)
 
+	_use_btn = Button.new()
+	_use_btn.text = "催用/炼服"
+	_use_btn.pressed.connect(_on_use_consumable)
+	btn_row.add_child(_use_btn)
+
 
 ## 刷新灵窍面板显示（沉睡奇蛊独立置于顶部特殊槽，不占凡蛊容量）。
 func refresh(world: WorldState) -> void:
@@ -121,6 +127,7 @@ func _update_detail() -> void:
 		_feed_main_btn.disabled = true
 		_feed_alt_btn.disabled = true
 		_refine_btn.disabled = true
+		_use_btn.disabled = true
 		return
 	var inst: GuInstance = _world.player.get_gu_by_uid(_selected_uid)
 	if inst == null:
@@ -158,6 +165,7 @@ func _update_detail() -> void:
 	_feed_main_btn.disabled = not inst.alive or food_cnt <= 0
 	_feed_alt_btn.disabled = not inst.alive or not has_alt
 	_refine_btn.disabled = not inst.alive or inst.is_refined() or _world.player.essence <= 0
+	_use_btn.disabled = not inst.alive or not inst.is_refined() or def.use_effect.is_empty()
 
 
 func _on_feed_main() -> void:
@@ -188,5 +196,17 @@ func _on_refine() -> void:
 	if bool(res["ok"]):
 		var msg: String = "炼化完成！" if bool(res["completed"]) else "炼化推进（消耗 %d 本元）" % int(res["spent"])
 		action_performed.emit(msg)
+	else:
+		action_performed.emit(str(res["reason"]))
+
+
+func _on_use_consumable() -> void:
+	if _world == null or _selected_uid.is_empty():
+		return
+	var res: Dictionary = GuLifecycleService.use_consumable_gu(_world.player, _selected_uid, _world.ctx)
+	if bool(res["ok"]):
+		if bool(res.get("consumed", false)):
+			_selected_uid = ""
+		action_performed.emit(str(res["summary"]))
 	else:
 		action_performed.emit(str(res["reason"]))

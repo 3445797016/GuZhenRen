@@ -61,7 +61,7 @@ static func choose_action(
 			var gd: GuDef = tables.get_gu(eff_check.gu_id)
 			if gd != null:
 				for e: EffectDef in gd.effects:
-					if e.type == "damage":
+					if e.type == "damage" or e.type == "life_steal":
 						has_damage_gu = true
 						break
 		var gu_type_ok: bool = best_gu_score > 0.0
@@ -82,7 +82,7 @@ static func _estimate_effects_damage(
 ) -> int:
 	var total: int = 0
 	for eff: EffectDef in effects:
-		if eff.type != "damage":
+		if eff.type != "damage" and eff.type != "life_steal":
 			continue
 		var power: float = eff.power
 		if eff.params.has("consume_buff"):
@@ -103,12 +103,15 @@ static func _estimate_effects_value(
 	var missing_hp: float = float(actor.master.get_max_hp(tables) - actor.master.hp)
 	for eff: EffectDef in effects:
 		match eff.type:
-			"damage":
+			"damage", "life_steal":
 				var power: float = eff.power
 				if eff.params.has("consume_buff"):
 					var stacks: int = target.master.buffs.get_buff_stacks(str(eff.params["consume_buff"]))
 					power += float(stacks) * float(eff.params.get("bonus_per_stack", 0.0))
-				score += float(EffectRegistry.calculate_damage(power, actor, target, dao_mult, tables, null, 1.0))
+				var est: float = float(EffectRegistry.calculate_damage(power, actor, target, dao_mult, tables, null, 1.0))
+				score += est
+				if eff.type == "life_steal":
+					score += minf(missing_hp, est * float(eff.params.get("ratio", 0.45))) * 0.75
 			"heal":
 				var useful_heal: float = minf(missing_hp, eff.power * dao_mult)
 				score += useful_heal * 0.85

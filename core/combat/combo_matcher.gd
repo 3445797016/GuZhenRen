@@ -10,7 +10,7 @@ static func get_eligible_gu(master: GuMaster, tables: DataTables) -> Array[GuIns
 		if not inst.alive or not inst.is_refined() or inst.is_dormant_special:
 			continue
 		var def: GuDef = tables.get_gu(inst.gu_id)
-		if def == null or def.is_special_dormant:
+		if def == null or def.is_special_dormant or def.is_legend_archive:
 			continue
 		if def.rank <= master.rank + 1:
 			out.append(inst)

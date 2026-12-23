@@ -87,7 +87,8 @@ static func parse_gu(h: DataValidationHelpers, file_name: String, rows: Array, t
 		def.name = h.require_string(file_name, id, d, "name")
 		def.path_id = h.require_string(file_name, id, d, "path_id")
 		def.is_special_dormant = h.optional_bool(file_name, id, d, "is_special_dormant", false)
-		var max_rank: int = 9 if def.is_special_dormant else 3
+		def.is_legend_archive = h.optional_bool(file_name, id, d, "is_legend_archive", false)
+		var max_rank: int = 10 if (def.is_special_dormant or def.is_legend_archive) else 3
 		def.rank = h.require_int(file_name, id, d, "rank", 1, max_rank)
 		def.tags = h.parse_string_array(file_name, id, d, "tags", true, 1)
 		def.essence_cost = h.require_int(file_name, id, d, "essence_cost", 1, 9999)
@@ -100,6 +101,7 @@ static func parse_gu(h: DataValidationHelpers, file_name: String, rows: Array, t
 		def.description = h.require_string(file_name, id, d, "description")
 		def.effects = h.parse_effect_list(file_name, id, d, "effects")
 		def.acquisition_hint = h.optional_string(file_name, id, d, "acquisition_hint", "")
+		def.use_effect = h.optional_dict(file_name, id, d, "use_effect")
 		if not id.is_empty() and not id.begins_with("["):
 			tables.gu[id] = def
 

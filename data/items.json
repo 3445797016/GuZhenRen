@@ -139,5 +139,54 @@
     "category": "material",
     "base_price": 8,
     "description": "冷溪滩窑烧出的薄釉残片，遇寒显出二封纹路，亦是合炼拓釉螺的主材。"
+  },
+  {
+    "id": "item_bamboo_liquor",
+    "name": "青竹酿",
+    "category": "food_material",
+    "base_price": 10,
+    "description": "清冽微辛的竹筒灵酒，是酿元酒系蛊虫的主食与合炼酿材。"
+  },
+  {
+    "id": "item_moon_orchid",
+    "name": "寒月瓣",
+    "category": "food_material",
+    "base_price": 8,
+    "description": "夜开微凉的淡蓝花瓣，可供养月华道蛊虫并充当升炼辅材。"
+  },
+  {
+    "id": "item_wild_honey",
+    "name": "山岩蜜",
+    "category": "food_material",
+    "base_price": 9,
+    "description": "岩壁野蜂所酿的稠密厚蜜，最受磐力道兽力蛊偏爱。"
+  },
+  {
+    "id": "item_beast_tusk",
+    "name": "野獠牙",
+    "category": "food_material",
+    "base_price": 12,
+    "description": "山兽脱落的坚韧獠牙，可供骨锋道蛊虫磨食并用于合炼骨甲。"
+  },
+  {
+    "id": "item_iron_sand",
+    "name": "赤铁砂",
+    "category": "food_material",
+    "base_price": 10,
+    "description": "矿脉冲刷出的细密铁砂，可喂养金锐与护皮蛊虫，亦是铸甲炼材。"
+  },
+  {
+    "id": "item_venom_sac",
+    "name": "苦胆囊",
+    "category": "food_material",
+    "base_price": 14,
+    "description": "毒虫腹中积存的青黑胆囊，毒瘴道蛊虫赖以维持毒性。"
+  },
+  {
+    "id": "item_blood_lotus",
+    "name": "赤血蕊",
+    "category": "food_material",
+    "base_price": 16,
+    "description": "阴岩渗铁处所生的殷红花蕊，供养血煞道蛊虫与三转血刃合炼。"
   }
 ]

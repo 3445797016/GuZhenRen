@@ -38,6 +38,7 @@ func register_defaults() -> void:
 	register("drain_essence", Callable(EffectRegistry, "_handle_drain_essence"))
 	register("restore_essence", Callable(EffectRegistry, "_handle_restore_essence"))
 	register("dispel", Callable(EffectRegistry, "_handle_dispel"))
+	register("life_steal", Callable(EffectRegistry, "_handle_life_steal"))
 
 
 ## 计算伤害值（与 AI 击杀预估共用同一公式；jitter_override > 0 时不消耗 RNG）。
@@ -90,7 +91,8 @@ static func _handle_damage(effect: EffectDef, payload: Dictionary) -> Dictionary
 
 	var dmg: int = calculate_damage(power, actor, target, dao_mult, ctx.tables, ctx.rng)
 	var absorbed: Dictionary = target.absorb_damage(dmg, ctx)
-	var detail: String = "造成 %d 伤害（护盾吸收 %d，生命损失 %d）" % [dmg, int(absorbed["shield_absorbed"]), int(absorbed["hp_lost"])]
+	var hp_lost: int = int(absorbed["hp_lost"])
+	var detail: String = "造成 %d 伤害（护盾吸收 %d，生命损失 %d）" % [dmg, int(absorbed["shield_absorbed"]), hp_lost]
 
 	# 若防御方持有反弹灼烧 Buff 且攻击方为敌对目标，则回敬灼烧层数。
 	if target != actor and dmg > 0 and target.master.buffs.has_buff("burn_reflect"):
@@ -100,7 +102,29 @@ static func _handle_damage(effect: EffectDef, payload: Dictionary) -> Dictionary
 		actor.master.buffs.apply_buff(burn_inst, ctx, actor.master.is_player)
 		detail += "，触发反灼烧 %d 层" % stacks
 
-	return {"ok": true, "target_id": target.master.id, "value": dmg, "detail": detail}
+	# 影殇/金罡反震：按实际生命损失反伤攻击方。
+	if target != actor and hp_lost > 0 and target.master.buffs.has_buff("thorn_reflect"):
+		var th_buff: BuffInstance = target.master.buffs.get_buff("thorn_reflect")
+		var ratio: float = float(th_buff.params.get("reflect_ratio", 0.15))
+		var recoil: int = maxi(1, int(floor(float(hp_lost) * ratio)))
+		var rec_ab: Dictionary = actor.absorb_damage(recoil, ctx)
+		detail += "，反震造成 %d 伤害" % int(rec_ab["hp_lost"])
+
+	return {"ok": true, "target_id": target.master.id, "value": dmg, "detail": detail, "hp_lost": hp_lost}
+
+
+static func _handle_life_steal(effect: EffectDef, payload: Dictionary) -> Dictionary:
+	var res: Dictionary = _handle_damage(effect, payload)
+	var actor: CombatantState = payload["actor"] as CombatantState
+	var ctx: SimContext = payload["ctx"] as SimContext
+	var ratio: float = clampf(float(effect.params.get("ratio", 0.45)), 0.0, 2.0)
+	var hp_lost: int = int(res.get("hp_lost", 0))
+	var heal_amt: int = int(floor(float(hp_lost) * ratio))
+	if heal_amt > 0 and actor.master.alive:
+		var before: int = actor.master.hp
+		actor.master.set_hp(before + heal_amt, ctx)
+		res["detail"] = str(res["detail"]) + "，嗜血回复 %d" % (actor.master.hp - before)
+	return res
 
 
 static func _handle_heal(effect: EffectDef, payload: Dictionary) -> Dictionary:
@@ -184,14 +208,14 @@ static func _build_buff_from_data(buff_id: String, stacks: int, duration: int, p
 	var max_stacks: int = 1
 	var ppt: float = float(params.get("power_per_turn", 0.0))
 
-	if buff_id in ["burn", "chill", "weak"]:
+	if buff_id in ["burn", "chill", "weak", "poison", "bleed", "seal"]:
 		tags.append("debuff")
 	else:
 		tags.append("buff")
-	if buff_id in ["burn", "regen"]:
+	if buff_id in ["burn", "regen", "poison", "bleed"]:
 		tags.append("dot")
 		stack_rule = Modifier.STACK_STACK
-		max_stacks = 9
+		max_stacks = 12 if buff_id in ["poison", "bleed"] else 9
 
 	if params.has("speed_delta"):
 		mods.append(Modifier.create("speed", Modifier.OP_FLAT, float(params["speed_delta"])))
@@ -199,5 +223,7 @@ static func _build_buff_from_data(buff_id: String, stacks: int, duration: int, p
 		mods.append(Modifier.create("defense", Modifier.OP_FLAT, float(params["defense_delta"])))
 	if params.has("damage_mult"):
 		mods.append(Modifier.create("damage_dealt_mult", Modifier.OP_MULTIPLY, float(params["damage_mult"])))
+	if params.has("damage_taken_mult"):
+		mods.append(Modifier.create("damage_taken_mult", Modifier.OP_MULTIPLY, float(params["damage_taken_mult"])))
 
 	return BuffInstance.create(buff_id, Modifier.DURATION_TURNS, duration, tags, stack_rule, stacks, max_stacks, ppt, mods, params)

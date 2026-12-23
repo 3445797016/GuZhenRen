@@ -5,16 +5,47 @@
     "description": "以攻击烬蛊引燃护壳余热，攻防一体并叠加灼烧。",
     "primary_path": "ember",
     "path_mode": "primary",
-    "essence_cost_mult": 0.90,
+    "essence_cost_mult": 0.9,
     "flat_essence_cost": 0,
     "slots": [
-      { "path_id": "ember", "tags_all": ["attack"], "min_rank": 1 },
-      { "path_id": "ember", "tags_all": ["shield"], "min_rank": 1 }
+      {
+        "path_id": "ember",
+        "tags_all": [
+          "attack"
+        ],
+        "min_rank": 1
+      },
+      {
+        "path_id": "ember",
+        "tags_all": [
+          "shield"
+        ],
+        "min_rank": 1
+      }
     ],
     "effects": [
-      { "type": "damage", "power": 32, "target": "enemy" },
-      { "type": "shield", "power": 14, "target": "self", "duration": 2 },
-      { "type": "apply_buff", "power": 6, "target": "enemy", "buff_id": "burn", "stacks": 2, "duration": 3, "params": { "power_per_turn": 6 } }
+      {
+        "type": "damage",
+        "power": 32,
+        "target": "enemy"
+      },
+      {
+        "type": "shield",
+        "power": 14,
+        "target": "self",
+        "duration": 2
+      },
+      {
+        "type": "apply_buff",
+        "power": 6,
+        "target": "enemy",
+        "buff_id": "burn",
+        "stacks": 2,
+        "duration": 3,
+        "params": {
+          "power_per_turn": 6
+        }
+      }
     ]
   },
   {
@@ -23,17 +54,50 @@
     "description": "以霜针虫为引，辅以护御或汲元霜蛊，稳控敌势并回元。",
     "primary_path": "frost",
     "path_mode": "primary",
-    "essence_cost_mult": 0.90,
+    "essence_cost_mult": 0.9,
     "flat_essence_cost": 0,
     "slots": [
-      { "gu_id": "frost_needle", "min_rank": 1 },
-      { "path_id": "frost", "tags_any": ["shield", "drain"], "min_rank": 1 }
+      {
+        "gu_id": "frost_needle",
+        "min_rank": 1
+      },
+      {
+        "path_id": "frost",
+        "tags_any": [
+          "shield",
+          "drain"
+        ],
+        "min_rank": 1
+      }
     ],
     "effects": [
-      { "type": "damage", "power": 26, "target": "enemy" },
-      { "type": "apply_buff", "power": 3, "target": "enemy", "buff_id": "chill", "stacks": 1, "duration": 2, "params": { "speed_delta": -3 } },
-      { "type": "shield", "power": 22, "target": "self", "duration": 2 },
-      { "type": "restore_essence", "power": 10, "target": "self" }
+      {
+        "type": "damage",
+        "power": 26,
+        "target": "enemy"
+      },
+      {
+        "type": "apply_buff",
+        "power": 3,
+        "target": "enemy",
+        "buff_id": "chill",
+        "stacks": 1,
+        "duration": 2,
+        "params": {
+          "speed_delta": -3
+        }
+      },
+      {
+        "type": "shield",
+        "power": 22,
+        "target": "self",
+        "duration": 2
+      },
+      {
+        "type": "restore_essence",
+        "power": 10,
+        "target": "self"
+      }
     ]
   },
   {
@@ -45,13 +109,44 @@
     "essence_cost_mult": 0.85,
     "flat_essence_cost": 0,
     "slots": [
-      { "path_id": "moss", "tags_all": ["heal"], "min_rank": 1 },
-      { "path_id": "moss", "tags_any": ["debuff", "drain"], "min_rank": 1 }
+      {
+        "path_id": "moss",
+        "tags_all": [
+          "heal"
+        ],
+        "min_rank": 1
+      },
+      {
+        "path_id": "moss",
+        "tags_any": [
+          "debuff",
+          "drain"
+        ],
+        "min_rank": 1
+      }
     ],
     "effects": [
-      { "type": "damage", "power": 22, "target": "enemy" },
-      { "type": "apply_buff", "power": 20, "target": "enemy", "buff_id": "weak", "stacks": 1, "duration": 2, "params": { "damage_mult": 0.8 } },
-      { "type": "heal", "power": 26, "target": "self" }
+      {
+        "type": "damage",
+        "power": 22,
+        "target": "enemy"
+      },
+      {
+        "type": "apply_buff",
+        "power": 20,
+        "target": "enemy",
+        "buff_id": "weak",
+        "stacks": 1,
+        "duration": 2,
+        "params": {
+          "damage_mult": 0.8
+        }
+      },
+      {
+        "type": "heal",
+        "power": 26,
+        "target": "self"
+      }
     ]
   },
   {
@@ -60,16 +155,44 @@
     "description": "高风险跨道合击，冷热对冲撕裂敌方护盾；低道纹前期爆发极强。",
     "primary_path": "ember",
     "path_mode": "hybrid_average",
-    "hybrid_paths": ["ember", "frost"],
-    "essence_cost_mult": 1.00,
+    "hybrid_paths": [
+      "ember",
+      "frost"
+    ],
+    "essence_cost_mult": 1.0,
     "flat_essence_cost": 4,
     "slots": [
-      { "path_id": "ember", "tags_all": ["attack"], "min_rank": 1 },
-      { "path_id": "frost", "tags_any": ["attack", "drain"], "min_rank": 1 }
+      {
+        "path_id": "ember",
+        "tags_all": [
+          "attack"
+        ],
+        "min_rank": 1
+      },
+      {
+        "path_id": "frost",
+        "tags_any": [
+          "attack",
+          "drain"
+        ],
+        "min_rank": 1
+      }
     ],
     "effects": [
-      { "type": "dispel", "power": 0, "target": "enemy", "params": { "dispel_type": "shield", "count": 99 } },
-      { "type": "damage", "power": 44, "target": "enemy" }
+      {
+        "type": "dispel",
+        "power": 0,
+        "target": "enemy",
+        "params": {
+          "dispel_type": "shield",
+          "count": 99
+        }
+      },
+      {
+        "type": "damage",
+        "power": 44,
+        "target": "enemy"
+      }
     ]
   },
   {
@@ -82,15 +205,49 @@
     "essence_cost_mult": 0.88,
     "flat_essence_cost": 6,
     "slots": [
-      { "path_id": "ember", "min_rank": 2 },
-      { "path_id": "frost", "min_rank": 2 },
-      { "path_id": "moss", "tags_any": ["heal", "support"], "min_rank": 1 }
+      {
+        "path_id": "ember",
+        "min_rank": 2
+      },
+      {
+        "path_id": "frost",
+        "min_rank": 2
+      },
+      {
+        "path_id": "moss",
+        "tags_any": [
+          "heal",
+          "support"
+        ],
+        "min_rank": 1
+      }
     ],
     "effects": [
-      { "type": "damage", "power": 52, "target": "enemy" },
-      { "type": "shield", "power": 32, "target": "self", "duration": 2 },
-      { "type": "heal", "power": 28, "target": "self" },
-      { "type": "dispel", "power": 0, "target": "self", "params": { "dispel_type": "debuff", "count": 1 } }
+      {
+        "type": "damage",
+        "power": 52,
+        "target": "enemy"
+      },
+      {
+        "type": "shield",
+        "power": 32,
+        "target": "self",
+        "duration": 2
+      },
+      {
+        "type": "heal",
+        "power": 28,
+        "target": "self"
+      },
+      {
+        "type": "dispel",
+        "power": 0,
+        "target": "self",
+        "params": {
+          "dispel_type": "debuff",
+          "count": 1
+        }
+      }
     ]
   },
   {
@@ -99,19 +256,327 @@
     "description": "烬与双苔相济的变式合击，保留续航与净化，护盾较炉渊青生略薄。",
     "primary_path": "moss",
     "path_mode": "primary",
-    "universal_bonus": 0.10,
+    "universal_bonus": 0.1,
     "essence_cost_mult": 0.88,
     "flat_essence_cost": 4,
     "slots": [
-      { "path_id": "ember", "min_rank": 2 },
-      { "path_id": "moss", "min_rank": 2 },
-      { "path_id": "moss", "tags_any": ["heal", "support"], "min_rank": 1 }
+      {
+        "path_id": "ember",
+        "min_rank": 2
+      },
+      {
+        "path_id": "moss",
+        "min_rank": 2
+      },
+      {
+        "path_id": "moss",
+        "tags_any": [
+          "heal",
+          "support"
+        ],
+        "min_rank": 1
+      }
     ],
     "effects": [
-      { "type": "damage", "power": 42, "target": "enemy" },
-      { "type": "shield", "power": 18, "target": "self", "duration": 2 },
-      { "type": "heal", "power": 26, "target": "self" },
-      { "type": "dispel", "power": 0, "target": "self", "params": { "dispel_type": "debuff", "count": 1 } }
+      {
+        "type": "damage",
+        "power": 42,
+        "target": "enemy"
+      },
+      {
+        "type": "shield",
+        "power": 18,
+        "target": "self",
+        "duration": 2
+      },
+      {
+        "type": "heal",
+        "power": 26,
+        "target": "self"
+      },
+      {
+        "type": "dispel",
+        "power": 0,
+        "target": "self",
+        "params": {
+          "dispel_type": "debuff",
+          "count": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "combo_moon_eclipse",
+    "name": "孤月蚀影",
+    "description": "月华与暗影相掩相生，先破敌盾再施重创。",
+    "primary_path": "lunar",
+    "path_mode": "hybrid_average",
+    "hybrid_paths": [
+      "lunar",
+      "gloom"
+    ],
+    "essence_cost_mult": 0.92,
+    "flat_essence_cost": 2,
+    "slots": [
+      {
+        "path_id": "lunar",
+        "tags_any": [
+          "attack",
+          "ranged"
+        ],
+        "min_rank": 1
+      },
+      {
+        "path_id": "gloom",
+        "min_rank": 1
+      }
+    ],
+    "effects": [
+      {
+        "type": "dispel",
+        "power": 0,
+        "target": "enemy",
+        "params": {
+          "dispel_type": "shield",
+          "count": 1
+        }
+      },
+      {
+        "type": "damage",
+        "power": 38,
+        "target": "enemy"
+      }
+    ]
+  },
+  {
+    "id": "combo_blood_frenzy",
+    "name": "血月噬心",
+    "description": "双血煞催动疯狂嗜血连击，叠加流血并大幅回复气血。",
+    "primary_path": "crimson",
+    "path_mode": "primary",
+    "essence_cost_mult": 0.9,
+    "flat_essence_cost": 4,
+    "slots": [
+      {
+        "path_id": "crimson",
+        "tags_all": [
+          "attack"
+        ],
+        "min_rank": 2
+      },
+      {
+        "path_id": "crimson",
+        "tags_all": [
+          "drain"
+        ],
+        "min_rank": 2
+      }
+    ],
+    "effects": [
+      {
+        "type": "life_steal",
+        "power": 52,
+        "target": "enemy",
+        "params": {
+          "ratio": 0.55
+        }
+      },
+      {
+        "type": "apply_buff",
+        "power": 6,
+        "target": "enemy",
+        "buff_id": "bleed",
+        "stacks": 2,
+        "duration": 3,
+        "params": {
+          "power_per_turn": 6
+        }
+      }
+    ]
+  },
+  {
+    "id": "combo_venom_bloom",
+    "name": "毒瘴蚀生",
+    "description": "毒瘴与生机交织，敌方承受无视护盾剧毒而己方持续再生。",
+    "primary_path": "venom",
+    "path_mode": "hybrid_average",
+    "hybrid_paths": [
+      "venom",
+      "moss"
+    ],
+    "essence_cost_mult": 0.9,
+    "flat_essence_cost": 2,
+    "slots": [
+      {
+        "path_id": "venom",
+        "tags_any": [
+          "poison",
+          "debuff"
+        ],
+        "min_rank": 1
+      },
+      {
+        "path_id": "moss",
+        "tags_any": [
+          "heal",
+          "support"
+        ],
+        "min_rank": 1
+      }
+    ],
+    "effects": [
+      {
+        "type": "apply_buff",
+        "power": 7,
+        "target": "enemy",
+        "buff_id": "poison",
+        "stacks": 3,
+        "duration": 3,
+        "params": {
+          "power_per_turn": 7,
+          "ignores_shield": true
+        }
+      },
+      {
+        "type": "apply_buff",
+        "power": 6,
+        "target": "self",
+        "buff_id": "regen",
+        "stacks": 2,
+        "duration": 3,
+        "params": {
+          "power_per_turn": 6
+        }
+      }
+    ]
+  },
+  {
+    "id": "combo_beast_break",
+    "name": "磐力碎城",
+    "description": "熊豕蛮力催动锋锐骨锥，重创敌手同时凝出护身骨盾。",
+    "primary_path": "might",
+    "path_mode": "hybrid_average",
+    "hybrid_paths": [
+      "might",
+      "bone"
+    ],
+    "essence_cost_mult": 0.9,
+    "flat_essence_cost": 2,
+    "slots": [
+      {
+        "path_id": "might",
+        "min_rank": 1
+      },
+      {
+        "path_id": "bone",
+        "tags_all": [
+          "attack"
+        ],
+        "min_rank": 1
+      }
+    ],
+    "effects": [
+      {
+        "type": "damage",
+        "power": 40,
+        "target": "enemy"
+      },
+      {
+        "type": "shield",
+        "power": 18,
+        "target": "self",
+        "duration": 2
+      }
+    ]
+  },
+  {
+    "id": "combo_tide_steel",
+    "name": "玄水金罡",
+    "description": "柔水卸力与重金固甲合流，形成附带反震的铜墙铁壁。",
+    "primary_path": "metal",
+    "path_mode": "hybrid_average",
+    "hybrid_paths": [
+      "metal",
+      "tide"
+    ],
+    "essence_cost_mult": 0.88,
+    "flat_essence_cost": 3,
+    "slots": [
+      {
+        "path_id": "metal",
+        "tags_all": [
+          "shield"
+        ],
+        "min_rank": 2
+      },
+      {
+        "path_id": "tide",
+        "tags_all": [
+          "shield"
+        ],
+        "min_rank": 1
+      }
+    ],
+    "effects": [
+      {
+        "type": "shield",
+        "power": 54,
+        "target": "self",
+        "duration": 3
+      },
+      {
+        "type": "apply_buff",
+        "power": 15,
+        "target": "self",
+        "buff_id": "thorn_reflect",
+        "stacks": 1,
+        "duration": 3,
+        "params": {
+          "reflect_ratio": 0.25
+        }
+      }
+    ]
+  },
+  {
+    "id": "combo_mind_seal",
+    "name": "地听封脉",
+    "description": "以魂识锁定敌方脉络并以律御之力封镇回元。",
+    "primary_path": "mind",
+    "path_mode": "hybrid_average",
+    "hybrid_paths": [
+      "mind",
+      "edict"
+    ],
+    "essence_cost_mult": 0.88,
+    "flat_essence_cost": 0,
+    "slots": [
+      {
+        "path_id": "mind",
+        "min_rank": 1
+      },
+      {
+        "path_id": "edict",
+        "min_rank": 1
+      }
+    ],
+    "effects": [
+      {
+        "type": "apply_buff",
+        "power": 25,
+        "target": "enemy",
+        "buff_id": "seal",
+        "stacks": 1,
+        "duration": 3,
+        "params": {
+          "damage_mult": 0.72,
+          "speed_delta": -3
+        }
+      },
+      {
+        "type": "restore_essence",
+        "power": 22,
+        "target": "self"
+      }
     ]
   }
 ]

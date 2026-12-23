@@ -74,13 +74,21 @@
   - [world_state.gd](../core/sim/world_state.gd)、[rebirth_service.gd](../core/save/rebirth_service.gd)、[game_state.gd](../autoload/game_state.gd) 接入 `beta_mode` 开关与序列化（旧存档缺失字段默认 `false`），注入固定 UID `special_dormant_gu`（不消耗 RNG 与 `uid_counter`），轮回结算时生成岁灰茧苏醒演出文案。
 - **界面联动**：[aperture_panel.gd](../ui/panels/aperture_panel.gd) 顶部新增金色「特殊槽 · 沉睡本命」横幅（凡蛊计数独立显示）；[rebirth_panel.gd](../ui/panels/rebirth_panel.gd) 展示苏醒演出；[combat_panel.gd](../ui/panels/combat_panel.gd) 与 [alchemy_panel.gd](../ui/panels/alchemy_panel.gd) 隐藏沉睡奇蛊；[title_overlay.gd](../ui/panels/title_overlay.gd) 设置页新增内测模式勾选开关。
 
+### 14 大流派、62 只可玩凡蛊与 10 只高转图鉴奇蛊（2026-12-23）
+- **配置与对照文档**（`14` 流派 / `26` 物品 / `73` 蛊 / `12` 合击 / `20` 炼方）：
+  - 新增 [gu_catalog.md](gu_catalog.md) 汇总全部流派、可玩蛊、图鉴蛊、炼方与合击。
+  - [paths.json](../data/paths.json) 扩展为 14 条对称语义互斥流派；[items.json](../data/items.json) 新增 7 种流派食料/炼材；[gu.json](../data/gu.json) 新增 44 只 1–3 转可玩凡蛊与 10 只 4–10 转图鉴奇蛊（`is_legend_archive: true`）；[recipes.json](../data/recipes.json) 新增 12 张分支升炼炼方；[combos.json](../data/combos.json) 新增 6 个跨道/特色合击；[locations.json](../data/locations.json) 补充新食料与蛊虫的坊市/探索来源（保留碎石墟焰浆膏库存）。
+- **新增通用机制**：
+  - 战斗层：[data_validation_helpers.gd](../core/data/data_validation_helpers.gd)、[effect_registry.gd](../core/combat/effect_registry.gd)、[combat_session.gd](../core/combat/combat_session.gd)、[combat_ai.gd](../core/combat/combat_ai.gd) 支持 `life_steal`（嗜血）、`thorn_reflect`（按实伤反震）、`poison`/`bleed`/`seal`/`evasion`/`fortify`/`power_surge` 与无视护盾的剧毒持续伤害。
+  - 养成与图鉴层：[gu_def.gd](../core/data/defs/gu_def.gd)、[data_table_parsers.gd](../core/data/data_table_parsers.gd)、[combo_matcher.gd](../core/combat/combo_matcher.gd)、[gu_lifecycle_service.gd](../core/sim/gu_lifecycle_service.gd) 新增 `is_legend_archive`（允许 `rank 1..10` 并全链路隔离）与 `use_consumable_gu()`；[aperture_panel.gd](../ui/panels/aperture_panel.gd) 新增「催用/炼服」按钮；[intel_panel.gd](../ui/panels/intel_panel.gd) 新增「高转奇蛊图鉴」专区。
+
 ---
 
 ## 全量测试与实测结果
 
-- **GUT 测试**：**56/56 通过**（11 个测试脚本，600 断言，0 警告，0 孤儿节点，5.1s），含新增 [test_new_gu_and_dormant_slot.gd](../tests/core/sim/test_new_gu_and_dormant_slot.gd)（同步更新 [test_data_loader.gd](../tests/core/data/test_data_loader.gd)、[test_recipe_service.gd](../tests/core/sim/test_recipe_service.gd)、[test_world_and_ai.gd](../tests/core/ai/test_world_and_ai.gd)、[test_stage123_redesign.gd](../tests/core/sim/test_stage123_redesign.gd)）。
+- **GUT 测试**：**60/60 通过**（12 个测试脚本，775 断言，0 警告，0 孤儿节点，5.726s），含新增 [test_expanded_paths_and_gu.gd](../tests/core/sim/test_expanded_paths_and_gu.gd) 与 [test_new_gu_and_dormant_slot.gd](../tests/core/sim/test_new_gu_and_dormant_slot.gd)（同步更新 [test_data_loader.gd](../tests/core/data/test_data_loader.gd) 数量与流派冲突对称性校验）。
 - **资源导入与冒烟**：`godot --headless --path . --import` 与 `--quit-after 5` 正常退出无报错。
-- **代码卫生检查**：0 违禁原著专有名词、`core/` 0 节点/场景树/autoload 引用、0 `TODO`/`FIXME`/`print(`。
+- **代码卫生检查**：`core/`、`autoload/`、`ui/`、`data/`、`assets/` 与 [gu_catalog.md](gu_catalog.md) 均为 0 违禁原著专有名词、`core/` 0 节点/场景树/autoload 引用、0 `TODO`/`FIXME`/`print(`。
 - **阶段 ② 100 种子 D340 实测（seed 1000–1099）**：在世首领 `100/100`，至少 2 可用招式 **`100/100`**，炉心蝉存活 `100/100`，属性越界人数 **`0`**（邵独眼本元 `259/259`），平均全体 NPC 活蛊 **`22.0`**（原版为 `0.0`）。
 - **阶段 ③ D175→D205 同种子（20261223）对照**：
   - 左 · 救药车（`escort_cart`）：碎石墟焰浆膏库存 `17`，石芦寨赤炭髓库存 `0`，杭口供 `true`，邵独眼四蛊完好。

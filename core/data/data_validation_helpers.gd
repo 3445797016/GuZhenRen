@@ -10,6 +10,7 @@ const VALID_EFFECT_TYPES: Array[String] = [
 	"drain_essence",
 	"restore_essence",
 	"dispel",
+	"life_steal",
 ]
 const VALID_EFFECT_TARGETS: Array[String] = ["enemy", "self"]
 

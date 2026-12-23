@@ -2,29 +2,121 @@
   {
     "id": "ember",
     "name": "烬道",
-    "description": "主高爆发、灼烧与破盾，耗元较高，与霜道互相削弱。",
+    "description": "主高爆发、灼烧与破盾，耗元较高，与霜道、澜水道互相削弱。",
     "color_hex": "#D94E3B",
-    "conflict_paths": ["frost"]
+    "conflict_paths": [
+      "frost",
+      "tide"
+    ]
   },
   {
     "id": "frost",
     "name": "霜道",
     "description": "主护盾、迟缓、汲取本元与稳守反制，与烬道互相削弱。",
     "color_hex": "#4DA6CC",
-    "conflict_paths": ["ember"]
+    "conflict_paths": [
+      "ember"
+    ]
   },
   {
     "id": "moss",
     "name": "苔道",
-    "description": "主持续回复、寄生削弱与辅助续航，中立且不与另外两道冲突。",
+    "description": "主持续回复、草木滋养与辅助续航，与毒瘴道、血煞道互相削弱。",
     "color_hex": "#6B9E5C",
-    "conflict_paths": []
+    "conflict_paths": [
+      "venom",
+      "crimson"
+    ]
   },
   {
     "id": "chronicle",
     "name": "宙序道",
-    "description": "司掌光阴回溯与记忆留痕的隐世流派，中立不与三道冲突（MVP 仅承载沉睡奇蛊）。",
+    "description": "司掌光阴回溯、延寿与记忆留痕的隐世流派，中立不与诸道冲突。",
     "color_hex": "#D4AF37",
     "conflict_paths": []
+  },
+  {
+    "id": "tide",
+    "name": "澜水道",
+    "description": "主水衣护盾、流冲破甲与卸力续航，与烬道互相削弱。",
+    "color_hex": "#2E7EB8",
+    "conflict_paths": [
+      "ember"
+    ]
+  },
+  {
+    "id": "might",
+    "name": "磐力道",
+    "description": "主兽力爆发、皮甲硬防与永久锻体，与律御道互相削弱。",
+    "color_hex": "#B86F38",
+    "conflict_paths": [
+      "edict"
+    ]
+  },
+  {
+    "id": "bone",
+    "name": "骨锋道",
+    "description": "主锐锋骨刺、穿透重击与铸骨固防，中立无直接冲突。",
+    "color_hex": "#CFC7B4",
+    "conflict_paths": []
+  },
+  {
+    "id": "metal",
+    "name": "金锐道",
+    "description": "主锋锐强攻与金罡重甲，攻守兼备，中立无直接冲突。",
+    "color_hex": "#D4A942",
+    "conflict_paths": []
+  },
+  {
+    "id": "lunar",
+    "name": "月华道",
+    "description": "主远程灵刃、增幅连携与光盾净化，与暗影道互相削弱。",
+    "color_hex": "#7EA8F8",
+    "conflict_paths": [
+      "gloom"
+    ]
+  },
+  {
+    "id": "gloom",
+    "name": "暗影道",
+    "description": "主隐匿闪避、黑鬃护甲与伤敌反震，与月华道互相削弱。",
+    "color_hex": "#665B7A",
+    "conflict_paths": [
+      "lunar"
+    ]
+  },
+  {
+    "id": "venom",
+    "name": "毒瘴道",
+    "description": "主无视护盾的剧毒侵蚀与慢性消耗，与苔道互相削弱。",
+    "color_hex": "#7B4CA6",
+    "conflict_paths": [
+      "moss"
+    ]
+  },
+  {
+    "id": "crimson",
+    "name": "血煞道",
+    "description": "主以战养战、嗜血续航与流血叠伤，与苔道互相削弱。",
+    "color_hex": "#A82E3A",
+    "conflict_paths": [
+      "moss"
+    ]
+  },
+  {
+    "id": "mind",
+    "name": "魂识道",
+    "description": "主听风侦察、窥秘推算与魂念稳固，中立无直接冲突。",
+    "color_hex": "#57B8B0",
+    "conflict_paths": []
+  },
+  {
+    "id": "edict",
+    "name": "律御道",
+    "description": "主酿元提纯、境界舍利、封镇与宇界调度，与磐力道互相削弱。",
+    "color_hex": "#8C9AAA",
+    "conflict_paths": [
+      "might"
+    ]
   }
 ]

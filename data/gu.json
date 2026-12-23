@@ -4,17 +4,25 @@
     "name": "灰烬虫",
     "path_id": "ember",
     "rank": 1,
-    "tags": ["attack"],
+    "tags": [
+      "attack"
+    ],
     "essence_cost": 8,
     "daily_hunger": 4,
     "food_item_id": "item_sulfur_crumb",
     "food_restore": 50,
-    "alt_food_item_ids": ["item_char_ore"],
+    "alt_food_item_ids": [
+      "item_char_ore"
+    ],
     "base_price": 35,
     "description": "甲壳似灰烬的火虫，催动时弹射炙热火星。",
     "acquisition_hint": "启灵可选，或石芦寨坊市购买",
     "effects": [
-      { "type": "damage", "power": 14, "target": "enemy" }
+      {
+        "type": "damage",
+        "power": 14,
+        "target": "enemy"
+      }
     ]
   },
   {
@@ -22,18 +30,38 @@
     "name": "炙壳蛊",
     "path_id": "ember",
     "rank": 1,
-    "tags": ["shield", "burn"],
+    "tags": [
+      "shield",
+      "burn"
+    ],
     "essence_cost": 10,
     "daily_hunger": 5,
     "food_item_id": "item_char_ore",
     "food_restore": 50,
-    "alt_food_item_ids": ["item_sulfur_crumb"],
+    "alt_food_item_ids": [
+      "item_sulfur_crumb"
+    ],
     "base_price": 45,
     "description": "背负赤鳞的小甲虫，护身同时能令近身来敌沾染灼意。",
     "acquisition_hint": "废窑坡采集，或石芦寨坊市购买",
     "effects": [
-      { "type": "shield", "power": 12, "target": "self", "duration": 2 },
-      { "type": "apply_buff", "power": 1, "target": "self", "buff_id": "burn_reflect", "stacks": 1, "duration": 2, "params": { "reflect_burn_stacks": 1 } }
+      {
+        "type": "shield",
+        "power": 12,
+        "target": "self",
+        "duration": 2
+      },
+      {
+        "type": "apply_buff",
+        "power": 1,
+        "target": "self",
+        "buff_id": "burn_reflect",
+        "stacks": 1,
+        "duration": 2,
+        "params": {
+          "reflect_burn_stacks": 1
+        }
+      }
     ]
   },
   {
@@ -41,18 +69,37 @@
     "name": "燎原蜂",
     "path_id": "ember",
     "rank": 2,
-    "tags": ["attack", "burn"],
+    "tags": [
+      "attack",
+      "burn"
+    ],
     "essence_cost": 18,
     "daily_hunger": 7,
     "food_item_id": "item_ember_nectar",
     "food_restore": 48,
-    "alt_food_item_ids": ["item_char_ore"],
+    "alt_food_item_ids": [
+      "item_char_ore"
+    ],
     "base_price": 120,
     "description": "翼泛火纹的凶蜂，蛰刺处烈焰难熄。",
     "acquisition_hint": "合炼「燎原蜂炼方」，或击败温执炉概率获取",
     "effects": [
-      { "type": "damage", "power": 28, "target": "enemy" },
-      { "type": "apply_buff", "power": 6, "target": "enemy", "buff_id": "burn", "stacks": 2, "duration": 3, "params": { "power_per_turn": 6 } }
+      {
+        "type": "damage",
+        "power": 28,
+        "target": "enemy"
+      },
+      {
+        "type": "apply_buff",
+        "power": 6,
+        "target": "enemy",
+        "buff_id": "burn",
+        "stacks": 2,
+        "duration": 3,
+        "params": {
+          "power_per_turn": 6
+        }
+      }
     ]
   },
   {
@@ -60,17 +107,30 @@
     "name": "炉心蝉",
     "path_id": "ember",
     "rank": 3,
-    "tags": ["attack", "burst"],
+    "tags": [
+      "attack",
+      "burst"
+    ],
     "essence_cost": 36,
     "daily_hunger": 10,
     "food_item_id": "item_red_coal_heart",
     "food_restore": 45,
-    "alt_food_item_ids": ["item_ember_nectar"],
+    "alt_food_item_ids": [
+      "item_ember_nectar"
+    ],
     "base_price": 320,
     "description": "腹腔宛如小炉的珍稀烬蛊，鸣响时可引爆敌身余烬。",
     "acquisition_hint": "合炼「炉心蝉炼方」，或赤炭坑强敌战利",
     "effects": [
-      { "type": "damage", "power": 58, "target": "enemy", "params": { "consume_buff": "burn", "bonus_per_stack": 12 } }
+      {
+        "type": "damage",
+        "power": 58,
+        "target": "enemy",
+        "params": {
+          "consume_buff": "burn",
+          "bonus_per_stack": 12
+        }
+      }
     ]
   },
   {
@@ -78,18 +138,37 @@
     "name": "霜针虫",
     "path_id": "frost",
     "rank": 1,
-    "tags": ["attack", "control"],
+    "tags": [
+      "attack",
+      "control"
+    ],
     "essence_cost": 8,
     "daily_hunger": 4,
     "food_item_id": "item_cold_dew",
     "food_restore": 50,
-    "alt_food_item_ids": ["item_rime_petal"],
+    "alt_food_item_ids": [
+      "item_rime_petal"
+    ],
     "base_price": 35,
     "description": "尾如细冰针的幽虫，击中后寒气滞缓对手身法。",
     "acquisition_hint": "启灵可选，或冷溪滩采集",
     "effects": [
-      { "type": "damage", "power": 12, "target": "enemy" },
-      { "type": "apply_buff", "power": 3, "target": "enemy", "buff_id": "chill", "stacks": 1, "duration": 2, "params": { "speed_delta": -3 } }
+      {
+        "type": "damage",
+        "power": 12,
+        "target": "enemy"
+      },
+      {
+        "type": "apply_buff",
+        "power": 3,
+        "target": "enemy",
+        "buff_id": "chill",
+        "stacks": 1,
+        "duration": 2,
+        "params": {
+          "speed_delta": -3
+        }
+      }
     ]
   },
   {
@@ -97,17 +176,27 @@
     "name": "寒釉蛊",
     "path_id": "frost",
     "rank": 1,
-    "tags": ["shield", "defense"],
+    "tags": [
+      "shield",
+      "defense"
+    ],
     "essence_cost": 9,
     "daily_hunger": 5,
     "food_item_id": "item_rime_petal",
     "food_restore": 50,
-    "alt_food_item_ids": ["item_cold_dew"],
+    "alt_food_item_ids": [
+      "item_cold_dew"
+    ],
     "base_price": 45,
     "description": "分泌寒釉覆体的蚌状小蛊，防御稳健。",
     "acquisition_hint": "冷溪滩采集，或石芦寨坊市购买",
     "effects": [
-      { "type": "shield", "power": 18, "target": "self", "duration": 2 }
+      {
+        "type": "shield",
+        "power": 18,
+        "target": "self",
+        "duration": 2
+      }
     ]
   },
   {
@@ -115,18 +204,34 @@
     "name": "冰镜蛾",
     "path_id": "frost",
     "rank": 2,
-    "tags": ["drain", "control"],
+    "tags": [
+      "drain",
+      "control"
+    ],
     "essence_cost": 16,
     "daily_hunger": 7,
     "food_item_id": "item_ice_marrow",
     "food_restore": 48,
-    "alt_food_item_ids": ["item_rime_petal"],
+    "alt_food_item_ids": [
+      "item_rime_petal"
+    ],
     "base_price": 125,
     "description": "翅面如冰镜的灵蛾，轻扇可寒锁敌方灵窍、汲回本元。",
     "acquisition_hint": "合炼「冰镜蛾炼方」，或击败岑砚秋概率获取",
     "effects": [
-      { "type": "damage", "power": 18, "target": "enemy" },
-      { "type": "drain_essence", "power": 14, "target": "enemy", "params": { "restore_ratio": 0.6 } }
+      {
+        "type": "damage",
+        "power": 18,
+        "target": "enemy"
+      },
+      {
+        "type": "drain_essence",
+        "power": 14,
+        "target": "enemy",
+        "params": {
+          "restore_ratio": 0.6
+        }
+      }
     ]
   },
   {
@@ -134,19 +239,41 @@
     "name": "冰渊甲",
     "path_id": "frost",
     "rank": 3,
-    "tags": ["shield", "burst"],
+    "tags": [
+      "shield",
+      "burst"
+    ],
     "essence_cost": 34,
     "daily_hunger": 10,
     "food_item_id": "item_abyss_crystal",
     "food_restore": 45,
-    "alt_food_item_ids": ["item_ice_marrow"],
+    "alt_food_item_ids": [
+      "item_ice_marrow"
+    ],
     "base_price": 320,
     "description": "沉渊寒脉孕出的玄甲巨虫，守势如铁且能清解杂症回元。",
     "acquisition_hint": "沉渊井裂事件或无名雾冢获取",
     "effects": [
-      { "type": "shield", "power": 45, "target": "self", "duration": 3 },
-      { "type": "dispel", "power": 0, "target": "self", "params": { "dispel_type": "debuff", "count": 1 } },
-      { "type": "restore_essence", "power": 20, "target": "self" }
+      {
+        "type": "shield",
+        "power": 45,
+        "target": "self",
+        "duration": 3
+      },
+      {
+        "type": "dispel",
+        "power": 0,
+        "target": "self",
+        "params": {
+          "dispel_type": "debuff",
+          "count": 1
+        }
+      },
+      {
+        "type": "restore_essence",
+        "power": 20,
+        "target": "self"
+      }
     ]
   },
   {
@@ -154,18 +281,37 @@
     "name": "青露蛊",
     "path_id": "moss",
     "rank": 1,
-    "tags": ["heal", "support"],
+    "tags": [
+      "heal",
+      "support"
+    ],
     "essence_cost": 10,
     "daily_hunger": 4,
     "food_item_id": "item_wet_moss",
     "food_restore": 55,
-    "alt_food_item_ids": ["item_rotten_bark"],
+    "alt_food_item_ids": [
+      "item_rotten_bark"
+    ],
     "base_price": 35,
     "description": "形如青玉露丸的温和灵虫，可迅速弥合创口。",
     "acquisition_hint": "启灵可选，或青苔洼采集",
     "effects": [
-      { "type": "heal", "power": 20, "target": "self" },
-      { "type": "apply_buff", "power": 6, "target": "self", "buff_id": "regen", "stacks": 1, "duration": 1, "params": { "power_per_turn": 6 } }
+      {
+        "type": "heal",
+        "power": 20,
+        "target": "self"
+      },
+      {
+        "type": "apply_buff",
+        "power": 6,
+        "target": "self",
+        "buff_id": "regen",
+        "stacks": 1,
+        "duration": 1,
+        "params": {
+          "power_per_turn": 6
+        }
+      }
     ]
   },
   {
@@ -173,18 +319,37 @@
     "name": "蚀苔螨",
     "path_id": "moss",
     "rank": 1,
-    "tags": ["debuff", "attack"],
+    "tags": [
+      "debuff",
+      "attack"
+    ],
     "essence_cost": 8,
     "daily_hunger": 5,
     "food_item_id": "item_rotten_bark",
     "food_restore": 50,
-    "alt_food_item_ids": ["item_wet_moss"],
+    "alt_food_item_ids": [
+      "item_wet_moss"
+    ],
     "base_price": 40,
     "description": "潜伏于朽木间的孢子微虫，令中招者浑身乏力。",
     "acquisition_hint": "青苔洼采集，或杭阿丑随身持有",
     "effects": [
-      { "type": "damage", "power": 10, "target": "enemy" },
-      { "type": "apply_buff", "power": 20, "target": "enemy", "buff_id": "weak", "stacks": 1, "duration": 2, "params": { "damage_mult": 0.8 } }
+      {
+        "type": "damage",
+        "power": 10,
+        "target": "enemy"
+      },
+      {
+        "type": "apply_buff",
+        "power": 20,
+        "target": "enemy",
+        "buff_id": "weak",
+        "stacks": 1,
+        "duration": 2,
+        "params": {
+          "damage_mult": 0.8
+        }
+      }
     ]
   },
   {
@@ -192,19 +357,39 @@
     "name": "缠藤蛭",
     "path_id": "moss",
     "rank": 2,
-    "tags": ["drain", "heal"],
+    "tags": [
+      "drain",
+      "heal"
+    ],
     "essence_cost": 16,
     "daily_hunger": 7,
     "food_item_id": "item_shadow_fungus",
     "food_restore": 48,
-    "alt_food_item_ids": ["item_rotten_bark"],
+    "alt_food_item_ids": [
+      "item_rotten_bark"
+    ],
     "base_price": 115,
     "description": "状如细藤的水蛭，刺入敌躯的同时反哺气血与本元。",
     "acquisition_hint": "黑竹岭采集，或碎石墟偶售",
     "effects": [
-      { "type": "damage", "power": 20, "target": "enemy" },
-      { "type": "heal", "power": 12, "target": "self" },
-      { "type": "drain_essence", "power": 8, "target": "enemy", "params": { "restore_ratio": 1.0 } }
+      {
+        "type": "damage",
+        "power": 20,
+        "target": "enemy"
+      },
+      {
+        "type": "heal",
+        "power": 12,
+        "target": "self"
+      },
+      {
+        "type": "drain_essence",
+        "power": 8,
+        "target": "enemy",
+        "params": {
+          "restore_ratio": 1.0
+        }
+      }
     ]
   },
   {
@@ -212,19 +397,47 @@
     "name": "枯荣籽",
     "path_id": "moss",
     "rank": 3,
-    "tags": ["heal", "dispel", "support"],
+    "tags": [
+      "heal",
+      "dispel",
+      "support"
+    ],
     "essence_cost": 32,
     "daily_hunger": 9,
     "food_item_id": "item_spirit_amber",
     "food_restore": 50,
-    "alt_food_item_ids": ["item_shadow_fungus"],
+    "alt_food_item_ids": [
+      "item_shadow_fungus"
+    ],
     "base_price": 340,
     "description": "前朝遗冢深处蕴生的灵种，枯木逢春、荡除百邪。",
     "acquisition_hint": "无名雾冢核心机缘",
     "effects": [
-      { "type": "heal", "power": 48, "target": "self" },
-      { "type": "dispel", "power": 0, "target": "self", "params": { "dispel_type": "debuff", "count": 99 } },
-      { "type": "apply_buff", "power": 6, "target": "self", "buff_id": "ward", "stacks": 1, "duration": 3, "params": { "defense_delta": 6 } }
+      {
+        "type": "heal",
+        "power": 48,
+        "target": "self"
+      },
+      {
+        "type": "dispel",
+        "power": 0,
+        "target": "self",
+        "params": {
+          "dispel_type": "debuff",
+          "count": 99
+        }
+      },
+      {
+        "type": "apply_buff",
+        "power": 6,
+        "target": "self",
+        "buff_id": "ward",
+        "stacks": 1,
+        "duration": 3,
+        "params": {
+          "defense_delta": 6
+        }
+      }
     ]
   },
   {
@@ -232,18 +445,37 @@
     "name": "听窑蛾",
     "path_id": "ember",
     "rank": 1,
-    "tags": ["support", "attack"],
+    "tags": [
+      "support",
+      "attack"
+    ],
     "essence_cost": 6,
     "daily_hunger": 4,
     "food_item_id": "item_sulfur_crumb",
     "food_restore": 48,
-    "alt_food_item_ids": ["item_char_ore"],
+    "alt_food_item_ids": [
+      "item_char_ore"
+    ],
     "base_price": 28,
     "description": "对余温极敏的灰蛾，可察敌方蓄势并辨近两日窑火残热。",
     "acquisition_hint": "废窑坡偶得，或修窑/商墟购入",
     "effects": [
-      { "type": "damage", "power": 9, "target": "enemy" },
-      { "type": "apply_buff", "power": 15, "target": "enemy", "buff_id": "exposed", "stacks": 1, "duration": 2, "params": { "damage_taken_mult": 1.15 } }
+      {
+        "type": "damage",
+        "power": 9,
+        "target": "enemy"
+      },
+      {
+        "type": "apply_buff",
+        "power": 15,
+        "target": "enemy",
+        "buff_id": "exposed",
+        "stacks": 1,
+        "duration": 2,
+        "params": {
+          "damage_taken_mult": 1.15
+        }
+      }
     ]
   },
   {
@@ -251,18 +483,37 @@
     "name": "沿辙蚁",
     "path_id": "moss",
     "rank": 1,
-    "tags": ["debuff", "support"],
+    "tags": [
+      "debuff",
+      "support"
+    ],
     "essence_cost": 6,
     "daily_hunger": 4,
     "food_item_id": "item_rotten_bark",
     "food_restore": 48,
-    "alt_food_item_ids": ["item_wet_moss"],
+    "alt_food_item_ids": [
+      "item_wet_moss"
+    ],
     "base_price": 26,
     "description": "沿重车压痕觅迹的细蚁，战内留踪减速，战外追查货车去向。",
     "acquisition_hint": "青苔洼采集，或救护脚夫获赠",
     "effects": [
-      { "type": "damage", "power": 8, "target": "enemy" },
-      { "type": "apply_buff", "power": 4, "target": "enemy", "buff_id": "tracked", "stacks": 1, "duration": 2, "params": { "speed_delta": -4 } }
+      {
+        "type": "damage",
+        "power": 8,
+        "target": "enemy"
+      },
+      {
+        "type": "apply_buff",
+        "power": 4,
+        "target": "enemy",
+        "buff_id": "tracked",
+        "stacks": 1,
+        "duration": 2,
+        "params": {
+          "speed_delta": -4
+        }
+      }
     ]
   },
   {
@@ -270,18 +521,36 @@
     "name": "拓釉螺",
     "path_id": "frost",
     "rank": 2,
-    "tags": ["shield", "support"],
+    "tags": [
+      "shield",
+      "support"
+    ],
     "essence_cost": 10,
     "daily_hunger": 5,
     "food_item_id": "item_rime_petal",
     "food_restore": 48,
-    "alt_food_item_ids": ["item_cold_dew"],
+    "alt_food_item_ids": [
+      "item_cold_dew"
+    ],
     "base_price": 95,
     "description": "螺壳覆有薄釉寒霜，能稳固护盾并还原被抹去的窑号印痕。",
     "acquisition_hint": "由霜针虫与薄釉裂片合炼所得",
     "effects": [
-      { "type": "shield", "power": 24, "target": "self", "duration": 3 },
-      { "type": "dispel", "power": 0, "target": "self", "params": { "dispel_type": "debuff", "count": 1 } }
+      {
+        "type": "shield",
+        "power": 24,
+        "target": "self",
+        "duration": 3
+      },
+      {
+        "type": "dispel",
+        "power": 0,
+        "target": "self",
+        "params": {
+          "dispel_type": "debuff",
+          "count": 1
+        }
+      }
     ]
   },
   {
@@ -289,18 +558,41 @@
     "name": "闷炉蠹",
     "path_id": "ember",
     "rank": 2,
-    "tags": ["attack", "debuff"],
+    "tags": [
+      "attack",
+      "debuff"
+    ],
     "essence_cost": 12,
     "daily_hunger": 5,
     "food_item_id": "item_char_ore",
     "food_restore": 48,
-    "alt_food_item_ids": ["item_sulfur_crumb"],
+    "alt_food_item_ids": [
+      "item_sulfur_crumb"
+    ],
     "base_price": 105,
     "description": "擅长封火蓄热的蠹虫，能闷藏灼烧并于下击猛烈引爆。",
     "acquisition_hint": "由灰烬虫、焦炭碎与死蛊残壳合炼所得",
     "effects": [
-      { "type": "damage", "power": 18, "target": "enemy", "params": { "consume_buff": "burn", "bonus_per_stack": 10 } },
-      { "type": "apply_buff", "power": 6, "target": "enemy", "buff_id": "burn", "stacks": 2, "duration": 2, "params": { "power_per_turn": 6 } }
+      {
+        "type": "damage",
+        "power": 18,
+        "target": "enemy",
+        "params": {
+          "consume_buff": "burn",
+          "bonus_per_stack": 10
+        }
+      },
+      {
+        "type": "apply_buff",
+        "power": 6,
+        "target": "enemy",
+        "buff_id": "burn",
+        "stacks": 2,
+        "duration": 2,
+        "params": {
+          "power_per_turn": 6
+        }
+      }
     ]
   },
   {
@@ -308,18 +600,37 @@
     "name": "寄脉蛭",
     "path_id": "moss",
     "rank": 2,
-    "tags": ["heal", "support"],
+    "tags": [
+      "heal",
+      "support"
+    ],
     "essence_cost": 12,
     "daily_hunger": 6,
     "food_item_id": "item_shadow_fungus",
     "food_restore": 48,
-    "alt_food_item_ids": ["item_wet_moss"],
+    "alt_food_item_ids": [
+      "item_wet_moss"
+    ],
     "base_price": 108,
     "description": "替宿主暂缓重伤的寄脉水蛭，兼有持续再生与稳住伤员之效。",
     "acquisition_hint": "由青露蛊、幽影菌与阴石苔合炼所得",
     "effects": [
-      { "type": "heal", "power": 22, "target": "self" },
-      { "type": "apply_buff", "power": 6, "target": "self", "buff_id": "regen", "stacks": 1, "duration": 2, "params": { "power_per_turn": 6 } }
+      {
+        "type": "heal",
+        "power": 22,
+        "target": "self"
+      },
+      {
+        "type": "apply_buff",
+        "power": 6,
+        "target": "self",
+        "buff_id": "regen",
+        "stacks": 1,
+        "duration": 2,
+        "params": {
+          "power_per_turn": 6
+        }
+      }
     ]
   },
   {
@@ -327,18 +638,32 @@
     "name": "沉匣蚌",
     "path_id": "frost",
     "rank": 2,
-    "tags": ["shield", "drain"],
+    "tags": [
+      "shield",
+      "drain"
+    ],
     "essence_cost": 14,
     "daily_hunger": 6,
     "food_item_id": "item_ice_marrow",
     "food_restore": 48,
-    "alt_food_item_ids": ["item_rime_petal"],
+    "alt_food_item_ids": [
+      "item_rime_petal"
+    ],
     "base_price": 118,
     "description": "双壳紧闭如冰匣，战内固守回元，战外可临时封存非系命副蛊。",
     "acquisition_hint": "由寒釉蛊、冻脉脂与死蛊残壳合炼所得",
     "effects": [
-      { "type": "shield", "power": 28, "target": "self", "duration": 2 },
-      { "type": "restore_essence", "power": 12, "target": "self" }
+      {
+        "type": "shield",
+        "power": 28,
+        "target": "self",
+        "duration": 2
+      },
+      {
+        "type": "restore_essence",
+        "power": 12,
+        "target": "self"
+      }
     ]
   },
   {
@@ -347,7 +672,10 @@
     "path_id": "chronicle",
     "rank": 6,
     "is_special_dormant": true,
-    "tags": ["support", "mystery"],
+    "tags": [
+      "support",
+      "mystery"
+    ],
     "essence_cost": 999,
     "daily_hunger": 1,
     "food_item_id": "item_spirit_amber",
@@ -357,7 +685,1787 @@
     "description": "【内测专属 · 六转宙序奇蛊】沉睡于灵窍最深处的残茧，不占凡蛊容量、无需喂养亦无法主动催动。唯有宿主濒死或寿尽刹那，方会微震逆流、携前世记忆重返光阴起点。",
     "acquisition_hint": "内测玩家初始自带（独立特殊槽）",
     "effects": [
-      { "type": "restore_essence", "power": 1, "target": "self" }
+      {
+        "type": "restore_essence",
+        "power": 1,
+        "target": "self"
+      }
     ]
+  },
+  {
+    "id": "edict_brew_grub",
+    "name": "青竹酿虫",
+    "path_id": "edict",
+    "rank": 1,
+    "tags": [
+      "support",
+      "economy"
+    ],
+    "essence_cost": 6,
+    "daily_hunger": 4,
+    "food_item_id": "item_bamboo_liquor",
+    "food_restore": 50,
+    "alt_food_item_ids": [
+      "item_wild_honey"
+    ],
+    "base_price": 65,
+    "description": "可反复催用提纯一转本元、增涨修为并回元，亦可作四味酿虫主材。",
+    "acquisition_hint": "石芦寨坊市购得或事件获取",
+    "effects": [
+      {
+        "type": "restore_essence",
+        "power": 12,
+        "target": "self"
+      }
+    ],
+    "use_effect": {
+      "max_rank_limit": 1,
+      "satiety_cost": 20,
+      "cultivation_gain": 55,
+      "essence_restore": 20,
+      "consume": false
+    }
+  },
+  {
+    "id": "lunar_blade_gu",
+    "name": "孤月刃",
+    "path_id": "lunar",
+    "rank": 1,
+    "tags": [
+      "attack",
+      "ranged"
+    ],
+    "essence_cost": 5,
+    "daily_hunger": 4,
+    "food_item_id": "item_moon_orchid",
+    "food_restore": 45,
+    "alt_food_item_ids": [
+      "item_rime_petal"
+    ],
+    "base_price": 48,
+    "description": "凝出巴掌大的幽蓝月刃远程袭敌，耗元低且升炼分支丰富。",
+    "acquisition_hint": "石芦寨坊市或冷溪滩采集可得",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 18,
+        "target": "enemy"
+      }
+    ]
+  },
+  {
+    "id": "lunar_glint_gu",
+    "name": "微光萤",
+    "path_id": "lunar",
+    "rank": 1,
+    "tags": [
+      "support",
+      "buff"
+    ],
+    "essence_cost": 5,
+    "daily_hunger": 3,
+    "food_item_id": "item_moon_orchid",
+    "food_restore": 45,
+    "alt_food_item_ids": [
+      "item_cold_dew"
+    ],
+    "base_price": 40,
+    "description": "辅助增幅月刃与攻伐威能的轻灵萤蛊，合炼耀月芒必备。",
+    "acquisition_hint": "冷溪滩夜间采集",
+    "effects": [
+      {
+        "type": "apply_buff",
+        "power": 15,
+        "target": "self",
+        "buff_id": "power_surge",
+        "stacks": 1,
+        "duration": 2,
+        "params": {
+          "damage_mult": 1.22,
+          "speed_delta": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "moss_nectar_bloom",
+    "name": "蜜酿花",
+    "path_id": "moss",
+    "rank": 1,
+    "tags": [
+      "support",
+      "heal"
+    ],
+    "essence_cost": 8,
+    "daily_hunger": 3,
+    "food_item_id": "item_wet_moss",
+    "food_restore": 55,
+    "alt_food_item_ids": [
+      "item_cold_dew"
+    ],
+    "base_price": 42,
+    "description": "灵露灌注后花心自泌微甜灵液，战内回元、战外可换取少量灵石。",
+    "acquisition_hint": "青苔洼采集",
+    "effects": [
+      {
+        "type": "restore_essence",
+        "power": 10,
+        "target": "self"
+      },
+      {
+        "type": "heal",
+        "power": 10,
+        "target": "self"
+      }
+    ],
+    "use_effect": {
+      "satiety_cost": 22,
+      "essence_cost": 10,
+      "spirit_stones_gain": 6,
+      "consume": false
+    }
+  },
+  {
+    "id": "might_bear_grip",
+    "name": "巨熊力蛊",
+    "path_id": "might",
+    "rank": 1,
+    "tags": [
+      "attack",
+      "buff"
+    ],
+    "essence_cost": 6,
+    "daily_hunger": 4,
+    "food_item_id": "item_wild_honey",
+    "food_restore": 45,
+    "alt_food_item_ids": [
+      "item_rotten_bark"
+    ],
+    "base_price": 48,
+    "description": "短时激发沛然熊力，既可重击敌人亦能提振自身攻势。",
+    "acquisition_hint": "黑竹岭或石芦寨采集/购得",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 17,
+        "target": "enemy"
+      },
+      {
+        "type": "apply_buff",
+        "power": 12,
+        "target": "self",
+        "buff_id": "power_surge",
+        "stacks": 1,
+        "duration": 2,
+        "params": {
+          "damage_mult": 1.15
+        }
+      }
+    ]
+  },
+  {
+    "id": "tide_stream_gu",
+    "name": "寒涧流",
+    "path_id": "tide",
+    "rank": 1,
+    "tags": [
+      "attack",
+      "drain"
+    ],
+    "essence_cost": 6,
+    "daily_hunger": 4,
+    "food_item_id": "item_cold_dew",
+    "food_restore": 45,
+    "alt_food_item_ids": [
+      "item_wet_moss"
+    ],
+    "base_price": 46,
+    "description": "驱动急流冲击敌身并顺势回吸本元。",
+    "acquisition_hint": "冷溪滩采集",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 15,
+        "target": "enemy"
+      },
+      {
+        "type": "drain_essence",
+        "power": 8,
+        "target": "enemy",
+        "params": {
+          "restore_ratio": 0.5
+        }
+      }
+    ]
+  },
+  {
+    "id": "might_bronze_skin",
+    "name": "铜甲皮",
+    "path_id": "might",
+    "rank": 1,
+    "tags": [
+      "shield"
+    ],
+    "essence_cost": 6,
+    "daily_hunger": 3,
+    "food_item_id": "item_iron_sand",
+    "food_restore": 45,
+    "alt_food_item_ids": [
+      "item_char_ore"
+    ],
+    "base_price": 44,
+    "description": "令周身皮膜如熟铜般厚实，显著提升战斗承伤能力。",
+    "acquisition_hint": "废窑坡或石芦寨坊市",
+    "effects": [
+      {
+        "type": "shield",
+        "power": 18,
+        "target": "self",
+        "duration": 2
+      }
+    ]
+  },
+  {
+    "id": "might_jade_skin",
+    "name": "温玉皮",
+    "path_id": "might",
+    "rank": 1,
+    "tags": [
+      "shield"
+    ],
+    "essence_cost": 4,
+    "daily_hunger": 3,
+    "food_item_id": "item_iron_sand",
+    "food_restore": 45,
+    "alt_food_item_ids": [
+      "item_moon_orchid"
+    ],
+    "base_price": 55,
+    "description": "耗元更省、柔韧胜铜的上品护皮蛊，是月岚衣与白玉甲主材。",
+    "acquisition_hint": "石芦寨坊市购得",
+    "effects": [
+      {
+        "type": "shield",
+        "power": 22,
+        "target": "self",
+        "duration": 2
+      }
+    ]
+  },
+  {
+    "id": "might_beast_hide",
+    "name": "粗兽皮",
+    "path_id": "might",
+    "rank": 1,
+    "tags": [
+      "shield",
+      "material"
+    ],
+    "essence_cost": 5,
+    "daily_hunger": 3,
+    "food_item_id": "item_wild_honey",
+    "food_restore": 45,
+    "alt_food_item_ids": [
+      "item_rotten_bark"
+    ],
+    "base_price": 30,
+    "description": "随处可见的基础护皮凡蛊，市价低廉但升炼路线极为广泛。",
+    "acquisition_hint": "石芦寨坊市购得",
+    "effects": [
+      {
+        "type": "shield",
+        "power": 14,
+        "target": "self",
+        "duration": 2
+      }
+    ]
+  },
+  {
+    "id": "might_black_boar",
+    "name": "玄豕力",
+    "path_id": "might",
+    "rank": 1,
+    "tags": [
+      "buff",
+      "consumable"
+    ],
+    "essence_cost": 6,
+    "daily_hunger": 4,
+    "food_item_id": "item_wild_honey",
+    "food_restore": 45,
+    "alt_food_item_ids": [
+      "item_rotten_bark"
+    ],
+    "base_price": 52,
+    "description": "既可战内蓄力猛攻，亦可战外炼服永久强固防御与气血。",
+    "acquisition_hint": "黑竹岭采集或坊市偶见",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 16,
+        "target": "enemy"
+      }
+    ],
+    "use_effect": {
+      "permanent_stat": "defense",
+      "permanent_value": 2,
+      "permanent_stat_2": "max_hp",
+      "permanent_value_2": 10,
+      "consume": true
+    }
+  },
+  {
+    "id": "might_white_boar",
+    "name": "白豕力",
+    "path_id": "might",
+    "rank": 1,
+    "tags": [
+      "buff",
+      "consumable"
+    ],
+    "essence_cost": 6,
+    "daily_hunger": 4,
+    "food_item_id": "item_wild_honey",
+    "food_restore": 45,
+    "alt_food_item_ids": [
+      "item_moon_orchid"
+    ],
+    "base_price": 52,
+    "description": "既可战内冲撞，亦可战外炼服永久提升防御与身法速度，或合炼白玉甲。",
+    "acquisition_hint": "黑竹岭采集或坊市偶见",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 15,
+        "target": "enemy"
+      },
+      {
+        "type": "shield",
+        "power": 8,
+        "target": "self",
+        "duration": 2
+      }
+    ],
+    "use_effect": {
+      "permanent_stat": "defense",
+      "permanent_value": 2,
+      "permanent_stat_2": "speed",
+      "permanent_value_2": 1,
+      "consume": true
+    }
+  },
+  {
+    "id": "bone_spear_gu",
+    "name": "骨锥虫",
+    "path_id": "bone",
+    "rank": 1,
+    "tags": [
+      "attack"
+    ],
+    "essence_cost": 6,
+    "daily_hunger": 4,
+    "food_item_id": "item_beast_tusk",
+    "food_restore": 48,
+    "alt_food_item_ids": [
+      "item_gu_remnant"
+    ],
+    "base_price": 46,
+    "description": "凝出森白骨锥刺穿敌方甲胄，亦可升炼为旋骨枪。",
+    "acquisition_hint": "石芦寨坊市购得",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 20,
+        "target": "enemy"
+      }
+    ]
+  },
+  {
+    "id": "edict_bronze_bead",
+    "name": "青铜珠",
+    "path_id": "edict",
+    "rank": 1,
+    "tags": [
+      "consumable",
+      "cultivation"
+    ],
+    "essence_cost": 5,
+    "daily_hunger": 2,
+    "food_item_id": "item_iron_sand",
+    "food_restore": 50,
+    "alt_food_item_ids": [
+      "item_sulfur_crumb"
+    ],
+    "base_price": 85,
+    "description": "一次性淬窍灵珠，炼服后直接令一转蛊师晋升一个小境界。",
+    "acquisition_hint": "石芦寨坊市或奇遇获取",
+    "effects": [
+      {
+        "type": "restore_essence",
+        "power": 10,
+        "target": "self"
+      }
+    ],
+    "use_effect": {
+      "max_rank_limit": 1,
+      "sub_stage_gain": 1,
+      "consume": true
+    }
+  },
+  {
+    "id": "moss_vital_leaf",
+    "name": "青息叶",
+    "path_id": "moss",
+    "rank": 1,
+    "tags": [
+      "heal"
+    ],
+    "essence_cost": 4,
+    "daily_hunger": 3,
+    "food_item_id": "item_wet_moss",
+    "food_restore": 50,
+    "alt_food_item_ids": [
+      "item_cold_dew"
+    ],
+    "base_price": 32,
+    "description": "蕴含温和生机的草叶凡蛊，既是急救良药也是离愁剧毒辅材。",
+    "acquisition_hint": "青苔洼采集",
+    "effects": [
+      {
+        "type": "heal",
+        "power": 18,
+        "target": "self"
+      }
+    ]
+  },
+  {
+    "id": "venom_widow_spider",
+    "name": "寡丝蛛",
+    "path_id": "venom",
+    "rank": 1,
+    "tags": [
+      "debuff",
+      "poison"
+    ],
+    "essence_cost": 6,
+    "daily_hunger": 4,
+    "food_item_id": "item_venom_sac",
+    "food_restore": 48,
+    "alt_food_item_ids": [
+      "item_rotten_bark"
+    ],
+    "base_price": 46,
+    "description": "吐出无色毒丝渗入肌理，所施剧毒可无视护盾缓慢蚀命。",
+    "acquisition_hint": "黑竹岭采集",
+    "effects": [
+      {
+        "type": "apply_buff",
+        "power": 5,
+        "target": "enemy",
+        "buff_id": "poison",
+        "stacks": 2,
+        "duration": 3,
+        "params": {
+          "power_per_turn": 5,
+          "ignores_shield": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "venom_red_scorpion",
+    "name": "赤尾蝎",
+    "path_id": "venom",
+    "rank": 1,
+    "tags": [
+      "attack",
+      "poison"
+    ],
+    "essence_cost": 6,
+    "daily_hunger": 4,
+    "food_item_id": "item_venom_sac",
+    "food_restore": 48,
+    "alt_food_item_ids": [
+      "item_sulfur_crumb"
+    ],
+    "base_price": 48,
+    "description": "尾部赤针直刺目标并注入蚀骨毒液，兼备瞬伤与破盾持续掉血。",
+    "acquisition_hint": "废窑坡或黑竹岭采集",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 13,
+        "target": "enemy"
+      },
+      {
+        "type": "apply_buff",
+        "power": 5,
+        "target": "enemy",
+        "buff_id": "poison",
+        "stacks": 1,
+        "duration": 3,
+        "params": {
+          "power_per_turn": 5,
+          "ignores_shield": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "gloom_shadow_hair",
+    "name": "墨丝蓑",
+    "path_id": "gloom",
+    "rank": 1,
+    "tags": [
+      "shield",
+      "evasion"
+    ],
+    "essence_cost": 5,
+    "daily_hunger": 3,
+    "food_item_id": "item_moon_orchid",
+    "food_restore": 45,
+    "alt_food_item_ids": [
+      "item_shadow_fungus"
+    ],
+    "base_price": 45,
+    "description": "在周身凝出乌黑蓑衣减免外伤，并可与玄豕力合炼黑鬃铠。",
+    "acquisition_hint": "冷溪滩或青苔洼采集",
+    "effects": [
+      {
+        "type": "shield",
+        "power": 14,
+        "target": "self",
+        "duration": 2
+      },
+      {
+        "type": "apply_buff",
+        "power": 15,
+        "target": "self",
+        "buff_id": "evasion",
+        "stacks": 1,
+        "duration": 2,
+        "params": {
+          "damage_taken_mult": 0.82
+        }
+      }
+    ]
+  },
+  {
+    "id": "tide_water_cloth",
+    "name": "薄水衣",
+    "path_id": "tide",
+    "rank": 1,
+    "tags": [
+      "shield",
+      "dispel"
+    ],
+    "essence_cost": 5,
+    "daily_hunger": 3,
+    "food_item_id": "item_cold_dew",
+    "food_restore": 50,
+    "alt_food_item_ids": [
+      "item_wet_moss"
+    ],
+    "base_price": 44,
+    "description": "覆体淡蓝水膜兼顾护盾与驱散灼烧减益。",
+    "acquisition_hint": "冷溪滩采集",
+    "effects": [
+      {
+        "type": "shield",
+        "power": 16,
+        "target": "self",
+        "duration": 2
+      },
+      {
+        "type": "dispel",
+        "power": 0,
+        "target": "self",
+        "params": {
+          "dispel_type": "debuff",
+          "count": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "edict_four_brew",
+    "name": "四味酿虫",
+    "path_id": "edict",
+    "rank": 2,
+    "tags": [
+      "support",
+      "economy"
+    ],
+    "essence_cost": 10,
+    "daily_hunger": 5,
+    "food_item_id": "item_bamboo_liquor",
+    "food_restore": 48,
+    "alt_food_item_ids": [
+      "item_ember_nectar"
+    ],
+    "base_price": 130,
+    "description": "由两只青竹酿虫合炼而成，专司二转本元提纯与回元。",
+    "acquisition_hint": "由两只青竹酿虫与青竹酿合炼",
+    "effects": [
+      {
+        "type": "restore_essence",
+        "power": 22,
+        "target": "self"
+      }
+    ],
+    "use_effect": {
+      "max_rank_limit": 2,
+      "satiety_cost": 22,
+      "cultivation_gain": 95,
+      "essence_restore": 35,
+      "consume": false
+    }
+  },
+  {
+    "id": "lunar_crest_gu",
+    "name": "耀月芒",
+    "path_id": "lunar",
+    "rank": 2,
+    "tags": [
+      "attack",
+      "ranged"
+    ],
+    "essence_cost": 11,
+    "daily_hunger": 5,
+    "food_item_id": "item_moon_orchid",
+    "food_restore": 48,
+    "alt_food_item_ids": [
+      "item_rime_petal"
+    ],
+    "base_price": 112,
+    "description": "孤月刃与微光萤合炼的高威月刃，远程锐利无比。",
+    "acquisition_hint": "由孤月刃与两只微光萤合炼",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 32,
+        "target": "enemy"
+      }
+    ]
+  },
+  {
+    "id": "lunar_raiment_gu",
+    "name": "月岚衣",
+    "path_id": "lunar",
+    "rank": 2,
+    "tags": [
+      "shield",
+      "support"
+    ],
+    "essence_cost": 10,
+    "daily_hunger": 4,
+    "food_item_id": "item_moon_orchid",
+    "food_restore": 48,
+    "alt_food_item_ids": [
+      "item_cold_dew"
+    ],
+    "base_price": 108,
+    "description": "清辉化作轻柔霓裳，兼具稳固护盾与净化负面状态之能。",
+    "acquisition_hint": "由温玉皮与孤月刃合炼",
+    "effects": [
+      {
+        "type": "shield",
+        "power": 28,
+        "target": "self",
+        "duration": 2
+      },
+      {
+        "type": "dispel",
+        "power": 0,
+        "target": "self",
+        "params": {
+          "dispel_type": "debuff",
+          "count": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "lunar_curve_gu",
+    "name": "碧月旋",
+    "path_id": "lunar",
+    "rank": 2,
+    "tags": [
+      "attack",
+      "debuff"
+    ],
+    "essence_cost": 12,
+    "daily_hunger": 5,
+    "food_item_id": "item_moon_orchid",
+    "food_restore": 48,
+    "alt_food_item_ids": [
+      "item_ice_marrow"
+    ],
+    "base_price": 115,
+    "description": "碧绿月刃绕弧袭敌并扰乱对手攻势（封镇降伤减速）。",
+    "acquisition_hint": "冷溪滩高阶探索或奇遇",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 25,
+        "target": "enemy"
+      },
+      {
+        "type": "apply_buff",
+        "power": 20,
+        "target": "enemy",
+        "buff_id": "seal",
+        "stacks": 1,
+        "duration": 2,
+        "params": {
+          "damage_mult": 0.78,
+          "speed_delta": -2
+        }
+      }
+    ]
+  },
+  {
+    "id": "might_white_jade",
+    "name": "白玉甲",
+    "path_id": "might",
+    "rank": 2,
+    "tags": [
+      "shield",
+      "buff"
+    ],
+    "essence_cost": 10,
+    "daily_hunger": 5,
+    "food_item_id": "item_beast_tusk",
+    "food_restore": 48,
+    "alt_food_item_ids": [
+      "item_iron_sand"
+    ],
+    "base_price": 118,
+    "description": "白玉光泽覆满全身，是二转中兼具高盾与提防的厚重甲蛊。",
+    "acquisition_hint": "由白豕力、温玉皮与野獠牙合炼",
+    "effects": [
+      {
+        "type": "shield",
+        "power": 30,
+        "target": "self",
+        "duration": 3
+      },
+      {
+        "type": "apply_buff",
+        "power": 4,
+        "target": "self",
+        "buff_id": "fortify",
+        "stacks": 1,
+        "duration": 2,
+        "params": {
+          "defense_delta": 4
+        }
+      }
+    ]
+  },
+  {
+    "id": "gloom_dark_mane",
+    "name": "黑鬃铠",
+    "path_id": "gloom",
+    "rank": 2,
+    "tags": [
+      "shield",
+      "attack"
+    ],
+    "essence_cost": 11,
+    "daily_hunger": 5,
+    "food_item_id": "item_iron_sand",
+    "food_restore": 48,
+    "alt_food_item_ids": [
+      "item_shadow_fungus"
+    ],
+    "base_price": 110,
+    "description": "周身骤生刚硬黑鬃，抵御重击同时以刺锋反击近身敌人。",
+    "acquisition_hint": "由墨丝蓑与玄豕力合炼",
+    "effects": [
+      {
+        "type": "shield",
+        "power": 24,
+        "target": "self",
+        "duration": 2
+      },
+      {
+        "type": "damage",
+        "power": 18,
+        "target": "enemy"
+      }
+    ]
+  },
+  {
+    "id": "gloom_recoil_gu",
+    "name": "影反刺",
+    "path_id": "gloom",
+    "rank": 2,
+    "tags": [
+      "buff",
+      "reflect"
+    ],
+    "essence_cost": 10,
+    "daily_hunger": 4,
+    "food_item_id": "item_shadow_fungus",
+    "food_restore": 48,
+    "alt_food_item_ids": [
+      "item_venom_sac"
+    ],
+    "base_price": 114,
+    "description": "立下暗影契印：宿主每次失血，都将按比例反震攻击者。",
+    "acquisition_hint": "碎石墟坊市购得",
+    "effects": [
+      {
+        "type": "shield",
+        "power": 14,
+        "target": "self",
+        "duration": 2
+      },
+      {
+        "type": "apply_buff",
+        "power": 15,
+        "target": "self",
+        "buff_id": "thorn_reflect",
+        "stacks": 1,
+        "duration": 3,
+        "params": {
+          "reflect_ratio": 0.28
+        }
+      }
+    ]
+  },
+  {
+    "id": "bone_spiral_lance",
+    "name": "旋骨枪",
+    "path_id": "bone",
+    "rank": 2,
+    "tags": [
+      "attack",
+      "bleed"
+    ],
+    "essence_cost": 12,
+    "daily_hunger": 5,
+    "food_item_id": "item_beast_tusk",
+    "food_restore": 48,
+    "alt_food_item_ids": [
+      "item_gu_remnant"
+    ],
+    "base_price": 116,
+    "description": "疾旋骨枪撕开血肉，造成高额直伤并留下持续流血伤口。",
+    "acquisition_hint": "由骨锥虫与野獠牙合炼",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 28,
+        "target": "enemy"
+      },
+      {
+        "type": "apply_buff",
+        "power": 5,
+        "target": "enemy",
+        "buff_id": "bleed",
+        "stacks": 2,
+        "duration": 3,
+        "params": {
+          "power_per_turn": 5
+        }
+      }
+    ]
+  },
+  {
+    "id": "tide_dome_shell",
+    "name": "圆水罩",
+    "path_id": "tide",
+    "rank": 2,
+    "tags": [
+      "shield",
+      "buff"
+    ],
+    "essence_cost": 12,
+    "daily_hunger": 5,
+    "food_item_id": "item_ice_marrow",
+    "food_restore": 48,
+    "alt_food_item_ids": [
+      "item_cold_dew"
+    ],
+    "base_price": 115,
+    "description": "水幕圆球流转卸力，拥有二转极佳护盾与减伤效果。",
+    "acquisition_hint": "碎石墟坊市或沉渊井采集",
+    "effects": [
+      {
+        "type": "shield",
+        "power": 32,
+        "target": "self",
+        "duration": 2
+      },
+      {
+        "type": "apply_buff",
+        "power": 18,
+        "target": "self",
+        "buff_id": "evasion",
+        "stacks": 1,
+        "duration": 2,
+        "params": {
+          "damage_taken_mult": 0.85
+        }
+      }
+    ]
+  },
+  {
+    "id": "edict_iron_bead",
+    "name": "赤铁珠",
+    "path_id": "edict",
+    "rank": 2,
+    "tags": [
+      "consumable",
+      "cultivation"
+    ],
+    "essence_cost": 8,
+    "daily_hunger": 2,
+    "food_item_id": "item_iron_sand",
+    "food_restore": 48,
+    "alt_food_item_ids": [
+      "item_char_ore"
+    ],
+    "base_price": 165,
+    "description": "一次性二转灵珠，炼服后直接提升二转一个小境界。",
+    "acquisition_hint": "碎石墟坊市购得",
+    "effects": [
+      {
+        "type": "restore_essence",
+        "power": 16,
+        "target": "self"
+      }
+    ],
+    "use_effect": {
+      "max_rank_limit": 2,
+      "sub_stage_gain": 1,
+      "consume": true
+    }
+  },
+  {
+    "id": "chronicle_decade_life",
+    "name": "十载青岁",
+    "path_id": "chronicle",
+    "rank": 2,
+    "tags": [
+      "consumable",
+      "support"
+    ],
+    "essence_cost": 8,
+    "daily_hunger": 1,
+    "food_item_id": "item_spirit_amber",
+    "food_restore": 60,
+    "alt_food_item_ids": [
+      "item_wet_moss"
+    ],
+    "base_price": 180,
+    "description": "凝聚光阴生机的珍稀消耗蛊，炼服后立延寿元 60 天。",
+    "acquisition_hint": "碎石墟坊市偶有流出售卖",
+    "effects": [
+      {
+        "type": "heal",
+        "power": 20,
+        "target": "self"
+      }
+    ],
+    "use_effect": {
+      "lifespan_gain_days": 60,
+      "consume": true
+    }
+  },
+  {
+    "id": "edict_stone_aperture",
+    "name": "凝石窍",
+    "path_id": "edict",
+    "rank": 2,
+    "tags": [
+      "consumable",
+      "cultivation"
+    ],
+    "essence_cost": 10,
+    "daily_hunger": 2,
+    "food_item_id": "item_iron_sand",
+    "food_restore": 48,
+    "alt_food_item_ids": [
+      "item_glaze_shard"
+    ],
+    "base_price": 140,
+    "description": "以折损 45 天寿元为代价石化窍壁，令当前转数直抵巅峰！",
+    "acquisition_hint": "沉渊井探索或奇遇",
+    "effects": [
+      {
+        "type": "restore_essence",
+        "power": 20,
+        "target": "self"
+      }
+    ],
+    "use_effect": {
+      "instant_peak_sub_stage": true,
+      "lifespan_gain_days": -45,
+      "consume": true
+    }
+  },
+  {
+    "id": "venom_heart_parting",
+    "name": "离愁剧毒",
+    "path_id": "venom",
+    "rank": 2,
+    "tags": [
+      "poison",
+      "debuff"
+    ],
+    "essence_cost": 13,
+    "daily_hunger": 5,
+    "food_item_id": "item_venom_sac",
+    "food_restore": 48,
+    "alt_food_item_ids": [
+      "item_blood_lotus"
+    ],
+    "base_price": 128,
+    "description": "号称二转至毒的蚀心瘴雾，无视护盾连续三回合重创敌躯。",
+    "acquisition_hint": "由青息叶、寡丝蛛、赤尾蝎与苦胆囊合炼",
+    "effects": [
+      {
+        "type": "apply_buff",
+        "power": 8,
+        "target": "enemy",
+        "buff_id": "poison",
+        "stacks": 3,
+        "duration": 3,
+        "params": {
+          "power_per_turn": 8,
+          "ignores_shield": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "moss_nine_leaf",
+    "name": "九叶青元",
+    "path_id": "moss",
+    "rank": 2,
+    "tags": [
+      "heal",
+      "dispel"
+    ],
+    "essence_cost": 10,
+    "daily_hunger": 4,
+    "food_item_id": "item_shadow_fungus",
+    "food_restore": 48,
+    "alt_food_item_ids": [
+      "item_wet_moss"
+    ],
+    "base_price": 112,
+    "description": "九叶摇翠生生不息，即时疗伤并施加持续再生、驱散毒厄。",
+    "acquisition_hint": "由两片青息叶与阴石苔、幽影菌合炼",
+    "effects": [
+      {
+        "type": "heal",
+        "power": 26,
+        "target": "self"
+      },
+      {
+        "type": "apply_buff",
+        "power": 7,
+        "target": "self",
+        "buff_id": "regen",
+        "stacks": 2,
+        "duration": 3,
+        "params": {
+          "power_per_turn": 7
+        }
+      },
+      {
+        "type": "dispel",
+        "power": 0,
+        "target": "self",
+        "params": {
+          "dispel_type": "debuff",
+          "count": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "mind_earth_ear",
+    "name": "地耳听风",
+    "path_id": "mind",
+    "rank": 2,
+    "tags": [
+      "support",
+      "debuff"
+    ],
+    "essence_cost": 10,
+    "daily_hunger": 4,
+    "food_item_id": "item_shadow_fungus",
+    "food_restore": 48,
+    "alt_food_item_ids": [
+      "item_moon_orchid"
+    ],
+    "base_price": 110,
+    "description": "侦测敌方本元脉动，洞悉破绽并压制其下一轮输出。",
+    "acquisition_hint": "黑竹岭探索或沉渊井获取",
+    "effects": [
+      {
+        "type": "apply_buff",
+        "power": 18,
+        "target": "enemy",
+        "buff_id": "seal",
+        "stacks": 1,
+        "duration": 2,
+        "params": {
+          "damage_mult": 0.8,
+          "speed_delta": -3
+        }
+      },
+      {
+        "type": "restore_essence",
+        "power": 12,
+        "target": "self"
+      }
+    ]
+  },
+  {
+    "id": "ember_ghost_flame",
+    "name": "青冥磷火",
+    "path_id": "ember",
+    "rank": 2,
+    "tags": [
+      "attack",
+      "dispel"
+    ],
+    "essence_cost": 11,
+    "daily_hunger": 5,
+    "food_item_id": "item_char_ore",
+    "food_restore": 48,
+    "alt_food_item_ids": [
+      "item_ember_nectar"
+    ],
+    "base_price": 108,
+    "description": "阴冷幽火贴附对手护盾，先震散护盾再施灼烧。",
+    "acquisition_hint": "赤炭坑或碎石墟偶得",
+    "effects": [
+      {
+        "type": "dispel",
+        "power": 0,
+        "target": "enemy",
+        "params": {
+          "dispel_type": "shield",
+          "count": 1
+        }
+      },
+      {
+        "type": "apply_buff",
+        "power": 7,
+        "target": "enemy",
+        "buff_id": "burn",
+        "stacks": 2,
+        "duration": 3,
+        "params": {
+          "power_per_turn": 7
+        }
+      }
+    ]
+  },
+  {
+    "id": "edict_seven_brew",
+    "name": "七香酿虫",
+    "path_id": "edict",
+    "rank": 3,
+    "tags": [
+      "support",
+      "economy"
+    ],
+    "essence_cost": 16,
+    "daily_hunger": 6,
+    "food_item_id": "item_bamboo_liquor",
+    "food_restore": 45,
+    "alt_food_item_ids": [
+      "item_spirit_amber"
+    ],
+    "base_price": 240,
+    "description": "三转提纯酒蛊，可反复耗食增涨修为并回复大量本元。",
+    "acquisition_hint": "由四味酿虫、青竹酿与岁木琥珀合炼",
+    "effects": [
+      {
+        "type": "restore_essence",
+        "power": 36,
+        "target": "self"
+      }
+    ],
+    "use_effect": {
+      "max_rank_limit": 3,
+      "satiety_cost": 25,
+      "cultivation_gain": 140,
+      "essence_restore": 55,
+      "consume": false
+    }
+  },
+  {
+    "id": "edict_silver_bead",
+    "name": "白银珠",
+    "path_id": "edict",
+    "rank": 3,
+    "tags": [
+      "consumable",
+      "cultivation"
+    ],
+    "essence_cost": 12,
+    "daily_hunger": 2,
+    "food_item_id": "item_iron_sand",
+    "food_restore": 45,
+    "alt_food_item_ids": [
+      "item_abyss_crystal"
+    ],
+    "base_price": 260,
+    "description": "一次性三转灵珠，炼服后直接提升三转一个小境界。",
+    "acquisition_hint": "高阶探索或秘境奖励",
+    "effects": [
+      {
+        "type": "restore_essence",
+        "power": 24,
+        "target": "self"
+      }
+    ],
+    "use_effect": {
+      "max_rank_limit": 3,
+      "sub_stage_gain": 1,
+      "consume": true
+    }
+  },
+  {
+    "id": "chronicle_century_life",
+    "name": "百岁古藤",
+    "path_id": "chronicle",
+    "rank": 3,
+    "tags": [
+      "consumable",
+      "support"
+    ],
+    "essence_cost": 12,
+    "daily_hunger": 1,
+    "food_item_id": "item_spirit_amber",
+    "food_restore": 60,
+    "alt_food_item_ids": [
+      "item_abyss_crystal"
+    ],
+    "base_price": 320,
+    "description": "百年岁月凝结的延寿奇珍，炼服后立延寿元 150 天。",
+    "acquisition_hint": "无名雾冢探索可得",
+    "effects": [
+      {
+        "type": "heal",
+        "power": 40,
+        "target": "self"
+      }
+    ],
+    "use_effect": {
+      "lifespan_gain_days": 150,
+      "consume": true
+    }
+  },
+  {
+    "id": "crimson_blood_moon",
+    "name": "血月残刃",
+    "path_id": "crimson",
+    "rank": 3,
+    "tags": [
+      "attack",
+      "drain"
+    ],
+    "essence_cost": 16,
+    "daily_hunger": 5,
+    "food_item_id": "item_blood_lotus",
+    "food_restore": 50,
+    "alt_food_item_ids": [
+      "item_red_coal_heart"
+    ],
+    "base_price": 235,
+    "description": "耀月芒蜕变而成的猩红血刃，劈伤敌人时吸取鲜血反哺己身并留流血。",
+    "acquisition_hint": "由耀月芒与赤血蕊合炼",
+    "effects": [
+      {
+        "type": "life_steal",
+        "power": 40,
+        "target": "enemy",
+        "params": {
+          "ratio": 0.45
+        }
+      },
+      {
+        "type": "apply_buff",
+        "power": 6,
+        "target": "enemy",
+        "buff_id": "bleed",
+        "stacks": 2,
+        "duration": 3,
+        "params": {
+          "power_per_turn": 6
+        }
+      }
+    ]
+  },
+  {
+    "id": "crimson_bat_swarm",
+    "name": "绯翅血蝠",
+    "path_id": "crimson",
+    "rank": 3,
+    "tags": [
+      "attack",
+      "drain"
+    ],
+    "essence_cost": 15,
+    "daily_hunger": 4,
+    "food_item_id": "item_blood_lotus",
+    "food_restore": 55,
+    "alt_food_item_ids": [
+      "item_venom_sac"
+    ],
+    "base_price": 220,
+    "description": "凶戾蝙蝠蛊群，以战养战、易养且具备极强嗜血续航。",
+    "acquisition_hint": "赤炭坑或无名雾冢探索",
+    "effects": [
+      {
+        "type": "life_steal",
+        "power": 36,
+        "target": "enemy",
+        "params": {
+          "ratio": 0.55
+        }
+      }
+    ]
+  },
+  {
+    "id": "metal_sword_shadow",
+    "name": "寒锋剑影",
+    "path_id": "metal",
+    "rank": 3,
+    "tags": [
+      "attack"
+    ],
+    "essence_cost": 18,
+    "daily_hunger": 6,
+    "food_item_id": "item_iron_sand",
+    "food_restore": 45,
+    "alt_food_item_ids": [
+      "item_beast_tusk"
+    ],
+    "base_price": 250,
+    "description": "三转中攻伐极盛的锋锐剑光，直劈敌阵毫不留情。",
+    "acquisition_hint": "高阶探索或坊市秘售",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 54,
+        "target": "enemy"
+      }
+    ]
+  },
+  {
+    "id": "metal_canopy_mail",
+    "name": "天罡金铠",
+    "path_id": "metal",
+    "rank": 3,
+    "tags": [
+      "shield",
+      "reflect"
+    ],
+    "essence_cost": 18,
+    "daily_hunger": 6,
+    "food_item_id": "item_iron_sand",
+    "food_restore": 45,
+    "alt_food_item_ids": [
+      "item_abyss_crystal"
+    ],
+    "base_price": 265,
+    "description": "由白玉甲与圆水罩合炼而成的三转重铠，厚盾兼附反震伤害。",
+    "acquisition_hint": "由白玉甲、圆水罩与赤铁砂合炼",
+    "effects": [
+      {
+        "type": "shield",
+        "power": 46,
+        "target": "self",
+        "duration": 3
+      },
+      {
+        "type": "apply_buff",
+        "power": 15,
+        "target": "self",
+        "buff_id": "thorn_reflect",
+        "stacks": 1,
+        "duration": 3,
+        "params": {
+          "reflect_ratio": 0.2
+        }
+      }
+    ]
+  },
+  {
+    "id": "frost_ice_drill",
+    "name": "极冰钻",
+    "path_id": "frost",
+    "rank": 3,
+    "tags": [
+      "attack",
+      "dispel"
+    ],
+    "essence_cost": 18,
+    "daily_hunger": 6,
+    "food_item_id": "item_abyss_crystal",
+    "food_restore": 48,
+    "alt_food_item_ids": [
+      "item_ice_marrow"
+    ],
+    "base_price": 248,
+    "description": "极寒螺旋尖锥专破护盾重甲，攻坚威力冠绝霜道。",
+    "acquisition_hint": "沉渊井或无名雾冢探索",
+    "effects": [
+      {
+        "type": "dispel",
+        "power": 0,
+        "target": "enemy",
+        "params": {
+          "dispel_type": "shield",
+          "count": 99
+        }
+      },
+      {
+        "type": "damage",
+        "power": 46,
+        "target": "enemy"
+      }
+    ]
+  },
+  {
+    "id": "bone_iron_marrow",
+    "name": "玄铁骨",
+    "path_id": "bone",
+    "rank": 3,
+    "tags": [
+      "shield",
+      "consumable"
+    ],
+    "essence_cost": 15,
+    "daily_hunger": 5,
+    "food_item_id": "item_beast_tusk",
+    "food_restore": 48,
+    "alt_food_item_ids": [
+      "item_iron_sand"
+    ],
+    "base_price": 230,
+    "description": "战内化作坚骨重盾，战外炼服则永久提升体魄防御 +5。",
+    "acquisition_hint": "由粗兽皮、赤铁砂与野獠牙合炼",
+    "effects": [
+      {
+        "type": "shield",
+        "power": 38,
+        "target": "self",
+        "duration": 2
+      }
+    ],
+    "use_effect": {
+      "permanent_stat": "defense",
+      "permanent_value": 5,
+      "permanent_stat_2": "max_hp",
+      "permanent_value_2": 25,
+      "consume": true
+    }
+  },
+  {
+    "id": "moss_lotus_treasury",
+    "name": "聚石宝莲",
+    "path_id": "moss",
+    "rank": 3,
+    "tags": [
+      "support",
+      "economy"
+    ],
+    "essence_cost": 14,
+    "daily_hunger": 5,
+    "food_item_id": "item_spirit_amber",
+    "food_restore": 50,
+    "alt_food_item_ids": [
+      "item_wet_moss"
+    ],
+    "base_price": 280,
+    "description": "移动灵泉宝莲，战内大幅回元，战外耗食可凝聚灵石并补充本元。",
+    "acquisition_hint": "无名雾冢奇遇或高阶炼制",
+    "effects": [
+      {
+        "type": "restore_essence",
+        "power": 38,
+        "target": "self"
+      }
+    ],
+    "use_effect": {
+      "satiety_cost": 25,
+      "spirit_stones_gain": 18,
+      "essence_restore": 25,
+      "consume": false
+    }
+  },
+  {
+    "id": "crimson_skull_chalice",
+    "name": "血脉颅杯",
+    "path_id": "crimson",
+    "rank": 4,
+    "tags": [
+      "support",
+      "archive"
+    ],
+    "essence_cost": 120,
+    "daily_hunger": 1,
+    "food_item_id": "item_blood_lotus",
+    "food_restore": 100,
+    "alt_food_item_ids": [],
+    "base_price": 0,
+    "description": "四转血煞奇蛊原型：以血脉洗练灵窍提升资质底蕴，当前为图鉴预留。",
+    "acquisition_hint": "高转图鉴预留",
+    "effects": [
+      {
+        "type": "restore_essence",
+        "power": 1,
+        "target": "self"
+      }
+    ],
+    "is_legend_archive": true
+  },
+  {
+    "id": "edict_water_bastion",
+    "name": "天幕水壁",
+    "path_id": "edict",
+    "rank": 4,
+    "tags": [
+      "shield",
+      "archive"
+    ],
+    "essence_cost": 120,
+    "daily_hunger": 1,
+    "food_item_id": "item_abyss_crystal",
+    "food_restore": 100,
+    "alt_food_item_ids": [],
+    "base_price": 0,
+    "description": "四转护城水幕奇蛊原型：结成内外隔绝的巨型水球壁垒，当前为图鉴预留。",
+    "acquisition_hint": "高转图鉴预留",
+    "effects": [
+      {
+        "type": "shield",
+        "power": 1,
+        "target": "self",
+        "duration": 1
+      }
+    ],
+    "is_legend_archive": true
+  },
+  {
+    "id": "tide_golden_liquid",
+    "name": "金汤重液",
+    "path_id": "metal",
+    "rank": 5,
+    "tags": [
+      "shield",
+      "archive"
+    ],
+    "essence_cost": 180,
+    "daily_hunger": 1,
+    "food_item_id": "item_iron_sand",
+    "food_restore": 100,
+    "alt_food_item_ids": [],
+    "base_price": 0,
+    "description": "五转金锐奇蛊原型：化作可聚可散的液态金甲，当前为图鉴预留。",
+    "acquisition_hint": "高转图鉴预留",
+    "effects": [
+      {
+        "type": "shield",
+        "power": 1,
+        "target": "self",
+        "duration": 1
+      }
+    ],
+    "is_legend_archive": true
+  },
+  {
+    "id": "chronicle_human_restore",
+    "name": "形如初故",
+    "path_id": "chronicle",
+    "rank": 5,
+    "tags": [
+      "heal",
+      "archive"
+    ],
+    "essence_cost": 180,
+    "daily_hunger": 1,
+    "food_item_id": "item_spirit_amber",
+    "food_restore": 100,
+    "alt_food_item_ids": [],
+    "base_price": 0,
+    "description": "五转宙序奇蛊原型：令伤躯瞬时溯回完好之时，当前为图鉴预留。",
+    "acquisition_hint": "高转图鉴预留",
+    "effects": [
+      {
+        "type": "heal",
+        "power": 1,
+        "target": "self"
+      }
+    ],
+    "is_legend_archive": true
+  },
+  {
+    "id": "lunar_fixed_travel",
+    "name": "定界仙游",
+    "path_id": "edict",
+    "rank": 6,
+    "tags": [
+      "support",
+      "archive"
+    ],
+    "essence_cost": 300,
+    "daily_hunger": 1,
+    "food_item_id": "item_moon_orchid",
+    "food_restore": 100,
+    "alt_food_item_ids": [],
+    "base_price": 0,
+    "description": "六转宇界奇蛊原型：心有所记即可顷刻跨界挪移，当前为图鉴预留。",
+    "acquisition_hint": "高转图鉴预留",
+    "effects": [
+      {
+        "type": "restore_essence",
+        "power": 1,
+        "target": "self"
+      }
+    ],
+    "is_legend_archive": true
+  },
+  {
+    "id": "mind_heaven_secret",
+    "name": "天机残盘",
+    "path_id": "mind",
+    "rank": 7,
+    "tags": [
+      "support",
+      "archive"
+    ],
+    "essence_cost": 400,
+    "daily_hunger": 1,
+    "food_item_id": "item_spirit_amber",
+    "food_restore": 100,
+    "alt_food_item_ids": [],
+    "base_price": 0,
+    "description": "七转魂识奇蛊原型：耗损寿元强行窥测未知因果真相，当前为图鉴预留。",
+    "acquisition_hint": "高转图鉴预留",
+    "effects": [
+      {
+        "type": "restore_essence",
+        "power": 1,
+        "target": "self"
+      }
+    ],
+    "is_legend_archive": true
+  },
+  {
+    "id": "edict_fate_fortune",
+    "name": "鸿运星囊",
+    "path_id": "edict",
+    "rank": 8,
+    "tags": [
+      "support",
+      "archive"
+    ],
+    "essence_cost": 500,
+    "daily_hunger": 1,
+    "food_item_id": "item_spirit_amber",
+    "food_restore": 100,
+    "alt_food_item_ids": [],
+    "base_price": 0,
+    "description": "八转运势奇蛊原型：汇聚天地无主气运于一身，当前为图鉴预留。",
+    "acquisition_hint": "高转图鉴预留",
+    "effects": [
+      {
+        "type": "restore_essence",
+        "power": 1,
+        "target": "self"
+      }
+    ],
+    "is_legend_archive": true
+  },
+  {
+    "id": "mind_wisdom_halo",
+    "name": "灵慧光轮",
+    "path_id": "mind",
+    "rank": 9,
+    "tags": [
+      "support",
+      "archive"
+    ],
+    "essence_cost": 700,
+    "daily_hunger": 1,
+    "food_item_id": "item_spirit_amber",
+    "food_restore": 100,
+    "alt_food_item_ids": [],
+    "base_price": 0,
+    "description": "九转太古奇蛊原型：赐予无尽智慧推演万法而需折寿，当前为图鉴预留。",
+    "acquisition_hint": "高转图鉴预留",
+    "effects": [
+      {
+        "type": "restore_essence",
+        "power": 1,
+        "target": "self"
+      }
+    ],
+    "is_legend_archive": true
+  },
+  {
+    "id": "edict_destiny_loom",
+    "name": "宿命经纬",
+    "path_id": "edict",
+    "rank": 9,
+    "tags": [
+      "support",
+      "archive"
+    ],
+    "essence_cost": 700,
+    "daily_hunger": 1,
+    "food_item_id": "item_spirit_amber",
+    "food_restore": 100,
+    "alt_food_item_ids": [],
+    "base_price": 0,
+    "description": "九转太古奇蛊原型：编织并约束天地万物轨迹，当前为图鉴预留。",
+    "acquisition_hint": "高转图鉴预留",
+    "effects": [
+      {
+        "type": "restore_essence",
+        "power": 1,
+        "target": "self"
+      }
+    ],
+    "is_legend_archive": true
+  },
+  {
+    "id": "edict_sovereign_embryo",
+    "name": "玄胎大道茧",
+    "path_id": "edict",
+    "rank": 10,
+    "tags": [
+      "support",
+      "archive"
+    ],
+    "essence_cost": 999,
+    "daily_hunger": 1,
+    "food_item_id": "item_spirit_amber",
+    "food_restore": 100,
+    "alt_food_item_ids": [],
+    "base_price": 0,
+    "description": "十转至高奇蛊原型：铸就万道互不排斥的圆满道躯，当前为图鉴预留。",
+    "acquisition_hint": "高转图鉴预留",
+    "effects": [
+      {
+        "type": "restore_essence",
+        "power": 1,
+        "target": "self"
+      }
+    ],
+    "is_legend_archive": true
   }
 ]

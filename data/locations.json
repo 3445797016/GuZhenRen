@@ -9,26 +9,143 @@
     "has_market": true,
     "has_alchemy_room": true,
     "price_mult": 1.0,
-    "map_pos": [0.48, 0.45],
-    "actions": ["cultivate", "trade", "alchemy", "deduce", "intel", "rest"],
+    "map_pos": [
+      0.48,
+      0.45
+    ],
+    "actions": [
+      "cultivate",
+      "trade",
+      "alchemy",
+      "deduce",
+      "intel",
+      "rest"
+    ],
     "intel_cost": 10,
     "neighbors": [
-      { "location_id": "ash_kiln_slope", "days": 1 },
-      { "location_id": "rime_creek", "days": 1 },
-      { "location_id": "moss_grotto", "days": 1 },
-      { "location_id": "sunken_well", "days": 2 }
+      {
+        "location_id": "ash_kiln_slope",
+        "days": 1
+      },
+      {
+        "location_id": "rime_creek",
+        "days": 1
+      },
+      {
+        "location_id": "moss_grotto",
+        "days": 1
+      },
+      {
+        "location_id": "sunken_well",
+        "days": 2
+      }
     ],
     "shop_items": [
-      { "kind": "item", "ref_id": "item_sulfur_crumb", "stock": 0 },
-      { "kind": "item", "ref_id": "item_char_ore", "stock": 0 },
-      { "kind": "item", "ref_id": "item_cold_dew", "stock": 0 },
-      { "kind": "item", "ref_id": "item_rime_petal", "stock": 0 },
-      { "kind": "item", "ref_id": "item_wet_moss", "stock": 0 },
-      { "kind": "item", "ref_id": "item_rotten_bark", "stock": 0 },
-      { "kind": "item", "ref_id": "item_clear_essence_powder", "stock": 3 },
-      { "kind": "gu", "ref_id": "ember_spark", "stock": 1 },
-      { "kind": "gu", "ref_id": "ember_scorch_scale", "stock": 1 },
-      { "kind": "gu", "ref_id": "frost_rime_shell", "stock": 1 }
+      {
+        "kind": "item",
+        "ref_id": "item_sulfur_crumb",
+        "stock": 0
+      },
+      {
+        "kind": "item",
+        "ref_id": "item_char_ore",
+        "stock": 0
+      },
+      {
+        "kind": "item",
+        "ref_id": "item_cold_dew",
+        "stock": 0
+      },
+      {
+        "kind": "item",
+        "ref_id": "item_rime_petal",
+        "stock": 0
+      },
+      {
+        "kind": "item",
+        "ref_id": "item_wet_moss",
+        "stock": 0
+      },
+      {
+        "kind": "item",
+        "ref_id": "item_rotten_bark",
+        "stock": 0
+      },
+      {
+        "kind": "item",
+        "ref_id": "item_clear_essence_powder",
+        "stock": 3
+      },
+      {
+        "kind": "gu",
+        "ref_id": "ember_spark",
+        "stock": 1
+      },
+      {
+        "kind": "gu",
+        "ref_id": "ember_scorch_scale",
+        "stock": 1
+      },
+      {
+        "kind": "gu",
+        "ref_id": "frost_rime_shell",
+        "stock": 1
+      },
+      {
+        "kind": "item",
+        "ref_id": "item_bamboo_liquor",
+        "stock": 0
+      },
+      {
+        "kind": "item",
+        "ref_id": "item_moon_orchid",
+        "stock": 0
+      },
+      {
+        "kind": "item",
+        "ref_id": "item_wild_honey",
+        "stock": 0
+      },
+      {
+        "kind": "item",
+        "ref_id": "item_iron_sand",
+        "stock": 0
+      },
+      {
+        "kind": "item",
+        "ref_id": "item_beast_tusk",
+        "stock": 0
+      },
+      {
+        "kind": "gu",
+        "ref_id": "edict_brew_grub",
+        "stock": 1
+      },
+      {
+        "kind": "gu",
+        "ref_id": "lunar_blade_gu",
+        "stock": 1
+      },
+      {
+        "kind": "gu",
+        "ref_id": "might_beast_hide",
+        "stock": 1
+      },
+      {
+        "kind": "gu",
+        "ref_id": "might_jade_skin",
+        "stock": 1
+      },
+      {
+        "kind": "gu",
+        "ref_id": "bone_spear_gu",
+        "stock": 1
+      },
+      {
+        "kind": "gu",
+        "ref_id": "edict_bronze_bead",
+        "stock": 1
+      }
     ]
   },
   {
@@ -38,18 +155,79 @@
     "danger_level": 1,
     "is_secret": false,
     "is_safe_zone": false,
-    "map_pos": [0.76, 0.42],
-    "actions": ["gather", "cultivate", "rest"],
+    "map_pos": [
+      0.76,
+      0.42
+    ],
+    "actions": [
+      "gather",
+      "cultivate",
+      "rest"
+    ],
     "neighbors": [
-      { "location_id": "stone_reed_village", "days": 1 },
-      { "location_id": "cinder_pit", "days": 2 },
-      { "location_id": "quarry_market", "days": 2 }
+      {
+        "location_id": "stone_reed_village",
+        "days": 1
+      },
+      {
+        "location_id": "cinder_pit",
+        "days": 2
+      },
+      {
+        "location_id": "quarry_market",
+        "days": 2
+      }
     ],
     "gather_drops": [
-      { "kind": "item", "ref_id": "item_sulfur_crumb", "weight": 55.0, "min_count": 1, "max_count": 2 },
-      { "kind": "item", "ref_id": "item_char_ore", "weight": 35.0, "min_count": 1, "max_count": 2 },
-      { "kind": "gu", "ref_id": "ember_scorch_scale", "weight": 6.0, "min_count": 1, "max_count": 1 },
-      { "kind": "gu", "ref_id": "ember_kiln_moth", "weight": 4.0, "min_count": 1, "max_count": 1 }
+      {
+        "kind": "item",
+        "ref_id": "item_sulfur_crumb",
+        "weight": 55.0,
+        "min_count": 1,
+        "max_count": 2
+      },
+      {
+        "kind": "item",
+        "ref_id": "item_char_ore",
+        "weight": 35.0,
+        "min_count": 1,
+        "max_count": 2
+      },
+      {
+        "kind": "gu",
+        "ref_id": "ember_scorch_scale",
+        "weight": 6.0,
+        "min_count": 1,
+        "max_count": 1
+      },
+      {
+        "kind": "gu",
+        "ref_id": "ember_kiln_moth",
+        "weight": 4.0,
+        "min_count": 1,
+        "max_count": 1
+      },
+      {
+        "kind": "item",
+        "ref_id": "item_iron_sand",
+        "weight": 10.0,
+        "min_count": 1,
+        "max_count": 2
+      },
+      {
+        "kind": "gu",
+        "ref_id": "might_bronze_skin",
+        "weight": 4.0,
+        "min_count": 1,
+        "max_count": 1
+      },
+      {
+        "kind": "gu",
+        "ref_id": "venom_red_scorpion",
+        "weight": 3.5,
+        "min_count": 1,
+        "max_count": 1
+      }
     ]
   },
   {
@@ -59,19 +237,114 @@
     "danger_level": 1,
     "is_secret": false,
     "is_safe_zone": false,
-    "map_pos": [0.22, 0.44],
-    "actions": ["gather", "cultivate", "rest"],
+    "map_pos": [
+      0.22,
+      0.44
+    ],
+    "actions": [
+      "gather",
+      "cultivate",
+      "rest"
+    ],
     "neighbors": [
-      { "location_id": "stone_reed_village", "days": 1 },
-      { "location_id": "fog_tomb", "days": 2 },
-      { "location_id": "iron_bamboo_ridge", "days": 2 }
+      {
+        "location_id": "stone_reed_village",
+        "days": 1
+      },
+      {
+        "location_id": "fog_tomb",
+        "days": 2
+      },
+      {
+        "location_id": "iron_bamboo_ridge",
+        "days": 2
+      }
     ],
     "gather_drops": [
-      { "kind": "item", "ref_id": "item_cold_dew", "weight": 50.0, "min_count": 1, "max_count": 2 },
-      { "kind": "item", "ref_id": "item_rime_petal", "weight": 30.0, "min_count": 1, "max_count": 2 },
-      { "kind": "item", "ref_id": "item_glaze_shard", "weight": 10.0, "min_count": 1, "max_count": 1 },
-      { "kind": "gu", "ref_id": "frost_needle", "weight": 5.0, "min_count": 1, "max_count": 1 },
-      { "kind": "gu", "ref_id": "frost_rime_shell", "weight": 5.0, "min_count": 1, "max_count": 1 }
+      {
+        "kind": "item",
+        "ref_id": "item_cold_dew",
+        "weight": 50.0,
+        "min_count": 1,
+        "max_count": 2
+      },
+      {
+        "kind": "item",
+        "ref_id": "item_rime_petal",
+        "weight": 30.0,
+        "min_count": 1,
+        "max_count": 2
+      },
+      {
+        "kind": "item",
+        "ref_id": "item_glaze_shard",
+        "weight": 10.0,
+        "min_count": 1,
+        "max_count": 1
+      },
+      {
+        "kind": "gu",
+        "ref_id": "frost_needle",
+        "weight": 5.0,
+        "min_count": 1,
+        "max_count": 1
+      },
+      {
+        "kind": "gu",
+        "ref_id": "frost_rime_shell",
+        "weight": 5.0,
+        "min_count": 1,
+        "max_count": 1
+      },
+      {
+        "kind": "item",
+        "ref_id": "item_moon_orchid",
+        "weight": 14.0,
+        "min_count": 1,
+        "max_count": 2
+      },
+      {
+        "kind": "gu",
+        "ref_id": "lunar_blade_gu",
+        "weight": 4.0,
+        "min_count": 1,
+        "max_count": 1
+      },
+      {
+        "kind": "gu",
+        "ref_id": "lunar_glint_gu",
+        "weight": 4.0,
+        "min_count": 1,
+        "max_count": 1
+      },
+      {
+        "kind": "gu",
+        "ref_id": "tide_stream_gu",
+        "weight": 4.0,
+        "min_count": 1,
+        "max_count": 1
+      },
+      {
+        "kind": "gu",
+        "ref_id": "tide_water_cloth",
+        "weight": 3.5,
+        "min_count": 1,
+        "max_count": 1
+      },
+      {
+        "kind": "gu",
+        "ref_id": "gloom_shadow_hair",
+        "weight": 3.5,
+        "min_count": 1,
+        "max_count": 1
+      },
+      {
+        "kind": "gu",
+        "ref_id": "lunar_curve_gu",
+        "weight": 2.0,
+        "min_count": 1,
+        "max_count": 1
+      }
     ]
   },
   {
@@ -81,18 +354,82 @@
     "danger_level": 1,
     "is_secret": false,
     "is_safe_zone": false,
-    "map_pos": [0.48, 0.68],
-    "actions": ["gather", "cultivate", "rest"],
+    "map_pos": [
+      0.48,
+      0.68
+    ],
+    "actions": [
+      "gather",
+      "cultivate",
+      "rest"
+    ],
     "neighbors": [
-      { "location_id": "stone_reed_village", "days": 1 },
-      { "location_id": "iron_bamboo_ridge", "days": 2 }
+      {
+        "location_id": "stone_reed_village",
+        "days": 1
+      },
+      {
+        "location_id": "iron_bamboo_ridge",
+        "days": 2
+      }
     ],
     "gather_drops": [
-      { "kind": "item", "ref_id": "item_wet_moss", "weight": 52.0, "min_count": 1, "max_count": 2 },
-      { "kind": "item", "ref_id": "item_rotten_bark", "weight": 34.0, "min_count": 1, "max_count": 2 },
-      { "kind": "gu", "ref_id": "moss_dew_pill", "weight": 5.0, "min_count": 1, "max_count": 1 },
-      { "kind": "gu", "ref_id": "moss_spore_mite", "weight": 5.0, "min_count": 1, "max_count": 1 },
-      { "kind": "gu", "ref_id": "moss_track_ant", "weight": 4.0, "min_count": 1, "max_count": 1 }
+      {
+        "kind": "item",
+        "ref_id": "item_wet_moss",
+        "weight": 52.0,
+        "min_count": 1,
+        "max_count": 2
+      },
+      {
+        "kind": "item",
+        "ref_id": "item_rotten_bark",
+        "weight": 34.0,
+        "min_count": 1,
+        "max_count": 2
+      },
+      {
+        "kind": "gu",
+        "ref_id": "moss_dew_pill",
+        "weight": 5.0,
+        "min_count": 1,
+        "max_count": 1
+      },
+      {
+        "kind": "gu",
+        "ref_id": "moss_spore_mite",
+        "weight": 5.0,
+        "min_count": 1,
+        "max_count": 1
+      },
+      {
+        "kind": "gu",
+        "ref_id": "moss_track_ant",
+        "weight": 4.0,
+        "min_count": 1,
+        "max_count": 1
+      },
+      {
+        "kind": "item",
+        "ref_id": "item_bamboo_liquor",
+        "weight": 10.0,
+        "min_count": 1,
+        "max_count": 1
+      },
+      {
+        "kind": "gu",
+        "ref_id": "moss_nectar_bloom",
+        "weight": 4.0,
+        "min_count": 1,
+        "max_count": 1
+      },
+      {
+        "kind": "gu",
+        "ref_id": "moss_vital_leaf",
+        "weight": 5.0,
+        "min_count": 1,
+        "max_count": 1
+      }
     ]
   },
   {
@@ -104,21 +441,101 @@
     "is_safe_zone": false,
     "has_market": true,
     "price_mult": 1.12,
-    "map_pos": [0.70, 0.84],
-    "actions": ["trade", "intel", "rest"],
+    "map_pos": [
+      0.7,
+      0.84
+    ],
+    "actions": [
+      "trade",
+      "intel",
+      "rest"
+    ],
     "intel_cost": 15,
     "neighbors": [
-      { "location_id": "ash_kiln_slope", "days": 2 },
-      { "location_id": "cinder_pit", "days": 2 },
-      { "location_id": "iron_bamboo_ridge", "days": 2 }
+      {
+        "location_id": "ash_kiln_slope",
+        "days": 2
+      },
+      {
+        "location_id": "cinder_pit",
+        "days": 2
+      },
+      {
+        "location_id": "iron_bamboo_ridge",
+        "days": 2
+      }
     ],
     "shop_items": [
-      { "kind": "item", "ref_id": "item_ember_nectar", "stock": 3 },
-      { "kind": "item", "ref_id": "item_ice_marrow", "stock": 3 },
-      { "kind": "item", "ref_id": "item_shadow_fungus", "stock": 3 },
-      { "kind": "item", "ref_id": "item_clear_essence_powder", "stock": 4 },
-      { "kind": "item", "ref_id": "item_life_incense", "stock": 2 },
-      { "kind": "gu", "ref_id": "moss_vine_leech", "stock": 1 }
+      {
+        "kind": "item",
+        "ref_id": "item_ember_nectar",
+        "stock": 3
+      },
+      {
+        "kind": "item",
+        "ref_id": "item_ice_marrow",
+        "stock": 3
+      },
+      {
+        "kind": "item",
+        "ref_id": "item_shadow_fungus",
+        "stock": 3
+      },
+      {
+        "kind": "item",
+        "ref_id": "item_clear_essence_powder",
+        "stock": 4
+      },
+      {
+        "kind": "item",
+        "ref_id": "item_life_incense",
+        "stock": 2
+      },
+      {
+        "kind": "gu",
+        "ref_id": "moss_vine_leech",
+        "stock": 1
+      },
+      {
+        "kind": "item",
+        "ref_id": "item_venom_sac",
+        "stock": 3
+      },
+      {
+        "kind": "item",
+        "ref_id": "item_blood_lotus",
+        "stock": 3
+      },
+      {
+        "kind": "gu",
+        "ref_id": "edict_iron_bead",
+        "stock": 1
+      },
+      {
+        "kind": "gu",
+        "ref_id": "gloom_recoil_gu",
+        "stock": 1
+      },
+      {
+        "kind": "gu",
+        "ref_id": "tide_dome_shell",
+        "stock": 1
+      },
+      {
+        "kind": "gu",
+        "ref_id": "chronicle_decade_life",
+        "stock": 1
+      },
+      {
+        "kind": "gu",
+        "ref_id": "might_white_boar",
+        "stock": 1
+      },
+      {
+        "kind": "gu",
+        "ref_id": "might_black_boar",
+        "stock": 1
+      }
     ]
   },
   {
@@ -128,19 +545,105 @@
     "danger_level": 2,
     "is_secret": false,
     "is_safe_zone": false,
-    "map_pos": [0.34, 0.84],
-    "actions": ["gather", "explore", "cultivate", "rest"],
+    "map_pos": [
+      0.34,
+      0.84
+    ],
+    "actions": [
+      "gather",
+      "explore",
+      "cultivate",
+      "rest"
+    ],
     "neighbors": [
-      { "location_id": "moss_grotto", "days": 2 },
-      { "location_id": "rime_creek", "days": 2 },
-      { "location_id": "quarry_market", "days": 2 },
-      { "location_id": "fog_tomb", "days": 2 }
+      {
+        "location_id": "moss_grotto",
+        "days": 2
+      },
+      {
+        "location_id": "rime_creek",
+        "days": 2
+      },
+      {
+        "location_id": "quarry_market",
+        "days": 2
+      },
+      {
+        "location_id": "fog_tomb",
+        "days": 2
+      }
     ],
     "gather_drops": [
-      { "kind": "item", "ref_id": "item_shadow_fungus", "weight": 42.0, "min_count": 1, "max_count": 2 },
-      { "kind": "item", "ref_id": "item_ember_nectar", "weight": 30.0, "min_count": 1, "max_count": 1 },
-      { "kind": "item", "ref_id": "item_rotten_bark", "weight": 20.0, "min_count": 1, "max_count": 2 },
-      { "kind": "gu", "ref_id": "moss_vine_leech", "weight": 8.0, "min_count": 1, "max_count": 1 }
+      {
+        "kind": "item",
+        "ref_id": "item_shadow_fungus",
+        "weight": 42.0,
+        "min_count": 1,
+        "max_count": 2
+      },
+      {
+        "kind": "item",
+        "ref_id": "item_ember_nectar",
+        "weight": 30.0,
+        "min_count": 1,
+        "max_count": 1
+      },
+      {
+        "kind": "item",
+        "ref_id": "item_rotten_bark",
+        "weight": 20.0,
+        "min_count": 1,
+        "max_count": 2
+      },
+      {
+        "kind": "gu",
+        "ref_id": "moss_vine_leech",
+        "weight": 8.0,
+        "min_count": 1,
+        "max_count": 1
+      },
+      {
+        "kind": "item",
+        "ref_id": "item_wild_honey",
+        "weight": 12.0,
+        "min_count": 1,
+        "max_count": 2
+      },
+      {
+        "kind": "item",
+        "ref_id": "item_beast_tusk",
+        "weight": 10.0,
+        "min_count": 1,
+        "max_count": 1
+      },
+      {
+        "kind": "item",
+        "ref_id": "item_venom_sac",
+        "weight": 8.0,
+        "min_count": 1,
+        "max_count": 1
+      },
+      {
+        "kind": "gu",
+        "ref_id": "might_bear_grip",
+        "weight": 4.0,
+        "min_count": 1,
+        "max_count": 1
+      },
+      {
+        "kind": "gu",
+        "ref_id": "venom_widow_spider",
+        "weight": 3.5,
+        "min_count": 1,
+        "max_count": 1
+      },
+      {
+        "kind": "gu",
+        "ref_id": "mind_earth_ear",
+        "weight": 2.0,
+        "min_count": 1,
+        "max_count": 1
+      }
     ]
   },
   {
@@ -150,15 +653,65 @@
     "danger_level": 3,
     "is_secret": false,
     "is_safe_zone": false,
-    "map_pos": [0.48, 0.16],
-    "actions": ["gather", "explore", "cultivate", "rest"],
+    "map_pos": [
+      0.48,
+      0.16
+    ],
+    "actions": [
+      "gather",
+      "explore",
+      "cultivate",
+      "rest"
+    ],
     "neighbors": [
-      { "location_id": "stone_reed_village", "days": 2 }
+      {
+        "location_id": "stone_reed_village",
+        "days": 2
+      }
     ],
     "gather_drops": [
-      { "kind": "item", "ref_id": "item_ice_marrow", "weight": 55.0, "min_count": 1, "max_count": 2 },
-      { "kind": "item", "ref_id": "item_rime_petal", "weight": 30.0, "min_count": 1, "max_count": 2 },
-      { "kind": "item", "ref_id": "item_abyss_crystal", "weight": 15.0, "min_count": 1, "max_count": 1 }
+      {
+        "kind": "item",
+        "ref_id": "item_ice_marrow",
+        "weight": 55.0,
+        "min_count": 1,
+        "max_count": 2
+      },
+      {
+        "kind": "item",
+        "ref_id": "item_rime_petal",
+        "weight": 30.0,
+        "min_count": 1,
+        "max_count": 2
+      },
+      {
+        "kind": "item",
+        "ref_id": "item_abyss_crystal",
+        "weight": 15.0,
+        "min_count": 1,
+        "max_count": 1
+      },
+      {
+        "kind": "gu",
+        "ref_id": "edict_stone_aperture",
+        "weight": 2.0,
+        "min_count": 1,
+        "max_count": 1
+      },
+      {
+        "kind": "gu",
+        "ref_id": "frost_ice_drill",
+        "weight": 2.0,
+        "min_count": 1,
+        "max_count": 1
+      },
+      {
+        "kind": "gu",
+        "ref_id": "edict_silver_bead",
+        "weight": 1.5,
+        "min_count": 1,
+        "max_count": 1
+      }
     ]
   },
   {
@@ -168,16 +721,75 @@
     "danger_level": 3,
     "is_secret": false,
     "is_safe_zone": false,
-    "map_pos": [0.86, 0.68],
-    "actions": ["gather", "explore", "rest"],
+    "map_pos": [
+      0.86,
+      0.68
+    ],
+    "actions": [
+      "gather",
+      "explore",
+      "rest"
+    ],
     "neighbors": [
-      { "location_id": "ash_kiln_slope", "days": 2 },
-      { "location_id": "quarry_market", "days": 2 }
+      {
+        "location_id": "ash_kiln_slope",
+        "days": 2
+      },
+      {
+        "location_id": "quarry_market",
+        "days": 2
+      }
     ],
     "gather_drops": [
-      { "kind": "item", "ref_id": "item_ember_nectar", "weight": 50.0, "min_count": 1, "max_count": 2 },
-      { "kind": "item", "ref_id": "item_red_coal_heart", "weight": 35.0, "min_count": 1, "max_count": 1 },
-      { "kind": "item", "ref_id": "item_char_ore", "weight": 15.0, "min_count": 2, "max_count": 3 }
+      {
+        "kind": "item",
+        "ref_id": "item_ember_nectar",
+        "weight": 50.0,
+        "min_count": 1,
+        "max_count": 2
+      },
+      {
+        "kind": "item",
+        "ref_id": "item_red_coal_heart",
+        "weight": 35.0,
+        "min_count": 1,
+        "max_count": 1
+      },
+      {
+        "kind": "item",
+        "ref_id": "item_char_ore",
+        "weight": 15.0,
+        "min_count": 2,
+        "max_count": 3
+      },
+      {
+        "kind": "item",
+        "ref_id": "item_blood_lotus",
+        "weight": 10.0,
+        "min_count": 1,
+        "max_count": 1
+      },
+      {
+        "kind": "gu",
+        "ref_id": "ember_ghost_flame",
+        "weight": 3.5,
+        "min_count": 1,
+        "max_count": 1
+      },
+      {
+        "kind": "gu",
+        "ref_id": "crimson_bat_swarm",
+        "weight": 2.0,
+        "min_count": 1,
+        "max_count": 1
+      },
+      {
+        "kind": "gu",
+        "ref_id": "metal_sword_shadow",
+        "weight": 1.5,
+        "min_count": 1,
+        "max_count": 1
+      }
     ]
   },
   {
@@ -187,16 +799,61 @@
     "danger_level": 4,
     "is_secret": true,
     "is_safe_zone": false,
-    "map_pos": [0.14, 0.72],
-    "actions": ["gather", "explore", "rest"],
+    "map_pos": [
+      0.14,
+      0.72
+    ],
+    "actions": [
+      "gather",
+      "explore",
+      "rest"
+    ],
     "neighbors": [
-      { "location_id": "rime_creek", "days": 2 },
-      { "location_id": "iron_bamboo_ridge", "days": 2 }
+      {
+        "location_id": "rime_creek",
+        "days": 2
+      },
+      {
+        "location_id": "iron_bamboo_ridge",
+        "days": 2
+      }
     ],
     "gather_drops": [
-      { "kind": "item", "ref_id": "item_spirit_amber", "weight": 50.0, "min_count": 1, "max_count": 1 },
-      { "kind": "item", "ref_id": "item_abyss_crystal", "weight": 35.0, "min_count": 1, "max_count": 1 },
-      { "kind": "gu", "ref_id": "frost_glacier_beetle", "weight": 15.0, "min_count": 1, "max_count": 1 }
+      {
+        "kind": "item",
+        "ref_id": "item_spirit_amber",
+        "weight": 50.0,
+        "min_count": 1,
+        "max_count": 1
+      },
+      {
+        "kind": "item",
+        "ref_id": "item_abyss_crystal",
+        "weight": 35.0,
+        "min_count": 1,
+        "max_count": 1
+      },
+      {
+        "kind": "gu",
+        "ref_id": "frost_glacier_beetle",
+        "weight": 15.0,
+        "min_count": 1,
+        "max_count": 1
+      },
+      {
+        "kind": "gu",
+        "ref_id": "chronicle_century_life",
+        "weight": 4.0,
+        "min_count": 1,
+        "max_count": 1
+      },
+      {
+        "kind": "gu",
+        "ref_id": "moss_lotus_treasury",
+        "weight": 3.0,
+        "min_count": 1,
+        "max_count": 1
+      }
     ]
   }
 ]

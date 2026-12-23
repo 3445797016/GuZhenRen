@@ -210,3 +210,99 @@ static func _sim_death_days(inst: GuInstance, gu_def: GuDef, b: BalanceDef, bonu
 			starve_days = 0
 	return 300
 
+
+## 战外催用消耗型或蕴养型功能蛊（灵珠、酿虫、延寿、锻体、透支、聚石等，完全由 GuDef.use_effect 驱动）。
+static func use_consumable_gu(master: GuMaster, gu_uid: String, ctx: SimContext) -> Dictionary:
+	if not master.alive:
+		return {"ok": false, "reason": "角色已死亡", "summary": ""}
+	var inst: GuInstance = master.get_gu_by_uid(gu_uid)
+	if inst == null or not inst.alive:
+		return {"ok": false, "reason": "蛊不存在或已死亡", "summary": ""}
+	var gu_def: GuDef = ctx.tables.get_gu(inst.gu_id)
+	if gu_def == null or inst.is_dormant_special or gu_def.is_special_dormant or gu_def.is_legend_archive:
+		return {"ok": false, "reason": "该蛊不可战外催用", "summary": ""}
+	if not inst.is_refined():
+		return {"ok": false, "reason": "需先完成炼化", "summary": ""}
+	var ue: Dictionary = gu_def.use_effect
+	if ue.is_empty():
+		return {"ok": false, "reason": "该蛊无战外催用效果", "summary": ""}
+
+	if ue.has("max_rank_limit") and master.rank > int(ue["max_rank_limit"]):
+		return {"ok": false, "reason": "仅限 %d 转及以下使用" % int(ue["max_rank_limit"]), "summary": ""}
+	if ue.has("min_rank_limit") and master.rank < int(ue["min_rank_limit"]):
+		return {"ok": false, "reason": "需达 %d 转方可使用" % int(ue["min_rank_limit"]), "summary": ""}
+	var sat_cost: int = int(ue.get("satiety_cost", 0))
+	if sat_cost > 0 and inst.satiety < sat_cost:
+		return {"ok": false, "reason": "蛊虫饥饿（饱食需 ≥ %d），请先喂养" % sat_cost, "summary": ""}
+	var ess_cost: int = int(ue.get("essence_cost", 0))
+	if ess_cost > 0 and master.essence < ess_cost:
+		return {"ok": false, "reason": "本元不足（需 %d）" % ess_cost, "summary": ""}
+	var consume_gu: bool = bool(ue.get("consume", false))
+	if bool(ue.get("instant_peak_sub_stage", false)) and master.sub_stage >= 3:
+		return {"ok": false, "reason": "已达当前转数巅峰", "summary": ""}
+	if ue.has("sub_stage_gain") and master.sub_stage >= 3:
+		return {"ok": false, "reason": "已达当前转数巅峰，请先冲关大境界", "summary": ""}
+
+	if sat_cost > 0:
+		inst.satiety = maxi(0, inst.satiety - sat_cost)
+	if ess_cost > 0:
+		master.set_essence(master.essence - ess_cost, ctx)
+
+	var notes: Array[String] = []
+	if ue.has("sub_stage_gain"):
+		var next_s: int = clampi(master.sub_stage + int(ue["sub_stage_gain"]), 0, 3)
+		master.sub_stage = next_s
+		master.cultivation_progress = 0.0
+		master.sync_base_stats(ctx.tables)
+		notes.append("小境界直晋至 %d 阶" % (next_s + 1))
+	if bool(ue.get("instant_peak_sub_stage", false)):
+		master.sub_stage = 3
+		master.cultivation_progress = float(CultivationService.get_stage_requirement(master, ctx.tables.get_balance()))
+		master.sync_base_stats(ctx.tables)
+		notes.append("窍壁透支直抵巅峰")
+	if ue.has("cultivation_gain"):
+		var req: float = float(CultivationService.get_stage_requirement(master, ctx.tables.get_balance()))
+		var before_p: float = master.cultivation_progress
+		master.cultivation_progress = minf(req, before_p + float(ue["cultivation_gain"]))
+		notes.append("提纯增修为 +%.0f" % (master.cultivation_progress - before_p))
+	if ue.has("essence_restore"):
+		var before_e: int = master.essence
+		master.set_essence(before_e + int(ue["essence_restore"]), ctx)
+		notes.append("回元 +%d" % (master.essence - before_e))
+	if ue.has("lifespan_gain_days"):
+		var delta_life: int = int(ue["lifespan_gain_days"])
+		master.add_lifespan(delta_life, ctx)
+		notes.append("寿元 %+d 天" % delta_life)
+	if ue.has("spirit_stones_gain"):
+		var gain_st: int = int(ue["spirit_stones_gain"])
+		master.add_stones(gain_st, ctx)
+		notes.append("灵石 +%d" % gain_st)
+	if ue.has("dao_mark_path") and ue.has("dao_mark_gain"):
+		var dm_gain: int = int(ue["dao_mark_gain"])
+		master.add_dao_mark(str(ue["dao_mark_path"]), dm_gain, ctx)
+		notes.append("道纹 +%d" % dm_gain)
+	if ue.has("permanent_stat") and ue.has("permanent_value"):
+		var stat_name: String = str(ue["permanent_stat"])
+		var stat_val: float = float(ue["permanent_value"])
+		master.stat_block.add_modifier(Modifier.create(stat_name, Modifier.OP_FLAT, stat_val, Modifier.DURATION_PERMANENT, "consumable_gu:%s:%s" % [gu_def.id, inst.uid]))
+		ctx.stats_dirty.emit(master.id)
+		notes.append("永久 %s %+.0f" % [stat_name, stat_val])
+	if ue.has("permanent_stat_2") and ue.has("permanent_value_2"):
+		var stat_name2: String = str(ue["permanent_stat_2"])
+		var stat_val2: float = float(ue["permanent_value_2"])
+		master.stat_block.add_modifier(Modifier.create(stat_name2, Modifier.OP_FLAT, stat_val2, Modifier.DURATION_PERMANENT, "consumable_gu:%s:%s" % [gu_def.id, inst.uid]))
+		ctx.stats_dirty.emit(master.id)
+		notes.append("永久 %s %+.0f" % [stat_name2, stat_val2])
+
+	if consume_gu:
+		for i: int in range(master.gu_list.size() - 1, -1, -1):
+			if master.gu_list[i].uid == inst.uid:
+				master.gu_list.remove_at(i)
+				break
+		notes.append("（已消耗）")
+	if master.lifespan_days <= 0 and master.alive:
+		master.alive = false
+		master.death_cause = "lifespan_exhausted"
+	return {"ok": true, "reason": "", "consumed": consume_gu, "summary": "%s：%s" % [gu_def.name, "，".join(notes)]}
+
+
