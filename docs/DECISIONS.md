@@ -91,6 +91,19 @@
   2. 推演（`RecipeService.deduce`）仅消耗本元与天数、不损毁投入物；仅精确匹配未知炼方时按概率领悟，失败不泄漏炼方 ID；未命中时返回种类吻合数供逻辑试错。
 - **理由**：鼓励玩家主动实验推演；保持接口纯粹，无缝衔接阶段 8 轮回系统。
 
+---
+
+## 2026-12-23：阶段 7–10 关键架构决策
+
+- **问题**：需保持 `core/` 与 `ui/` 严格分离、确保存读档与跨世轮回可复现、并防止 `ui/` 出现难以维护的 `.tscn` 节点路径耦合。
+- **决定**：
+  1. `WorldState` 统一封装玩家、NPC、商店库存、已发现秘地、已触发事件与 `SimContext` 钩子（`bind_hooks()`），使 UI 与 `tools/balance_sim.gd` 共享同一套 `WorldActions` / `EventService` / `RecipeService` / `CombatSession` 纯逻辑 API。
+  2. 存档采用 `SAVE_VERSION = 2`，局内（`user://save_run.json`）与局外（`user://save_meta.json`）分离存储，提供 `v1 -> v2` 迁移函数，损坏文件安全返回 `{ok: false, error}`。
+  3. 轮回重开（`RebirthService`）严格执行「只保留情报（炼方/秘地/NPC 底细/事件日程），不保留灵石/修为/物品/蛊」，并保持 `world_seed` 不变。
+  4. 阶段 9 占位界面各面板在 GDScript 中程序化搭建标准控件，静态框架文案集中于 `ui/ui_texts.gd`，业务内容文案全部读自 `data/*.json`。
+- **理由**：确保全流程无头可测、避免 `.tscn` 合并冲突，且保证平衡模拟与真实玩家交互逻辑一致。
+
+
 
 
 

@@ -1,0 +1,165 @@
+class_name AperturePanel
+extends PanelContainer
+## 灵窍面板：网格展示持有蛊，支持查看详情、喂食主/替代食料与炼化。
+
+signal closed()
+signal action_performed(message: String)
+
+var _world: WorldState = null
+var _selected_uid: String = ""
+var _grid: GridContainer = null
+var _detail_label: Label = null
+var _cap_label: Label = null
+var _feed_main_btn: Button = null
+var _feed_alt_btn: Button = null
+var _refine_btn: Button = null
+
+
+func _init() -> void:
+	visible = false
+	_build_ui()
+
+
+func _build_ui() -> void:
+	var root: VBoxContainer = VBoxContainer.new()
+	add_child(root)
+	var header: HBoxContainer = HBoxContainer.new()
+	root.add_child(header)
+	_cap_label = Label.new()
+	_cap_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(_cap_label)
+	var close_btn: Button = Button.new()
+	close_btn.text = UiTexts.BTN_CLOSE
+	close_btn.pressed.connect(func() -> void: closed.emit())
+	header.add_child(close_btn)
+
+	var scroll: ScrollContainer = ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(560, 220)
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	root.add_child(scroll)
+	_grid = GridContainer.new()
+	_grid.columns = 3
+	scroll.add_child(_grid)
+
+	_detail_label = Label.new()
+	_detail_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_detail_label.custom_minimum_size = Vector2(0, 90)
+	root.add_child(_detail_label)
+
+	var btn_row: HBoxContainer = HBoxContainer.new()
+	root.add_child(btn_row)
+	_feed_main_btn = Button.new()
+	_feed_main_btn.text = UiTexts.BTN_FEED_MAIN
+	_feed_main_btn.pressed.connect(_on_feed_main)
+	btn_row.add_child(_feed_main_btn)
+
+	_feed_alt_btn = Button.new()
+	_feed_alt_btn.text = UiTexts.BTN_FEED_ALT
+	_feed_alt_btn.pressed.connect(_on_feed_alt)
+	btn_row.add_child(_feed_alt_btn)
+
+	_refine_btn = Button.new()
+	_refine_btn.text = UiTexts.BTN_REFINE
+	_refine_btn.pressed.connect(_on_refine)
+	btn_row.add_child(_refine_btn)
+
+
+## 刷新灵窍面板显示。
+func refresh(world: WorldState) -> void:
+	_world = world
+	if world == null:
+		return
+	for child: Node in _grid.get_children():
+		child.queue_free()
+	var cap: int = world.player.get_gu_slot_cap(world.ctx.tables)
+	_cap_label.text = "灵窍（存活蛊 %d / %d）" % [world.player.get_alive_gu_count(), cap]
+
+	for inst: GuInstance in world.player.gu_list:
+		var def: GuDef = world.ctx.tables.get_gu(inst.gu_id)
+		var path_def: PathDef = world.ctx.tables.get_path(def.path_id) if def != null else null
+		var card: Button = Button.new()
+		card.custom_minimum_size = Vector2(180, 74)
+		var status_tag: String = "死" if not inst.alive else ("已炼" if inst.is_refined() else "%d%%" % int(inst.refine_progress * 100.0))
+		card.text = "%s（%d转）\n饱食:%d | %s" % [def.name if def != null else inst.gu_id, def.rank if def != null else 1, inst.satiety, status_tag]
+		if path_def != null:
+			card.modulate = Color.html(path_def.color_hex) if inst.alive else Color(0.5, 0.5, 0.5)
+		var uid_copy: String = inst.uid
+		card.pressed.connect(func() -> void:
+			_selected_uid = uid_copy
+			_update_detail()
+		)
+		_grid.add_child(card)
+	_update_detail()
+
+
+func _update_detail() -> void:
+	if _world == null or _selected_uid.is_empty():
+		_detail_label.text = "点击上方蛊虫查看详情、喂养或炼化。"
+		_feed_main_btn.disabled = true
+		_feed_alt_btn.disabled = true
+		_refine_btn.disabled = true
+		return
+	var inst: GuInstance = _world.player.get_gu_by_uid(_selected_uid)
+	if inst == null:
+		_selected_uid = ""
+		_update_detail()
+		return
+	var def: GuDef = _world.ctx.tables.get_gu(inst.gu_id)
+	var food_def: ItemDef = _world.ctx.tables.get_item(def.food_item_id)
+	var food_cnt: int = _world.player.get_item_count(def.food_item_id)
+	var alt_info: String = "无"
+	var has_alt: bool = false
+	if not def.alt_food_item_ids.is_empty():
+		var aid: String = def.alt_food_item_ids[0]
+		var adef: ItemDef = _world.ctx.tables.get_item(aid)
+		var acnt: int = _world.player.get_item_count(aid)
+		alt_info = "%s ×%d" % [adef.name if adef != null else aid, acnt]
+		has_alt = acnt > 0
+
+	_detail_label.text = "%s | %d转 | 耗元 %d | 饱食 %d/100（饥饿 %d 天） | 炼化 %d%%\n主食：%s ×%d | 替代：%s\n%s" % [
+		def.name,
+		def.rank,
+		def.essence_cost,
+		inst.satiety,
+		inst.starve_days,
+		int(inst.refine_progress * 100.0),
+		food_def.name if food_def != null else def.food_item_id,
+		food_cnt,
+		alt_info,
+		def.description,
+	]
+	_feed_main_btn.disabled = not inst.alive or food_cnt <= 0
+	_feed_alt_btn.disabled = not inst.alive or not has_alt
+	_refine_btn.disabled = not inst.alive or inst.is_refined() or _world.player.essence <= 0
+
+
+func _on_feed_main() -> void:
+	if _world == null or _selected_uid.is_empty():
+		return
+	var inst: GuInstance = _world.player.get_gu_by_uid(_selected_uid)
+	var def: GuDef = _world.ctx.tables.get_gu(inst.gu_id)
+	var res: Dictionary = GuLifecycleService.feed_gu(_world.player, inst.uid, def.food_item_id, _world.ctx)
+	action_performed.emit("喂养成功，饱食度 %d" % int(res["new_satiety"]) if bool(res["ok"]) else str(res["reason"]))
+
+
+func _on_feed_alt() -> void:
+	if _world == null or _selected_uid.is_empty():
+		return
+	var inst: GuInstance = _world.player.get_gu_by_uid(_selected_uid)
+	var def: GuDef = _world.ctx.tables.get_gu(inst.gu_id)
+	if def.alt_food_item_ids.is_empty():
+		return
+	var res: Dictionary = GuLifecycleService.feed_gu(_world.player, inst.uid, def.alt_food_item_ids[0], _world.ctx)
+	action_performed.emit("替代喂养成功，饱食度 %d" % int(res["new_satiety"]) if bool(res["ok"]) else str(res["reason"]))
+
+
+func _on_refine() -> void:
+	if _world == null or _selected_uid.is_empty():
+		return
+	var spend: int = GuLifecycleService.calc_default_refine_spend(_world.player)
+	var res: Dictionary = GuLifecycleService.refine_gu(_world.player, _selected_uid, spend, _world.ctx)
+	if bool(res["ok"]):
+		var msg: String = "炼化完成！" if bool(res["completed"]) else "炼化推进（消耗 %d 本元）" % int(res["spent"])
+		action_performed.emit(msg)
+	else:
+		action_performed.emit(str(res["reason"]))
