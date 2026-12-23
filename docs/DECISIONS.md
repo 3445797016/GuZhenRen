@@ -49,3 +49,14 @@
   2. `DataDB` 查询流派的方法命名为 `get_path_def(id: String) -> PathDef`，避免与 `Node.get_path()` 冲突；同时 `core/data/data_validation_helpers.gd` 对要求 `int` 的 JSON 数字采用精确 `f == floor(f)` 判断。
 - **理由**：避免冗余包装键；规避 GDScript 签名覆盖冲突；确保如 `8.0001` 等微小数也能被准确拦截。
 
+---
+
+## 2026-12-23：`SimContext` 信号桥接与炼化扣元顺序
+
+- **问题**：阶段 3 要求状态变化经 `EventBus` 发信号，同时架构铁律 1 禁止 `core/` 引用 `Node` 或 autoload 单例。另外炼化收尾时若传入大于剩余需求的本元数值，应如何判定本元是否充足。
+- **决定**：
+  1. 在纯逻辑 `core/sim/sim_context.gd` 集中声明与 `EventBus` 对应的信号及确定性 UID/炼化序号计数器，由 `autoload/game_state.gd` 统一桥接到 `EventBus`。
+  2. `GuLifecycleService.refine_gu()` 先将请求消耗钳制为完成炼化所需的 `max_useful_spend`，再校验当前本元是否足够支付该实际消耗量。
+- **理由**：严格保证 `core/` 无场景树与 autoload 依赖，可独立无头测试；同时避免收尾炼化时因传入上限值大于当前本元而误报「本元不足」。
+
+
