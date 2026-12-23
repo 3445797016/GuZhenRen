@@ -49,3 +49,5 @@ func _connect_signals(ctx: SimContext) -> void:
 	ctx.combat_started.connect(func(eid: String) -> void: EventBus.combat_started.emit(eid))
 	ctx.combat_log_added.connect(func(entry: Dictionary) -> void: EventBus.combat_log_added.emit(entry))
 	ctx.combat_ended.connect(func(vic: bool, eid: String) -> void: EventBus.combat_ended.emit(vic, eid))
+	ctx.recipe_learned.connect(func(rid: String) -> void: EventBus.recipe_learned.emit(rid))
+	ctx.recipe_attempted.connect(func(rid: String, ok: bool) -> void: EventBus.recipe_attempted.emit(rid, ok))
