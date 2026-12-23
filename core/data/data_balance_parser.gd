@@ -122,6 +122,10 @@ static func _parse_recipe_combat_ai(h: DataValidationHelpers, file_name: String,
 	b.rank_diff_min_mult = h.require_float(file_name, ENTRY_ID, d, "rank_diff_min_mult", 0.0, 1.0, true)
 	b.damage_jitter_min = h.require_float(file_name, ENTRY_ID, d, "damage_jitter_min", 0.0, 5.0, true)
 	b.damage_jitter_max = h.require_float(file_name, ENTRY_ID, d, "damage_jitter_max", b.damage_jitter_min, 5.0)
+	b.struggle_base_damage = h.optional_int(file_name, ENTRY_ID, d, "struggle_base_damage", 4, 1, 100)
+	b.struggle_rank_bonus = h.optional_int(file_name, ENTRY_ID, d, "struggle_rank_bonus", 2, 0, 50)
+	b.spar_turn_limit = h.optional_int(file_name, ENTRY_ID, d, "spar_turn_limit", 8, 1, 50)
+	b.stalemate_turn_limit = h.optional_int(file_name, ENTRY_ID, d, "stalemate_turn_limit", 6, 2, 50)
 
 	b.ai_utility_jitter = h.require_float(file_name, ENTRY_ID, d, "ai_utility_jitter", 0.0, 5.0)
 	b.betray_threshold_mult = h.require_float(file_name, ENTRY_ID, d, "betray_threshold_mult", 0.0, 10.0, true)

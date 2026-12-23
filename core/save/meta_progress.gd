@@ -2,21 +2,26 @@ class_name MetaProgress
 extends RefCounted
 ## 局外永久进度与情报库（跨世保留，独立于局内存档存储）。
 
-const SAVE_VERSION: int = 2
+const SAVE_VERSION: int = 3
 
 var rebirth_count: int = 0
 var known_recipes: Dictionary = {}
 var discovered_locations: Dictionary = {}
 var npc_intel: Dictionary = {}
 var known_events: Dictionary = {}
+var memory_cards: Array[Dictionary] = []
+var last_talent_id: String = ""
 var unlocked_starts: Array[String] = []
 var best_rank: int = 1
 var endings_reached: Array[String] = []
 
 
-## 从本世 WorldState 合并新情报与成就，返回本世新增情报摘要列表。
+## 从本世 WorldState 合并新情报与前世记忆，返回本世新增情报摘要列表。
 func absorb_run(world: WorldState) -> Array[String]:
 	var newly_gained: Array[String] = []
+	if world.player != null and not world.player.talent_id.is_empty():
+		last_talent_id = world.player.talent_id
+
 	for rid: String in world.ctx.get_known_recipes():
 		var rdef: RecipeDef = world.ctx.tables.get_recipe(rid)
 		if rdef != null and rdef.known_by_default:
@@ -41,7 +46,7 @@ func absorb_run(world: WorldState) -> Array[String]:
 			var sid: String = str(sid_v)
 			if not dst_list.has(sid):
 				dst_list.append(sid)
-				newly_gained.append("底细：%s" % (ndef.name if ndef != null else nid))
+				newly_gained.append("底细（前世记忆）：%s" % (ndef.name if ndef != null else nid))
 		if not dst_list.is_empty():
 			npc_intel[nid] = dst_list
 
@@ -52,14 +57,38 @@ func absorb_run(world: WorldState) -> Array[String]:
 			known_events[eid] = info
 			newly_gained.append("事件日程：%s" % str(info.get("name", eid)))
 
+	# 将本世关键因果记录沉淀为「前世记忆卡」（仅保存出处与前提，不转化为本世物证）。
+	for c_entry: Dictionary in world.causal_log:
+		var mem_id: String = "mem_d%d_%s" % [int(c_entry.get("day", 0)), str(c_entry.get("source", "log"))]
+		var text: String = str(c_entry.get("text", ""))
+		if text.is_empty():
+			continue
+		if not _has_memory_text(text):
+			memory_cards.append({
+				"id": mem_id,
+				"day": int(c_entry.get("day", 0)),
+				"source": str(c_entry.get("source", "witness")),
+				"summary": text,
+				"premise": "上世亲历，本世局势可能因干预改变",
+			})
+			newly_gained.append("记忆：%s" % text)
+	if memory_cards.size() > 40:
+		memory_cards = memory_cards.slice(memory_cards.size() - 40)
+
 	if world.max_rank_reached > best_rank:
 		best_rank = world.max_rank_reached
 	if not world.ending_id.is_empty() and not endings_reached.has(world.ending_id):
 		endings_reached.append(world.ending_id)
 
-	# 轮回次数里程碑解锁开局选项（仅作展示标记，遵循“只保留情报”决定，不赠送灵石或蛊）。
 	_check_unlocks()
 	return newly_gained
+
+
+func _has_memory_text(text: String) -> bool:
+	for mc: Dictionary in memory_cards:
+		if str(mc.get("summary", "")) == text:
+			return true
+	return false
 
 
 ## 返回全部永久已知炼方 ID（已排序）。
@@ -91,6 +120,8 @@ func to_dict() -> Dictionary:
 		"discovered_locations": get_discovered_locations(),
 		"npc_intel": npc_intel.duplicate(true),
 		"known_events": known_events.duplicate(true),
+		"memory_cards": memory_cards.duplicate(true),
+		"last_talent_id": last_talent_id,
 		"unlocked_starts": unlocked_starts.duplicate(),
 		"best_rank": best_rank,
 		"endings_reached": endings_reached.duplicate(),
@@ -115,6 +146,12 @@ static func from_dict(data: Dictionary) -> MetaProgress:
 	var raw_ev: Variant = data.get("known_events", {})
 	if raw_ev is Dictionary:
 		m.known_events = (raw_ev as Dictionary).duplicate(true)
+	var raw_mem: Variant = data.get("memory_cards", [])
+	if raw_mem is Array:
+		for mc: Variant in (raw_mem as Array):
+			if mc is Dictionary:
+				m.memory_cards.append((mc as Dictionary).duplicate(true))
+	m.last_talent_id = str(data.get("last_talent_id", ""))
 	var raw_starts: Variant = data.get("unlocked_starts", [])
 	if raw_starts is Array:
 		for s: Variant in (raw_starts as Array):

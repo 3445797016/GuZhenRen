@@ -83,13 +83,34 @@
     "flat_essence_cost": 6,
     "slots": [
       { "path_id": "ember", "min_rank": 2 },
-      { "path_ids": ["frost", "moss"], "min_rank": 2 },
+      { "path_id": "frost", "min_rank": 2 },
       { "path_id": "moss", "tags_any": ["heal", "support"], "min_rank": 1 }
     ],
     "effects": [
       { "type": "damage", "power": 52, "target": "enemy" },
       { "type": "shield", "power": 32, "target": "self", "duration": 2 },
       { "type": "heal", "power": 28, "target": "self" },
+      { "type": "dispel", "power": 0, "target": "self", "params": { "dispel_type": "debuff", "count": 1 } }
+    ]
+  },
+  {
+    "id": "combo_moss_ember_bridge",
+    "name": "苔封余焰",
+    "description": "烬与双苔相济的变式合击，保留续航与净化，护盾较炉渊青生略薄。",
+    "primary_path": "moss",
+    "path_mode": "primary",
+    "universal_bonus": 0.10,
+    "essence_cost_mult": 0.88,
+    "flat_essence_cost": 4,
+    "slots": [
+      { "path_id": "ember", "min_rank": 2 },
+      { "path_id": "moss", "min_rank": 2 },
+      { "path_id": "moss", "tags_any": ["heal", "support"], "min_rank": 1 }
+    ],
+    "effects": [
+      { "type": "damage", "power": 42, "target": "enemy" },
+      { "type": "shield", "power": 18, "target": "self", "duration": 2 },
+      { "type": "heal", "power": 26, "target": "self" },
       { "type": "dispel", "power": 0, "target": "self", "params": { "dispel_type": "debuff", "count": 1 } }
     ]
   }

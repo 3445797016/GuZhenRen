@@ -3,7 +3,7 @@ extends RefCounted
 ## 玩家在世界节点上可执行的高层纯逻辑指令（UI 与平衡模拟工具共用）。
 
 
-## 移动到相邻已发现地点并推进边权天数。
+## 移动到相邻已发现地点：在途期间仅推进世界事件，抵达日再结算当地事件。
 static func travel(world: WorldState, target_loc_id: String) -> Dictionary:
 	if not world.player.alive:
 		return {"ok": false, "reason": "角色已死亡"}
@@ -19,11 +19,75 @@ static func travel(world: WorldState, target_loc_id: String) -> Dictionary:
 			break
 	if days < 0:
 		return {"ok": false, "reason": "目标地点不相邻"}
+	if days > 1:
+		world.in_transit = true
+		DayRunner.advance_days(world.player, days - 1, world.ctx, false)
+		world.in_transit = false
+	if not world.player.alive:
+		return {"ok": true, "days": days, "reason": "在途遇险"}
 	world.player.location_id = target_loc_id
 	world.ctx.location_changed.emit(target_loc_id)
-	DayRunner.advance_days(world.player, days, world.ctx, false)
+	DayRunner.tick_day(world.player, world.ctx)
 	world.ctx.log_message.emit("抵达 %s（耗时 %d 天）" % [world.ctx.tables.get_location(target_loc_id).name, days], "info")
 	return {"ok": true, "days": days, "reason": ""}
+
+
+## 向杭阿丑取证（石芦寨，花 1 天获得本世口供证物，不影响前世记忆）。
+static func ask_hang_testimony(world: WorldState) -> Dictionary:
+	if not world.player.alive:
+		return {"ok": false, "reason": "角色已死亡"}
+	if world.player.location_id != "stone_reed_village":
+		return {"ok": false, "reason": "需在石芦寨与杭阿丑当面核实"}
+	var hang: NpcState = world.get_npc("npc_hang_achou")
+	if hang == null or not hang.master.alive:
+		return {"ok": false, "reason": "杭阿丑已不在寨中"}
+	if world.has_evidence("ev_hang_testimony"):
+		return {"ok": false, "reason": "已取得杭阿丑本世口供"}
+	if int(hang.get_relation("player")["trust"]) < 25:
+		return {"ok": false, "reason": "杭阿丑信任不足（需 25）"}
+	DayRunner.tick_day(world.player, world.ctx)
+	world.add_evidence("ev_hang_testimony", "杭阿丑口供", "石芦寨夜谈", "证实药庐深夜换签与空罐回窑编号异常。")
+	world.add_causal_entry(world.ctx.calendar.total_days, "D%d 从杭阿丑处取得本世口供。" % world.ctx.calendar.total_days, "evidence")
+	return {"ok": true, "reason": ""}
+
+
+## 在冷溪滩复验窑号（花 1 天取得第二张独立证签与已验货路标记）。
+static func verify_kiln_slip(world: WorldState) -> Dictionary:
+	if not world.player.alive:
+		return {"ok": false, "reason": "角色已死亡"}
+	if world.player.location_id != "rime_creek":
+		return {"ok": false, "reason": "需前往冷溪滩查验薄釉泥窑"}
+	if world.has_evidence("ev_second_slip"):
+		return {"ok": false, "reason": "已完成冷溪窑签复验"}
+	DayRunner.tick_day(world.player, world.ctx)
+	world.player.add_item("item_return_slip", 1)
+	world.add_evidence("ev_second_slip", "冷溪复验回窑签", "冷溪滩窑工复验", "编号与药庐残票吻合，确认空罐回流赤炭坑。")
+	world.add_evidence("ev_valid_return_slip", "有效回窑木签", "冷溪滩复验签发", "可在 D170–175 期间改派回罐货路。")
+	world.set_flag("verified_route_kiln_return", true)
+	world.add_causal_entry(world.ctx.calendar.total_days, "D%d 赴冷溪滩复验窑号，确认空罐回运线路。" % world.ctx.calendar.total_days, "route")
+	return {"ok": true, "reason": ""}
+
+
+## 签署护送契（押 20 灵石请纪长风护人或护车）。
+static func buy_escort_contract(world: WorldState, scope_target: String = "人") -> Dictionary:
+	if not world.player.alive:
+		return {"ok": false, "reason": "角色已死亡"}
+	if world.player.spirit_stones < 20:
+		return {"ok": false, "reason": "灵石不足（需 20）"}
+	world.player.add_stones(-20, world.ctx)
+	world.player.add_item("item_escort_contract", 1)
+	world.add_promise("npc_ji_changfeng", scope_target, world.ctx.calendar.total_days + 45, 20, "纪长风承接护送「%s」（押 20 石）" % scope_target)
+	return {"ok": true, "reason": ""}
+
+
+## 在双结局同时满足时由玩家主动选择结局。
+static func choose_ending(world: WorldState, ending_id: String) -> Dictionary:
+	if not EventService.is_ending_eligible(world, ending_id):
+		return {"ok": false, "reason": "尚未满足该结局全部条件"}
+	world.ending_id = ending_id
+	world.victory_reached = true
+	world.ctx.victory_reached.emit(ending_id)
+	return {"ok": true, "ending_id": ending_id}
 
 
 ## 在当前地点执行采集（1 天），按权重抽取材料或野生蛊。

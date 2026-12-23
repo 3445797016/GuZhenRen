@@ -30,13 +30,13 @@ func test_mvp_data_loads_cleanly_with_expected_counts() -> void:
 	var t: DataTables = result.tables
 	assert_eq(t.get_all_paths().size(), 3, "应有 3 个流派")
 	assert_eq(t.get_all_talents().size(), 4, "应有 4 档资质")
-	assert_eq(t.get_all_items().size(), 15, "应有 15 种物品")
+	assert_eq(t.get_all_items().size(), 18, "应有 18 种物品（含 3 件阶段③证物道具）")
 	assert_eq(t.get_all_gu().size(), 12, "应有 12 种蛊")
-	assert_eq(t.get_all_combos().size(), 5, "应有 5 个合击")
+	assert_eq(t.get_all_combos().size(), 6, "应有 6 个合击（含苔封余焰）")
 	assert_eq(t.get_all_recipes().size(), 4, "应有 4 个炼方")
 	assert_eq(t.get_all_locations().size(), 9, "应有 9 个地点")
 	assert_eq(t.get_all_npcs().size(), 8, "应有 8 名 NPC")
-	assert_eq(t.get_all_events().size(), 17, "应有 17 个事件（11 主线 + 6 条件）")
+	assert_eq(t.get_all_events().size(), 18, "应有 18 个事件（含山脊听蝉）")
 
 	var spark: GuDef = t.get_gu("ember_spark")
 	assert_not_null(spark)

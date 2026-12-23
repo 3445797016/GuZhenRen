@@ -51,13 +51,20 @@
     "choices": [
       {
         "id": "spar_yanqiu",
-        "label": "迎战岑砚秋",
+        "label": "迎战岑砚秋（切磋）",
         "outcomes": {
-          "text": "你踏上青石台，决定正面拆招。",
+          "text": "你踏上青石台，与岑砚秋点到为止拆招。",
           "start_combat_npc_id": "npc_cen_yanqiu",
-          "spirit_stones": 20,
-          "reputation_delta": 8,
-          "allow_flee": true
+          "combat_mode": "spar",
+          "allow_flee": true,
+          "on_win": {
+            "text": "你稳住节奏胜过岑砚秋，赢得小比彩头。",
+            "spirit_stones": 20,
+            "reputation_delta": 8
+          },
+          "on_flee": {
+            "text": "你主动退下青石台，未获胜者奖励。"
+          }
         }
       },
       {
@@ -73,13 +80,20 @@
       },
       {
         "id": "spar_achou",
-        "label": "择杭阿丑稳妥一战",
+        "label": "择杭阿丑稳妥一战（切磋）",
         "outcomes": {
           "text": "杭阿丑战意寥寥，点到为止。",
           "start_combat_npc_id": "npc_hang_achou",
-          "spirit_stones": 12,
-          "reputation_delta": 3,
-          "allow_flee": true
+          "combat_mode": "spar",
+          "allow_flee": true,
+          "on_win": {
+            "text": "切磋收招，杭阿丑拱手认输。",
+            "spirit_stones": 12,
+            "reputation_delta": 3
+          },
+          "on_flee": {
+            "text": "你中途停手退出比试。"
+          }
         }
       }
     ]
@@ -196,89 +210,186 @@
   {
     "id": "evt_apothecary_theft",
     "name": "药庐失窃",
-    "text": "药庐锁链被撬，温执炉脸色阴沉，借机盘查外姓弟子并暗指与你有关。",
+    "text": "温执炉把失单按在桌上：「六罐药，昨夜没了。你一个月才领几罐？」杭阿丑一直盯着失单下沿——那里有六个指印，五个向外，一个朝里。",
     "trigger_type": "fixed",
     "trigger_days": [140],
+    "window_days": 5,
     "location_ids": ["stone_reed_village"],
     "involved_npc_ids": ["npc_wen_zhilu", "npc_hang_achou"],
     "record_intel": true,
-    "intel_hint": "D140 石芦寨药庐失窃，掌握温执炉或杭阿丑底细可反制。",
+    "intel_hint": "D140 石芦寨药庐失窃，需本世证物对账或选择担责、交易、拒检。",
     "conditions": { "once_per_run": true },
     "choices": [
       {
-        "id": "blackmail_wen",
-        "label": "亮出证据反制（需知温或杭底细）",
-        "requirements": { "knows_npc_secret": "npc_hang_achou" },
+        "id": "expose_ledgers",
+        "label": "「把领药册翻过来。」（拓样+口供，或冷溪复验签）",
+        "requirements": {
+          "any_of": [
+            { "all_of": [{ "run_evidence": "ev_kiln_rubbing" }, { "run_evidence": "ev_hang_testimony" }] },
+            { "run_evidence": "ev_second_slip" }
+          ]
+        },
         "outcomes": {
-          "text": "温执炉投鼠忌器，暗中塞来燎原蜂炼方与封口灵石。",
-          "spirit_stones": 45,
-          "reputation_delta": 10,
+          "text": "两本账当众对上，药庐明仓开启，暗运被迫改往黑竹岭。",
+          "reputation_delta": 12,
+          "spirit_stones": 25,
           "unlock_recipe_ids": ["rec_flare_wasp"],
-          "reveal_npc_secrets": ["npc_wen_zhilu"]
+          "reveal_npc_secrets": ["npc_wen_zhilu"],
+          "set_run_flags": { "apothecary_resolution": "exposed" },
+          "shop_deltas": { "stone_reed_village": { "item_clear_essence_powder": 1 } },
+          "add_causal_log": "D140 公开假账：明仓开启，暗运改道黑竹岭"
         }
       },
       {
-        "id": "pay_off",
-        "label": "破财息事（25 灵石）",
+        "id": "deal_with_wen",
+        "label": "「你给我方子，我没见过这张纸。」（需知温或杭底细）",
+        "requirements": {
+          "any_of": [
+            { "knows_npc_secret": "npc_wen_zhilu" },
+            { "knows_npc_secret": "npc_hang_achou" }
+          ]
+        },
+        "outcomes": {
+          "text": "温执炉投鼠忌器，塞来燎原蜂炼方与封口灵石，但也留下你的收条。",
+          "spirit_stones": 40,
+          "reputation_delta": -2,
+          "unlock_recipe_ids": ["rec_flare_wasp"],
+          "reveal_npc_secrets": ["npc_wen_zhilu"],
+          "set_run_flags": { "apothecary_resolution": "deal", "wen_has_receipt": true },
+          "add_causal_log": "D140 与温执炉私了：旧货路未动，留下收条把柄"
+        }
+      },
+      {
+        "id": "cover_hang",
+        "label": "「昨夜值守的人是我。」（押 25 石担保，保杭并得回签）",
         "requirements": { "spirit_stones": 25 },
         "outcomes": {
-          "text": "温执炉冷哼一声收下灵石，放你离开。",
+          "text": "你暂替杭阿丑担下嫌疑，他趁夜交给你一张回窑木签并告知空罐走线。",
           "spirit_stones": -25,
-          "reputation_delta": -4
+          "reputation_delta": -4,
+          "grant_items": { "item_return_slip": 1 },
+          "grant_evidence": [
+            { "id": "ev_valid_return_slip", "name": "有效回窑木签", "source": "杭阿丑暗中交付", "detail": "载明本期空罐回赤炭坑编号，可在 D170–177 改签调货。" }
+          ],
+          "set_run_flags": { "apothecary_resolution": "covered", "hang_protected": true, "verified_route_kiln_return": true },
+          "relation_deltas": { "npc_hang_achou": { "affinity": 25, "trust": 30 } },
+          "add_causal_log": "D140 担保杭阿丑：获得有效回窑木签与空罐路线"
         }
       },
       {
         "id": "refuse_search",
-        "label": "强硬拒检，与温执炉翻脸",
+        "label": "「让开。」（死斗，胜后夺残方）",
         "outcomes": {
           "text": "双方气机骤冷，药庐外骤然剑拔弩张。",
           "start_combat_npc_id": "npc_wen_zhilu",
-          "unlock_recipe_ids": ["rec_flare_wasp"],
-          "allow_flee": true
+          "combat_mode": "lethal",
+          "allow_flee": true,
+          "on_win": {
+            "text": "温执炉落败，你从柜底搜得燎原蜂炼方与半本暗账。",
+            "unlock_recipe_ids": ["rec_flare_wasp"],
+            "grant_evidence": [
+              { "id": "ev_dark_ledger", "name": "半本暗账", "source": "药庐搜出", "detail": "记载空罐回窑与赤炭髓的私下往来。" }
+            ],
+            "set_run_flags": { "apothecary_resolution": "fought" },
+            "add_causal_log": "D140 拒检击败温执炉，夺得半本暗账"
+          },
+          "on_flee": {
+            "text": "你强行脱身，未能拿到药庐残方。"
+          }
         }
       }
     ]
   },
   {
     "id": "evt_bandit_ambush",
-    "name": "蚀谷劫商",
-    "text": "火光骤起，邵独眼率蚀谷群盗突袭碎石墟，商客哭嚎四散。",
+    "name": "碎石墟劫商 · 空罐不空",
+    "text": "第一辆车着火了。路旁的挑夫把一副空担压进泥里，先伸手护住一串木签。陆缺牙朝你扔来钱袋：「保车，还是保我的人？你得说清楚。」",
     "trigger_type": "fixed",
     "trigger_days": [175],
-    "location_ids": ["quarry_market"],
-    "involved_npc_ids": ["npc_shao_duyan", "npc_ji_changfeng"],
+    "window_days": 3,
+    "location_ids": [],
+    "involved_npc_ids": ["npc_shao_duyan", "npc_ji_changfeng", "npc_lu_queya"],
     "record_intel": true,
-    "intel_hint": "D175 邵独眼突袭碎石墟，宜避开或提前联手反伏击。",
+    "intel_hint": "D175 碎石墟劫商：救药车保供给稳定，改签回窑木签则截断赤炭坑 6 批赤炭髓。",
     "conditions": { "once_per_run": true },
     "choices": [
       {
-        "id": "flee_early",
-        "label": "借混乱脱身",
+        "id": "escort_cart",
+        "label": "救药车（稳住药价与坊市存货，放走后队空罐）",
         "outcomes": {
-          "text": "你贴着石墙遁逃，虽遭余波擦伤仍捡回性命。",
-          "hp_delta": -15
+          "text": "你护住正面药车并救下脚夫，但后队空罐仍顺原路进了赤炭坑。",
+          "spirit_stones": 20,
+          "reputation_delta": 12,
+          "grant_evidence": [
+            { "id": "ev_hang_testimony", "name": "脚夫目击口供", "source": "碎石墟救人", "detail": "亲见回程空担载着薄釉回窑签驶向赤炭坑。" }
+          ],
+          "shop_deltas": { "quarry_market": { "item_ember_nectar": 2 }, "stone_reed_village": { "item_clear_essence_powder": 1 } },
+          "set_run_flags": { "caravan_resolution": "escort_cart" },
+          "relation_deltas": { "npc_ji_changfeng": { "affinity": 15, "trust": 18 } },
+          "add_causal_log": "D175 救药车：药市稳住，空罐照常流入赤炭坑"
         }
       },
       {
-        "id": "loot_chaos",
-        "label": "趁乱摸取散落资财",
+        "id": "follow_rear",
+        "label": "放正车，追后担（需知回罐线索或拓样，取暗账与木签）",
+        "requirements": {
+          "any_of": [
+            { "has_run_flag": "verified_route_kiln_return" },
+            { "knows_npc_secret": "npc_lu_queya" },
+            { "run_evidence": "ev_kiln_rubbing" }
+          ]
+        },
         "outcomes": {
-          "text": "你从倾覆货车拖出灵石与稀材，但也被火浪波及。",
-          "hp_delta": -24,
-          "spirit_stones": 50,
-          "grant_items": { "item_red_coal_heart": 1 }
+          "text": "你尾随空担查明回窑真路，截得本期有效木签与半本暗账。",
+          "grant_items": { "item_return_slip": 1 },
+          "grant_evidence": [
+            { "id": "ev_valid_return_slip", "name": "有效回窑木签", "source": "D175 后担缴获", "detail": "确认可改签未来批次空罐去向。" },
+            { "id": "ev_dark_ledger", "name": "暗账副页", "source": "D175 后担缴获", "detail": "记录六批空罐将按五日一换送往赤炭坑。" }
+          ],
+          "shop_deltas": { "stone_reed_village": { "item_clear_essence_powder": -1 } },
+          "set_run_flags": { "caravan_resolution": "follow_rear", "verified_route_kiln_return": true },
+          "add_causal_log": "D175 追后担：寨内少一批药，取得暗账与木签"
         }
       },
       {
-        "id": "expose_mole",
-        "label": "联合纪长风反伏击（需知邵底细）",
-        "requirements": { "knows_npc_secret": "npc_shao_duyan" },
+        "id": "redirect_crates",
+        "label": "换掉回窑签，让空罐转去石芦寨（需本世有效木签+已验路线）",
+        "requirements": {
+          "all_of": [
+            { "run_evidence": "ev_valid_return_slip" },
+            { "has_run_flag": "verified_route_kiln_return" },
+            { "day_between": [170, 177] }
+          ]
+        },
         "outcomes": {
-          "text": "你提前预警并设伏重创劫匪，缴获炉心蝉残方！",
-          "spirit_stones": 65,
-          "reputation_delta": 18,
+          "text": "你用本世木签改派回程单据：自 D176 起六批赤炭髓改入石芦寨仓，赤炭坑断粮！",
+          "consume_evidence": ["ev_valid_return_slip"],
+          "consume_items": { "item_return_slip": 1 },
+          "reputation_delta": 14,
           "unlock_recipe_ids": ["rec_furnace_core"],
-          "relation_deltas": { "npc_ji_changfeng": { "affinity": 20, "trust": 25 } }
+          "redirect_batches": {
+            "route_id": "kiln_return",
+            "first_day": 176,
+            "interval_days": 5,
+            "count": 6,
+            "destination_id": "stone_reed_village",
+            "reason": "D175 改签截断空罐"
+          },
+          "set_run_flags": { "caravan_resolution": "redirect_crates" },
+          "add_trace": "changed_seal",
+          "add_causal_log": "D175 改签调走空罐：D176–201 六批赤炭髓转入石芦寨"
+        }
+      },
+      {
+        "id": "double_deal",
+        "label": "两边都收钱（即得 50 石，留双份履约隐患）",
+        "outcomes": {
+          "text": "你收下两份钱袋，但各方都将追索未履行的那一半。",
+          "spirit_stones": 50,
+          "reputation_delta": -6,
+          "add_promise": { "npc_id": "npc_lu_queya", "scope_target": "货", "end_day": 220, "deposit": 0, "note": "D175 双边收钱承诺" },
+          "set_run_flags": { "caravan_resolution": "double_deal", "double_dealt": true },
+          "add_causal_log": "D175 两边收钱：即得 50 石，埋下 D220 对质追索"
         }
       }
     ]
@@ -319,25 +430,27 @@
   {
     "id": "evt_tomb_opening",
     "name": "雾冢雾散",
-    "text": "笼罩无名雾冢的惨白雾墙裂开缝隙，前朝石碑显现，仅余三十日可入。",
+    "text": "笼罩无名雾冢的惨白雾墙裂开缝隙，前朝石碑显现，仅余 D270–D299 可入。",
     "trigger_type": "fixed",
     "trigger_days": [270],
     "window_days": 30,
     "location_ids": ["fog_tomb"],
     "record_intel": true,
-    "intel_hint": "D270 无名雾冢开启 30 天，藏有枯荣籽与远遁遗诏。",
+    "intel_hint": "D270–299 无名雾冢开启，须有空槽带出存活枯荣籽与遗诏方可远遁。",
     "conditions": { "once_per_run": true },
     "choices": [
       {
         "id": "claim_seed",
-        "label": "破禁取走枯荣籽与前朝遗诏",
+        "label": "破禁带走枯荣籽与前朝遗诏（需灵窍有空槽）",
+        "requirements": { "requires_free_gu_slot": true },
         "outcomes": {
-          "text": "古碑崩裂，枯荣籽与离山秘钥皆入你囊中！",
+          "text": "古碑崩裂，存活枯荣籽与前朝遗诏皆入你囊中！须护持它存活并择机离山。",
           "hp_delta": -20,
           "grant_gu_ids": ["moss_ancient_seed"],
           "grant_items": { "item_spirit_amber": 2 },
           "grant_dao_marks": { "moss": 20 },
-          "trigger_ending_id": "ending_fog_escape"
+          "set_run_flags": { "has_tomb_edict": true },
+          "add_causal_log": "D270+ 取得枯荣籽与前朝遗诏，具备远遁资格"
         }
       },
       {
@@ -359,16 +472,17 @@
     "location_ids": ["stone_reed_village"],
     "involved_npc_ids": ["npc_cen_shoushan", "npc_cen_yanqiu"],
     "record_intel": true,
-    "intel_hint": "D300 岑守山举行寨主试炼，考量继任或清除异己。",
+    "intel_hint": "D300 岑守山举行寨主试炼，获得认可是执寨结局门槛之一。",
     "conditions": { "once_per_run": true },
     "choices": [
       {
         "id": "pledge_loyal",
-        "label": "献策表忠，暂借寨势",
+        "label": "献策表忠，获寨主认可",
         "outcomes": {
-          "text": "岑守山微微颔首，赐下冲关辅材与声望。",
+          "text": "岑守山微微颔首，赐下冲关辅材并许你继任试炼认可。",
           "reputation_delta": 12,
           "grant_items": { "item_clear_essence_powder": 2 },
+          "set_run_flags": { "elder_approved": true },
           "relation_deltas": { "npc_cen_shoushan": { "affinity": 15, "trust": 20 } }
         }
       },
@@ -378,8 +492,13 @@
         "outcomes": {
           "text": "祖祠杀机骤爆，你直面三转老寨主。",
           "start_combat_npc_id": "npc_cen_shoushan",
-          "reputation_delta": 30,
-          "allow_flee": false
+          "combat_mode": "lethal",
+          "allow_flee": false,
+          "on_win": {
+            "text": "你强压祖祠众人，强行夺得寨主试炼认可！",
+            "reputation_delta": 30,
+            "set_run_flags": { "elder_approved": true }
+          }
         }
       }
     ]
@@ -390,10 +509,10 @@
     "text": "地鸣震碎山门，邵独眼趁赤炭地裂率众压境，石芦寨存亡在此一战。",
     "trigger_type": "fixed",
     "trigger_days": [340],
-    "location_ids": ["stone_reed_village", "cinder_pit"],
+    "location_ids": [],
     "involved_npc_ids": ["npc_shao_duyan", "npc_ji_changfeng"],
     "record_intel": true,
-    "intel_hint": "D340 邵独眼总攻石芦寨，为正战路线终局决战。",
+    "intel_hint": "D340 全地图结算总攻：破局执寨须三转+试炼认可+亲胜邵独眼；远遁须雾冢地点+存活枯荣籽+前朝遗诏。",
     "conditions": { "once_per_run": true },
     "choices": [
       {
@@ -402,16 +521,26 @@
         "outcomes": {
           "text": "你踏出寨门，誓要斩破此局！",
           "start_combat_npc_id": "npc_shao_duyan",
+          "combat_mode": "lethal",
           "allow_flee": false,
-          "trigger_ending_id": "ending_village_rule"
+          "on_win": {
+            "text": "邵独眼败亡！若已三转并获试炼认可，石芦寨归你执掌。",
+            "trigger_ending_id": "ending_village_rule"
+          }
         }
       },
       {
         "id": "escape_via_fog",
-        "label": "借雾冢秘钥抽身远遁（需知雾冢）",
-        "requirements": { "knows_location": "fog_tomb" },
+        "label": "持遗诏与存活枯荣籽远遁秘境",
+        "requirements": {
+          "all_of": [
+            { "knows_location": "fog_tomb" },
+            { "has_alive_gu": "moss_ancient_seed" },
+            { "has_run_flag": "has_tomb_edict" }
+          ]
+        },
         "outcomes": {
-          "text": "你趁乱穿入重雾，回首时山寨已沦为火海。",
+          "text": "你趁乱穿入重雾，携枯荣籽与遗诏远遁山外。",
           "trigger_ending_id": "ending_fog_escape"
         }
       },
@@ -498,21 +627,23 @@
   {
     "id": "evt_cond_friend_loan",
     "name": "旧友借石",
-    "text": "杭阿丑面色焦急拦住你，低声恳求借些灵石为蛊虫买粮。",
+    "text": "杭阿丑面色焦急拦住你，低声恳求借些灵石为蛊虫买粮，顺口提起近来夜班搬运空罐有些反常。",
     "trigger_type": "conditional",
     "location_ids": ["stone_reed_village", "moss_grotto"],
     "involved_npc_ids": ["npc_hang_achou"],
-    "conditions": { "min_day": 15, "max_day": 160, "probability": 0.15, "once_per_run": true },
+    "conditions": { "min_day": 15, "max_day": 135, "probability": 0.15, "once_per_run": true },
     "choices": [
       {
         "id": "lend_stones",
         "label": "借出 15 灵石",
         "requirements": { "spirit_stones": 15 },
         "outcomes": {
-          "text": "杭阿丑感激涕零，压低声音吐露了药庐夜里的见闻。",
+          "text": "杭阿丑感激涕零，偷偷递给你一张夜班换签时刻草记（并未看清收货人）。",
           "spirit_stones": -15,
           "relation_deltas": { "npc_hang_achou": { "affinity": 25, "trust": 40 } },
-          "reveal_npc_secrets": ["npc_hang_achou"]
+          "grant_evidence": [
+            { "id": "ev_night_watch_note", "name": "夜班搬货草记", "source": "杭阿丑感激相告", "detail": "记录了近来夜间反常搬运空罐的时辰，D140 后可助对质。" }
+          ]
         }
       },
       {
@@ -574,6 +705,40 @@
         "id": "skip",
         "label": "谨防塌方，迅速远离",
         "outcomes": { "text": "裂隙片刻后便合拢了。" }
+      }
+    ]
+  },
+  {
+    "id": "evt_cinder_ridge_check",
+    "name": "山脊听蝉",
+    "text": "你蹲在赤炭坑外的山脊上。风声穿过热气，能否听见往年那一声拖得极长的蝉鸣，全看这半个月的货路落在了谁手里。",
+    "trigger_type": "fixed",
+    "trigger_days": [189],
+    "window_days": 17,
+    "location_ids": [],
+    "involved_npc_ids": ["npc_shao_duyan"],
+    "record_intel": true,
+    "intel_hint": "D189–205 可侦察赤炭坑蝉声并约首领试战（不计正式剧情），核验护车与截粮差异。",
+    "conditions": { "once_per_run": true },
+    "choices": [
+      {
+        "id": "preview_duel",
+        "label": "与邵独眼试战核验蛊阵（不计入正式剧情）",
+        "outcomes": {
+          "text": "你借夜色试探邵独眼虚实（点到为止，战后还原双方状态）。",
+          "start_combat_npc_id": "npc_shao_duyan",
+          "combat_mode": "spar",
+          "non_canon": true,
+          "allow_flee": true
+        }
+      },
+      {
+        "id": "observe_only",
+        "label": "只在山脊听声记账，暂不打草惊蛇",
+        "outcomes": {
+          "text": "你记下赤炭坑外的动静与炉火明暗，悄悄退回山路。",
+          "add_causal_log": "D189+ 赴山脊听蝉核查赤炭坑近况"
+        }
       }
     ]
   }

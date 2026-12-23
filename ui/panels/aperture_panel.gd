@@ -116,13 +116,17 @@ func _update_detail() -> void:
 		alt_info = "%s ×%d" % [adef.name if adef != null else aid, acnt]
 		has_alt = acnt > 0
 
-	_detail_label.text = "%s | %d转 | 耗元 %d | 饱食 %d/100（饥饿 %d 天） | 炼化 %d%%\n主食：%s ×%d | 替代：%s\n%s" % [
+	var fc: Dictionary = GuLifecycleService.forecast_gu_hunger(inst, _world.player, _world.ctx.tables)
+	_detail_label.text = "%s | %d转 | 耗元 %d | 饱食 %d/100（饥饿 %d 天） | 炼化 %d%%\n距饥饿 %d 天 · 无粮预计 %d 天亡 · 现有粮可续 +%d 天\n主食：%s ×%d | 替代：%s\n%s" % [
 		def.name,
 		def.rank,
 		def.essence_cost,
 		inst.satiety,
 		inst.starve_days,
 		int(inst.refine_progress * 100.0),
+		int(fc["days_to_starving"]),
+		int(fc["days_to_death"]),
+		int(fc["extra_days_with_food"]),
 		food_def.name if food_def != null else def.food_item_id,
 		food_cnt,
 		alt_info,

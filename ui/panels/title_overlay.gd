@@ -4,6 +4,7 @@ extends ColorRect
 
 signal new_game_requested(seed_value: int)
 signal continue_requested()
+signal demo_d135_requested(seed_value: int)
 
 const TITLE_BG_PATH: String = "res://assets/art/title_bg.png"
 
@@ -95,11 +96,28 @@ func _init() -> void:
 	_continue_btn.pressed.connect(func() -> void: continue_requested.emit())
 	box.add_child(_continue_btn)
 
+	var demo_btn: Button = Button.new()
+	demo_btn.text = "试玩：D135 药庐线"
+	demo_btn.custom_minimum_size = Vector2(0, 36)
+	demo_btn.pressed.connect(func() -> void:
+		var val: int = _seed_input.text.strip_edges().to_int()
+		demo_d135_requested.emit(val if val != 0 else 20261223)
+	)
+	box.add_child(demo_btn)
+
 	var set_btn: Button = Button.new()
 	set_btn.text = UiTexts.BTN_SETTINGS
 	set_btn.custom_minimum_size = Vector2(0, 36)
 	set_btn.pressed.connect(func() -> void: _settings_box.visible = not _settings_box.visible)
 	box.add_child(set_btn)
+
+	var tip_lbl: Label = Label.new()
+	tip_lbl.text = "重演此世保留出身资质与前世记忆；新开世界重抽资质。"
+	tip_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	tip_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	tip_lbl.add_theme_font_size_override("font_size", 12)
+	tip_lbl.add_theme_color_override("font_color", UiTheme.TEXT_MUTED)
+	box.add_child(tip_lbl)
 
 	_settings_box = VBoxContainer.new()
 	_settings_box.visible = false

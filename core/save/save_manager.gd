@@ -4,13 +4,15 @@ extends RefCounted
 
 const DEFAULT_RUN_PATH: String = "user://save_run.json"
 const DEFAULT_META_PATH: String = "user://save_meta.json"
-const CURRENT_SAVE_VERSION: int = 2
+const CURRENT_SAVE_VERSION: int = 3
 
 
-## 保存局内世界存档至指定路径。
+## 保存局内世界存档至指定路径（战斗进行中禁存以保留战前检查点）。
 static func save_run(world: WorldState, path: String = DEFAULT_RUN_PATH) -> Dictionary:
 	if world == null:
 		return {"ok": false, "error": "世界状态为空"}
+	if world.active_combat != null:
+		return {"ok": false, "error": "战斗进行中无法存档，请先完成当前战斗"}
 	var payload: Dictionary = world.to_dict()
 	payload["save_version"] = CURRENT_SAVE_VERSION
 	return _write_json(path, payload)
@@ -64,7 +66,7 @@ static func has_run_save(path: String = DEFAULT_RUN_PATH) -> bool:
 	return FileAccess.file_exists(path)
 
 
-## 局内存档版本迁移框架（支持 v1 -> v2）。
+## 局内存档版本迁移框架（支持 v1 -> v2 -> v3）。
 static func migrate_run_data(data: Dictionary) -> Dictionary:
 	var ver: int = int(data.get("save_version", 0))
 	if ver <= 0:
@@ -86,12 +88,34 @@ static func migrate_run_data(data: Dictionary) -> Dictionary:
 				cur["max_sub_stage_reached"] = 0
 			ver = 2
 			cur["save_version"] = 2
+		elif ver == 2:
+			# v2 -> v3: 分离本世证物、承诺、剧情标记、伏击与供货账本。
+			if not cur.has("run_evidence"):
+				cur["run_evidence"] = {}
+			if not cur.has("run_promises"):
+				cur["run_promises"] = []
+			if not cur.has("run_flags"):
+				cur["run_flags"] = {}
+			if not cur.has("active_ambushes"):
+				cur["active_ambushes"] = []
+			if not cur.has("supply_ledger"):
+				cur["supply_ledger"] = {}
+			if not cur.has("trace_tags"):
+				cur["trace_tags"] = []
+			if not cur.has("causal_log"):
+				cur["causal_log"] = []
+			if not cur.has("eligible_endings"):
+				cur["eligible_endings"] = []
+			if not cur.has("prev_life_boss_gu_ids"):
+				cur["prev_life_boss_gu_ids"] = []
+			ver = 3
+			cur["save_version"] = 3
 		else:
 			return {"ok": false, "error": "不支持从版本 %d 迁移" % ver}
 	return {"ok": true, "data": cur, "error": "", "from_version": from_ver}
 
 
-## 局外进度版本迁移框架（支持 v1 -> v2）。
+## 局外进度版本迁移框架（支持 v1 -> v2 -> v3）。
 static func migrate_meta_data(data: Dictionary) -> Dictionary:
 	var ver: int = int(data.get("save_version", 0))
 	if ver <= 0:
@@ -111,6 +135,14 @@ static func migrate_meta_data(data: Dictionary) -> Dictionary:
 				cur["best_rank"] = 1
 			ver = 2
 			cur["save_version"] = 2
+		elif ver == 2:
+			# v2 -> v3: 增加前世记忆卡与出身资质记录（保留已有秘地、炼方与 NPC 记忆）。
+			if not cur.has("memory_cards"):
+				cur["memory_cards"] = []
+			if not cur.has("last_talent_id"):
+				cur["last_talent_id"] = ""
+			ver = 3
+			cur["save_version"] = 3
 		else:
 			return {"ok": false, "error": "不支持从版本 %d 迁移" % ver}
 	return {"ok": true, "data": cur, "error": "", "from_version": from_ver}

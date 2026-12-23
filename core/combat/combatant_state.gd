@@ -6,6 +6,7 @@ var master: GuMaster = null
 var shield: int = 0
 var shield_turns: int = 0
 var is_defending: bool = false
+var non_lethal: bool = false
 var gu_satiety_spent: Dictionary = {}
 
 
@@ -41,7 +42,7 @@ func tick_shield_turn() -> bool:
 	return false
 
 
-## 吸收伤害（护盾先于生命扣除），返回 {shield_absorbed, hp_lost}。
+## 吸收伤害（护盾先于生命扣除），非致死切磋最低截为 1 HP，返回 {shield_absorbed, hp_lost}。
 func absorb_damage(damage: int, ctx: SimContext) -> Dictionary:
 	var incoming: int = maxi(0, damage)
 	var absorbed: int = mini(shield, incoming)
@@ -50,7 +51,11 @@ func absorb_damage(damage: int, ctx: SimContext) -> Dictionary:
 		shield_turns = 0
 	var hp_lost: int = incoming - absorbed
 	if hp_lost > 0:
-		master.set_hp(master.hp - hp_lost, ctx, "combat_defeat")
+		var target_hp: int = master.hp - hp_lost
+		if non_lethal and target_hp < 1:
+			hp_lost = maxi(0, master.hp - 1)
+			target_hp = 1
+		master.set_hp(target_hp, ctx, "combat_defeat")
 	return {"shield_absorbed": absorbed, "hp_lost": hp_lost}
 
 

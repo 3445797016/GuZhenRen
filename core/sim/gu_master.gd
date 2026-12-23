@@ -249,18 +249,40 @@ func get_dominant_refined_path(tables: DataTables) -> String:
 
 ## 设置本元（自动钳制至 [0, max_essence]）并发出信号。
 func set_essence(new_val: int, ctx: SimContext) -> void:
-	var max_e: int = get_max_essence(ctx.tables) if (ctx != null and ctx.tables != null) else maxi(0, new_val)
+	var tables: DataTables = ctx.tables if ctx != null else null
+	set_essence_capped(new_val, tables, ctx)
+
+
+## 设置本元（上限始终由角色数据决定，是否发出玩家信号单独控制）。
+func set_essence_capped(new_val: int, tables: DataTables, emit_ctx: SimContext = null) -> void:
+	var max_e: int = 0
+	if tables != null:
+		max_e = get_max_essence(tables)
+	else:
+		var cached_e: int = int(floor(stat_block.get_stat("max_essence")))
+		max_e = cached_e if cached_e > 0 else maxi(0, new_val)
 	essence = clampi(new_val, 0, max_e)
-	if ctx != null and is_player:
-		ctx.essence_changed.emit(essence, max_e)
+	if emit_ctx != null and is_player:
+		emit_ctx.essence_changed.emit(essence, max_e)
 
 
 ## 设置生命值（钳制至 [0, max_hp]），归零时标记死亡。
 func set_hp(new_val: int, ctx: SimContext, cause: String = "") -> void:
-	var max_h: int = get_max_hp(ctx.tables) if (ctx != null and ctx.tables != null) else maxi(1, new_val)
+	var tables: DataTables = ctx.tables if ctx != null else null
+	set_hp_capped(new_val, tables, ctx, cause)
+
+
+## 设置生命值（上限始终由角色数据决定，是否发出玩家信号单独控制）。
+func set_hp_capped(new_val: int, tables: DataTables, emit_ctx: SimContext = null, cause: String = "") -> void:
+	var max_h: int = 1
+	if tables != null:
+		max_h = get_max_hp(tables)
+	else:
+		var cached_h: int = int(round(stat_block.get_stat("max_hp")))
+		max_h = cached_h if cached_h > 0 else maxi(1, new_val)
 	hp = clampi(new_val, 0, max_h)
-	if ctx != null and is_player:
-		ctx.hp_changed.emit(hp, max_h)
+	if emit_ctx != null and is_player:
+		emit_ctx.hp_changed.emit(hp, max_h)
 	if hp <= 0 and alive:
 		alive = false
 		death_cause = cause if not cause.is_empty() else "hp_depleted"

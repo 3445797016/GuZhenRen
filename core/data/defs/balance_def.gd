@@ -96,6 +96,10 @@ var rank_diff_low_penalty: float = 0.12
 var rank_diff_min_mult: float = 0.65
 var damage_jitter_min: float = 0.95
 var damage_jitter_max: float = 1.05
+var struggle_base_damage: int = 4
+var struggle_rank_bonus: int = 2
+var spar_turn_limit: int = 8
+var stalemate_turn_limit: int = 6
 
 # --- AI / 经济 / 终局 ---
 var ai_utility_jitter: float = 0.05

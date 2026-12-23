@@ -115,6 +115,17 @@
   4. 顶部命/元条改为绯红/青玉配色并叠加居中 `当前/上限` 数值文字；底部消息日志与顶部栏、右侧栏统一包裹进带内边距的 `PanelContainer` 并开启自动换行与跟随滚动。
 - **理由**：按最小侵入范围显著提升氛围与可读性，保持纯 GDScript 数据驱动与零新插件依赖，且后续美术替换零成本。
 
+---
+
+## 2026-12-23：石芦寨改造方案阶段 ①+②+③ 拍板与架构落地
+
+- **问题**：评审报告与 `gutu_supply_probe.gd` 实测暴露出原版 NPC 到 D60 全灭活蛊（邵独眼 D340 本元 `27379/259`）、敌方先手卡死、切磋误标死、战前先发奖、终局条件互相绕过、`炉渊青生` 槽位偏宽以及情报/证据混存问题。
+- **决定**：
+  1. **阶段 ①（战斗与终局收口）**：`GuMaster` 始终以 `stat_block` / `DataTables` 为上限，`set_essence_capped` / `set_hp_capped` 与玩家信号分离；`CombatSession` 增加 `spar` 非致死切磋、`struggle`（撞肩）0 耗保底与 `advance_to_player_or_end()`；`EventService.resolve_combat` 统一接管战斗奖惩与结局校验（移除 `main.gd` 与 `balance_sim.gd` 重复判定）；双结局严格校验证据/标记与槽位，雾散窗口严格为 `[270, 300)`，总攻全图结算；`combo_three_veins` 第二槽收紧为 `frost`（≥2转），并新增 `combo_moss_ember_bridge`（`苔封余焰`）保留双苔玩法。
+  2. **阶段 ②（供给账本与紧急度喂食）**：新增 `core/sim/supply_ledger.gd`，按日先结算货路批次再执行 NPC 行动；NPC 喂食改为按 `(satiety - threshold) / daily_hunger` 排序并支持替代食；`ambush` 落地为带地点与期限的 `active_ambushes`；非断粮窗口使用记账式产地配额维持基础活蛊，但 D176–205 首领的 `item_red_coal_heart` 严格依赖 6 批 `kiln_return` 货路，断粮时转向购买碎石墟 `item_ember_nectar` 并消耗市场库存。
+  3. **阶段 ③（三层情报与 D135–D205 试玩线）**：存档升至 `save_version = 3`（提供 `v2 -> v3` 迁移），分离「前世记忆（跨世保留，含 `memory_cards` 与 `last_talent_id`）」、「本世证物（轮回清空，记忆不能替代）」、「本世承诺/货路因果（轮回清空）」；战斗中禁止存档以保留战前检查点；新增 `item_kiln_rubbing`、`item_return_slip`、`item_escort_contract` 与 `evt_cinder_ridge_check`（山脊听蝉），并在标题页提供 `试玩：D135 药庐线`。
+- **理由**：在不引入新插件与保持 `core/` 纯逻辑可测的前提下，让前一个选择真实改变后续商店库存、NPC 证词与首领战前态势，并彻底消除 P0/P1 结构缺陷。
+
 
 
 

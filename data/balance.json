@@ -89,6 +89,10 @@
   "rank_diff_min_mult": 0.65,
   "damage_jitter_min": 0.95,
   "damage_jitter_max": 1.05,
+  "struggle_base_damage": 4,
+  "struggle_rank_bonus": 2,
+  "spar_turn_limit": 8,
+  "stalemate_turn_limit": 6,
 
   "ai_utility_jitter": 0.05,
   "betray_threshold_mult": 1.15,

@@ -195,6 +195,7 @@ func _build_layout() -> void:
 	_title_overlay = TitleOverlay.new()
 	_title_overlay.new_game_requested.connect(_on_new_game)
 	_title_overlay.continue_requested.connect(_on_continue_game)
+	_title_overlay.demo_d135_requested.connect(_on_demo_d135)
 	add_child(_title_overlay)
 
 	# 确保 ErrorPanel 永远在最顶层
@@ -236,6 +237,15 @@ func _on_new_game(seed_value: int) -> void:
 	_title_overlay.visible = false
 	_hide_sub_panels()
 	_append_log("踏入石芦寨（种子 %d），寒毒入脉，余寿仅 450 天。" % seed_value)
+	_refresh_all()
+
+
+func _on_demo_d135(seed_value: int) -> void:
+	_log_lines.clear()
+	GameState.start_demo_d135(seed_value)
+	_title_overlay.visible = false
+	_hide_sub_panels()
+	_append_log("进入 D135 试玩起点（种子 %d）：可先在石芦寨向杭阿丑取口供，或去冷溪滩复验窑签。" % seed_value)
 	_refresh_all()
 
 
@@ -299,13 +309,8 @@ func _on_event_choice(event_id: String, choice_id: String) -> void:
 
 func _on_combat_finished(outcome: String) -> void:
 	_append_log("战斗结束：%s" % outcome)
-	if outcome == "player_win" and GameState.world != null:
-		GameState.world.player.add_stones(20, GameState.world.ctx)
-		if GameState.world.ending_id.is_empty() and GameState.world.player.rank >= 3:
-			var boss: NpcState = GameState.world.get_npc(DataDB.get_balance().victory_boss_npc_id)
-			if boss != null and not boss.master.alive:
-				GameState.world.ending_id = "ending_village_rule"
-				GameState.world.victory_reached = true
+	if GameState.world != null:
+		EventService.resolve_combat(GameState.world, outcome)
 	_refresh_all()
 
 
@@ -406,12 +411,32 @@ func _rebuild_actions(w: WorldState, loc: LocationDef) -> void:
 		])
 	if loc.actions.has("rest"):
 		defs.append([UiTexts.BTN_REST, func() -> void: WorldActions.rest_day(w); _refresh_all()])
-	defs.append([UiTexts.BTN_BREAKTHROUGH, func() -> void:
-		var cat: String = "item_clear_essence_powder" if w.player.get_item_count("item_clear_essence_powder") > 0 and w.player.sub_stage == 3 else ""
-		var r: Dictionary = CultivationService.attempt_breakthrough(w.player, cat, 1 if not cat.is_empty() else 0, w.ctx)
-		if not bool(r["attempted"]): _append_log(str(r["reason"]))
-		_refresh_all()
-	])
+	# 阶段③ 药庐线与商路取证行动
+	if loc.id == "stone_reed_village" and w.ctx.calendar.total_days >= 135 and not w.has_evidence("ev_hang_testimony"):
+		var hang: NpcState = w.get_npc("npc_hang_achou")
+		if hang != null and hang.master.alive:
+			defs.append(["向杭阿丑取口供（1天）", func() -> void:
+				var r: Dictionary = WorldActions.ask_hang_testimony(w)
+				if not bool(r["ok"]): _append_log(str(r["reason"]))
+				_refresh_all()
+			])
+	if loc.id == "rime_creek" and w.ctx.calendar.total_days >= 135 and not w.has_evidence("ev_second_slip"):
+		defs.append(["复验冷溪窑签（1天）", func() -> void:
+			var r: Dictionary = WorldActions.verify_kiln_slip(w)
+			if not bool(r["ok"]): _append_log(str(r["reason"]))
+			_refresh_all()
+		])
+	if loc.id in ["stone_reed_village", "quarry_market"] and w.player.get_item_count("item_escort_contract") < 1:
+		defs.append(["签护送契（押20石）", func() -> void:
+			var r: Dictionary = WorldActions.buy_escort_contract(w, "人")
+			if not bool(r["ok"]): _append_log(str(r["reason"]))
+			_refresh_all()
+		])
+	# 双结局均满足时允许玩家自主抉择
+	if w.eligible_endings.size() > 1 and w.ending_id.is_empty():
+		defs.append(["抉择结局：破局执寨", func() -> void: WorldActions.choose_ending(w, "ending_village_rule"); _refresh_all()])
+		defs.append(["抉择结局：远遁秘境", func() -> void: WorldActions.choose_ending(w, "ending_fog_escape"); _refresh_all()])
+
 	defs.append([UiTexts.BTN_STONE_ESSENCE, func() -> void:
 		if not w.player.convert_stone_to_essence(1, w.ctx): _append_log("灵石不足")
 		_refresh_all()
@@ -421,6 +446,38 @@ func _rebuild_actions(w: WorldState, loc: LocationDef) -> void:
 		btn.text = str(pair[0])
 		btn.pressed.connect(pair[1] as Callable)
 		_action_box.add_child(btn)
+
+	# 突破按钮与可选 0/1/2 份醒元散及成功率预览
+	var brk_row: HBoxContainer = HBoxContainer.new()
+	var max_p: int = mini(2, w.player.get_item_count("item_clear_essence_powder"))
+	var spin: SpinBox = null
+	var brk_btn: Button = Button.new()
+	brk_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var update_brk_text: Callable = func(cnt: int) -> void:
+		if w.player.sub_stage == 3:
+			var pct: int = int(round(CultivationService.calculate_rank_break_rate(w.player, "item_clear_essence_powder", cnt, w.ctx.tables) * 100.0))
+			brk_btn.text = "%s（%d%% · 散×%d）" % [UiTexts.BTN_BREAKTHROUGH, pct, cnt]
+		else:
+			brk_btn.text = UiTexts.BTN_BREAKTHROUGH
+	update_brk_text.call(0)
+	brk_btn.pressed.connect(func() -> void:
+		var cnt: int = int(spin.value) if spin != null else 0
+		var cat: String = "item_clear_essence_powder" if cnt > 0 else ""
+		var r: Dictionary = CultivationService.attempt_breakthrough(w.player, cat, cnt, w.ctx)
+		if not bool(r["attempted"]): _append_log(str(r["reason"]))
+		_refresh_all()
+	)
+	brk_row.add_child(brk_btn)
+	if w.player.sub_stage == 3 and max_p > 0:
+		spin = SpinBox.new()
+		spin.min_value = 0
+		spin.max_value = max_p
+		spin.step = 1
+		spin.value = 0
+		spin.tooltip_text = "醒元散投入份数（0–2）"
+		spin.value_changed.connect(func(v: float) -> void: update_brk_text.call(int(v)))
+		brk_row.add_child(spin)
+	_action_box.add_child(brk_row)
 
 
 func _rebuild_market(w: WorldState, loc: LocationDef) -> void:

@@ -142,21 +142,57 @@ static func _check_event_choice(
 	tables: DataTables
 ) -> void:
 	var rp: String = "choices[%d].requirements" % idx
-	if ch.requirements.has("knows_location"):
-		var loc_id: String = str(ch.requirements["knows_location"])
-		if not tables.locations.has(loc_id):
-			h.add_error("events.json", event_id, "%s.knows_location" % rp, "引用的地点 \"%s\" 不存在" % loc_id)
-	if ch.requirements.has("has_item"):
-		var item_id: String = str(ch.requirements["has_item"])
-		if not tables.items.has(item_id):
-			h.add_error("events.json", event_id, "%s.has_item" % rp, "引用的物品 \"%s\" 不存在" % item_id)
-	if ch.requirements.has("knows_npc_secret"):
-		var npc_id: String = str(ch.requirements["knows_npc_secret"])
-		if not tables.npcs.has(npc_id):
-			h.add_error("events.json", event_id, "%s.knows_npc_secret" % rp, "引用的 NPC \"%s\" 不存在" % npc_id)
+	_check_req_dict(h, event_id, rp, ch.requirements, tables)
 
 	var op: String = "choices[%d].outcomes" % idx
-	var o: Dictionary = ch.outcomes
+	_check_outcome_dict(h, event_id, op, ch.outcomes, tables)
+	for sub_key: String in ["on_win", "on_lose", "on_flee"]:
+		if ch.outcomes.has(sub_key) and ch.outcomes[sub_key] is Dictionary:
+			_check_outcome_dict(h, event_id, "%s.%s" % [op, sub_key], ch.outcomes[sub_key] as Dictionary, tables)
+
+
+static func _check_req_dict(
+	h: DataValidationHelpers,
+	event_id: String,
+	rp: String,
+	req: Dictionary,
+	tables: DataTables
+) -> void:
+	if req.has("all_of") and req["all_of"] is Array:
+		var arr: Array = req["all_of"] as Array
+		for i: int in range(arr.size()):
+			if arr[i] is Dictionary:
+				_check_req_dict(h, event_id, "%s.all_of[%d]" % [rp, i], arr[i] as Dictionary, tables)
+	if req.has("any_of") and req["any_of"] is Array:
+		var arr: Array = req["any_of"] as Array
+		for i: int in range(arr.size()):
+			if arr[i] is Dictionary:
+				_check_req_dict(h, event_id, "%s.any_of[%d]" % [rp, i], arr[i] as Dictionary, tables)
+	if req.has("knows_location"):
+		var loc_id: String = str(req["knows_location"])
+		if not tables.locations.has(loc_id):
+			h.add_error("events.json", event_id, "%s.knows_location" % rp, "引用的地点 \"%s\" 不存在" % loc_id)
+	if req.has("has_item"):
+		var item_id: String = str(req["has_item"])
+		if not tables.items.has(item_id):
+			h.add_error("events.json", event_id, "%s.has_item" % rp, "引用的物品 \"%s\" 不存在" % item_id)
+	if req.has("knows_npc_secret"):
+		var npc_id: String = str(req["knows_npc_secret"])
+		if not tables.npcs.has(npc_id):
+			h.add_error("events.json", event_id, "%s.knows_npc_secret" % rp, "引用的 NPC \"%s\" 不存在" % npc_id)
+	if req.has("has_alive_gu"):
+		var gid: String = str(req["has_alive_gu"])
+		if not tables.gu.has(gid):
+			h.add_error("events.json", event_id, "%s.has_alive_gu" % rp, "引用的蛊 \"%s\" 不存在" % gid)
+
+
+static func _check_outcome_dict(
+	h: DataValidationHelpers,
+	event_id: String,
+	op: String,
+	o: Dictionary,
+	tables: DataTables
+) -> void:
 	_check_id_array_ref(h, "events.json", event_id, "%s.grant_gu_ids" % op, o.get("grant_gu_ids", []), tables.gu, "蛊")
 	_check_id_array_ref(h, "events.json", event_id, "%s.unlock_recipe_ids" % op, o.get("unlock_recipe_ids", []), tables.recipes, "炼方")
 	_check_id_array_ref(h, "events.json", event_id, "%s.unlock_location_ids" % op, o.get("unlock_location_ids", []), tables.locations, "地点")
@@ -165,11 +201,12 @@ static func _check_event_choice(
 		var combat_npc: String = str(o["start_combat_npc_id"])
 		if not combat_npc.is_empty() and not tables.npcs.has(combat_npc):
 			h.add_error("events.json", event_id, "%s.start_combat_npc_id" % op, "引用的 NPC \"%s\" 不存在" % combat_npc)
-	if o.has("grant_items") and o["grant_items"] is Dictionary:
-		for k: Variant in (o["grant_items"] as Dictionary).keys():
-			var iid: String = str(k)
-			if not tables.items.has(iid):
-				h.add_error("events.json", event_id, "%s.grant_items.%s" % [op, iid], "引用的物品 \"%s\" 不存在" % iid)
+	for items_key: String in ["grant_items", "consume_items"]:
+		if o.has(items_key) and o[items_key] is Dictionary:
+			for k: Variant in (o[items_key] as Dictionary).keys():
+				var iid: String = str(k)
+				if not tables.items.has(iid):
+					h.add_error("events.json", event_id, "%s.%s.%s" % [op, items_key, iid], "引用的物品 \"%s\" 不存在" % iid)
 	if o.has("grant_dao_marks") and o["grant_dao_marks"] is Dictionary:
 		for k: Variant in (o["grant_dao_marks"] as Dictionary).keys():
 			var pid: String = str(k)
@@ -180,6 +217,10 @@ static func _check_event_choice(
 			var nid: String = str(k)
 			if not tables.npcs.has(nid):
 				h.add_error("events.json", event_id, "%s.relation_deltas.%s" % [op, nid], "引用的 NPC \"%s\" 不存在" % nid)
+	if o.has("redirect_batches") and o["redirect_batches"] is Dictionary:
+		var dest_id: String = str((o["redirect_batches"] as Dictionary).get("destination_id", ""))
+		if not dest_id.is_empty() and not tables.locations.has(dest_id):
+			h.add_error("events.json", event_id, "%s.redirect_batches.destination_id" % op, "引用的地点 \"%s\" 不存在" % dest_id)
 
 
 static func _check_balance(h: DataValidationHelpers, tables: DataTables) -> void:

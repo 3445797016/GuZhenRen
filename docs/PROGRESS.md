@@ -50,19 +50,37 @@
   3. [main.gd](../ui/main.gd) 与 [title_overlay.gd](../ui/panels/title_overlay.gd)：标题页接入月夜底图与金边半透菜单卡；顶栏命/元条显示绯红/青玉条及 `当前/上限` 数值；顶栏、右侧栏、底部日志统一包裹在带内边距面板中，消除日志首行裁切。
 - 顺带将 [ui_texts.gd](../ui/ui_texts.gd) 副标题更新为「修仙 Roguelite · 石芦寨篇」。
 
+### 石芦寨玩法与剧情改造：阶段 ①+②+③（2026-12-23）
+- **阶段 ①（战斗与终局修复）**：
+  - [gu_master.gd](../core/sim/gu_master.gd) 新增 `set_essence_capped` / `set_hp_capped`，无 `ctx` 时亦严格钳制上限。
+  - [combat_session.gd](../core/combat/combat_session.gd)、[combatant_state.gd](../core/combat/combatant_state.gd)、[combat_ai.gd](../core/combat/combat_ai.gd) 支持 `spar` 非致死切磋、`struggle`（撞肩）0 耗保底、僵局突围与敌方先手自动推进。
+  - [event_service.gd](../core/sim/event_service.gd) 成为唯一战斗奖惩与结局结算入口（[main.gd](../ui/main.gd) 与 [balance_sim.gd](../tools/balance_sim.gd) 已去重）；严格校验证据/标记/空槽，雾散改为 `[270, 300)`，总攻全地图结算。
+  - [world_actions.gd](../core/sim/world_actions.gd) 修复多日旅行在途误触发当地事件；[combos.json](../data/combos.json) 收紧 `炉渊青生` 为严格 `二转烬+二转霜+苔` 并新增变式 `苔封余焰`（6 合击）。
+- **阶段 ②（供给账本与 NPC 存活）**：
+  - 新增 [supply_ledger.gd](../core/sim/supply_ledger.gd) 调度 `kiln_return`（D176–201 六批赤炭髓）与 `ridge_nectar`（黑竹岭定期供膏），并记录缺货转购与因果日志；[world_ai_system.gd](../core/ai/world_ai_system.gd) 实现按紧急度喂食、替代食兜底、真实采集/购粮及 `active_ambushes`。
+  - [gu_lifecycle_service.gd](../core/sim/gu_lifecycle_service.gd) 新增 `forecast_gu_hunger` 并在 [aperture_panel.gd](../ui/panels/aperture_panel.gd) 展示距饥饿/预计死亡/可续天数。
+- **阶段 ③（三层情报与 D135–D205 试玩线）**：
+  - [world_state.gd](../core/sim/world_state.gd)、[meta_progress.gd](../core/save/meta_progress.gd)、[save_manager.gd](../core/save/save_manager.gd)、[rebirth_service.gd](../core/save/rebirth_service.gd) 升至 `SAVE_VERSION = 3`（含 `v2 -> v3` 迁移、战斗中禁存、轮回保留出身资质与前世记忆但清空本世证物与承诺）。
+  - [items.json](../data/items.json) 新增 `罐底拓样`、`回窑木签`、`护送契`（18 种物品）；[events.json](../data/events.json) 升级 `药庐失窃`、`碎石墟劫商`、`旧友借石` 并新增 `evt_cinder_ridge_check`（山脊听蝉，18 个事件）。
+  - [title_overlay.gd](../ui/panels/title_overlay.gd)、[intel_panel.gd](../ui/panels/intel_panel.gd)、[combat_panel.gd](../ui/panels/combat_panel.gd)、[main.gd](../ui/main.gd) 接入 `试玩：D135 药庐线`、三层情报展示、战前「和上世不同的地方」、取证/护送契行动及 0/1/2 份醒元散成功率预览。
+
 ---
 
-## 全量测试结果
+## 全量测试与实测结果
 
-- **GUT 测试**：**44/44 通过**（9 个测试脚本，415 断言，0 警告，2.955s）。
-- **资源导入**：`godot --headless --path . --import` 成功注册 `UiTheme` 并导入两张底图 PNG。
-- **主场景冒烟检查**：`godot --headless --path . --quit-after 5` 正常退出无报错。
+- **GUT 测试**：**51/51 通过**（10 个测试脚本，488 断言，0 警告，0 孤儿节点，4.346s），含新增 [test_stage123_redesign.gd](../tests/core/sim/test_stage123_redesign.gd)。
+- **资源导入与冒烟**：`godot --headless --path . --import` 与 `--quit-after 5` 正常退出无报错。
+- **阶段 ② 100 种子 D340 实测（seed 1000–1099）**：在世首领 `100/100`，至少 2 可用招式 **`100/100`**，炉心蝉存活 `100/100`，属性越界人数 **`0`**（邵独眼本元 `259/259`），平均全体 NPC 活蛊 **`22.0`**（原版为 `0.0`）。
+- **阶段 ③ D175→D205 同种子（20261223）对照**：
+  - 左 · 救药车（`escort_cart`）：碎石墟焰浆膏库存 `17`，石芦寨赤炭髓库存 `0`，杭口供 `true`，邵独眼四蛊完好。
+  - 右 · 改签截粮（`redirect_crates`）：碎石墟焰浆膏库存 `10`（邵缺髓急购耗去存膏），石芦寨赤炭髓库存 `12`（截获 6 批×2），账本可完整追溯。
+- **平衡回归**：`balance_sim.gd --runs=20 --seed=1000 --strategy=aggressive` 正常跑通（NPC 修复活蛊与属性封顶后 20/20 为 `combat_defeat`，后续需调优自动策略与战斗数值节奏）。
 
 ---
 
-## 已知问题 / 后续平衡建议
+## 已知问题 / 后续阶段建议
 
-1. **终局事件覆盖窗口**：`evt_final_crisis`（D340）当前 `window_days` 为 0 且限定在 `stone_reed_village` / `cinder_pit`，若玩家当天恰在野外采集可能错过终局；后续平衡调整可考虑为其增加 `window_days` 或全地图强制触发。
-2. **中后期内容触达**：当前简易自动策略不会主动前往碎石墟/沉渊井/无名雾冢或执行炼方推演，因此在模拟报告中二三转蛊与 `炉渊青生` 呈未使用状态；可升级自动策略或通过事件奖励补充引导。
-3. **文件行数**：`data_validation_helpers.gd`（447 行）、`gu_master.gd`（431 行）与 `main.gd`（471 行）可在下次重构时拆分。
-4. **图形验收与正式美术**：当前容器为无头 Linux 环境，请拉取更新后在本地 Godot 运行目视走查（注意勿提交 Godot 4.8 自动升级后的 `project.godot`）；后续若需更高精度手绘/AI 水墨立绘与战斗背景，可直接替换 `assets/art/` 下同名文件。
+1. **双线断粮联动**：当前 `redirect_crates` 会截断 `kiln_return` 并让邵独眼转购消耗碎石墟焰浆膏（17→10），因黑竹岭定期供膏仍在补充，邵独眼仍靠替代食保住了炉心蝉；后续阶段 ④/⑤ 可开放同时拦截 `ridge_nectar` 或提高 `ember_nectar` 竞争度，使断粮更具致命分化。
+2. **平衡参数与自动策略**：NPC 恢复活蛊后简易 `aggressive` 策略 20/20 战败，且尚未触达二三转炼方与取证流程，后续需升级 `balance_sim.gd` 为「护车 / 截粮 / 远遁」三条策略并微调数值。
+3. **文件行数**：`data_validation_helpers.gd`（447 行）、`gu_master.gd`（454 行）、`world_state.gd`（426 行）、`event_service.gd`（403 行）与 `main.gd`（528 行）后续重构可按职责继续拆分。
+4. **图形验收与正式美术**：当前容器为无头 Linux 环境，请拉取更新后在本地 Godot 打开并点击标题页 `试玩：D135 药庐线` 目视走查（注意勿提交 Godot 4.8 自动升级后的 `project.godot`）。

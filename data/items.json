@@ -111,5 +111,26 @@
     "category": "junk",
     "base_price": 3,
     "description": "蛊虫饥毙后留下的空壳，已失灵性，只可低价回收。"
+  },
+  {
+    "id": "item_kiln_rubbing",
+    "name": "罐底拓样",
+    "category": "material",
+    "base_price": 12,
+    "description": "从薄釉碎罐拓下的窑号印痕，可作药庐对账的产地物证。"
+  },
+  {
+    "id": "item_return_slip",
+    "name": "回窑木签",
+    "category": "material",
+    "base_price": 10,
+    "description": "载有本期编号与回程地的运输木签，五日一换，可在劫商日改签调货。"
+  },
+  {
+    "id": "item_escort_contract",
+    "name": "护送契",
+    "category": "material",
+    "base_price": 20,
+    "description": "盖有纪长风指印的契书，注明护送对象为「人」或「货」，越界不保。"
   }
 ]

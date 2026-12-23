@@ -7,24 +7,52 @@ var enemy_state: CombatantState = null
 var ctx: SimContext = null
 var effect_registry: EffectRegistry = null
 var allow_flee: bool = true
+var combat_mode: String = "lethal"
+var enemy_npc_id: String = ""
+var pending_event_id: String = ""
+var pending_choice_id: String = ""
+var on_win_outcomes: Dictionary = {}
+var on_lose_outcomes: Dictionary = {}
+var on_flee_outcomes: Dictionary = {}
+var diff_banner: String = ""
+var is_non_canon: bool = false
 
 var _turn_number: int = 1
 var _first_actor_id: String = ""
 var _current_actor_id: String = ""
 var _outcome: String = ""
 var _log: Array[Dictionary] = []
+var _damage_dealt_by: Dictionary = {}
+var _no_progress_turns: int = 0
+var _advancing_enemy: bool = false
+var _spar_pre_hp: Dictionary = {}
+var _spar_pre_ess: Dictionary = {}
 
 
-## 启动一场回合制战斗并完成先手判定。
+## 启动一场回合制战斗并完成先手判定（支持 lethal / spar 模式）。
 func start(
 	p_player: GuMaster,
 	p_enemy: GuMaster,
 	p_ctx: SimContext,
 	p_allow_flee: bool = true,
-	p_registry: EffectRegistry = null
+	p_registry: EffectRegistry = null,
+	p_mode: String = "lethal",
+	p_enemy_npc_id: String = "",
+	auto_advance_enemy: bool = false
 ) -> void:
 	player_state = CombatantState.new(p_player)
 	enemy_state = CombatantState.new(p_enemy)
+	combat_mode = p_mode if p_mode in ["lethal", "spar"] else "lethal"
+	enemy_npc_id = p_enemy_npc_id if not p_enemy_npc_id.is_empty() else p_enemy.id
+	var is_spar: bool = combat_mode == "spar"
+	player_state.non_lethal = is_spar
+	enemy_state.non_lethal = is_spar
+	_spar_pre_hp = {p_player.id: p_player.hp, p_enemy.id: p_enemy.hp}
+	_spar_pre_ess = {p_player.id: p_player.essence, p_enemy.id: p_enemy.essence}
+	_damage_dealt_by = {p_player.id: 0, p_enemy.id: 0}
+	_no_progress_turns = 0
+	_advancing_enemy = false
+
 	ctx = p_ctx
 	allow_flee = p_allow_flee
 	effect_registry = p_registry if p_registry != null else EffectRegistry.new(true)
@@ -38,8 +66,27 @@ func start(
 	_first_actor_id = p_player.id if p_speed >= e_speed else p_enemy.id
 	_current_actor_id = _first_actor_id
 
-	ctx.combat_started.emit(p_enemy.id)
-	_append_log("system", _first_actor_id, "initiative", "", "先手判定: %s (%d vs %d)" % [_first_actor_id, p_speed, e_speed], 0)
+	ctx.combat_started.emit(enemy_npc_id)
+	var mode_tag: String = "（切磋点到为止）" if is_spar else ""
+	_append_log("system", _first_actor_id, "initiative", combat_mode, "先手判定: %s (%d vs %d)%s" % [_first_actor_id, p_speed, e_speed, mode_tag], 0)
+	if not diff_banner.is_empty():
+		_append_log("system", enemy_npc_id, "diff_notice", "", diff_banner, 0)
+	if auto_advance_enemy:
+		advance_to_player_or_end()
+
+
+## 自动推进敌方回合直到轮到玩家或战斗结束（防重入保护）。
+func advance_to_player_or_end() -> void:
+	if _advancing_enemy:
+		return
+	_advancing_enemy = true
+	var guard: int = 0
+	while not is_finished() and _current_actor_id != player_state.master.id and guard < 6:
+		guard += 1
+		var res: Dictionary = run_enemy_turn()
+		if not bool(res.get("ok", false)):
+			break
+	_advancing_enemy = false
 
 
 ## 返回战斗是否已结束。
@@ -62,12 +109,17 @@ func get_turn_number() -> int:
 	return _turn_number
 
 
+## 返回双方本场累计造成的有效生命伤害。
+func get_damage_dealt(actor_id: String) -> int:
+	return int(_damage_dealt_by.get(actor_id, 0))
+
+
 ## 返回结构化战斗日志副本。
 func get_log() -> Array[Dictionary]:
 	return _log.duplicate(true)
 
 
-## 执行当前行动方的一步指令（use_gu / use_combo / defend / flee）。
+## 执行当前行动方的一步指令（use_gu / use_combo / defend / struggle / flee）。
 func execute_action(actor_id: String, action: Dictionary) -> Dictionary:
 	if is_finished():
 		return {"ok": false, "reason": "战斗已结束"}
@@ -77,6 +129,10 @@ func execute_action(actor_id: String, action: Dictionary) -> Dictionary:
 	var actor: CombatantState = _state_for(actor_id)
 	var defender: CombatantState = _opponent_of(actor_id)
 	actor.is_defending = false
+	var def_hp_before: int = defender.master.hp
+	var def_sh_before: int = defender.shield
+	var act_hp_before: int = actor.master.hp
+	var act_sh_before: int = actor.shield
 
 	var action_type: String = str(action.get("type", ""))
 	var res: Dictionary = {"ok": false, "reason": "未知战斗指令"}
@@ -92,11 +148,22 @@ func execute_action(actor_id: String, action: Dictionary) -> Dictionary:
 			res = _exec_use_combo(actor, defender, str(action.get("combo_id", "")), uids)
 		"defend":
 			res = _exec_defend(actor)
+		"struggle":
+			res = _exec_struggle(actor, defender)
 		"flee":
 			res = _exec_flee(actor, defender)
 
 	if not bool(res["ok"]):
 		return res
+
+	var hp_dmg: int = maxi(0, def_hp_before - defender.master.hp)
+	if hp_dmg > 0:
+		_damage_dealt_by[actor_id] = int(_damage_dealt_by.get(actor_id, 0)) + hp_dmg
+	var changed: bool = hp_dmg > 0 or defender.shield != def_sh_before or actor.master.hp != act_hp_before or actor.shield != act_sh_before
+	if changed or action_type == "flee":
+		_no_progress_turns = 0
+	else:
+		_no_progress_turns += 1
 
 	if _check_and_finish():
 		return res
@@ -201,6 +268,15 @@ func _exec_defend(actor: CombatantState) -> Dictionary:
 	return {"ok": true, "reason": "", "essence_restored": gained}
 
 
+func _exec_struggle(actor: CombatantState, defender: CombatantState) -> Dictionary:
+	var b: BalanceDef = ctx.tables.get_balance()
+	var raw_power: float = float(b.struggle_base_damage + actor.master.rank * b.struggle_rank_bonus)
+	var dmg: int = maxi(2, EffectRegistry.calculate_damage(raw_power, actor, defender, 1.0, ctx.tables, ctx.rng))
+	var ab: Dictionary = defender.absorb_damage(dmg, ctx)
+	_append_log(actor.master.id, defender.master.id, "struggle", "", "撞肩猛撞，造成 %d 伤害（生命损失 %d）" % [dmg, int(ab["hp_lost"])], dmg)
+	return {"ok": true, "reason": "", "damage": dmg, "hp_lost": int(ab["hp_lost"])}
+
+
 func _exec_flee(actor: CombatantState, defender: CombatantState) -> Dictionary:
 	if not allow_flee:
 		return {"ok": false, "reason": "此战禁止逃跑"}
@@ -208,9 +284,7 @@ func _exec_flee(actor: CombatantState, defender: CombatantState) -> Dictionary:
 	var diff: int = actor.master.get_speed(ctx.tables) - defender.master.get_speed(ctx.tables)
 	var rate: float = clampf(b.flee_base_rate + float(diff) * b.flee_speed_factor, b.flee_rate_min, b.flee_rate_max)
 	if ctx.rng.chance("combat", rate):
-		_outcome = "fled"
-		_append_log(actor.master.id, actor.master.id, "flee", "", "成功脱战逃跑", 1)
-		ctx.combat_ended.emit(false, enemy_state.master.id)
+		_finish_with_outcome("fled", "成功脱战逃跑", 1)
 		return {"ok": true, "reason": "", "fled": true}
 	_append_log(actor.master.id, actor.master.id, "flee", "", "逃跑失败", 0)
 	return {"ok": true, "reason": "", "fled": false}
@@ -232,8 +306,12 @@ func _advance_turn() -> void:
 			continue
 		var amount: int = int(round(buff.power_per_turn * float(buff.stacks)))
 		if buff.has_tag("debuff"):
+			var dot_actor_id: String = _opponent_of(next_actor.master.id).master.id
 			var ab: Dictionary = next_actor.absorb_damage(amount, ctx)
-			_append_log("dot", next_actor.master.id, "buff_tick", buff.id, "持续效果 %s 造成 %d 伤害（生命损失 %d）" % [buff.id, amount, int(ab["hp_lost"])], amount)
+			var lost: int = int(ab["hp_lost"])
+			if lost > 0:
+				_damage_dealt_by[dot_actor_id] = int(_damage_dealt_by.get(dot_actor_id, 0)) + lost
+			_append_log("dot", next_actor.master.id, "buff_tick", buff.id, "持续效果 %s 造成 %d 伤害（生命损失 %d）" % [buff.id, amount, lost], amount)
 		else:
 			var before: int = next_actor.master.hp
 			next_actor.master.set_hp(before + amount, ctx)
@@ -245,19 +323,54 @@ func _advance_turn() -> void:
 func _check_and_finish() -> bool:
 	if not _outcome.is_empty():
 		return true
+	var b: BalanceDef = ctx.tables.get_balance()
+	if combat_mode == "spar":
+		if enemy_state.master.hp <= 1:
+			_finish_with_outcome("player_win", "切磋点到为止，你赢下此局！", 1)
+			return true
+		if player_state.master.hp <= 1:
+			_finish_with_outcome("enemy_win", "切磋点到为止，对方略胜一筹。", 0)
+			return true
+		if _turn_number > b.spar_turn_limit:
+			var p_dmg: int = get_damage_dealt(player_state.master.id)
+			var e_dmg: int = get_damage_dealt(enemy_state.master.id)
+			var win: bool = p_dmg >= e_dmg
+			_finish_with_outcome("player_win" if win else "enemy_win", "满 %d 回合裁定（有效伤害 %d vs %d）：%s" % [b.spar_turn_limit, p_dmg, e_dmg, "你胜出" if win else "对方胜出"], 1 if win else 0)
+			return true
+		return false
+
 	if not enemy_state.master.alive or enemy_state.master.hp <= 0:
 		enemy_state.master.alive = false
-		_outcome = "player_win"
-		_append_log("system", enemy_state.master.id, "combat_end", "player_win", "玩家胜出", 1)
-		ctx.combat_ended.emit(true, enemy_state.master.id)
+		_finish_with_outcome("player_win", "玩家胜出", 1)
 		return true
 	if not player_state.master.alive or player_state.master.hp <= 0:
 		player_state.master.alive = false
-		_outcome = "enemy_win"
-		_append_log("system", player_state.master.id, "combat_end", "enemy_win", "玩家战败", 0)
-		ctx.combat_ended.emit(false, enemy_state.master.id)
+		_finish_with_outcome("enemy_win", "玩家战败", 0)
+		return true
+	if _no_progress_turns >= b.stalemate_turn_limit:
+		# 死斗长时间无实质进展时强行突围结束，避免无限防御死循环。
+		player_state.master.set_hp(maxi(1, player_state.master.hp - 6), ctx, "combat_stalemate")
+		_finish_with_outcome("fled", "久战难分，双方耗竭，你负伤突围（-6 生命）", 0)
 		return true
 	return false
+
+
+func _finish_with_outcome(out: String, msg: String, val: int) -> void:
+	_outcome = out
+	if combat_mode == "spar":
+		# 切磋结束确保双方保持存活（并还原非正式试战状态）。
+		player_state.master.alive = true
+		enemy_state.master.alive = true
+		if is_non_canon:
+			player_state.master.set_hp(int(_spar_pre_hp.get(player_state.master.id, player_state.master.hp)), ctx)
+			player_state.master.set_essence(int(_spar_pre_ess.get(player_state.master.id, player_state.master.essence)), ctx)
+			enemy_state.master.set_hp_capped(int(_spar_pre_hp.get(enemy_state.master.id, enemy_state.master.hp)), ctx.tables, null)
+			enemy_state.master.set_essence_capped(int(_spar_pre_ess.get(enemy_state.master.id, enemy_state.master.essence)), ctx.tables, null)
+		else:
+			player_state.master.set_hp(maxi(1, player_state.master.hp), ctx)
+			enemy_state.master.set_hp_capped(maxi(1, enemy_state.master.hp), ctx.tables, null)
+	_append_log("system", enemy_npc_id, "combat_end", out, msg, val)
+	ctx.combat_ended.emit(out == "player_win", enemy_npc_id)
 
 
 func _state_for(actor_id: String) -> CombatantState:

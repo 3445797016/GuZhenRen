@@ -36,6 +36,13 @@ func start_new_game(seed_value: int = 20261223, player_name: String = "", forced
 	SaveManager.save_run(world)
 
 
+## 开启阶段③ D135「药庐失窃→商路改签→炉心蝉断粮」试玩起点。
+func start_demo_d135(seed_value: int = 20261223) -> void:
+	world = WorldState.create_demo_d135(seed_value, DataDB.get_tables(), meta.get_known_recipes())
+	_bind_world(world)
+	SaveManager.save_run(world)
+
+
 ## 兼容阶段 3 旧测试入口：仅初始化玩家与 SimContext。
 func start_new_run(seed_value: int, player_name: String = "", forced_talent_id: String = "") -> void:
 	world = WorldState.create_new(seed_value, DataDB.get_tables(), player_name, forced_talent_id, [])

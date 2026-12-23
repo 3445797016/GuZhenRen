@@ -157,3 +157,52 @@ static func tick_gu_hunger(master: GuMaster, ctx: SimContext) -> Array[String]:
 			if master.is_player:
 				ctx.gu_starved.emit(inst.uid, inst.gu_id)
 	return starved_uids
+
+
+## 预演单只蛊的饥饿倒计时（不修改真实状态），返回 {days_to_starving, days_to_death, extra_days_with_food}。
+static func forecast_gu_hunger(inst: GuInstance, master: GuMaster, tables: DataTables) -> Dictionary:
+	var gu_def: GuDef = tables.get_gu(inst.gu_id)
+	var b: BalanceDef = tables.get_balance()
+	if gu_def == null or not inst.alive:
+		return {"days_to_starving": 0, "days_to_death": 0, "extra_days_with_food": 0}
+	var base_death: int = _sim_death_days(inst, gu_def, b, 0, 0)
+	var to_starve: int = _sim_starve_days(inst, gu_def, b)
+	var main_cnt: int = master.get_item_count(gu_def.food_item_id)
+	var alt_cnt: int = 0
+	for aid: String in gu_def.alt_food_item_ids:
+		alt_cnt += master.get_item_count(aid)
+	var alt_restore: int = int(floor(float(gu_def.food_restore) * b.alt_food_restore_ratio))
+	var with_food_death: int = _sim_death_days(inst, gu_def, b, main_cnt * gu_def.food_restore + alt_cnt * alt_restore, 0)
+	return {
+		"days_to_starving": to_starve,
+		"days_to_death": base_death,
+		"extra_days_with_food": maxi(0, with_food_death - base_death),
+	}
+
+
+static func _sim_starve_days(inst: GuInstance, gu_def: GuDef, b: BalanceDef) -> int:
+	if inst.satiety <= b.starve_threshold:
+		return 0
+	var sat: int = inst.satiety
+	for d: int in range(1, 200):
+		sat = maxi(0, sat - gu_def.daily_hunger)
+		if sat <= b.starve_threshold:
+			return d
+	return 200
+
+
+static func _sim_death_days(inst: GuInstance, gu_def: GuDef, b: BalanceDef, bonus_sat: int, _unused: int) -> int:
+	var sat: int = inst.satiety + bonus_sat
+	var starve_days: int = inst.starve_days
+	var r_idx: int = clampi(gu_def.rank - 1, 0, b.max_starve_days_by_rank.size() - 1)
+	var limit: int = b.max_starve_days_by_rank[r_idx]
+	for d: int in range(1, 300):
+		sat = maxi(0, sat - gu_def.daily_hunger)
+		if sat <= b.starve_threshold:
+			starve_days += 2 if sat == 0 else 1
+			if starve_days >= limit:
+				return d
+		else:
+			starve_days = 0
+	return 300
+

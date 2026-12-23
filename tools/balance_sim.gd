@@ -111,14 +111,9 @@ func _simulate_one_run(
 				else:
 					cs.run_enemy_turn()
 			var outcome: String = cs.get_outcome()
-			w.active_combat = null
+			EventService.resolve_combat(w, outcome)
 			if outcome == "player_win":
 				battles_won += 1
-				w.player.add_stones(20, w.ctx)
-				var boss: NpcState = w.get_npc(tables.get_balance().victory_boss_npc_id)
-				if boss != null and not boss.master.alive and w.player.rank >= 3:
-					w.ending_id = "ending_village_rule"
-					w.victory_reached = true
 			elif outcome == "enemy_win":
 				battles_lost += 1
 			for gid_v: Variant in battle_gu.keys():

@@ -21,7 +21,7 @@ static func settle_run(world: WorldState, meta: MetaProgress, cause: String) -> 
 	}
 
 
-## 按同一个 world_seed 重开新一世；仅注入永久情报（炼方），不保留灵石/修为/物品/蛊。
+## 按同一个 world_seed 重开新一世；保留出身资质与前世记忆，清空本世证物/承诺与灵石/修为/蛊。
 static func start_next_life(
 	prev_world_seed: int,
 	meta: MetaProgress,
@@ -29,14 +29,15 @@ static func start_next_life(
 	player_name: String = "",
 	forced_talent_id: String = ""
 ) -> WorldState:
+	var kept_talent: String = forced_talent_id if not forced_talent_id.is_empty() else meta.last_talent_id
 	var next_world: WorldState = WorldState.create_new(
 		prev_world_seed,
 		tables,
 		player_name,
-		forced_talent_id,
+		kept_talent,
 		meta.get_known_recipes()
 	)
-	# 将永久已发现秘地与 NPC 底细作为「前世记忆」保留可见性（遵循“只保留情报”决定）。
+	# 将永久已发现秘地与 NPC 底细作为「前世记忆」保留可见性，但本世证物与承诺保持为空。
 	for lid: String in meta.get_discovered_locations():
 		next_world.discovered_locations[lid] = true
 	for nid_v: Variant in meta.npc_intel.keys():
@@ -44,4 +45,7 @@ static func start_next_life(
 		next_world.revealed_npc_secrets[nid] = (meta.npc_intel[nid_v] as Array).duplicate()
 	for eid_v: Variant in meta.known_events.keys():
 		next_world.recorded_event_intel[str(eid_v)] = (meta.known_events[eid_v] as Dictionary).duplicate(true)
+	next_world.run_evidence.clear()
+	next_world.run_promises.clear()
+	next_world.run_flags.clear()
 	return next_world

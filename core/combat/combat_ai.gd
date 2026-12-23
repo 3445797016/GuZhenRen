@@ -52,11 +52,24 @@ static func choose_action(
 			best_gu_score = value_score
 			best_gu = {"type": "use_gu", "gu_uid": inst.uid}
 
-	# 3. 无斩杀手段时：优先合击，其次性价比最高单蛊，最后防御回元。
+	# 3. 无斩杀手段时：优先合击，其次性价比最高单蛊，缺元时防御回元，无可用攻击蛊且本元充裕时使用撞肩打破死循环。
 	if not best_combo.is_empty():
 		return best_combo
 	if not best_gu.is_empty():
-		return best_gu
+		var has_damage_gu: bool = false
+		for eff_check: GuInstance in ComboMatcher.get_eligible_gu(actor.master, tables):
+			var gd: GuDef = tables.get_gu(eff_check.gu_id)
+			if gd != null:
+				for e: EffectDef in gd.effects:
+					if e.type == "damage":
+						has_damage_gu = true
+						break
+		var gu_type_ok: bool = best_gu_score > 0.0
+		if gu_type_ok and (has_damage_gu or target.master.hp <= target.master.get_max_hp(tables)):
+			return best_gu
+	var max_e: int = actor.master.get_max_essence(tables)
+	if actor.master.essence >= int(ceil(float(max_e) * 0.85)):
+		return {"type": "struggle"}
 	return {"type": "defend"}
 
 
