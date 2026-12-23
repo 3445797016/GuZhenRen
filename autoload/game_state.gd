@@ -1,23 +1,89 @@
 extends Node
-## 全局运行时状态单例：持有当前模拟上下文与玩家实体，并将 SimContext 信号桥接至 EventBus。
+## 全局运行时状态单例：管理 WorldState、MetaProgress、存读档、轮回并桥接 SimContext 信号至 EventBus。
 
 var world_seed: int = 0
 var is_run_active: bool = false
 var sim_context: SimContext = null
 var player: GuMaster = null
+var world: WorldState = null
+var meta: MetaProgress = MetaProgress.new()
+var last_rebirth_summary: Dictionary = {}
+
+## 用户设置（音量与文字速度）。
+var master_volume: float = 0.8
+var text_speed: float = 1.0
 
 
-## 初始化一局新运行态（使用全局 Rng 与 DataDB 配置表，并完成信号桥接）。
+func _ready() -> void:
+	load_meta_or_default()
+
+
+## 从磁盘读取局外永久进度，不存在或损坏时使用空进度。
+func load_meta_or_default() -> void:
+	var res: Dictionary = SaveManager.load_meta()
+	if bool(res["ok"]):
+		meta = res["meta"] as MetaProgress
+	else:
+		meta = MetaProgress.new()
+
+
+## 开始全新游戏（可指定世界种子；留空则由时间/默认固定种子生成）。
+func start_new_game(seed_value: int = 20261223, player_name: String = "", forced_talent_id: String = "") -> void:
+	meta = MetaProgress.new()
+	SaveManager.save_meta(meta)
+	world = WorldState.create_new(seed_value, DataDB.get_tables(), player_name, forced_talent_id, [])
+	_bind_world(world)
+	SaveManager.save_run(world)
+
+
+## 兼容阶段 3 旧测试入口：仅初始化玩家与 SimContext。
 func start_new_run(seed_value: int, player_name: String = "", forced_talent_id: String = "") -> void:
-	world_seed = seed_value
-	Rng.reseed(seed_value)
-	sim_context = SimContext.new(DataDB.get_tables(), Rng.get_service())
-	_connect_signals(sim_context)
-	var talent_id: String = forced_talent_id
-	if talent_id.is_empty():
-		talent_id = GuMaster.roll_talent_id(DataDB.get_tables(), Rng.get_service())
-	player = GuMaster.create_new("player", player_name, talent_id, DataDB.get_tables(), true)
-	is_run_active = true
+	world = WorldState.create_new(seed_value, DataDB.get_tables(), player_name, forced_talent_id, [])
+	_bind_world(world)
+
+
+## 读取已保存的局内世界存档。
+func continue_game() -> Dictionary:
+	var res: Dictionary = SaveManager.load_run(DataDB.get_tables())
+	if not bool(res["ok"]):
+		return res
+	world = res["world"] as WorldState
+	_bind_world(world)
+	return {"ok": true, "error": ""}
+
+
+## 保存当前局内与局外进度。
+func save_game() -> Dictionary:
+	if world == null:
+		return {"ok": false, "error": "当前无进行中的对局"}
+	var r1: Dictionary = SaveManager.save_run(world)
+	var r2: Dictionary = SaveManager.save_meta(meta)
+	if not bool(r1["ok"]):
+		return r1
+	return r2
+
+
+## 判断是否存在可继续的局内存档。
+func has_saved_run() -> bool:
+	return SaveManager.has_run_save()
+
+
+## 结算本世并写入永久情报，准备进入轮回结算界面。
+func settle_rebirth(cause: String) -> Dictionary:
+	if world == null:
+		return {}
+	last_rebirth_summary = RebirthService.settle_run(world, meta, cause)
+	SaveManager.save_meta(meta)
+	SaveManager.delete_run()
+	return last_rebirth_summary
+
+
+## 按同一世界种子开启下一世（携带全部永久情报）。
+func begin_next_life(player_name: String = "", forced_talent_id: String = "") -> void:
+	var seed_val: int = world.world_seed if world != null else world_seed
+	world = RebirthService.start_next_life(seed_val, meta, DataDB.get_tables(), player_name, forced_talent_id)
+	_bind_world(world)
+	SaveManager.save_run(world)
 
 
 ## 重置运行时壳状态到初始值。
@@ -26,6 +92,15 @@ func reset_shell() -> void:
 	is_run_active = false
 	sim_context = null
 	player = null
+	world = null
+
+
+func _bind_world(w: WorldState) -> void:
+	world_seed = w.world_seed
+	sim_context = w.ctx
+	player = w.player
+	is_run_active = true
+	_connect_signals(w.ctx)
 
 
 func _connect_signals(ctx: SimContext) -> void:
@@ -51,3 +126,11 @@ func _connect_signals(ctx: SimContext) -> void:
 	ctx.combat_ended.connect(func(vic: bool, eid: String) -> void: EventBus.combat_ended.emit(vic, eid))
 	ctx.recipe_learned.connect(func(rid: String) -> void: EventBus.recipe_learned.emit(rid))
 	ctx.recipe_attempted.connect(func(rid: String, ok: bool) -> void: EventBus.recipe_attempted.emit(rid, ok))
+	ctx.location_changed.connect(func(lid: String) -> void: EventBus.location_changed.emit(lid))
+	ctx.event_triggered.connect(func(eid: String) -> void: EventBus.event_triggered.emit(eid))
+	ctx.npc_relation_changed.connect(func(nid: String, a: int, t: int, g: int) -> void: EventBus.npc_relation_changed.emit(nid, a, t, g))
+	ctx.npc_betrayed.connect(func(nid: String, act: String) -> void: EventBus.npc_betrayed.emit(nid, act))
+	ctx.intel_unlocked.connect(func(it: String, iid: String) -> void: EventBus.intel_unlocked.emit(it, iid))
+	ctx.rebirth_triggered.connect(func(c: String, cnt: int) -> void: EventBus.rebirth_triggered.emit(c, cnt))
+	ctx.victory_reached.connect(func(eid: String) -> void: EventBus.victory_reached.emit(eid))
+	ctx.log_message.connect(func(txt: String, lv: String) -> void: EventBus.log_message.emit(txt, lv))

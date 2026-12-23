@@ -25,6 +25,14 @@ signal combat_log_added(entry: Dictionary)
 signal combat_ended(victory: bool, enemy_id: String)
 signal recipe_learned(recipe_id: String)
 signal recipe_attempted(recipe_id: String, success: bool)
+signal location_changed(location_id: String)
+signal event_triggered(event_id: String)
+signal npc_relation_changed(npc_id: String, affinity: int, trust: int, grudge: int)
+signal npc_betrayed(npc_id: String, action_type: String)
+signal intel_unlocked(intel_type: String, intel_id: String)
+signal rebirth_triggered(cause: String, new_intel_count: int)
+signal victory_reached(ending_id: String)
+signal log_message(text: String, level: String)
 
 var tables: DataTables = null
 var rng: RngService = null
