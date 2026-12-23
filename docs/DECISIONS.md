@@ -71,5 +71,16 @@
   4. `StatBlock.to_dict()` 将 `INF`/`-INF` 转为 `null`，`from_dict()` 再还原，保证 JSON 往返无误。
 - **理由**：避免减益比较反直觉、Buff 与 `StatBlock` 双重计时导致提前过期，以及 JSON 不支持无限浮点引发序列化异常。
 
+---
+
+## 2026-12-23：效果注册表与标签驱动持续效果
+
+- **问题**：战斗系统需支持按数据扩展新效果类型及持续伤害/再生结算，同时禁止在主循环写死具体蛊或具体 Buff ID。
+- **决定**：
+  1. `EffectRegistry` 通过 `register(effect_type, Callable)` 分发全部效果，与 `CombatAI` 共用 `calculate_damage()`（AI 预估传入 `jitter_override = 1.0` 避免消耗随机流）。
+  2. 回合初持续效果结算改为读取 `buff.has_tag("dot")` 与 `buff.has_tag("debuff")`（带 `debuff` 扣血，否则回血），不写死 `"burn"` / `"regen"`。
+- **理由**：保证 AI 决策不会污染确定性战斗随机流，且新增 JSON 效果/状态无需改动战斗主循环。
+
+
 
 

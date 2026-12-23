@@ -20,6 +20,9 @@ signal gu_starved(gu_uid: String, gu_id: String)
 signal buff_applied(target_id: String, buff_id: String)
 signal buff_expired(target_id: String, buff_id: String)
 signal stats_dirty(target_id: String)
+signal combat_started(enemy_id: String)
+signal combat_log_added(entry: Dictionary)
+signal combat_ended(victory: bool, enemy_id: String)
 
 var tables: DataTables = null
 var rng: RngService = null

@@ -46,3 +46,6 @@ func _connect_signals(ctx: SimContext) -> void:
 	ctx.buff_applied.connect(func(tid: String, bid: String) -> void: EventBus.buff_applied.emit(tid, bid))
 	ctx.buff_expired.connect(func(tid: String, bid: String) -> void: EventBus.buff_expired.emit(tid, bid))
 	ctx.stats_dirty.connect(func(tid: String) -> void: EventBus.stats_dirty.emit(tid))
+	ctx.combat_started.connect(func(eid: String) -> void: EventBus.combat_started.emit(eid))
+	ctx.combat_log_added.connect(func(entry: Dictionary) -> void: EventBus.combat_log_added.emit(entry))
+	ctx.combat_ended.connect(func(vic: bool, eid: String) -> void: EventBus.combat_ended.emit(vic, eid))
