@@ -6,7 +6,9 @@ extends Control
 
 var _top_info_label: Label = null
 var _hp_bar: ProgressBar = null
+var _hp_label: Label = null
 var _essence_bar: ProgressBar = null
+var _essence_label: Label = null
 var _map_view: NodeMapView = null
 var _loc_label: Label = null
 var _action_box: VBoxContainer = null
@@ -26,6 +28,10 @@ var _rebirth_panel: RebirthPanel = null
 
 
 func _ready() -> void:
+	theme = UiTheme.build_theme()
+	var bg: ColorRect = $Background as ColorRect
+	if bg != null:
+		bg.color = UiTheme.BG_INK
 	_build_layout()
 	_connect_event_bus()
 	if not DataDB.is_loaded() and not DataDB.get_last_errors().is_empty():
@@ -43,28 +49,39 @@ func _build_layout() -> void:
 	main_vbox.offset_top = 8.0
 	main_vbox.offset_right = -10.0
 	main_vbox.offset_bottom = -8.0
+	main_vbox.add_theme_constant_override("separation", 8)
 	add_child(main_vbox)
 
-	# 顶部状态栏
+	# 顶部状态栏（深墨金边面板包裹）
 	var top_bar: HBoxContainer = HBoxContainer.new()
-	top_bar.custom_minimum_size = Vector2(0, 44)
-	main_vbox.add_child(top_bar)
+	top_bar.custom_minimum_size = Vector2(0, 34)
+	top_bar.add_theme_constant_override("separation", 8)
+	var top_panel: PanelContainer = UiTheme.wrap_panel(top_bar, 12, 6)
+	main_vbox.add_child(top_panel)
 	_top_info_label = Label.new()
 	_top_info_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_top_info_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_top_info_label.add_theme_color_override("font_color", UiTheme.TEXT_GOLD)
 	top_bar.add_child(_top_info_label)
 
 	var hp_lbl: Label = Label.new()
 	hp_lbl.text = "命:"
+	hp_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	hp_lbl.add_theme_color_override("font_color", UiTheme.TEXT_MUTED)
 	top_bar.add_child(hp_lbl)
-	_hp_bar = ProgressBar.new()
-	_hp_bar.custom_minimum_size = Vector2(90, 20)
+	var hp_parts: Dictionary = UiTheme.make_stat_bar(UiTheme.BAR_HP_FILL, UiTheme.BAR_HP_BG, Vector2(114, 22))
+	_hp_bar = hp_parts["bar"] as ProgressBar
+	_hp_label = hp_parts["label"] as Label
 	top_bar.add_child(_hp_bar)
 
 	var ess_lbl: Label = Label.new()
 	ess_lbl.text = "元:"
+	ess_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	ess_lbl.add_theme_color_override("font_color", UiTheme.TEXT_MUTED)
 	top_bar.add_child(ess_lbl)
-	_essence_bar = ProgressBar.new()
-	_essence_bar.custom_minimum_size = Vector2(90, 20)
+	var ess_parts: Dictionary = UiTheme.make_stat_bar(UiTheme.BAR_ESS_FILL, UiTheme.BAR_ESS_BG, Vector2(114, 22))
+	_essence_bar = ess_parts["bar"] as ProgressBar
+	_essence_label = ess_parts["label"] as Label
 	top_bar.add_child(_essence_bar)
 
 	for pair: Array in [
@@ -80,9 +97,10 @@ func _build_layout() -> void:
 		btn.pressed.connect(pair[1] as Callable)
 		top_bar.add_child(btn)
 
-	# 中部左右分栏：左侧节点地图，右侧行动与坊市
+	# 中部左右分栏：左侧水墨节点地图，右侧行动与坊市面板
 	var mid_hbox: HBoxContainer = HBoxContainer.new()
 	mid_hbox.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	mid_hbox.add_theme_constant_override("separation", 8)
 	main_vbox.add_child(mid_hbox)
 
 	_map_view = NodeMapView.new()
@@ -92,8 +110,11 @@ func _build_layout() -> void:
 	mid_hbox.add_child(_map_view)
 
 	var right_scroll: ScrollContainer = ScrollContainer.new()
-	right_scroll.custom_minimum_size = Vector2(360, 0)
-	mid_hbox.add_child(right_scroll)
+	right_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var right_panel: PanelContainer = UiTheme.wrap_panel(right_scroll, 12, 10)
+	right_panel.custom_minimum_size = Vector2(368, 0)
+	mid_hbox.add_child(right_panel)
 	var right_vbox: VBoxContainer = VBoxContainer.new()
 	right_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	right_scroll.add_child(right_vbox)
@@ -104,24 +125,34 @@ func _build_layout() -> void:
 
 	var act_hdr: Label = Label.new()
 	act_hdr.text = "── %s ──" % UiTexts.LABEL_ACTIONS
+	act_hdr.add_theme_color_override("font_color", UiTheme.TEXT_GOLD)
 	right_vbox.add_child(act_hdr)
 	_action_box = VBoxContainer.new()
 	right_vbox.add_child(_action_box)
 
 	var mkt_hdr: Label = Label.new()
 	mkt_hdr.text = "── %s ──" % UiTexts.LABEL_MARKET
+	mkt_hdr.add_theme_color_override("font_color", UiTheme.TEXT_GOLD)
 	right_vbox.add_child(mkt_hdr)
 	_market_box = VBoxContainer.new()
 	right_vbox.add_child(_market_box)
 
-	# 底部消息日志
+	# 底部消息日志（独立带内边距面板，防止首行裁切）
+	var log_vbox: VBoxContainer = VBoxContainer.new()
+	log_vbox.add_theme_constant_override("separation", 4)
+	var log_panel: PanelContainer = UiTheme.wrap_panel(log_vbox, 12, 8)
+	log_panel.custom_minimum_size = Vector2(0, 152)
+	main_vbox.add_child(log_panel)
 	var log_hdr: Label = Label.new()
-	log_hdr.text = UiTexts.LABEL_LOG
-	main_vbox.add_child(log_hdr)
+	log_hdr.text = "── %s ──" % UiTexts.LABEL_LOG
+	log_hdr.add_theme_color_override("font_color", UiTheme.TEXT_GOLD)
+	log_vbox.add_child(log_hdr)
 	_log_label = RichTextLabel.new()
-	_log_label.custom_minimum_size = Vector2(0, 128)
+	_log_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_log_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_log_label.scroll_active = true
 	_log_label.scroll_following = true
-	main_vbox.add_child(_log_label)
+	log_vbox.add_child(_log_label)
 
 	# 居中弹窗容器
 	_modal_center = CenterContainer.new()
@@ -307,10 +338,14 @@ func _refresh_all() -> void:
 		UiTexts.format_stage(p.rank, p.sub_stage),
 		loc.name if loc != null else p.location_id,
 	]
-	_hp_bar.max_value = p.get_max_hp(t)
+	var max_hp: int = p.get_max_hp(t)
+	_hp_bar.max_value = max_hp
 	_hp_bar.value = p.hp
-	_essence_bar.max_value = p.get_max_essence(t)
+	_hp_label.text = "%d / %d" % [p.hp, max_hp]
+	var max_ess: int = p.get_max_essence(t)
+	_essence_bar.max_value = max_ess
 	_essence_bar.value = p.essence
+	_essence_label.text = "%d / %d" % [p.essence, max_ess]
 
 	_map_view.refresh(w)
 	_loc_label.text = "%s（危%d）\n%s" % [loc.name if loc != null else "", loc.danger_level if loc != null else 0, loc.description if loc != null else ""]

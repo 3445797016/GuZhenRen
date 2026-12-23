@@ -3,7 +3,7 @@ extends RefCounted
 ## 界面通用框架文案集中表（业务内容文案一律来自 data/*.json）。
 
 const GAME_TITLE: String = "蛊途"
-const SUBTITLE: String = "修仙 Roguelite（MVP 占位界面）"
+const SUBTITLE: String = "修仙 Roguelite · 石芦寨篇"
 const BTN_NEW_GAME: String = "新游戏"
 const BTN_CONTINUE: String = "继续"
 const BTN_SETTINGS: String = "设置"

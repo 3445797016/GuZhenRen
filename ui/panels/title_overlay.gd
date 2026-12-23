@@ -5,6 +5,8 @@ extends ColorRect
 signal new_game_requested(seed_value: int)
 signal continue_requested()
 
+const TITLE_BG_PATH: String = "res://assets/art/title_bg.png"
+
 var _seed_input: LineEdit = null
 var _continue_btn: Button = null
 var _settings_box: VBoxContainer = null
@@ -12,30 +14,66 @@ var _error_label: Label = null
 
 
 func _init() -> void:
-	color = Color(0.09, 0.10, 0.12, 0.98)
+	color = UiTheme.BG_DEEP
 	set_anchors_preset(Control.PRESET_FULL_RECT)
+	if ResourceLoader.exists(TITLE_BG_PATH):
+		var bg_tex: TextureRect = TextureRect.new()
+		bg_tex.texture = load(TITLE_BG_PATH) as Texture2D
+		bg_tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		bg_tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		bg_tex.set_anchors_preset(Control.PRESET_FULL_RECT)
+		bg_tex.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(bg_tex)
+
+	var scrim: ColorRect = ColorRect.new()
+	scrim.color = Color(0.04, 0.05, 0.07, 0.28)
+	scrim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	scrim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(scrim)
+
 	var center: CenterContainer = CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
 
+	var menu_card: PanelContainer = PanelContainer.new()
+	menu_card.add_theme_stylebox_override(
+		"panel",
+		UiTheme.make_panel_style(UiTheme.BG_PANEL_TRANSLUCENT, UiTheme.BORDER_BRONZE, 36, 28, 2, 8)
+	)
+	center.add_child(menu_card)
+
 	var box: VBoxContainer = VBoxContainer.new()
-	box.custom_minimum_size = Vector2(360, 260)
-	center.add_child(box)
+	box.custom_minimum_size = Vector2(360, 0)
+	box.add_theme_constant_override("separation", 12)
+	menu_card.add_child(box)
 
 	var title: Label = Label.new()
 	title.text = UiTexts.GAME_TITLE
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 46)
+	title.add_theme_color_override("font_color", UiTheme.TEXT_GOLD)
+	title.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.85))
+	title.add_theme_constant_override("shadow_offset_x", 2)
+	title.add_theme_constant_override("shadow_offset_y", 2)
 	box.add_child(title)
 
 	var sub: Label = Label.new()
 	sub.text = UiTexts.SUBTITLE
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	sub.add_theme_font_size_override("font_size", 15)
+	sub.add_theme_color_override("font_color", UiTheme.TEXT_MUTED)
 	box.add_child(sub)
+
+	var divider: ColorRect = ColorRect.new()
+	divider.custom_minimum_size = Vector2(0, 1)
+	divider.color = Color(UiTheme.BORDER_BRONZE.r, UiTheme.BORDER_BRONZE.g, UiTheme.BORDER_BRONZE.b, 0.65)
+	box.add_child(divider)
 
 	var seed_row: HBoxContainer = HBoxContainer.new()
 	box.add_child(seed_row)
 	var seed_lbl: Label = Label.new()
 	seed_lbl.text = UiTexts.LABEL_SEED
+	seed_lbl.add_theme_color_override("font_color", UiTheme.TEXT_MUTED)
 	seed_row.add_child(seed_lbl)
 	_seed_input = LineEdit.new()
 	_seed_input.text = "20261223"
@@ -44,6 +82,7 @@ func _init() -> void:
 
 	var new_btn: Button = Button.new()
 	new_btn.text = UiTexts.BTN_NEW_GAME
+	new_btn.custom_minimum_size = Vector2(0, 38)
 	new_btn.pressed.connect(func() -> void:
 		var val: int = _seed_input.text.strip_edges().to_int()
 		new_game_requested.emit(val if val != 0 else 20261223)
@@ -52,11 +91,13 @@ func _init() -> void:
 
 	_continue_btn = Button.new()
 	_continue_btn.text = UiTexts.BTN_CONTINUE
+	_continue_btn.custom_minimum_size = Vector2(0, 38)
 	_continue_btn.pressed.connect(func() -> void: continue_requested.emit())
 	box.add_child(_continue_btn)
 
 	var set_btn: Button = Button.new()
 	set_btn.text = UiTexts.BTN_SETTINGS
+	set_btn.custom_minimum_size = Vector2(0, 36)
 	set_btn.pressed.connect(func() -> void: _settings_box.visible = not _settings_box.visible)
 	box.add_child(set_btn)
 

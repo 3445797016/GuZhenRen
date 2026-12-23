@@ -41,11 +41,21 @@
   - `balanced`（200 局，seed 1000）：平均存活 901.0 天，一/二/三转达成率 100%，死因全为 `day_limit`（自动脚本尚未主动触发终局战与炼方）。
   - `aggressive`（100 局，seed 2000）：平均存活 785.9 天，二/三转达成率 90%，`ending_village_rule` 5 次、`combat_defeat` 10 次、`day_limit` 85 次。
 
+### 美术氛围升级与界面问题修复（2026-12-23）
+- **水墨底图**：新增 [map_bg.png](../assets/art/map_bg.png)（按 `data/locations.json` `map_pos` 对齐山脉、寒溪、石芦寨灯火、赤炭洼余烬、铁竹岭竹林、无名雾冢薄雾与罗盘）与 [title_bg.png](../assets/art/title_bg.png)（月夜远山、竹影与烬/霜/苔灵光）。注：因 `generate_image` 后端无可用算力，当前版本由 Pillow 程序化生成，可随时覆盖替换同名 PNG。
+- **统一主题**：新增 [ui_theme.gd](../ui/ui_theme.gd)（深墨金边 `Theme`、100% 不透明按钮样式、带数值文字的绯红命条/青玉元条与 `PanelContainer` 包裹工厂）。
+- **修复 3 个截图 UI 问题**：
+  1. [node_map_view.gd](../ui/widgets/node_map_view.gd)：等比铺满水墨底图、阴影连线绘在按钮下方、全部节点改用 100% 不透明 `StyleBoxFlat`（不再透线）；显示旅行天数与危险等级。
+  2. 当前地点（如「石芦寨」）移除禁用发灰 `modulate`，改为深琥珀底 + 亮金描边 + 底部金晕高亮显示。
+  3. [main.gd](../ui/main.gd) 与 [title_overlay.gd](../ui/panels/title_overlay.gd)：标题页接入月夜底图与金边半透菜单卡；顶栏命/元条显示绯红/青玉条及 `当前/上限` 数值；顶栏、右侧栏、底部日志统一包裹在带内边距面板中，消除日志首行裁切。
+- 顺带将 [ui_texts.gd](../ui/ui_texts.gd) 副标题更新为「修仙 Roguelite · 石芦寨篇」。
+
 ---
 
 ## 全量测试结果
 
-- **GUT 测试**：**44/44 通过**（9 个测试脚本，415 断言，0 警告，2.096s）。
+- **GUT 测试**：**44/44 通过**（9 个测试脚本，415 断言，0 警告，2.955s）。
+- **资源导入**：`godot --headless --path . --import` 成功注册 `UiTheme` 并导入两张底图 PNG。
 - **主场景冒烟检查**：`godot --headless --path . --quit-after 5` 正常退出无报错。
 
 ---
@@ -54,5 +64,5 @@
 
 1. **终局事件覆盖窗口**：`evt_final_crisis`（D340）当前 `window_days` 为 0 且限定在 `stone_reed_village` / `cinder_pit`，若玩家当天恰在野外采集可能错过终局；后续平衡调整可考虑为其增加 `window_days` 或全地图强制触发。
 2. **中后期内容触达**：当前简易自动策略不会主动前往碎石墟/沉渊井/无名雾冢或执行炼方推演，因此在模拟报告中二三转蛊与 `炉渊青生` 呈未使用状态；可升级自动策略或通过事件奖励补充引导。
-3. **文件行数**：`data_validation_helpers.gd`（447 行）、`gu_master.gd`（431 行）与 `main.gd`（略超 400 行）可在下次重构时拆分。
-4. **图形验收**：当前容器为无头 Linux 环境，请按 [manual_test_checklist.md](manual_test_checklist.md) 在本地运行 `godot --path .` 完成目视走查。
+3. **文件行数**：`data_validation_helpers.gd`（447 行）、`gu_master.gd`（431 行）与 `main.gd`（471 行）可在下次重构时拆分。
+4. **图形验收与正式美术**：当前容器为无头 Linux 环境，请拉取更新后在本地 Godot 运行目视走查（注意勿提交 Godot 4.8 自动升级后的 `project.godot`）；后续若需更高精度手绘/AI 水墨立绘与战斗背景，可直接替换 `assets/art/` 下同名文件。
