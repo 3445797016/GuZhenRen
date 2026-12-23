@@ -17,6 +17,9 @@ signal gu_refined(gu_uid: String, gu_id: String)
 signal gu_fed(gu_uid: String, new_satiety: int)
 signal gu_starving(gu_uid: String, starve_days: int)
 signal gu_starved(gu_uid: String, gu_id: String)
+signal buff_applied(target_id: String, buff_id: String)
+signal buff_expired(target_id: String, buff_id: String)
+signal stats_dirty(target_id: String)
 
 var tables: DataTables = null
 var rng: RngService = null

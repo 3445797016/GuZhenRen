@@ -23,14 +23,27 @@ var location_id: String = ""
 var alive: bool = true
 var death_cause: String = ""
 
-## 阶段 3 临时承接冲关失败「经脉震荡」减益；阶段 4 将接入统一 Buff/Modifier。
-var break_debuff_days: int = 0
-var break_debuff_penalty: float = 0.0
+var stat_block: StatBlock = StatBlock.new()
+var buffs: BuffManager = BuffManager.new()
 
 var dao_marks: Dictionary = {}
 var items: Dictionary = {}
 var item_uses: Dictionary = {}
 var gu_list: Array[GuInstance] = []
+
+
+func _init() -> void:
+	stat_block.set_bounds("max_hp", 1.0)
+	stat_block.set_bounds("speed", 1.0)
+	stat_block.set_bounds("defense", 0.0)
+	stat_block.set_bounds("max_essence", 1.0)
+	stat_block.set_bounds("essence_regen_mult", 0.0)
+	stat_block.set_base("essence_regen_mult", 1.0)
+	stat_block.set_base("damage_taken_mult", 1.0)
+	stat_block.set_bounds("damage_taken_mult", 0.0)
+	stat_block.set_base("damage_dealt_mult", 1.0)
+	stat_block.set_bounds("damage_dealt_mult", 0.0)
+	buffs = BuffManager.new(id, stat_block)
 
 
 ## 根据配置初始化一名新开局蛊师。
@@ -45,6 +58,7 @@ static func create_new(
 	var b: BalanceDef = tables.get_balance()
 	var t: TalentDef = tables.get_talent(p_talent_id)
 	m.id = p_id
+	m.buffs.owner_id = p_id
 	m.name = p_name
 	m.is_player = p_is_player
 	m.talent_id = p_talent_id
@@ -57,11 +71,29 @@ static func create_new(
 	m.reputation = b.starting_reputation
 	m.lifespan_days = b.starting_lifespan_days
 	m.location_id = b.starting_location_id
+	m.sync_base_stats(tables)
 	m.hp = m.get_max_hp(tables)
 	m.essence = m.get_max_essence(tables)
 	m.alive = true
 	m.death_cause = ""
 	return m
+
+
+## 同步当前境界与资质对应的基础属性到 StatBlock。
+func sync_base_stats(tables: DataTables) -> void:
+	var b: BalanceDef = tables.get_balance()
+	var t: TalentDef = tables.get_talent(talent_id)
+	var cap_ratio: float = t.aperture_cap_ratio if t != null else 0.5
+	var r_idx: int = clampi(rank - 1, 0, b.base_hp_by_rank.size() - 1)
+	var s_idx: int = clampi(sub_stage, 0, b.sub_stage_hp_bonus.size() - 1)
+	stat_block.set_base("max_hp", float(b.base_hp_by_rank[r_idx] + b.sub_stage_hp_bonus[s_idx]))
+	var sr_idx: int = clampi(rank - 1, 0, b.rank_speed_bonus.size() - 1)
+	stat_block.set_base("speed", float(b.base_speed + b.rank_speed_bonus[sr_idx]))
+	var dr_idx: int = clampi(rank - 1, 0, b.rank_defense_bonus.size() - 1)
+	stat_block.set_base("defense", float(b.base_defense + b.rank_defense_bonus[dr_idx]))
+	var er_idx: int = clampi(rank - 1, 0, b.base_essence_by_rank.size() - 1)
+	var es_idx: int = clampi(sub_stage, 0, b.sub_stage_essence_mult.size() - 1)
+	stat_block.set_base("max_essence", floor(float(b.base_essence_by_rank[er_idx]) * b.sub_stage_essence_mult[es_idx] * cap_ratio))
 
 
 ## 按转数权重随机抽取一项开局资质 ID（严格通过 RngService）。
@@ -78,26 +110,22 @@ static func roll_talent_id(tables: DataTables, rng: RngService) -> String:
 	return talents[idx].id
 
 
-## 计算最大生命值。
+## 计算最大生命值（经 StatBlock 修正值计算）。
 func get_max_hp(tables: DataTables) -> int:
-	var b: BalanceDef = tables.get_balance()
-	var r_idx: int = clampi(rank - 1, 0, b.base_hp_by_rank.size() - 1)
-	var s_idx: int = clampi(sub_stage, 0, b.sub_stage_hp_bonus.size() - 1)
-	return b.base_hp_by_rank[r_idx] + b.sub_stage_hp_bonus[s_idx]
+	sync_base_stats(tables)
+	return int(round(stat_block.get_stat("max_hp")))
 
 
-## 计算基础速度。
+## 计算速度（经 StatBlock 修正值计算）。
 func get_speed(tables: DataTables) -> int:
-	var b: BalanceDef = tables.get_balance()
-	var r_idx: int = clampi(rank - 1, 0, b.rank_speed_bonus.size() - 1)
-	return b.base_speed + b.rank_speed_bonus[r_idx]
+	sync_base_stats(tables)
+	return int(round(stat_block.get_stat("speed")))
 
 
-## 计算基础防御。
+## 计算防御（经 StatBlock 修正值计算）。
 func get_defense(tables: DataTables) -> int:
-	var b: BalanceDef = tables.get_balance()
-	var r_idx: int = clampi(rank - 1, 0, b.rank_defense_bonus.size() - 1)
-	return b.base_defense + b.rank_defense_bonus[r_idx]
+	sync_base_stats(tables)
+	return int(round(stat_block.get_stat("defense")))
 
 
 ## 计算当前转数可寄养的存活蛊数量上限。
@@ -116,26 +144,57 @@ func get_alive_gu_count() -> int:
 	return count
 
 
-## 计算灵窍本元上限。
+## 计算灵窍本元上限（经 StatBlock 修正值计算）。
 func get_max_essence(tables: DataTables) -> int:
-	var b: BalanceDef = tables.get_balance()
-	var t: TalentDef = tables.get_talent(talent_id)
-	var cap_ratio: float = t.aperture_cap_ratio if t != null else 0.5
-	var r_idx: int = clampi(rank - 1, 0, b.base_essence_by_rank.size() - 1)
-	var s_idx: int = clampi(sub_stage, 0, b.sub_stage_essence_mult.size() - 1)
-	return int(floor(float(b.base_essence_by_rank[r_idx]) * b.sub_stage_essence_mult[s_idx] * cap_ratio))
+	sync_base_stats(tables)
+	return int(floor(stat_block.get_stat("max_essence")))
 
 
-## 计算每日自然恢复本元量。
+## 计算每日自然恢复本元量（接入 StatBlock 的 essence_regen_mult 修正）。
 func get_daily_essence_regen(tables: DataTables, is_cultivating: bool = false) -> int:
 	var b: BalanceDef = tables.get_balance()
 	var t: TalentDef = tables.get_talent(talent_id)
 	var regen_mult: float = t.regen_mult if t != null else 1.0
 	var ratio: float = b.base_daily_regen_ratio + (b.cultivate_regen_bonus if is_cultivating else 0.0)
-	var raw: float = float(get_max_essence(tables)) * ratio * regen_mult
-	if break_debuff_days > 0:
-		raw *= maxf(0.0, 1.0 + break_debuff_penalty)
+	var raw: float = float(get_max_essence(tables)) * ratio * regen_mult * stat_block.get_stat("essence_regen_mult")
 	return int(floor(raw))
+
+
+## 计算催动指定流派蛊时的道纹倍率。
+func get_dao_mult(path_id: String, tables: DataTables) -> float:
+	return DaoMarkCalculator.get_path_multiplier(path_id, dao_marks, tables)
+
+
+## 计算施展指定合击时的综合道纹倍率。
+func get_combo_dao_mult(combo: ComboDef, tables: DataTables) -> float:
+	return DaoMarkCalculator.get_combo_multiplier(combo, dao_marks, tables)
+
+
+## 施加冲关失败「经脉震荡」按天减益 Buff。
+func apply_meridian_shock(days: int, regen_penalty: float, ctx: SimContext = null) -> void:
+	if days <= 0:
+		return
+	var mod: Modifier = Modifier.create(
+		"essence_regen_mult",
+		Modifier.OP_PERCENT_ADD,
+		regen_penalty,
+		"buff:meridian_shock",
+		Modifier.DURATION_DAYS,
+		days,
+		Modifier.STACK_REFRESH
+	)
+	var buff: BuffInstance = BuffInstance.create(
+		"meridian_shock",
+		Modifier.DURATION_DAYS,
+		days,
+		["debuff"],
+		Modifier.STACK_REFRESH,
+		1,
+		1,
+		0.0,
+		[mod]
+	)
+	buffs.apply_buff(buff, ctx, is_player)
 
 
 ## 返回指定流派的当前道纹值。
@@ -287,12 +346,12 @@ func use_lifespan_item(item_id: String, ctx: SimContext) -> Dictionary:
 	return {"ok": true, "reason": "", "days_gained": gain_days}
 
 
-## 推进本元自然恢复与临时冲关减益倒计时。
-func tick_debuffs_day() -> void:
-	if break_debuff_days > 0:
-		break_debuff_days -= 1
-		if break_debuff_days == 0:
-			break_debuff_penalty = 0.0
+## 推进按天计时的 Buff 与修正值到期。
+func tick_debuffs_day(ctx: SimContext = null) -> void:
+	buffs.tick_days(ctx, is_player)
+	var expired_mods: Array[Modifier] = stat_block.tick_duration(Modifier.DURATION_DAYS)
+	if not expired_mods.is_empty() and ctx != null and is_player:
+		ctx.stats_dirty.emit(id)
 
 
 ## 序列化蛊师运行时全部状态。
@@ -318,8 +377,8 @@ func to_dict() -> Dictionary:
 		"location_id": location_id,
 		"alive": alive,
 		"death_cause": death_cause,
-		"break_debuff_days": break_debuff_days,
-		"break_debuff_penalty": break_debuff_penalty,
+		"stat_block": stat_block.to_dict(),
+		"buffs": buffs.to_dict(),
 		"dao_marks": dao_marks.duplicate(true),
 		"items": items.duplicate(true),
 		"item_uses": item_uses.duplicate(true),
@@ -347,8 +406,12 @@ static func from_dict(data: Dictionary) -> GuMaster:
 	m.location_id = str(data.get("location_id", ""))
 	m.alive = bool(data.get("alive", true))
 	m.death_cause = str(data.get("death_cause", ""))
-	m.break_debuff_days = maxi(0, int(data.get("break_debuff_days", 0)))
-	m.break_debuff_penalty = float(data.get("break_debuff_penalty", 0.0))
+	if data.has("stat_block") and data["stat_block"] is Dictionary:
+		m.stat_block.from_dict(data["stat_block"] as Dictionary)
+	m.buffs.owner_id = m.id
+	m.buffs.bind_stat_block(m.stat_block)
+	if data.has("buffs") and data["buffs"] is Dictionary:
+		m.buffs.from_dict(data["buffs"] as Dictionary)
 	m.dao_marks = _load_int_dict(data.get("dao_marks", {}))
 	m.items = _load_int_dict(data.get("items", {}))
 	m.item_uses = _load_int_dict(data.get("item_uses", {}))

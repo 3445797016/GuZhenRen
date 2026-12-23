@@ -120,6 +120,7 @@ static func _break_major_rank(
 	if ctx.rng.chance("cultivation", rate):
 		master.rank += 1
 		master.sub_stage = 0
+		master.sync_base_stats(ctx.tables)
 		master.cultivation_progress = 0.0
 		master.breakthrough_fail_count = 0
 		var new_max_e: int = master.get_max_essence(ctx.tables)
@@ -138,8 +139,7 @@ static func _break_major_rank(
 	var max_h: int = master.get_max_hp(ctx.tables)
 	var hp_loss: int = int(floor(float(max_h) * b.break_fail_hp_loss_ratio))
 	master.set_hp(maxi(1, master.hp - hp_loss), ctx, "breakthrough_backlash")
-	master.break_debuff_days = b.break_fail_debuff_days
-	master.break_debuff_penalty = b.break_fail_regen_penalty
+	master.apply_meridian_shock(b.break_fail_debuff_days, b.break_fail_regen_penalty, ctx)
 	if master.is_player:
 		ctx.cultivation_failed.emit("rank_breakthrough_failed")
 	return {"ok": true, "attempted": true, "success": false, "rate": rate, "reason": "冲关失败"}

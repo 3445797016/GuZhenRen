@@ -59,4 +59,17 @@
   2. `GuLifecycleService.refine_gu()` 先将请求消耗钳制为完成炼化所需的 `max_useful_spend`，再校验当前本元是否足够支付该实际消耗量。
 - **理由**：严格保证 `core/` 无场景树与 autoload 依赖，可独立无头测试；同时避免收尾炼化时因传入上限值大于当前本元而误报「本元不足」。
 
+---
+
+## 2026-12-23：`StatBlock` 计算细节与 `BuffManager` 同步策略
+
+- **问题**：需明确 `HIGHEST` 叠加规则在负向减益下的比较方式、`override` 冲突裁决、以及 `INF`/`-INF` 属性边界在 JSON 序列化时的安全性。
+- **决定**：
+  1. `STACK_HIGHEST` 按绝对值 `absf(value)` 比较强弱，同时适用正向增益（如 `+10` > `+6`）与负向减益（如 `-5` > `-2`）。
+  2. `OP_OVERRIDE` 先比较 `priority`，同优先级取后加入者。
+  3. `BuffManager` 统一托管其关联修正值的寿命（同步到 `StatBlock` 时设为 `DURATION_PERMANENT` 并打标 `source="buff:<id>"`），在叠加/替换/到期/驱散时先清后建，杜绝泄漏。
+  4. `StatBlock.to_dict()` 将 `INF`/`-INF` 转为 `null`，`from_dict()` 再还原，保证 JSON 往返无误。
+- **理由**：避免减益比较反直觉、Buff 与 `StatBlock` 双重计时导致提前过期，以及 JSON 不支持无限浮点引发序列化异常。
+
+
 

@@ -43,3 +43,6 @@ func _connect_signals(ctx: SimContext) -> void:
 	ctx.gu_fed.connect(func(uid: String, sat: int) -> void: EventBus.gu_fed.emit(uid, sat))
 	ctx.gu_starving.connect(func(uid: String, days: int) -> void: EventBus.gu_starving.emit(uid, days))
 	ctx.gu_starved.connect(func(uid: String, gid: String) -> void: EventBus.gu_starved.emit(uid, gid))
+	ctx.buff_applied.connect(func(tid: String, bid: String) -> void: EventBus.buff_applied.emit(tid, bid))
+	ctx.buff_expired.connect(func(tid: String, bid: String) -> void: EventBus.buff_expired.emit(tid, bid))
+	ctx.stats_dirty.connect(func(tid: String) -> void: EventBus.stats_dirty.emit(tid))

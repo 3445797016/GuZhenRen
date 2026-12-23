@@ -64,11 +64,10 @@ func test_essence_recovery_and_cultivate_bonus_and_debuff() -> void:
 
 	# 经脉震荡 Debuff (-30%): floor(50 * 0.25 * 0.70) = 8
 	m.set_essence(0, ctx)
-	m.break_debuff_days = 2
-	m.break_debuff_penalty = -0.30
+	m.apply_meridian_shock(2, -0.30, ctx)
 	DayRunner.tick_day(m, ctx)
 	assert_eq(m.essence, 8)
-	assert_eq(m.break_debuff_days, 1)
+	assert_eq(m.buffs.get_buff("meridian_shock").remaining, 1)
 
 	# 灵石应急回元
 	assert_true(m.convert_stone_to_essence(1, ctx))
@@ -200,7 +199,7 @@ func test_breakthrough_sub_stage_and_major_rank_success_and_failure() -> void:
 	assert_eq(m_fail.breakthrough_fail_count, 1)
 	assert_almost_eq(m_fail.cultivation_progress, 67.5, 0.001) # 90 * 0.75
 	assert_lt(m_fail.hp, hp_before)
-	assert_eq(m_fail.break_debuff_days, 5)
+	assert_eq(m_fail.buffs.get_buff("meridian_shock").remaining, 5)
 	assert_signal_emitted(ctx_fail, "cultivation_failed")
 
 	# 2. 大境界成功 + 主修流派平局取先炼化 + 辅材加成

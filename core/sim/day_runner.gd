@@ -21,7 +21,7 @@ static func tick_day(master: GuMaster, ctx: SimContext) -> Dictionary:
 	master.add_lifespan(-1, ctx)
 
 	# 2. 状态与修正值到期
-	master.tick_debuffs_day()
+	master.tick_debuffs_day(ctx)
 	if ctx.modifier_tick_hook.is_valid():
 		ctx.modifier_tick_hook.call(ctx)
 
