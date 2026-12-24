@@ -1,5 +1,5 @@
 extends GutTest
-## 新增 6 只原创战术蛊、4 张炼方及内测专属沉睡六转奇蛊「岁灰茧」专项测试。
+## 新增 6 只原创战术蛊、4 张炼方及内测专属沉睡六转奇蛊「春秋蝉」专项测试。
 
 const NEW_GU_IDS: Array[String] = [
 	"ember_kiln_moth",
@@ -102,11 +102,13 @@ func test_four_new_recipes_craft_successfully() -> void:
 func test_dormant_special_gu_beta_toggle_and_slot_isolation() -> void:
 	var gdef: GuDef = _tables.get_gu(DORMANT_GU_ID)
 	assert_not_null(gdef)
+	assert_eq(gdef.name, "春秋蝉")
 	assert_eq(gdef.rank, 6)
 	assert_eq(gdef.path_id, "chronicle")
 	assert_true(gdef.is_special_dormant)
+	assert_true(gdef.special_food_text.contains("光阴长河河水"))
 
-	# beta_mode=false：正常模式及 D135 试玩均不注入岁灰茧。
+	# beta_mode=false：正常模式及 D135 试玩均不注入春秋蝉。
 	var normal_w: WorldState = WorldState.create_new(20261223, _tables, "普通", "talent_c", [], false)
 	assert_false(normal_w.beta_mode)
 	assert_null(normal_w.player.get_dormant_special_gu())
@@ -120,14 +122,14 @@ func test_dormant_special_gu_beta_toggle_and_slot_isolation() -> void:
 	assert_not_null(dormant)
 	assert_eq(dormant.gu_id, DORMANT_GU_ID)
 	assert_true(dormant.is_dormant_special)
-	assert_eq(beta_w.player.get_alive_gu_count(), 0, "岁灰茧不得占用普通 4 格凡蛊槽位")
-	assert_eq(beta_w.player.get_dominant_refined_path(_tables), "", "岁灰茧不得污染主修流派判定")
-	assert_eq(ComboMatcher.get_eligible_gu(beta_w.player, _tables).size(), 0, "岁灰茧不得参与合击")
+	assert_eq(beta_w.player.get_alive_gu_count(), 0, "春秋蝉不得占用普通 4 格凡蛊槽位")
+	assert_eq(beta_w.player.get_dominant_refined_path(_tables), "", "春秋蝉不得污染主修流派判定")
+	assert_eq(ComboMatcher.get_eligible_gu(beta_w.player, _tables).size(), 0, "春秋蝉不得参与合击")
 	assert_almost_eq(
 		OffscreenCombat.calc_power_score(beta_w.player, _tables),
 		OffscreenCombat.calc_power_score(normal_w.player, _tables),
 		0.0001,
-		"岁灰茧不得虚增屏幕外战力评分"
+		"春秋蝉不得虚增屏幕外战力评分"
 	)
 
 	var beta_demo: WorldState = WorldState.create_demo_d135(20261223, _tables, [], true)
@@ -149,7 +151,7 @@ func test_dormant_special_gu_beta_toggle_and_slot_isolation() -> void:
 	session.start(beta_w.player, foe, beta_w.ctx, true, null, "spar")
 	session.advance_to_player_or_end()
 	var cast_res: Dictionary = session.execute_action(beta_w.player.id, {"type": "use_gu", "gu_uid": dormant.uid})
-	assert_false(bool(cast_res["ok"]), "即使高转数高本元亦不可主动催动岁灰茧")
+	assert_false(bool(cast_res["ok"]), "即使高转数高本元亦不可主动催动春秋蝉")
 	assert_eq(str(cast_res["reason"]), "沉睡奇蛊不可主动催动")
 
 
@@ -160,14 +162,14 @@ func test_dormant_special_gu_never_starves_and_awakens_on_rebirth() -> void:
 	assert_not_null(dormant)
 	for _d: int in range(340):
 		DayRunner.tick_day(w.player, w.ctx)
-	assert_true(dormant.alive, "340 天空转后岁灰茧仍须存活")
-	assert_eq(dormant.satiety, GuInstance.MAX_SATIETY, "岁灰茧饱食度不应衰减")
-	assert_eq(dormant.starve_days, 0, "岁灰茧饥饿天数应恒为 0")
+	assert_true(dormant.alive, "340 天空转后春秋蝉仍须存活")
+	assert_eq(dormant.satiety, GuInstance.MAX_SATIETY, "春秋蝉饱食度不应衰减")
+	assert_eq(dormant.starve_days, 0, "春秋蝉饥饿天数应恒为 0")
 
 	var meta: MetaProgress = MetaProgress.new()
 	var summary: Dictionary = RebirthService.settle_run(w, meta, "lifespan")
-	assert_eq(str(summary["dormant_gu_name"]), "岁灰茧")
-	assert_true(str(summary["dormant_awakening_line"]).contains("岁灰茧"), "轮回结算应触发岁灰茧苏醒演出文案")
+	assert_eq(str(summary["dormant_gu_name"]), "春秋蝉")
+	assert_true(str(summary["dormant_awakening_line"]).contains("春秋蝉"), "轮回结算应触发春秋蝉苏醒演出文案")
 
 
 func test_beta_mode_and_dormant_gu_json_roundtrip() -> void:

@@ -25,7 +25,7 @@ func test_catalog_counts_and_archive_isolation() -> void:
 			assert_between(gdef.rank, 1, 3)
 	assert_eq(mortal_cnt, 62, "应有 62 只可玩 1–3 转凡蛊")
 	assert_eq(archive_cnt, 10, "应有 10 只 4–10 转图鉴预留奇蛊")
-	assert_eq(dormant_cnt, 1, "应有 1 只沉睡奇蛊（岁灰茧）")
+	assert_eq(dormant_cnt, 1, "应有 1 只沉睡奇蛊（春秋蝉）")
 
 	var w: WorldState = WorldState.create_new(9901, _tables, "测图", "talent_a", [], false)
 	var arch: GuInstance = GuLifecycleService.acquire_gu(w.player, "edict_sovereign_embryo", w.ctx, true)

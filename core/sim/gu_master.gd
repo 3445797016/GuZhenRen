@@ -135,7 +135,7 @@ func get_gu_slot_cap(tables: DataTables) -> int:
 	return b.gu_slot_cap_by_rank[r_idx]
 
 
-## 返回当前存活的凡蛊数量（独立沉睡特殊蛊不占普通灵窍容量）。
+## 返回当前存活的凡蛊数量（独立沉睡特殊蛊不占普通空窍容量）。
 func get_alive_gu_count() -> int:
 	var count: int = 0
 	for g: GuInstance in gu_list:
@@ -152,7 +152,7 @@ func get_dormant_special_gu() -> GuInstance:
 	return null
 
 
-## 计算灵窍本元上限（经 StatBlock 修正值计算）。
+## 计算空窍本元上限（经 StatBlock 修正值计算）。
 func get_max_essence(tables: DataTables) -> int:
 	sync_base_stats(tables)
 	return int(floor(stat_block.get_stat("max_essence")))

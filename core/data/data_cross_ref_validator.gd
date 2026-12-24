@@ -103,7 +103,7 @@ static func _check_npcs(h: DataValidationHelpers, tables: DataTables) -> void:
 				h.add_error("npcs.json", n.id, "initial_gu[%d]" % i, "引用的蛊 \"%s\" 不存在" % gid)
 		if slot_caps.size() == 3 and n.rank >= 1 and n.rank <= 3:
 			if n.initial_gu.size() > slot_caps[n.rank - 1]:
-				h.add_error("npcs.json", n.id, "initial_gu", "初始蛊数量 %d 超过 %d 转灵窍槽位上限 %d" % [n.initial_gu.size(), n.rank, slot_caps[n.rank - 1]])
+				h.add_error("npcs.json", n.id, "initial_gu", "初始蛊数量 %d 超过 %d 转空窍槽位上限 %d" % [n.initial_gu.size(), n.rank, slot_caps[n.rank - 1]])
 		for item_id_var: Variant in n.initial_items.keys():
 			var item_id: String = str(item_id_var)
 			if not tables.items.has(item_id):

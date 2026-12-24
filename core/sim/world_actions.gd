@@ -116,7 +116,7 @@ static func gather(world: WorldState) -> Dictionary:
 			gained_name = gdef.name
 		if g == null:
 			world.player.add_stones(6, world.ctx)
-			gained_name = "灵石(灵窍已满折算)"
+			gained_name = "灵石(空窍已满折算)"
 			count = 6
 	DayRunner.tick_day(world.player, world.ctx)
 	world.ctx.log_message.emit("采集获得：%s ×%d" % [gained_name, count], "info")
@@ -163,7 +163,7 @@ static func buy_from_market(world: WorldState, kind: String, ref_id: String) -> 
 		base_price = gdef.base_price
 		disp_name = gdef.name
 		if world.player.get_alive_gu_count() >= world.player.get_gu_slot_cap(world.ctx.tables):
-			return {"ok": false, "reason": "灵窍容量已满"}
+			return {"ok": false, "reason": "空窍容量已满"}
 
 	var price: int = calc_buy_price(world, base_price, loc)
 	if world.player.spirit_stones < price:

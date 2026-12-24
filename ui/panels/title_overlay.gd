@@ -145,7 +145,7 @@ func _init() -> void:
 	_settings_box.add_child(spd_slider)
 
 	var beta_chk: CheckBox = CheckBox.new()
-	beta_chk.text = "内测模式（灵窍自带沉睡六转奇蛊「岁灰茧」）"
+	beta_chk.text = "内测模式（空窍自带沉睡六转奇蛊「春秋蝉」）"
 	beta_chk.button_pressed = GameState.beta_mode
 	beta_chk.toggled.connect(func(pressed: bool) -> void: GameState.beta_mode = pressed)
 	_settings_box.add_child(beta_chk)

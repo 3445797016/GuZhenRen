@@ -49,7 +49,7 @@ static func craft(
 			out_gu_count += out_entry.count
 	var projected_alive: int = master.get_alive_gu_count() - consumed_gu_uids.size() + out_gu_count
 	if projected_alive > master.get_gu_slot_cap(ctx.tables):
-		return {"ok": false, "attempted": false, "success": false, "reason": "灵窍容量不足以容纳产出蛊"}
+		return {"ok": false, "attempted": false, "success": false, "reason": "空窍容量不足以容纳产出蛊"}
 
 	# 扣除本元、材料与输入蛊。
 	master.set_essence(master.essence - recipe.essence_cost, ctx)

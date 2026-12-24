@@ -3,7 +3,7 @@ extends RefCounted
 ## 蛊生命周期服务（纯逻辑）：获取、炼化、喂养与每日饥饿/饿死结算。
 
 
-## 为蛊师获取一只新蛊实例；若超过灵窍容量上限则返回 null。
+## 为蛊师获取一只新蛊实例；若超过空窍容量上限则返回 null。
 static func acquire_gu(
 	master: GuMaster,
 	gu_id: String,
@@ -141,7 +141,7 @@ static func feed_gu(
 	return {"ok": true, "reason": "", "restored": inst.satiety - before, "new_satiety": inst.satiety}
 
 
-## 推进蛊师灵窍内全部蛊一天的饥饿结算，返回今日饿死的蛊 UID 列表。
+## 推进蛊师空窍内全部蛊一天的饥饿结算，返回今日饿死的蛊 UID 列表。
 static func tick_gu_hunger(master: GuMaster, ctx: SimContext) -> Array[String]:
 	var starved_uids: Array[String] = []
 	var b: BalanceDef = ctx.tables.get_balance()

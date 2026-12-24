@@ -14,7 +14,7 @@ static func settle_run(world: WorldState, meta: MetaProgress, cause: String) -> 
 	if dormant_inst != null:
 		var ddef: GuDef = world.ctx.tables.get_gu(dormant_inst.gu_id)
 		dormant_name = ddef.name if ddef != null else dormant_inst.gu_id
-		awakening_line = "濒危刹那，灵窍深处沉睡的「%s」（%d转）悄然震颤！一线逆流微光裹住神念，携前世记忆重返光阴起点。" % [dormant_name, ddef.rank if ddef != null else 6]
+		awakening_line = "濒危刹那，空窍深处沉睡的「%s」（%d转）悄然震颤！一线逆流微光裹住神念，携前世记忆重返光阴起点。" % [dormant_name, ddef.rank if ddef != null else 6]
 	world.ctx.rebirth_triggered.emit(cause, new_intel.size())
 	return {
 		"cause": cause,

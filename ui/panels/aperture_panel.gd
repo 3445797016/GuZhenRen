@@ -1,6 +1,6 @@
 class_name AperturePanel
 extends PanelContainer
-## 灵窍面板：网格展示持有蛊，支持查看详情、喂食主/替代食料与炼化。
+## 空窍面板：网格展示持有蛊，支持查看详情、喂食主/替代食料与炼化。
 
 signal closed()
 signal action_performed(message: String)
@@ -77,7 +77,7 @@ func _build_ui() -> void:
 	btn_row.add_child(_use_btn)
 
 
-## 刷新灵窍面板显示（沉睡奇蛊独立置于顶部特殊槽，不占凡蛊容量）。
+## 刷新空窍面板显示（沉睡奇蛊独立置于顶部特殊槽，不占凡蛊容量）。
 func refresh(world: WorldState) -> void:
 	_world = world
 	if world == null:
@@ -85,17 +85,21 @@ func refresh(world: WorldState) -> void:
 	for child: Node in _grid.get_children():
 		child.queue_free()
 	var cap: int = world.player.get_gu_slot_cap(world.ctx.tables)
-	_cap_label.text = "灵窍（存活凡蛊 %d / %d）" % [world.player.get_alive_gu_count(), cap]
+	_cap_label.text = "空窍（存活凡蛊 %d / %d）" % [world.player.get_alive_gu_count(), cap]
 
 	var dormant: GuInstance = world.player.get_dormant_special_gu()
 	if dormant != null:
 		var ddef: GuDef = world.ctx.tables.get_gu(dormant.gu_id)
 		var pdef: PathDef = world.ctx.tables.get_path(ddef.path_id) if ddef != null else null
+		var food_line: String = ""
+		if ddef != null and not ddef.special_food_text.is_empty():
+			food_line = "\n食料：%s" % ddef.special_food_text
 		_dormant_label.visible = true
-		_dormant_label.text = "◆ [特殊槽 · 沉睡本命] %s（%d转 · %s）| 不占凡蛊容量 · 永不饥毙\n%s" % [
+		_dormant_label.text = "◆ [特殊槽 · 沉睡本命] %s（%d转 · %s）| 不占凡蛊容量 · 永不饥毙%s\n%s" % [
 			ddef.name if ddef != null else dormant.gu_id,
 			ddef.rank if ddef != null else 6,
 			pdef.name if pdef != null else "宙序道",
+			food_line,
 			ddef.description if ddef != null else "",
 		]
 	else:

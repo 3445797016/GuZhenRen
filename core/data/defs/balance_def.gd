@@ -20,7 +20,7 @@ var rank_speed_bonus: Array[int] = []
 var base_defense: int = 2
 var rank_defense_bonus: Array[int] = []
 
-# --- 灵窍与本元 ---
+# --- 空窍与本元 ---
 var gu_slot_cap_by_rank: Array[int] = []
 var base_essence_by_rank: Array[int] = []
 var sub_stage_essence_mult: Array[float] = []

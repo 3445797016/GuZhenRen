@@ -31,7 +31,7 @@ func test_mvp_data_loads_cleanly_with_expected_counts() -> void:
 	assert_eq(t.get_all_paths().size(), 14, "应有 14 个流派（含烬/霜/苔/宙序及 10 条扩展流派）")
 	assert_eq(t.get_all_talents().size(), 4, "应有 4 档资质")
 	assert_eq(t.get_all_items().size(), 26, "应有 26 种物品（含新流派食料、薄釉裂片与 3 件证物）")
-	assert_eq(t.get_all_gu().size(), 73, "应有 73 种蛊（62 凡蛊 + 岁灰茧 + 10 高转图鉴蛊）")
+	assert_eq(t.get_all_gu().size(), 73, "应有 73 种蛊（62 凡蛊 + 春秋蝉 + 10 高转图鉴蛊）")
 	assert_eq(t.get_all_combos().size(), 12, "应有 12 个合击")
 	assert_eq(t.get_all_recipes().size(), 20, "应有 20 个炼方")
 	assert_eq(t.get_all_locations().size(), 9, "应有 9 个地点")

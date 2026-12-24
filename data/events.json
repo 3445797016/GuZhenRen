@@ -13,7 +13,7 @@
         "id": "pick_ember",
         "label": "选灰烬虫（烬道·爆发）",
         "outcomes": {
-          "text": "灰烬虫钻入灵窍，掌心生出一线燥热。",
+          "text": "灰烬虫钻入空窍，掌心生出一线燥热。",
           "grant_gu_ids": ["ember_spark"],
           "grant_items": { "item_sulfur_crumb": 3 }
         }
@@ -31,7 +31,7 @@
         "id": "pick_moss",
         "label": "选青露蛊（苔道·续航）",
         "outcomes": {
-          "text": "青露蛊化作清润微光栖于灵窍之中。",
+          "text": "青露蛊化作清润微光栖于空窍之中。",
           "grant_gu_ids": ["moss_dew_pill"],
           "grant_items": { "item_wet_moss": 3 }
         }
@@ -441,7 +441,7 @@
     "choices": [
       {
         "id": "claim_seed",
-        "label": "破禁带走枯荣籽与前朝遗诏（需灵窍有空槽）",
+        "label": "破禁带走枯荣籽与前朝遗诏（需空窍有空槽）",
         "requirements": { "requires_free_gu_slot": true },
         "outcomes": {
           "text": "古碑崩裂，存活枯荣籽与前朝遗诏皆入你囊中！须护持它存活并择机离山。",
@@ -558,14 +558,14 @@
   {
     "id": "evt_cond_starve_backlash",
     "name": "饥蛊反噬",
-    "text": "灵窍内饿极的蛊虫躁动啃噬壁膜，刺痛直贯灵台。",
+    "text": "空窍内饿极的蛊虫躁动啃噬壁膜，刺痛直贯灵台。",
     "trigger_type": "conditional",
     "conditions": { "requires_starving_gu": true, "probability": 0.45, "repeatable": true },
     "choices": [
       {
         "id": "endure",
         "label": "咬牙硬撑",
-        "outcomes": { "text": "你耗费心神稳住灵窍，但气血有损。", "hp_delta": -8 }
+        "outcomes": { "text": "你耗费心神稳住空窍，但气血有损。", "hp_delta": -8 }
       },
       {
         "id": "soothe_stones",

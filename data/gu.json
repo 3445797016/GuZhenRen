@@ -216,7 +216,7 @@
       "item_rime_petal"
     ],
     "base_price": 125,
-    "description": "翅面如冰镜的灵蛾，轻扇可寒锁敌方灵窍、汲回本元。",
+    "description": "翅面如冰镜的灵蛾，轻扇可寒锁敌方空窍、汲回本元。",
     "acquisition_hint": "合炼「冰镜蛾炼方」，或击败岑砚秋概率获取",
     "effects": [
       {
@@ -668,7 +668,7 @@
   },
   {
     "id": "chronicle_dormant_cicada",
-    "name": "岁灰茧",
+    "name": "春秋蝉",
     "path_id": "chronicle",
     "rank": 6,
     "is_special_dormant": true,
@@ -676,13 +676,13 @@
       "support",
       "mystery"
     ],
-    "essence_cost": 999,
+    "essence_cost": 1,
     "daily_hunger": 1,
     "food_item_id": "item_spirit_amber",
     "food_restore": 100,
     "alt_food_item_ids": [],
     "base_price": 0,
-    "description": "【内测专属 · 六转宙序奇蛊】沉睡于灵窍最深处的残茧，不占凡蛊容量、无需喂养亦无法主动催动。唯有宿主濒死或寿尽刹那，方会微震逆流、携前世记忆重返光阴起点。",
+    "description": "【内测专属 · 六转宙序奇蛊】沉睡于空窍最深处的本命奇蛊，吸食光阴长河河水维持生机，不占凡蛊容量、不消耗真元与元石，亦无法主动催动。唯有宿主濒死或寿尽刹那，方会震颤逆流、携前世记忆重返光阴起点。",
     "acquisition_hint": "内测玩家初始自带（独立特殊槽）",
     "effects": [
       {
@@ -690,7 +690,8 @@
         "power": 1,
         "target": "self"
       }
-    ]
+    ],
+    "special_food_text": "光阴长河河水（沉睡自汲，不消耗真元与元石）"
   },
   {
     "id": "edict_brew_grub",
@@ -2221,7 +2222,7 @@
     "food_restore": 100,
     "alt_food_item_ids": [],
     "base_price": 0,
-    "description": "四转血煞奇蛊原型：以血脉洗练灵窍提升资质底蕴，当前为图鉴预留。",
+    "description": "四转血煞奇蛊原型：以血脉洗练空窍提升资质底蕴，当前为图鉴预留。",
     "acquisition_hint": "高转图鉴预留",
     "effects": [
       {

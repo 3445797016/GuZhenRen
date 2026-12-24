@@ -82,11 +82,16 @@
   - 战斗层：[data_validation_helpers.gd](../core/data/data_validation_helpers.gd)、[effect_registry.gd](../core/combat/effect_registry.gd)、[combat_session.gd](../core/combat/combat_session.gd)、[combat_ai.gd](../core/combat/combat_ai.gd) 支持 `life_steal`（嗜血）、`thorn_reflect`（按实伤反震）、`poison`/`bleed`/`seal`/`evasion`/`fortify`/`power_surge` 与无视护盾的剧毒持续伤害。
   - 养成与图鉴层：[gu_def.gd](../core/data/defs/gu_def.gd)、[data_table_parsers.gd](../core/data/data_table_parsers.gd)、[combo_matcher.gd](../core/combat/combo_matcher.gd)、[gu_lifecycle_service.gd](../core/sim/gu_lifecycle_service.gd) 新增 `is_legend_archive`（允许 `rank 1..10` 并全链路隔离）与 `use_consumable_gu()`；[aperture_panel.gd](../ui/panels/aperture_panel.gd) 新增「催用/炼服」按钮；[intel_panel.gd](../ui/panels/intel_panel.gd) 新增「高转奇蛊图鉴」专区。
 
+### 术语规则放开与「空窍 / 春秋蝉」更新（2026-12-23）
+- 修订 [AGENTS.md](../AGENTS.md)：允许使用原著专有名词与设定（代码标识与 JSON ID 保持不变）。
+- 将玩家可见文本与配置中的 `灵窍` 统一改为 `空窍`、`岁灰茧` 改为 `春秋蝉`。
+- [gu_def.gd](../core/data/defs/gu_def.gd)、[data_table_parsers.gd](../core/data/data_table_parsers.gd) 与 [aperture_panel.gd](../ui/panels/aperture_panel.gd) 新增 `special_food_text` 支持，[gu.json](../data/gu.json) 中春秋蝉明确显示：**「食料：光阴长河河水（沉睡自汲，不消耗真元与元石）」**。
+
 ---
 
 ## 全量测试与实测结果
 
-- **GUT 测试**：**60/60 通过**（12 个测试脚本，775 断言，0 警告，0 孤儿节点，5.726s），含新增 [test_expanded_paths_and_gu.gd](../tests/core/sim/test_expanded_paths_and_gu.gd) 与 [test_new_gu_and_dormant_slot.gd](../tests/core/sim/test_new_gu_and_dormant_slot.gd)（同步更新 [test_data_loader.gd](../tests/core/data/test_data_loader.gd) 数量与流派冲突对称性校验）。
+- **GUT 测试**：**60/60 通过**（12 个测试脚本，777 断言，0 警告，0 孤儿节点，6.64s），含 [test_new_gu_and_dormant_slot.gd](../tests/core/sim/test_new_gu_and_dormant_slot.gd) 对 `春秋蝉` 名称与 `光阴长河河水` 食料文本的断言。
 - **资源导入与冒烟**：`godot --headless --path . --import` 与 `--quit-after 5` 正常退出无报错。
 - **代码卫生检查**：`core/`、`autoload/`、`ui/`、`data/`、`assets/` 与 [gu_catalog.md](gu_catalog.md) 均为 0 违禁原著专有名词、`core/` 0 节点/场景树/autoload 引用、0 `TODO`/`FIXME`/`print(`。
 - **阶段 ② 100 种子 D340 实测（seed 1000–1099）**：在世首领 `100/100`，至少 2 可用招式 **`100/100`**，炉心蝉存活 `100/100`，属性越界人数 **`0`**（邵独眼本元 `259/259`），平均全体 NPC 活蛊 **`22.0`**（原版为 `0.0`）。

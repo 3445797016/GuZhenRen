@@ -114,7 +114,7 @@ static func _eval_req(req: Dictionary, world: WorldState) -> Dictionary:
 			return {"ok": false, "reason": "需持有存活的 %s" % (gdef.name if gdef != null else gid)}
 	if bool(req.get("requires_free_gu_slot", false)):
 		if world.player.get_alive_gu_count() >= world.player.get_gu_slot_cap(world.ctx.tables):
-			return {"ok": false, "reason": "灵窍已满，请先腾出空槽"}
+			return {"ok": false, "reason": "空窍已满，请先腾出空槽"}
 	return {"ok": true, "reason": ""}
 
 
@@ -295,7 +295,7 @@ static func _apply_outcome_dict(world: WorldState, event_id: String, o: Dictiona
 		for gid_v: Variant in (o["grant_gu_ids"] as Array):
 			var g: GuInstance = GuLifecycleService.acquire_gu(world.player, str(gid_v), ctx, event_id == "evt_awakening")
 			if g == null:
-				ctx.log_message.emit("灵窍已满，未能收下 %s" % str(gid_v), "warn")
+				ctx.log_message.emit("空窍已满，未能收下 %s" % str(gid_v), "warn")
 	if o.has("grant_items") and o["grant_items"] is Dictionary:
 		for ik: Variant in (o["grant_items"] as Dictionary).keys():
 			world.player.add_item(str(ik), int((o["grant_items"] as Dictionary)[ik]))

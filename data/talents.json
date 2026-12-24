@@ -7,7 +7,7 @@
     "breakthrough_bonus": -0.12,
     "comprehension_bonus": 0,
     "weight": 30.0,
-    "description": "灵窍壁薄狭小，本元恢复缓慢，但求道之途并非绝路。"
+    "description": "空窍壁薄狭小，本元恢复缓慢，但求道之途并非绝路。"
   },
   {
     "id": "talent_c",
@@ -27,7 +27,7 @@
     "breakthrough_bonus": 0.10,
     "comprehension_bonus": 1,
     "weight": 24.0,
-    "description": "上佳之资，灵窍宽厚，常遭同门忌惮与算计。"
+    "description": "上佳之资，空窍宽厚，常遭同门忌惮与算计。"
   },
   {
     "id": "talent_a",
