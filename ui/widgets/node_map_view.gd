@@ -1,13 +1,15 @@
 class_name NodeMapView
 extends Control
-## 水墨节点地图视图：绘制水墨底图、地点连线与不透明古风地点节点按钮。
+## 水墨节点地图视图：绘制水墨绢本底图、金色虚线商道、圆形印记节点与标签及古风罗盘。
 
 signal location_selected(location_id: String)
 
 const MAP_BG_PATH: String = "res://assets/art/map_bg.png"
-const NODE_SIZE: Vector2 = Vector2(114, 48)
+const SEAL_SIZE: float = 42.0
+const LABEL_WIDTH: float = 122.0
 
 var _buttons: Dictionary = {}
+var _labels: Dictionary = {}
 var _edges: Array[Dictionary] = []
 var _world: WorldState = null
 var _bg_tex: Texture2D = null
@@ -42,54 +44,75 @@ func refresh(world: WorldState) -> void:
 	for loc: LocationDef in world.ctx.tables.get_all_locations():
 		if not _buttons.has(loc.id):
 			var btn: Button = Button.new()
-			btn.custom_minimum_size = NODE_SIZE
-			btn.size = NODE_SIZE
-			btn.add_theme_font_size_override("font_size", 13)
+			btn.custom_minimum_size = Vector2(SEAL_SIZE, SEAL_SIZE)
+			btn.size = Vector2(SEAL_SIZE, SEAL_SIZE)
+			btn.add_theme_font_size_override("font_size", 18)
 			btn.pressed.connect(func() -> void: location_selected.emit(loc.id))
 			add_child(btn)
 			_buttons[loc.id] = btn
+
+			var cap: Label = Label.new()
+			cap.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			cap.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+			cap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			cap.add_theme_font_size_override("font_size", 12)
+			cap.add_theme_color_override("font_shadow_color", Color(0.0, 0.0, 0.0, 0.92))
+			cap.add_theme_constant_override("shadow_offset_x", 1)
+			cap.add_theme_constant_override("shadow_offset_y", 1)
+			cap.add_theme_stylebox_override("normal", _make_caption_pill())
+			add_child(cap)
+			_labels[loc.id] = cap
+
 		var b: Button = _buttons[loc.id] as Button
+		var lbl: Label = _labels[loc.id] as Label
 		var discovered: bool = world.is_location_discovered(loc.id)
 		b.visible = discovered
+		lbl.visible = discovered
 		if not discovered:
 			continue
-		# 重置 modulate，全部配色改用 100% 不透明 StyleBoxFlat 防止连线透字
+
+		var glyph: String = loc.name.substr(0, 1) if not loc.name.is_empty() else "地"
+		b.text = glyph
 		b.modulate = Color.WHITE
 		if loc.id == cur_id:
-			b.text = "◆ %s\n[当前]" % loc.name
+			lbl.text = "◆ %s [当前]" % loc.name
+			lbl.add_theme_color_override("font_color", UiTheme.MAP_NODE_CUR_TEXT)
 			b.disabled = true
-			_apply_node_style(
+			_apply_seal_style(
 				b,
-				UiTheme.MAP_NODE_CUR_BG,
-				UiTheme.MAP_NODE_CUR_BG,
-				UiTheme.MAP_NODE_CUR_BORDER,
-				UiTheme.MAP_NODE_CUR_BORDER,
-				2,
+				Color(0.24, 0.16, 0.07, 1.0),
+				Color(0.24, 0.16, 0.07, 1.0),
+				UiTheme.BORDER_GOLD,
+				UiTheme.BORDER_GOLD,
+				3,
 				UiTheme.MAP_NODE_CUR_TEXT
 			)
 		elif neighbor_days.has(loc.id):
-			b.text = "%s\n%d天 · 危%d" % [loc.name, int(neighbor_days[loc.id]), loc.danger_level]
+			lbl.text = "%s (%d天·危%d)" % [loc.name, int(neighbor_days[loc.id]), loc.danger_level]
+			lbl.add_theme_color_override("font_color", UiTheme.MAP_NODE_ADJ_TEXT)
 			b.disabled = false
-			_apply_node_style(
+			_apply_seal_style(
 				b,
-				UiTheme.MAP_NODE_ADJ_BG,
-				UiTheme.MAP_NODE_ADJ_HOVER,
-				UiTheme.MAP_NODE_ADJ_BORDER,
+				Color(0.08, 0.17, 0.19, 1.0),
+				Color(0.14, 0.27, 0.30, 1.0),
+				Color(0.49, 0.80, 0.90, 1.0),
 				UiTheme.BORDER_GOLD,
 				2,
 				UiTheme.MAP_NODE_ADJ_TEXT
 			)
 		else:
-			b.text = "%s\n危%d" % [loc.name, loc.danger_level]
+			lbl.text = "%s (危%d)" % [loc.name, loc.danger_level]
+			lbl.add_theme_color_override("font_color", UiTheme.TEXT_IVORY)
 			b.disabled = true
-			_apply_node_style(
+			var is_high_danger: bool = loc.danger_level >= 3
+			_apply_seal_style(
 				b,
-				UiTheme.MAP_NODE_FAR_BG,
-				UiTheme.MAP_NODE_FAR_BG,
-				UiTheme.MAP_NODE_FAR_BORDER,
-				UiTheme.MAP_NODE_FAR_BORDER,
-				1,
-				UiTheme.MAP_NODE_FAR_TEXT
+				Color(0.14, 0.09, 0.09, 1.0) if is_high_danger else Color(0.09, 0.12, 0.13, 1.0),
+				Color(0.14, 0.09, 0.09, 1.0) if is_high_danger else Color(0.09, 0.12, 0.13, 1.0),
+				Color(0.75, 0.28, 0.24, 1.0) if is_high_danger else Color(0.56, 0.46, 0.28, 0.9),
+				UiTheme.BORDER_GOLD,
+				2,
+				Color(0.95, 0.72, 0.68, 1.0) if is_high_danger else UiTheme.MAP_NODE_FAR_TEXT
 			)
 
 		for edge: LocationDef.EdgeDef in loc.neighbors:
@@ -104,7 +127,20 @@ func refresh(world: WorldState) -> void:
 	queue_redraw()
 
 
-func _apply_node_style(
+func _make_caption_pill() -> StyleBoxFlat:
+	var sb: StyleBoxFlat = StyleBoxFlat.new()
+	sb.bg_color = Color(0.05, 0.08, 0.09, 0.84)
+	sb.border_color = Color(0.56, 0.46, 0.28, 0.55)
+	sb.set_border_width_all(1)
+	sb.set_corner_radius_all(4)
+	sb.content_margin_left = 5.0
+	sb.content_margin_right = 5.0
+	sb.content_margin_top = 1.0
+	sb.content_margin_bottom = 2.0
+	return sb
+
+
+func _apply_seal_style(
 	btn: Button,
 	bg: Color,
 	hover_bg: Color,
@@ -113,9 +149,10 @@ func _apply_node_style(
 	border_w: int,
 	text_color: Color
 ) -> void:
-	var norm_sb: StyleBoxFlat = UiTheme.make_map_node_style(bg, border, border_w)
-	var hover_sb: StyleBoxFlat = UiTheme.make_map_node_style(hover_bg, hover_border, border_w)
-	var press_sb: StyleBoxFlat = UiTheme.make_map_node_style(bg.darkened(0.2), hover_border, border_w)
+	var r: int = int(SEAL_SIZE * 0.5)
+	var norm_sb: StyleBoxFlat = _make_circle_style(bg, border, border_w, r)
+	var hover_sb: StyleBoxFlat = _make_circle_style(hover_bg, hover_border, border_w + 1, r)
+	var press_sb: StyleBoxFlat = _make_circle_style(bg.darkened(0.2), hover_border, border_w, r)
 	btn.add_theme_stylebox_override("normal", norm_sb)
 	btn.add_theme_stylebox_override("hover", hover_sb)
 	btn.add_theme_stylebox_override("pressed", press_sb)
@@ -127,23 +164,43 @@ func _apply_node_style(
 	btn.add_theme_color_override("font_disabled_color", text_color)
 
 
+func _make_circle_style(bg: Color, border: Color, border_w: int, radius: int) -> StyleBoxFlat:
+	var sb: StyleBoxFlat = StyleBoxFlat.new()
+	sb.bg_color = bg
+	sb.border_color = border
+	sb.set_border_width_all(border_w)
+	sb.set_corner_radius_all(radius)
+	sb.content_margin_left = 0.0
+	sb.content_margin_right = 0.0
+	sb.content_margin_top = 0.0
+	sb.content_margin_bottom = 0.0
+	return sb
+
+
 func _layout_buttons() -> void:
 	if _world == null:
 		return
-	var pad_x: float = 64.0
-	var pad_y: float = 36.0
+	var pad_x: float = 54.0
+	var pad_y: float = 34.0
 	var usable_w: float = maxf(100.0, size.x - pad_x * 2.0)
 	var usable_h: float = maxf(100.0, size.y - pad_y * 2.0)
 	for loc: LocationDef in _world.ctx.tables.get_all_locations():
 		if not _buttons.has(loc.id):
 			continue
 		var btn: Button = _buttons[loc.id] as Button
-		btn.size = NODE_SIZE
+		var lbl: Label = _labels[loc.id] as Label
+		btn.size = Vector2(SEAL_SIZE, SEAL_SIZE)
 		var cx: float = pad_x + loc.map_pos.x * usable_w
 		var cy: float = pad_y + loc.map_pos.y * usable_h
-		var px: float = clampf(cx - NODE_SIZE.x * 0.5, 6.0, maxf(6.0, size.x - NODE_SIZE.x - 6.0))
-		var py: float = clampf(cy - NODE_SIZE.y * 0.5, 6.0, maxf(6.0, size.y - NODE_SIZE.y - 6.0))
+		var px: float = clampf(cx - SEAL_SIZE * 0.5, 8.0, maxf(8.0, size.x - SEAL_SIZE - 8.0))
+		var py: float = clampf(cy - SEAL_SIZE * 0.5, 8.0, maxf(8.0, size.y - SEAL_SIZE - 26.0))
 		btn.position = Vector2(px, py)
+		var lcx: float = btn.position.x + SEAL_SIZE * 0.5
+		lbl.size = Vector2(LABEL_WIDTH, 20.0)
+		lbl.position = Vector2(
+			clampf(lcx - LABEL_WIDTH * 0.5, 4.0, maxf(4.0, size.x - LABEL_WIDTH - 4.0)),
+			btn.position.y + SEAL_SIZE + 4.0
+		)
 
 
 func _draw() -> void:
@@ -152,10 +209,13 @@ func _draw() -> void:
 		_draw_bg_cover(bg_rect)
 	else:
 		draw_rect(bg_rect, UiTheme.BG_INK)
-	# 细微暗角边框线
+	# 细微暗角与古铜双边框
 	draw_rect(bg_rect.grow(-0.5), UiTheme.BORDER_BRONZE, false, 1.5)
+	draw_rect(bg_rect.grow(-4.0), Color(0.89, 0.74, 0.42, 0.25), false, 1.0)
+	_draw_compass_rose(Vector2(44.0, size.y - 44.0), 26.0)
 	if _world == null:
 		return
+	# 虚线商道与阴影连线
 	for edge: Dictionary in _edges:
 		var a_id: String = str(edge["a"])
 		var b_id: String = str(edge["b"])
@@ -166,17 +226,39 @@ func _draw() -> void:
 		var pa: Vector2 = ba.position + ba.size * 0.5
 		var pb: Vector2 = bb.position + bb.size * 0.5
 		var is_adj: bool = a_id == _world.player.location_id or b_id == _world.player.location_id
-		draw_line(pa, pb, Color(0.02, 0.03, 0.04, 0.80), 5.5 if is_adj else 3.5, true)
-		var line_color: Color = Color(0.49, 0.80, 0.90, 0.95) if is_adj else Color(0.50, 0.47, 0.41, 0.62)
-		draw_line(pa, pb, line_color, 2.4 if is_adj else 1.4, true)
-	# 当前所在地点金晕（画在按钮下方，不会遮字）
+		draw_line(pa, pb, Color(0.02, 0.03, 0.04, 0.72), 4.5 if is_adj else 3.0, true)
+		var line_color: Color = Color(0.93, 0.80, 0.45, 0.96) if is_adj else Color(0.82, 0.68, 0.36, 0.55)
+		draw_dashed_line(pa, pb, line_color, 2.2 if is_adj else 1.5, 7.0, true)
+	# 当前所在地点同心金晕（画在圆形印记下方）
 	var cur_id: String = _world.player.location_id
 	if _buttons.has(cur_id):
 		var cur_btn: Button = _buttons[cur_id] as Button
 		if cur_btn.visible:
 			var center: Vector2 = cur_btn.position + cur_btn.size * 0.5
-			draw_circle(center, 46.0, Color(0.89, 0.74, 0.42, 0.14))
-			draw_arc(center, 46.0, 0.0, TAU, 36, Color(0.89, 0.74, 0.42, 0.38), 1.5, true)
+			draw_circle(center, 34.0, Color(0.93, 0.76, 0.34, 0.16))
+			draw_arc(center, 30.0, 0.0, TAU, 40, Color(0.93, 0.76, 0.34, 0.58), 1.6, true)
+			draw_arc(center, 38.0, 0.0, TAU, 40, Color(0.93, 0.76, 0.34, 0.28), 1.1, true)
+
+
+func _draw_compass_rose(center: Vector2, r: float) -> void:
+	if size.x < 220.0 or size.y < 160.0:
+		return
+	draw_circle(center, r + 4.0, Color(0.06, 0.09, 0.10, 0.68))
+	draw_arc(center, r + 4.0, 0.0, TAU, 32, Color(0.84, 0.68, 0.36, 0.72), 1.3, true)
+	draw_line(center + Vector2(0, -r), center + Vector2(0, r), Color(0.84, 0.68, 0.36, 0.55), 1.0, true)
+	draw_line(center + Vector2(-r, 0), center + Vector2(r, 0), Color(0.84, 0.68, 0.36, 0.55), 1.0, true)
+	var north_tri: PackedVector2Array = PackedVector2Array([
+		center + Vector2(0, -r + 1.0),
+		center + Vector2(4.0, 0.0),
+		center + Vector2(-4.0, 0.0),
+	])
+	var south_tri: PackedVector2Array = PackedVector2Array([
+		center + Vector2(0, r - 1.0),
+		center + Vector2(4.0, 0.0),
+		center + Vector2(-4.0, 0.0),
+	])
+	draw_colored_polygon(north_tri, Color(0.82, 0.28, 0.22, 0.90))
+	draw_colored_polygon(south_tri, Color(0.28, 0.56, 0.48, 0.85))
 
 
 func _draw_bg_cover(target: Rect2) -> void:
@@ -194,4 +276,3 @@ func _draw_bg_cover(target: Rect2) -> void:
 		var crop_w: float = tex_size.y * target_ratio
 		src = Rect2((tex_size.x - crop_w) * 0.5, 0.0, crop_w, tex_size.y)
 	draw_texture_rect_region(_bg_tex, target, src)
-

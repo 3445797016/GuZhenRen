@@ -125,6 +125,10 @@ func refresh(world: WorldState) -> void:
 		card.custom_minimum_size = Vector2(180, 74)
 		var status_tag: String = "死" if not inst.alive else ("已炼" if inst.is_refined() else "%d%%" % int(inst.refine_progress * 100.0))
 		card.text = "%s（%d转）\n饱食:%d | %s" % [def.name if def != null else inst.gu_id, def.rank if def != null else 1, inst.satiety, status_tag]
+		var icon_path: String = "res://assets/art/gu_icons/%s.png" % inst.gu_id
+		if ResourceLoader.exists(icon_path):
+			card.icon = load(icon_path) as Texture2D
+			card.expand_icon = true
 		if path_def != null:
 			card.modulate = Color.html(path_def.color_hex) if inst.alive else Color(0.5, 0.5, 0.5)
 		var uid_copy: String = inst.uid

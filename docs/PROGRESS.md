@@ -125,11 +125,23 @@
   - [quests.json](../data/quests.json) 升级主线 2/3/5 与学堂侍卫破门案，并新增 6 条任务（王家兽皮图、年中考核与王大、年末擂台、舅父家产黄金蜂蜜酒、元泉天元宝莲九叶、三叉山犬王传承轮次），共 **29 条**。
   - 同步更新 [gu_catalog.md](gu_catalog.md) 与 [DECISIONS.md](DECISIONS.md)。
 
+### 地图与界面美术大升级（手绘水墨底图 / 圆形印记节点 / 战斗背景 / 6 枚蛊虫徽章）（2026-12-24）
+- **原因**：原 `assets/art/map_bg.png` 与 `title_bg.png` 仍为早期 Pillow 渐变占位图，地图节点仍为深色矩形框。
+- **新增 / 替换无水印美术资产**（均已执行 `--import` 生成 `.import` 元数据）：
+  - [map_bg.png](../assets/art/map_bg.png)（1280×720）：全新手绘水墨绢本底图（无文字无水印），北有沉渊井天坑、中有石芦寨吊脚楼梯田、西有冷溪滩幽青河流与雾冢远峰、西南黑竹岭竹海、南青苔洼、东废窑坡与赤炭坑赤火、东南碎石墟残坊；[locations.json](../data/locations.json) `map_pos` 已逐点像素对齐。
+  - [title_bg.png](../assets/art/title_bg.png)（1280×720）：月夜竹林吊脚楼与梯田灯火标题底图。
+  - [combat_bg.png](../assets/art/combat_bg.png)（1280×720）：竹林青石庭院战斗背景。
+  - `assets/art/gu_icons/*.png`（6 枚 128×128 金边圆形徽章图标）：孤月刃、青竹酿虫、白豕力、春秋蝉、血月残刃、地藏花。
+- **界面重构**：
+  - [node_map_view.gd](../ui/widgets/node_map_view.gd)：节点升级为金/青/赤描边圆形印记 + 底部暗色标签胶囊 + 金色虚线商道 + 当前位置同心金晕 + 左下古风罗盘。
+  - [combat_panel.gd](../ui/panels/combat_panel.gd) 与 [aperture_panel.gd](../ui/panels/aperture_panel.gd)：接入战斗竹林背景、战报框与自动加载 `gu_icons/<gu_id>.png` 的蛊虫徽章。
+  - [main.gd](../ui/main.gd) 与 [ui_texts.gd](../ui/ui_texts.gd)：调高顶栏命/元血条（`26px`）解决截图底边裁字，并将 `灵石回元(1石)` 更新为 `元石回元(1石)`。
+
 ---
 
 ## 全量测试与实测结果
 
-- **GUT 测试**：**67/67 通过**（14 个测试脚本，1103 断言，0 警告，0 孤儿节点，6.628s），含 [test_quest_service.gd](../tests/core/sim/test_quest_service.gd)（3/3，覆盖全部 29 条任务）、[test_data_loader.gd](../tests/core/data/test_data_loader.gd)（7/7）、[test_expanded_paths_and_gu.gd](../tests/core/sim/test_expanded_paths_and_gu.gd)（4/4）与校准后的 [test_core_sim.gd](../tests/core/sim/test_core_sim.gd) / [test_modifiers.gd](../tests/core/modifiers/test_modifiers.gd)。
+- **GUT 测试**：**67/67 通过**（14 个测试脚本，1103 断言，0 警告，0 孤儿节点，6.776s），含 [test_quest_service.gd](../tests/core/sim/test_quest_service.gd)（3/3，覆盖全部 29 条任务）、[test_data_loader.gd](../tests/core/data/test_data_loader.gd)（7/7）、[test_expanded_paths_and_gu.gd](../tests/core/sim/test_expanded_paths_and_gu.gd)（4/4）与校准后的 [test_core_sim.gd](../tests/core/sim/test_core_sim.gd) / [test_modifiers.gd](../tests/core/modifiers/test_modifiers.gd)。
 - **资源导入与冒烟**：`godot --headless --path . --import` 与 `--quit-after 5` 正常退出无报错。
 - **代码卫生检查**：`core/` 0 节点/场景树/autoload 引用、0 `TODO`/`FIXME`/`print(`；运行时与测试目录 0 旧自创流派名残留。
 - **阶段 ② 100 种子 D340 实测（seed 1000–1099）**：在世首领 `100/100`，至少 2 可用招式 **`100/100`**，炉心蝉存活 `100/100`，属性越界人数 **`0`**（邵独眼本元 `259/259`），平均全体 NPC 活蛊 **`22.0`**（原版为 `0.0`）。

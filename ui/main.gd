@@ -56,7 +56,7 @@ func _build_layout() -> void:
 
 	# 顶部状态栏（深墨金边面板包裹）
 	var top_bar: HBoxContainer = HBoxContainer.new()
-	top_bar.custom_minimum_size = Vector2(0, 34)
+	top_bar.custom_minimum_size = Vector2(0, 38)
 	top_bar.add_theme_constant_override("separation", 8)
 	var top_panel: PanelContainer = UiTheme.wrap_panel(top_bar, 12, 6)
 	main_vbox.add_child(top_panel)
@@ -71,7 +71,7 @@ func _build_layout() -> void:
 	hp_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	hp_lbl.add_theme_color_override("font_color", UiTheme.TEXT_MUTED)
 	top_bar.add_child(hp_lbl)
-	var hp_parts: Dictionary = UiTheme.make_stat_bar(UiTheme.BAR_HP_FILL, UiTheme.BAR_HP_BG, Vector2(114, 22))
+	var hp_parts: Dictionary = UiTheme.make_stat_bar(UiTheme.BAR_HP_FILL, UiTheme.BAR_HP_BG, Vector2(120, 26))
 	_hp_bar = hp_parts["bar"] as ProgressBar
 	_hp_label = hp_parts["label"] as Label
 	top_bar.add_child(_hp_bar)
@@ -81,7 +81,7 @@ func _build_layout() -> void:
 	ess_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	ess_lbl.add_theme_color_override("font_color", UiTheme.TEXT_MUTED)
 	top_bar.add_child(ess_lbl)
-	var ess_parts: Dictionary = UiTheme.make_stat_bar(UiTheme.BAR_ESS_FILL, UiTheme.BAR_ESS_BG, Vector2(114, 22))
+	var ess_parts: Dictionary = UiTheme.make_stat_bar(UiTheme.BAR_ESS_FILL, UiTheme.BAR_ESS_BG, Vector2(120, 26))
 	_essence_bar = ess_parts["bar"] as ProgressBar
 	_essence_label = ess_parts["label"] as Label
 	top_bar.add_child(_essence_bar)

@@ -10,8 +10,8 @@
     "has_alchemy_room": true,
     "price_mult": 1.0,
     "map_pos": [
-      0.48,
-      0.45
+      0.53,
+      0.54
     ],
     "actions": [
       "cultivate",
@@ -157,7 +157,7 @@
     "is_safe_zone": false,
     "map_pos": [
       0.76,
-      0.42
+      0.38
     ],
     "actions": [
       "gather",
@@ -238,8 +238,8 @@
     "is_secret": false,
     "is_safe_zone": false,
     "map_pos": [
-      0.22,
-      0.44
+      0.23,
+      0.52
     ],
     "actions": [
       "gather",
@@ -355,8 +355,8 @@
     "is_secret": false,
     "is_safe_zone": false,
     "map_pos": [
-      0.48,
-      0.68
+      0.52,
+      0.81
     ],
     "actions": [
       "gather",
@@ -442,8 +442,8 @@
     "has_market": true,
     "price_mult": 1.12,
     "map_pos": [
-      0.7,
-      0.84
+      0.84,
+      0.82
     ],
     "actions": [
       "trade",
@@ -546,8 +546,8 @@
     "is_secret": false,
     "is_safe_zone": false,
     "map_pos": [
-      0.34,
-      0.84
+      0.24,
+      0.82
     ],
     "actions": [
       "gather",
@@ -654,7 +654,7 @@
     "is_secret": false,
     "is_safe_zone": false,
     "map_pos": [
-      0.48,
+      0.54,
       0.16
     ],
     "actions": [
@@ -723,7 +723,7 @@
     "is_safe_zone": false,
     "map_pos": [
       0.86,
-      0.68
+      0.54
     ],
     "actions": [
       "gather",
@@ -800,8 +800,8 @@
     "is_secret": true,
     "is_safe_zone": false,
     "map_pos": [
-      0.14,
-      0.72
+      0.1,
+      0.38
     ],
     "actions": [
       "gather",
