@@ -98,7 +98,7 @@ func refresh(world: WorldState) -> void:
 		_dormant_label.text = "◆ [特殊槽 · 沉睡本命] %s（%d转 · %s）| 不占凡蛊容量 · 永不饥毙%s\n%s" % [
 			ddef.name if ddef != null else dormant.gu_id,
 			ddef.rank if ddef != null else 6,
-			pdef.name if pdef != null else "宙序道",
+			pdef.name if pdef != null else "宙道",
 			food_line,
 			ddef.description if ddef != null else "",
 		]

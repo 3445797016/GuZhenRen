@@ -28,8 +28,8 @@ func before_each() -> void:
 
 func test_chronicle_path_and_six_new_gu_loaded_and_usable() -> void:
 	var chron: PathDef = _tables.get_path("chronicle")
-	assert_not_null(chron, "应加载中性新流派 chronicle（宙序道）")
-	assert_eq(chron.name, "宙序道")
+	assert_not_null(chron, "应加载中性新流派 chronicle（宙道）")
+	assert_eq(chron.name, "宙道")
 	assert_eq(chron.conflict_paths.size(), 0)
 
 	var item_glaze: ItemDef = _tables.get_item("item_glaze_shard")

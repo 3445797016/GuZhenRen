@@ -87,13 +87,17 @@
 - 将玩家可见文本与配置中的 `灵窍` 统一改为 `空窍`、`岁灰茧` 改为 `春秋蝉`。
 - [gu_def.gd](../core/data/defs/gu_def.gd)、[data_table_parsers.gd](../core/data/data_table_parsers.gd) 与 [aperture_panel.gd](../ui/panels/aperture_panel.gd) 新增 `special_food_text` 支持，[gu.json](../data/gu.json) 中春秋蝉明确显示：**「食料：光阴长河河水（沉睡自汲，不消耗真元与元石）」**。
 
+### 流派对齐原著「道」体系（17 道）（2026-12-23）
+- 保留全部既有 `path_id` 英文键，将 [paths.json](../data/paths.json) 显示名对齐原著：**炎道、冰雪道、木道、宙道、水道、力道、骨道、金道、月道、暗道、毒道、血道、智道、律道**，并新增 **`space`（宇道）**、**`luck`（运道）**、**`heaven`（天道）**（合计 17 道）。
+- 将 `天幕水壁` 归回 `水道`、`定界仙游` 归入 `宇道`、`鸿运星囊` 归入 `运道`、`宿命经纬` 归入 `天道`；同步更新 [gu.json](../data/gu.json)、[items.json](../data/items.json)、[combos.json](../data/combos.json)、[events.json](../data/events.json)、[recipes.json](../data/recipes.json)、[aperture_panel.gd](../ui/panels/aperture_panel.gd) 与 [gu_catalog.md](gu_catalog.md)。
+
 ---
 
 ## 全量测试与实测结果
 
-- **GUT 测试**：**60/60 通过**（12 个测试脚本，777 断言，0 警告，0 孤儿节点，6.64s），含 [test_new_gu_and_dormant_slot.gd](../tests/core/sim/test_new_gu_and_dormant_slot.gd) 对 `春秋蝉` 名称与 `光阴长河河水` 食料文本的断言。
+- **GUT 测试**：**60/60 通过**（12 个测试脚本，777 断言，0 警告，0 孤儿节点，6.348s），已同步更新 [test_data_loader.gd](../tests/core/data/test_data_loader.gd) 17 流派及全部对称冲突校验。
 - **资源导入与冒烟**：`godot --headless --path . --import` 与 `--quit-after 5` 正常退出无报错。
-- **代码卫生检查**：`core/`、`autoload/`、`ui/`、`data/`、`assets/` 与 [gu_catalog.md](gu_catalog.md) 均为 0 违禁原著专有名词、`core/` 0 节点/场景树/autoload 引用、0 `TODO`/`FIXME`/`print(`。
+- **代码卫生检查**：`core/` 0 节点/场景树/autoload 引用、0 `TODO`/`FIXME`/`print(`；运行时与测试目录 0 旧自创流派名残留。
 - **阶段 ② 100 种子 D340 实测（seed 1000–1099）**：在世首领 `100/100`，至少 2 可用招式 **`100/100`**，炉心蝉存活 `100/100`，属性越界人数 **`0`**（邵独眼本元 `259/259`），平均全体 NPC 活蛊 **`22.0`**（原版为 `0.0`）。
 - **阶段 ③ D175→D205 同种子（20261223）对照**：
   - 左 · 救药车（`escort_cart`）：碎石墟焰浆膏库存 `17`，石芦寨赤炭髓库存 `0`，杭口供 `true`，邵独眼四蛊完好。

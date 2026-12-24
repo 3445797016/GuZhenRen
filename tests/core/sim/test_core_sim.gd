@@ -101,7 +101,7 @@ func test_refine_success_insufficient_and_cross_rank_limits() -> void:
 	assert_true(bool(step2["completed"]))
 	assert_eq(int(step2["spent"]), 25, "应只扣除完成炼化所需的剩余本元")
 	assert_eq(m.essence, 10)
-	assert_eq(m.get_dao_mark("ember"), 8, "一转炼化应获得 8 点烬道道纹")
+	assert_eq(m.get_dao_mark("ember"), 8, "一转炼化应获得 8 点炎道道纹")
 	assert_signal_emitted(ctx, "gu_refined")
 
 	# 跨 1 转炼化：效率 0.50 且反噬掉血 6
@@ -222,7 +222,7 @@ func test_breakthrough_sub_stage_and_major_rank_success_and_failure() -> void:
 	assert_eq(m_ok.rank, 2)
 	assert_eq(m_ok.sub_stage, 0)
 	assert_eq(m_ok.lifespan_days, life_before + 180, "升至二转应续命 180 天")
-	assert_eq(m_ok.get_dao_mark("frost"), 30, "平局时应奖励最先炼化的霜道 2*15=30 点道纹")
+	assert_eq(m_ok.get_dao_mark("frost"), 30, "平局时应奖励最先炼化的冰雪道 2*15=30 点道纹")
 	assert_eq(m_ok.get_item_count("item_clear_essence_powder"), 1)
 
 

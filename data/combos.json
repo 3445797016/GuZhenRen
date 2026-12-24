@@ -103,7 +103,7 @@
   {
     "id": "combo_moss_blight",
     "name": "腐苔共生",
-    "description": "苔道双虫互济，蚀敌气力同时滋养己身。",
+    "description": "木道双虫互济，蚀敌气力同时滋养己身。",
     "primary_path": "moss",
     "path_mode": "primary",
     "essence_cost_mult": 0.85,
@@ -198,7 +198,7 @@
   {
     "id": "combo_three_veins",
     "name": "炉渊青生",
-    "description": "以苔道为桥调和二转以上的烬霜之力，攻守兼备的终局合击。",
+    "description": "以木道为桥调和二转以上的炎冰之力，攻守兼备的终局合击。",
     "primary_path": "moss",
     "path_mode": "primary",
     "universal_bonus": 0.15,

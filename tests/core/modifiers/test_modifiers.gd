@@ -121,7 +121,7 @@ func test_dao_mark_multiplier_and_conflict_boundaries() -> void:
 	# 烬 40 / 霜 0 -> 1.0 + 40/200 = 1.20
 	var marks: Dictionary = {"ember": 40, "frost": 0, "moss": 30}
 	assert_almost_eq(DaoMarkCalculator.get_path_multiplier("ember", marks, _tables), 1.20, 0.0001)
-	# 苔道中立 -> 1.0 + 30/200 = 1.15
+	# 木道中立 -> 1.0 + 30/200 = 1.15
 	assert_almost_eq(DaoMarkCalculator.get_path_multiplier("moss", marks, _tables), 1.15, 0.0001)
 
 	# 冲突双修：烬 40 / 霜 40 -> 1.0 + 0.20 - 0.25 = 0.95

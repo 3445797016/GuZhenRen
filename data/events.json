@@ -11,7 +11,7 @@
     "choices": [
       {
         "id": "pick_ember",
-        "label": "选灰烬虫（烬道·爆发）",
+        "label": "选灰烬虫（炎道·爆发）",
         "outcomes": {
           "text": "灰烬虫钻入空窍，掌心生出一线燥热。",
           "grant_gu_ids": ["ember_spark"],
@@ -20,7 +20,7 @@
       },
       {
         "id": "pick_frost",
-        "label": "选霜针虫（霜道·控守）",
+        "label": "选霜针虫（冰雪道·控守）",
         "outcomes": {
           "text": "霜针虫凝寒落窍，周身凉意骤起。",
           "grant_gu_ids": ["frost_needle"],
@@ -29,7 +29,7 @@
       },
       {
         "id": "pick_moss",
-        "label": "选青露蛊（苔道·续航）",
+        "label": "选青露蛊（木道·续航）",
         "outcomes": {
           "text": "青露蛊化作清润微光栖于空窍之中。",
           "grant_gu_ids": ["moss_dew_pill"],

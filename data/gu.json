@@ -682,7 +682,7 @@
     "food_restore": 100,
     "alt_food_item_ids": [],
     "base_price": 0,
-    "description": "【内测专属 · 六转宙序奇蛊】沉睡于空窍最深处的本命奇蛊，吸食光阴长河河水维持生机，不占凡蛊容量、不消耗真元与元石，亦无法主动催动。唯有宿主濒死或寿尽刹那，方会震颤逆流、携前世记忆重返光阴起点。",
+    "description": "【内测专属 · 六转宙道仙蛊】沉睡于空窍最深处的本命奇蛊，吸食光阴长河河水维持生机，不占凡蛊容量、不消耗真元与元石，亦无法主动催动。唯有宿主濒死或寿尽刹那，方会震颤逆流、携前世记忆重返光阴起点。",
     "acquisition_hint": "内测玩家初始自带（独立特殊槽）",
     "effects": [
       {
@@ -2120,7 +2120,7 @@
       "item_ice_marrow"
     ],
     "base_price": 248,
-    "description": "极寒螺旋尖锥专破护盾重甲，攻坚威力冠绝霜道。",
+    "description": "极寒螺旋尖锥专破护盾重甲，攻坚威力冠绝冰雪道。",
     "acquisition_hint": "沉渊井或无名雾冢探索",
     "effects": [
       {
@@ -2222,7 +2222,7 @@
     "food_restore": 100,
     "alt_food_item_ids": [],
     "base_price": 0,
-    "description": "四转血煞奇蛊原型：以血脉洗练空窍提升资质底蕴，当前为图鉴预留。",
+    "description": "四转血道奇蛊原型：以血脉洗练空窍提升资质底蕴，当前为图鉴预留。",
     "acquisition_hint": "高转图鉴预留",
     "effects": [
       {
@@ -2236,7 +2236,7 @@
   {
     "id": "edict_water_bastion",
     "name": "天幕水壁",
-    "path_id": "edict",
+    "path_id": "tide",
     "rank": 4,
     "tags": [
       "shield",
@@ -2248,7 +2248,7 @@
     "food_restore": 100,
     "alt_food_item_ids": [],
     "base_price": 0,
-    "description": "四转护城水幕奇蛊原型：结成内外隔绝的巨型水球壁垒，当前为图鉴预留。",
+    "description": "四转水道护城奇蛊原型：结成内外隔绝的巨型水球壁垒，当前为图鉴预留。",
     "acquisition_hint": "高转图鉴预留",
     "effects": [
       {
@@ -2275,7 +2275,7 @@
     "food_restore": 100,
     "alt_food_item_ids": [],
     "base_price": 0,
-    "description": "五转金锐奇蛊原型：化作可聚可散的液态金甲，当前为图鉴预留。",
+    "description": "五转金道奇蛊原型：化作可聚可散的液态金甲，当前为图鉴预留。",
     "acquisition_hint": "高转图鉴预留",
     "effects": [
       {
@@ -2302,7 +2302,7 @@
     "food_restore": 100,
     "alt_food_item_ids": [],
     "base_price": 0,
-    "description": "五转宙序奇蛊原型：令伤躯瞬时溯回完好之时，当前为图鉴预留。",
+    "description": "五转宙道奇蛊原型：令伤躯瞬时溯回完好之时，当前为图鉴预留。",
     "acquisition_hint": "高转图鉴预留",
     "effects": [
       {
@@ -2316,7 +2316,7 @@
   {
     "id": "lunar_fixed_travel",
     "name": "定界仙游",
-    "path_id": "edict",
+    "path_id": "space",
     "rank": 6,
     "tags": [
       "support",
@@ -2328,7 +2328,7 @@
     "food_restore": 100,
     "alt_food_item_ids": [],
     "base_price": 0,
-    "description": "六转宇界奇蛊原型：心有所记即可顷刻跨界挪移，当前为图鉴预留。",
+    "description": "六转宇道仙蛊原型：心有所记即可顷刻跨界挪移，当前为图鉴预留。",
     "acquisition_hint": "高转图鉴预留",
     "effects": [
       {
@@ -2354,7 +2354,7 @@
     "food_restore": 100,
     "alt_food_item_ids": [],
     "base_price": 0,
-    "description": "七转魂识奇蛊原型：耗损寿元强行窥测未知因果真相，当前为图鉴预留。",
+    "description": "七转智道仙蛊原型：耗损寿元强行窥测未知因果真相，当前为图鉴预留。",
     "acquisition_hint": "高转图鉴预留",
     "effects": [
       {
@@ -2368,7 +2368,7 @@
   {
     "id": "edict_fate_fortune",
     "name": "鸿运星囊",
-    "path_id": "edict",
+    "path_id": "luck",
     "rank": 8,
     "tags": [
       "support",
@@ -2380,7 +2380,7 @@
     "food_restore": 100,
     "alt_food_item_ids": [],
     "base_price": 0,
-    "description": "八转运势奇蛊原型：汇聚天地无主气运于一身，当前为图鉴预留。",
+    "description": "八转运道仙蛊原型：汇聚天地无主气运于一身，当前为图鉴预留。",
     "acquisition_hint": "高转图鉴预留",
     "effects": [
       {
@@ -2406,7 +2406,7 @@
     "food_restore": 100,
     "alt_food_item_ids": [],
     "base_price": 0,
-    "description": "九转太古奇蛊原型：赐予无尽智慧推演万法而需折寿，当前为图鉴预留。",
+    "description": "九转智道太古奇蛊原型：赐予无尽智慧推演万法而需折寿，当前为图鉴预留。",
     "acquisition_hint": "高转图鉴预留",
     "effects": [
       {
@@ -2420,7 +2420,7 @@
   {
     "id": "edict_destiny_loom",
     "name": "宿命经纬",
-    "path_id": "edict",
+    "path_id": "heaven",
     "rank": 9,
     "tags": [
       "support",
@@ -2432,7 +2432,7 @@
     "food_restore": 100,
     "alt_food_item_ids": [],
     "base_price": 0,
-    "description": "九转太古奇蛊原型：编织并约束天地万物轨迹，当前为图鉴预留。",
+    "description": "九转天道/太古奇蛊原型：编织并约束天地万物轨迹，当前为图鉴预留。",
     "acquisition_hint": "高转图鉴预留",
     "effects": [
       {
@@ -2458,7 +2458,7 @@
     "food_restore": 100,
     "alt_food_item_ids": [],
     "base_price": 0,
-    "description": "十转至高奇蛊原型：铸就万道互不排斥的圆满道躯，当前为图鉴预留。",
+    "description": "十转至尊奇蛊原型：铸就万道互不排斥的圆满道躯，当前为图鉴预留。",
     "acquisition_hint": "高转图鉴预留",
     "effects": [
       {

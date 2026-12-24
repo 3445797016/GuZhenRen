@@ -111,7 +111,7 @@
     "dao_mark_reward": 24,
     "known_by_default": false,
     "unlock_hint": "温执炉私藏此方，赤炭坑深处亦偶有遗录。",
-    "description": "高风险三转烬道合炼，失败则主副蛊与火髓尽毁。"
+    "description": "高风险三转炎道合炼，失败则主副蛊与火髓尽毁。"
   },
   {
     "id": "rec_clear_powder",
@@ -446,7 +446,7 @@
     "fail_policy": "refund_partial",
     "dao_mark_reward": 10,
     "known_by_default": false,
-    "unlock_hint": "月华道防具炼方，自由推演可得",
+    "unlock_hint": "月道防具炼方，自由推演可得",
     "description": "玉皮融月辉，化作兼能护御与净化的月岚衣。"
   },
   {
@@ -484,7 +484,7 @@
     "fail_policy": "refund_partial",
     "dao_mark_reward": 10,
     "known_by_default": false,
-    "unlock_hint": "磐力道经典防具炼方，自由推演可得",
+    "unlock_hint": "力道经典防具炼方，自由推演可得",
     "description": "白豕力融温玉皮与野獠牙，炼成二转白玉甲。"
   },
   {
@@ -522,7 +522,7 @@
     "fail_policy": "refund_partial",
     "dao_mark_reward": 10,
     "known_by_default": false,
-    "unlock_hint": "暗影道护甲炼方，自由推演可得",
+    "unlock_hint": "暗道护甲炼方，自由推演可得",
     "description": "墨丝蓑合玄豕力与赤铁砂，铸成二转黑鬃铠。"
   },
   {
@@ -560,7 +560,7 @@
     "fail_policy": "refund_partial",
     "dao_mark_reward": 10,
     "known_by_default": false,
-    "unlock_hint": "骨锋道升炼方，自由推演可得",
+    "unlock_hint": "骨道升炼方，自由推演可得",
     "description": "骨锥虫淬野獠牙与死蛊残壳，化作二转旋骨枪。"
   },
   {
@@ -603,7 +603,7 @@
     "fail_policy": "refund_partial",
     "dao_mark_reward": 12,
     "known_by_default": false,
-    "unlock_hint": "毒瘴道绝密炼方，自由推演可得",
+    "unlock_hint": "毒道绝密炼方，自由推演可得",
     "description": "生机入死毒相生相克，凝成无视护盾的离愁剧毒。"
   },
   {
@@ -679,7 +679,7 @@
     "fail_policy": "refund_partial",
     "dao_mark_reward": 15,
     "known_by_default": false,
-    "unlock_hint": "血煞道禁传炼方，自由推演可得",
+    "unlock_hint": "血道禁传炼方，自由推演可得",
     "description": "以赤血蕊浸染耀月芒，炼成三转血月残刃。"
   },
   {
@@ -717,7 +717,7 @@
     "fail_policy": "refund_partial",
     "dao_mark_reward": 16,
     "known_by_default": false,
-    "unlock_hint": "金锐道重甲炼方，自由推演可得",
+    "unlock_hint": "金道重甲炼方，自由推演可得",
     "description": "白玉甲合圆水罩与赤铁砂，升炼三转天罡金铠。"
   },
   {
