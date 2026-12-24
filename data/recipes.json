@@ -757,5 +757,101 @@
     "known_by_default": false,
     "unlock_hint": "锻体骨道炼方，自由推演可得",
     "description": "粗兽皮引铁砂与獠牙入髓，炼成三转玄铁骨。"
+  },
+  {
+    "id": "rec_clear_heat",
+    "name": "清热蛊炼方",
+    "primary_path": "moss",
+    "inputs": [
+      {
+        "kind": "item",
+        "ref_id": "item_wet_moss",
+        "count": 2
+      },
+      {
+        "kind": "item",
+        "ref_id": "item_cold_dew",
+        "count": 2
+      }
+    ],
+    "outputs": [
+      {
+        "kind": "gu",
+        "ref_id": "moss_clear_heat",
+        "count": 1
+      }
+    ],
+    "base_success_rate": 0.78,
+    "essence_cost": 22,
+    "days_cost": 1,
+    "fail_policy": "refund_partial",
+    "dao_mark_reward": 8,
+    "known_by_default": false,
+    "unlock_hint": "二转木道解毒蛊方，可于商队或自由推演习得",
+    "description": "以阴石苔配寒溪露温养，炼成驱毒疗伤的二转清热蛊。"
+  },
+  {
+    "id": "rec_hound_tame",
+    "name": "驭犬蛊炼方",
+    "primary_path": "enslave",
+    "inputs": [
+      {
+        "kind": "item",
+        "ref_id": "item_beast_tusk",
+        "count": 2
+      },
+      {
+        "kind": "item",
+        "ref_id": "item_iron_sand",
+        "count": 1
+      }
+    ],
+    "outputs": [
+      {
+        "kind": "gu",
+        "ref_id": "enslave_hound_tame",
+        "count": 1
+      }
+    ],
+    "base_success_rate": 0.74,
+    "essence_cost": 24,
+    "days_cost": 2,
+    "fail_policy": "refund_partial",
+    "dao_mark_reward": 10,
+    "known_by_default": false,
+    "unlock_hint": "三叉山犬王传承钥匙蛊方，可由赌石或奇遇获得",
+    "description": "以野獠牙与赤铁砂雕琢狗头玉影，炼成二转奴道驭犬蛊。"
+  },
+  {
+    "id": "rec_dog_gall",
+    "name": "狗胆蛊炼方",
+    "primary_path": "enslave",
+    "inputs": [
+      {
+        "kind": "item",
+        "ref_id": "item_beast_tusk",
+        "count": 2
+      },
+      {
+        "kind": "item",
+        "ref_id": "item_venom_sac",
+        "count": 1
+      }
+    ],
+    "outputs": [
+      {
+        "kind": "gu",
+        "ref_id": "enslave_dog_gall",
+        "count": 1
+      }
+    ],
+    "base_success_rate": 0.72,
+    "essence_cost": 26,
+    "days_cost": 2,
+    "fail_policy": "refund_partial",
+    "dao_mark_reward": 10,
+    "known_by_default": false,
+    "unlock_hint": "三叉山犬王传承辅助蛊方，令犬兽克服百兽王威慑",
+    "description": "以野獠牙融苦胆囊炼就狗胆蛊，令受驭兽群胆气倍增。"
   }
 ]

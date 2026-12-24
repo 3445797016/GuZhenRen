@@ -12,12 +12,12 @@
   {
     "id": "talent_c",
     "name": "丙等",
-    "aperture_cap_ratio": 0.50,
+    "aperture_cap_ratio": 0.44,
     "regen_mult": 1.00,
     "breakthrough_bonus": 0.00,
     "comprehension_bonus": 0,
     "weight": 40.0,
-    "description": "寻常资质，根基尚稳，成败全看筹谋与机缘。"
+    "description": "二十七步定格丙等（空窍真元四成四），根基尚稳，成败全看筹谋与机缘。"
   },
   {
     "id": "talent_b",

@@ -115,11 +115,21 @@
   - [main.gd](../ui/main.gd) 顶栏接入 `任务` 按钮，右侧栏新增 `★ 当前追踪` 摘要，与大地图自由探索并行、不锁地图；并修复端到端测试检出的 `_tracker_label` 未初始化问题。
 - **测试**：新增 [test_quest_service.gd](../tests/core/sim/test_quest_service.gd)（3/3 通过，覆盖全部 23 条引用校验、主线 1–7 与角色分支串联、存档往返与旧档默认兼容）。
 
+### 原著校准整合（27 步丙等 44% / 55% 破转 / 三叉山 / 新增 5 蛊 3 炼方 6 任务）（2026-12-24）
+- **数值与先知校准**：
+  - [talents.json](../data/talents.json) 中丙等 `aperture_cap_ratio` 校准为 `0.44`（27 步四成四）；[balance.json](../data/balance.json) 中 `rank_break_min_essence_ratio` 校准为 `0.55`（五成五冲关门槛）。
+  - [reborn_origin.json](../data/reborn_origin.json) 将 `三王山传承` 修正为 `三叉山（三王传承）`，补入花酒推石五十步、地藏花、王家兽皮图、王大爱别离、天元宝莲九叶与白骨山机关等先知记录。
+- **新增配置**（`48` 道 / `27` 物品 / `78` 蛊 / `12` 合击 / `23` 炼方 / `29` 任务）：
+  - [items.json](../data/items.json) 新增 `item_golden_honey_wine`（黄金蜂蜜酒）。
+  - [gu.json](../data/gu.json) 新增 5 只可玩凡蛊（鳄力蛊、地藏花、清热蛊、驭犬蛊、狗胆蛊），并校准 `聚石宝莲` 的天元宝莲九叶描述；[recipes.json](../data/recipes.json) 新增 `rec_clear_heat`、`rec_hound_tame`、`rec_dog_gall` 3 张蛊方。
+  - [quests.json](../data/quests.json) 升级主线 2/3/5 与学堂侍卫破门案，并新增 6 条任务（王家兽皮图、年中考核与王大、年末擂台、舅父家产黄金蜂蜜酒、元泉天元宝莲九叶、三叉山犬王传承轮次），共 **29 条**。
+  - 同步更新 [gu_catalog.md](gu_catalog.md) 与 [DECISIONS.md](DECISIONS.md)。
+
 ---
 
 ## 全量测试与实测结果
 
-- **GUT 测试**：**67/67 通过**（14 个测试脚本，1038 断言，0 警告，0 孤儿节点，6.694s），含 [test_quest_service.gd](../tests/core/sim/test_quest_service.gd)（3/3）、[test_new_gu_and_dormant_slot.gd](../tests/core/sim/test_new_gu_and_dormant_slot.gd) 与 [test_reborn_origin.gd](../tests/core/save/test_reborn_origin.gd)。
+- **GUT 测试**：**67/67 通过**（14 个测试脚本，1103 断言，0 警告，0 孤儿节点，6.628s），含 [test_quest_service.gd](../tests/core/sim/test_quest_service.gd)（3/3，覆盖全部 29 条任务）、[test_data_loader.gd](../tests/core/data/test_data_loader.gd)（7/7）、[test_expanded_paths_and_gu.gd](../tests/core/sim/test_expanded_paths_and_gu.gd)（4/4）与校准后的 [test_core_sim.gd](../tests/core/sim/test_core_sim.gd) / [test_modifiers.gd](../tests/core/modifiers/test_modifiers.gd)。
 - **资源导入与冒烟**：`godot --headless --path . --import` 与 `--quit-after 5` 正常退出无报错。
 - **代码卫生检查**：`core/` 0 节点/场景树/autoload 引用、0 `TODO`/`FIXME`/`print(`；运行时与测试目录 0 旧自创流派名残留。
 - **阶段 ② 100 种子 D340 实测（seed 1000–1099）**：在世首领 `100/100`，至少 2 可用招式 **`100/100`**，炉心蝉存活 `100/100`，属性越界人数 **`0`**（邵独眼本元 `259/259`），平均全体 NPC 活蛊 **`22.0`**（原版为 `0.0`）。

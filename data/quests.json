@@ -40,7 +40,7 @@
     "chapter": "第4–6章",
     "name": "主线2：开窍大典",
     "location_hint": "地下溶洞（石芦寨）",
-    "summary": "族中少年齐聚地下溶洞，借希望蛊踏光海开辟空窍元海。前世你二十七步定格丙等（青铜元海四成四），孪生弟弟方正则迈出四十三步测出甲等，一朝云泥反转。",
+    "summary": "族中少年齐聚地下溶洞，借希望蛊踏光海开辟空窍元海。前世你二十七步定格丙等（青铜元海四成四，常规冲二转须五成五真元），孪生弟弟方正则迈出四十三步测出甲等，一朝云泥反转。",
     "prereq_quests": ["q_main_01_rebirth"],
     "prereq_flags": [],
     "min_day": 1,
@@ -54,7 +54,7 @@
           "gu_ids": ["lunar_blade_gu"],
           "items": { "item_moon_orchid": 2 },
           "set_flags": ["main_02_done", "picked_moonblade"],
-          "causal_text": "主线2完成：开窍定格丙等，悄然收下孤月刃。"
+          "causal_text": "主线2完成：开窍二十七步定格丙等四成四，悄然收下孤月刃。"
         }
       },
       {
@@ -74,37 +74,37 @@
     "id": "q_main_03_flower_wine",
     "category": "world",
     "chapter": "第13–16章",
-    "name": "主线3：探寻花酒遗藏",
+    "name": "主线3：花酒遗藏与推石五十步",
     "location_hint": "瀑布石缝 / 青苔洼",
-    "summary": "在他人撞破前，趁雨后夜入竹林倾倒青竹酒引出酒虫，尾随穿过瀑布石缝进入山壁秘洞。五转魔头花酒行者尸骸犹在，影壁留声更道出当年四代族长偷袭反杀失败的惊天真相。",
+    "summary": "在他人撞破前，趁雨后夜入竹林倾倒青竹酒引出酒虫，尾随穿过瀑布石缝进入山壁秘洞。须推动圆石上斜坡五十步方入赤红泥土第二密室——地藏花中封存酒虫，影壁留声更道出当年四代族长偷袭反杀失败的真相。",
     "prereq_quests": ["q_main_02_awakening"],
     "prereq_flags": [],
     "min_day": 1,
     "choices": [
       {
         "id": "loot_all",
-        "label": "独吞十五块元石与青竹酿虫，记下影壁秘闻",
-        "result_text": "你在秘洞中收走十五块元石与青竹酿虫，将影壁所载真相深埋心底，未露半分踪迹。",
+        "label": "推石五十步独吞地藏花、酒虫与十五元石",
+        "result_text": "圆石轰然落上台阶！你在赤红泥土密室中取走地藏花、青竹酿虫与十五块元石，将影壁所载真相深埋心底。",
         "days_cost": 1,
         "rewards": {
           "spirit_stones": 15,
-          "gu_ids": ["edict_brew_grub"],
+          "gu_ids": ["edict_brew_grub", "earth_hoard_flower"],
           "items": { "item_bamboo_liquor": 2 },
           "set_flags": ["main_03_done", "flower_wine_found", "found_brew_grub"],
-          "causal_text": "主线3完成：截胡花酒遗藏，得青竹酿虫与 15 元石。"
+          "causal_text": "主线3完成：推石五十步入第二密室，截胡花酒遗藏（青竹酿虫、地藏花、15 元石）。"
         }
       },
       {
         "id": "preserve_wall_clue",
-        "label": "取走酿虫元石，顺手拓下影壁旧账",
-        "result_text": "除了酿虫与元石，你额外记下四代族长偷袭失败的留声细节，日后足可作为威胁高层或交易的筹码。",
+        "label": "取走酿虫地藏花，顺手拓下影壁旧账",
+        "result_text": "除了酿虫、地藏花与元石，你额外记下四代族长偷袭失败的留声细节，日后足可作为威胁高层或交易的筹码。",
         "days_cost": 1,
         "rewards": {
           "spirit_stones": 15,
-          "gu_ids": ["edict_brew_grub"],
+          "gu_ids": ["edict_brew_grub", "earth_hoard_flower"],
           "dao_marks": { "information": 6 },
           "set_flags": ["main_03_done", "flower_wine_found", "wall_evidence_noted"],
-          "causal_text": "主线3完成：获得青竹酿虫并留下影壁旧账线索。"
+          "causal_text": "主线3完成：获得青竹酿虫、地藏花并留下影壁旧账线索。"
         }
       }
     ]
@@ -138,38 +138,38 @@
     "id": "q_main_05_moonblade_extort",
     "category": "world",
     "chapter": "第22–30章",
-    "name": "主线5：月刃考核与“无本生意”",
+    "name": "主线5：月刃考核、拒班头与“无本生意”",
     "location_hint": "演武场 / 学堂门口",
-    "summary": "养蛊与提纯真元开销如流水，丙等资质单靠微薄月俸寸步难行。在演武场夺得月刃魁首后，你洞悉“组织本质是资源再分配”，决意堵在学堂门口向同窗开展一场“无本生意”。",
+    "summary": "养蛊与提纯真元开销如流水，丙等资质单靠微薄月俸寸步难行。在演武场夺得月刃魁首后，家老欲任命你为班头纳入体制；你却洞悉“组织本质是资源再分配”，决意拒任班头、堵门抢劫同窗补贴。",
     "prereq_quests": ["q_main_04_cicada_first"],
     "prereq_flags": [],
     "min_day": 1,
     "choices": [
       {
         "id": "extort_classmates",
-        "label": "故意打偏首记后双月刃夺魁，堵门勒索全班",
-        "result_text": "两记月刃行云流水斩落草人头颅！考核散场后你堵住学堂大门放倒漠北、方正等全体同窗，连收两轮元石并购入大量青竹酒精炼中阶真元。",
+        "label": "拒任班头并堵门勒索班头/副班头/同窗补贴",
+        "result_text": "两记月刃行云流水斩落草人头颅！考核散场后你拒任班头，堵住学堂大门放倒漠北、方正等全体同窗，连收班头8/副班头3及同窗补贴，购入大量青竹酒精炼中阶真元。",
         "days_cost": 2,
         "rewards": {
           "spirit_stones": 36,
           "reputation": -8,
           "items": { "item_bamboo_liquor": 4 },
           "dao_marks": { "lunar": 8 },
-          "set_flags": ["main_05_done", "extorted_classmates"],
-          "causal_text": "主线5完成：月刃夺魁并堵门勒索同窗，攒下大笔青竹酿。"
+          "set_flags": ["main_05_done", "extorted_classmates", "refused_classhead"],
+          "causal_text": "主线5完成：月刃夺魁、拒任班头并堵门勒索同窗，攒下大笔青竹酿。"
         }
       },
       {
         "id": "take_prize_only",
-        "label": "只领魁首奖赏与微薄规费，稳住族内风评",
-        "result_text": "你未将事做绝，凭借魁首奖赏与学堂教头赞许稳稳积蓄资源，令家族高层更难借题发挥。",
+        "label": "接受班头月俸与魁首奖赏，稳住族内风评",
+        "result_text": "你暂受班头月俸八块元石，凭借魁首奖赏与学堂教头赞许稳稳积蓄资源，令家族高层更难借题发挥。",
         "days_cost": 2,
         "rewards": {
           "spirit_stones": 22,
           "reputation": 12,
           "items": { "item_bamboo_liquor": 2 },
-          "set_flags": ["main_05_done", "moderate_academy"],
-          "causal_text": "主线5完成：月刃夺魁并稳守族内声望。"
+          "set_flags": ["main_05_done", "moderate_academy", "accepted_classhead"],
+          "causal_text": "主线5完成：月刃夺魁并受班头月俸，稳守族内声望。"
         }
       }
     ]
@@ -447,9 +447,9 @@
     "id": "q_char_academy_rule",
     "category": "character",
     "chapter": "第22–30章 · 学堂体制",
-    "name": "学堂家老与教头：培养与纵容",
+    "name": "学堂家老与侍卫案：培养与反制",
     "location_hint": "石芦寨学堂",
-    "summary": "你展露出的战斗才情令学堂家老震惊，甚至在堵门勒索同窗时暗中纵容并敲打侍卫；拳脚教头也因全班被你打怕而迎来苦练热潮。",
+    "summary": "你闭关冲击中阶时侍卫破门干扰，你浴血反击。学堂家老惊于你的战斗才情，在堵门勒索与侍卫案中暗中纵容并敲打侍卫；拳脚教头也因全班被你打怕而迎来苦练热潮。",
     "prereq_quests": ["q_main_05_moonblade_extort"],
     "prereq_flags": [],
     "min_day": 1,
@@ -463,6 +463,17 @@
           "reputation": 10,
           "items": { "item_wild_honey": 1 },
           "set_flags": ["academy_elder_favor"]
+        }
+      },
+      {
+        "id": "counter_guard_incident",
+        "label": "以晋升中阶反制破门侍卫，反成踏脚石",
+        "result_text": "你亮出中阶修为反指侍卫破坏族中英才闭关，家老权衡之下无奈表彰，还额外赔付五块元石！",
+        "rewards": {
+          "spirit_stones": 15,
+          "reputation": 6,
+          "dao_marks": { "edict": 6 },
+          "set_flags": ["academy_elder_favor", "guard_case_won"]
         }
       }
     ]
@@ -575,6 +586,171 @@
           "reputation": 6,
           "items": { "item_bamboo_liquor": 1 },
           "set_flags": ["wine_shop_shown"]
+        }
+      }
+    ]
+  },
+  {
+    "id": "q_char_wang_map",
+    "category": "character",
+    "chapter": "原著校准 · 猎场",
+    "name": "王家兽皮图：红叉与三红圈",
+    "location_hint": "竹林猎场 / 王家木屋",
+    "summary": "循陷阱深入竹林猎场，获知王老汉壁炉木炭竹筒中藏有一米长的祖传兽皮图，上面标出五个野猪群（大型群中央画红叉）及三个隐秘红圈。",
+    "prereq_quests": ["q_main_02_awakening"],
+    "prereq_flags": [],
+    "min_day": 1,
+    "choices": [
+      {
+        "id": "seize_wang_map",
+        "label": "夺取壁炉竹筒兽皮图，摸清野猪群分布",
+        "days_cost": 1,
+        "result_text": "你翻开王家木屋壁炉木炭，取出坚硬竹筒中的一米兽皮图，记牢大型野猪群红叉与三个红圈位置。",
+        "rewards": {
+          "spirit_stones": 10,
+          "items": { "item_beast_tusk": 2 },
+          "set_flags": ["wang_map_obtained"],
+          "causal_text": "取得王家兽皮图：掌握大型野猪群红叉与三红圈标记。"
+        }
+      }
+    ]
+  },
+  {
+    "id": "q_char_midyear_wangda",
+    "category": "character",
+    "chapter": "原著校准 · 学堂年中",
+    "name": "年中考核与刺客王大（爱别离）",
+    "location_hint": "竹林猎场 / 学堂",
+    "summary": "本届年中考核为猎野猪取牙；正当考核落幕之际，假死三年的刺客王大竟携二转第一毒「爱别离」暗中袭杀古月方正！",
+    "prereq_quests": ["q_char_wang_map"],
+    "prereq_flags": [],
+    "min_day": 1,
+    "choices": [
+      {
+        "id": "win_midyear_and_repel_wangda",
+        "label": "凭兽皮图夺取野猪牙第一，顺手击退刺客王大",
+        "days_cost": 1,
+        "result_text": "你按图索骥收割野猪牙稳夺考核第一（30 元石），随即冷眼识破王大偷袭并将其击退，暗记二转第一毒「爱别离」之威。",
+        "rewards": {
+          "spirit_stones": 30,
+          "reputation": 10,
+          "items": { "item_venom_sac": 2 },
+          "dao_marks": { "venom": 8 },
+          "set_flags": ["midyear_done", "wangda_repelled"],
+          "causal_text": "年中考核夺魁并击退刺客王大，留存「爱别离」毒道心得。"
+        }
+      }
+    ]
+  },
+  {
+    "id": "q_char_yearend_arena",
+    "category": "character",
+    "chapter": "原著校准 · 学堂年末",
+    "name": "年末考核：擂台夺魁与搬离宿舍",
+    "location_hint": "石芦寨演武场",
+    "summary": "学堂年末考核固定为擂台战，唯有脱颖而出方能在毕业搬出宿舍时掌握最大主动权。",
+    "prereq_quests": ["q_main_05_moonblade_extort"],
+    "prereq_flags": [],
+    "min_day": 1,
+    "choices": [
+      {
+        "id": "dominate_arena",
+        "label": "稳压古月漠北夺得擂台第一，昂首毕业",
+        "days_cost": 1,
+        "result_text": "擂台之上月刃寒光逼退强敌，你以无可争议的战绩拿下年末考核魁首，从容迁出学堂宿舍。",
+        "rewards": {
+          "spirit_stones": 30,
+          "reputation": 14,
+          "dao_marks": { "might": 6, "lunar": 6 },
+          "set_flags": ["yearend_done"]
+        }
+      }
+    ]
+  },
+  {
+    "id": "q_char_uncle_heritage_task",
+    "category": "character",
+    "chapter": "原著校准 · 舅父家产",
+    "name": "内务堂家产任务：黄金蜂蜜酒",
+    "location_hint": "黄金蜂巢 / 内务堂",
+    "summary": "按族规须晋升二转并完成内务堂家产任务（采集五两黄金蜂蜜酒，须以防御蛊硬扛黄金蜂刺）方可收回父母遗产与遗蛊「鳄力蛊」。古月冻土暗中刁难，你早已成竹在胸。",
+    "prereq_quests": ["q_char_uncle_adoption"],
+    "prereq_flags": [],
+    "min_day": 1,
+    "choices": [
+      {
+        "id": "harvest_honey_wine",
+        "label": "催动防御蛊采回五两黄金蜂蜜酒，收回遗产与鳄力蛊",
+        "days_cost": 2,
+        "result_text": "黄金蜂刺被护体光幕尽数弹开！你提着五两黄金蜂蜜酒摔在内务堂案上，古月冻土脸色铁青，只能乖乖交出八十元石与父母遗蛊「鳄力蛊」。",
+        "rewards": {
+          "spirit_stones": 80,
+          "gu_ids": ["might_croc_strength"],
+          "items": { "item_golden_honey_wine": 1 },
+          "dao_marks": { "might": 8 },
+          "set_flags": ["heritage_reclaimed"],
+          "causal_text": "家产归还：得黄金蜂蜜酒、80 元石与父母遗蛊「鳄力蛊」。"
+        }
+      }
+    ]
+  },
+  {
+    "id": "q_char_tianyuan_lotus",
+    "category": "character",
+    "chapter": "原著校准 · 元泉溶洞",
+    "name": "元泉溶洞：血颅秘谋与天元宝莲九叶",
+    "location_hint": "地下元泉溶洞",
+    "summary": "破开血幕方知古月一代竟将自己炼成僵尸，妄图以血颅蛊屠族提升资质！一旁元泉更孕育着莲叶仅八片半的天元宝莲，投元石滋养至九叶圆满即可日产约五十元石。",
+    "prereq_quests": ["q_main_07_inheritance_kill"],
+    "prereq_flags": [],
+    "min_day": 1,
+    "choices": [
+      {
+        "id": "nurture_nine_leaf_lotus",
+        "label": "耗 60 元石滋养八片半莲叶至九叶圆满（需 60 元石）",
+        "requires_stones": 60,
+        "days_cost": 1,
+        "result_text": "莹白莲光盈满洞窟，九片莲叶尽数舒展！你收走血颅秘闻与这株移动元泉「聚石宝莲」，从此源源不断产出元石真元。",
+        "rewards": {
+          "gu_ids": ["moss_lotus_treasury", "moss_clear_heat"],
+          "dao_marks": { "moss": 10, "crimson": 10 },
+          "set_flags": ["tianyuan_lotus_full"],
+          "causal_text": "元泉突破：天元宝莲九叶圆满（得聚石宝莲与清热蛊）。"
+        }
+      },
+      {
+        "id": "record_zombie_secret",
+        "label": "暂不耗资，记下古月一代血僵与血颅蛊秘辛",
+        "result_text": "你冷眼记下地下溶洞的血幕格局与血僵破绽，退回地面筹谋更佳时机。",
+        "rewards": {
+          "dao_marks": { "crimson": 8, "mind": 6 },
+          "set_flags": ["first_gen_zombie_known"]
+        }
+      }
+    ]
+  },
+  {
+    "id": "q_char_sancha_hound",
+    "category": "character",
+    "chapter": "原著校准 · 三叉山",
+    "name": "三叉山 · 犬王传承轮次",
+    "location_hint": "南疆 · 三叉山",
+    "summary": "三叉山（犬王/信王/爆王）三王传承开启！踏入犬王迷雾择光影而战（菊花秋田犬、电文犬、刺猬犬），每十轮难度暴涨，第二十轮起将出现百兽王「大电文狗」，唯借驭犬蛊与狗胆蛊方可驯服。",
+    "prereq_quests": ["q_main_06_caravan_gamble"],
+    "prereq_flags": [],
+    "min_day": 1,
+    "choices": [
+      {
+        "id": "clear_hound_round",
+        "label": "催动驭犬与狗胆理念闯关，收服大电文狗残部",
+        "days_cost": 2,
+        "result_text": "你在迷雾三团光影中果断挑出电文犬群，稳住心力连破十余轮并记下驯伏百兽王诀窍，获赠「驭犬蛊」与「狗胆蛊」及三叉山先机！",
+        "rewards": {
+          "spirit_stones": 40,
+          "gu_ids": ["enslave_hound_tame", "enslave_dog_gall"],
+          "dao_marks": { "enslave": 12 },
+          "set_flags": ["sancha_hound_cleared"],
+          "causal_text": "三叉山犬王传承试炼通关：获得驭犬蛊与狗胆蛊。"
         }
       }
     ]

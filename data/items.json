@@ -188,5 +188,12 @@
     "category": "food_material",
     "base_price": 16,
     "description": "阴岩渗铁处所生的殷红花蕊，供养血道蛊虫与三转血刃合炼。"
+  },
+  {
+    "id": "item_golden_honey_wine",
+    "name": "黄金蜂蜜酒",
+    "category": "food_material",
+    "base_price": 45,
+    "description": "黄金蜂巢中所酿的甘醇蜜酒，是二转后内务堂家产任务的指定贡品。"
   }
 ]

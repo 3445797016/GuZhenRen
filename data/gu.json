@@ -2192,7 +2192,7 @@
       "item_wet_moss"
     ],
     "base_price": 280,
-    "description": "移动灵泉宝莲，战内大幅回元，战外耗食可凝聚灵石并补充本元。",
+    "description": "原著「天元宝莲」同类移动元泉（八片半滋养至九叶圆满可日产约五十元石）；战内大幅回元，战外耗食可凝聚元石并补充真元。",
     "acquisition_hint": "无名雾冢奇遇或高阶炼制",
     "effects": [
       {
@@ -2469,5 +2469,176 @@
       }
     ],
     "is_legend_archive": true
+  },
+  {
+    "id": "might_croc_strength",
+    "name": "鳄力蛊",
+    "path_id": "might",
+    "rank": 1,
+    "tags": [
+      "attack",
+      "consumable"
+    ],
+    "essence_cost": 10,
+    "daily_hunger": 4,
+    "food_item_id": "item_beast_tusk",
+    "food_restore": 40,
+    "alt_food_item_ids": [
+      "item_iron_sand"
+    ],
+    "base_price": 95,
+    "description": "父母遗蛊（内务堂家产任务奖励），催动猛咬破甲；战外炼服可永久增加一鳄之力（攻击 +4）。",
+    "acquisition_hint": "二转完成舅父家产任务「黄金蜂蜜酒」可得",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 20,
+        "target": "enemy"
+      }
+    ],
+    "use_effect": {
+      "permanent_stat": "attack",
+      "permanent_value": 4,
+      "consume": true
+    }
+  },
+  {
+    "id": "earth_hoard_flower",
+    "name": "地藏花",
+    "path_id": "earth",
+    "rank": 2,
+    "tags": [
+      "shield",
+      "support"
+    ],
+    "essence_cost": 12,
+    "daily_hunger": 3,
+    "food_item_id": "item_wet_moss",
+    "food_restore": 44,
+    "alt_food_item_ids": [
+      "item_cold_dew"
+    ],
+    "base_price": 140,
+    "description": "花酒行者第二密室赤红泥土中所生，黄金花液可封存蛊虫模拟沉眠；战内亦能凝成厚重花瓣护障。",
+    "acquisition_hint": "花酒行者遗藏第二密室取得",
+    "effects": [
+      {
+        "type": "shield",
+        "power": 26,
+        "target": "self",
+        "duration": 2
+      },
+      {
+        "type": "restore_essence",
+        "power": 12,
+        "target": "self"
+      }
+    ]
+  },
+  {
+    "id": "moss_clear_heat",
+    "name": "清热蛊",
+    "path_id": "moss",
+    "rank": 2,
+    "tags": [
+      "heal",
+      "support"
+    ],
+    "essence_cost": 12,
+    "daily_hunger": 4,
+    "food_item_id": "item_wet_moss",
+    "food_restore": 44,
+    "alt_food_item_ids": [
+      "item_cold_dew"
+    ],
+    "base_price": 130,
+    "description": "二转木道治疗去毒蛊，能驱散灼毒负面状态并抚平气血创伤。",
+    "acquisition_hint": "由阴石苔与寒溪露合炼",
+    "effects": [
+      {
+        "type": "dispel",
+        "power": 1,
+        "target": "self",
+        "params": {
+          "dispel_type": "debuff",
+          "count": 2
+        }
+      },
+      {
+        "type": "heal",
+        "power": 22,
+        "target": "self"
+      }
+    ]
+  },
+  {
+    "id": "enslave_hound_tame",
+    "name": "驭犬蛊",
+    "path_id": "enslave",
+    "rank": 2,
+    "tags": [
+      "control",
+      "support"
+    ],
+    "essence_cost": 14,
+    "daily_hunger": 4,
+    "food_item_id": "item_beast_tusk",
+    "food_restore": 42,
+    "alt_food_item_ids": [
+      "item_iron_sand"
+    ],
+    "base_price": 150,
+    "description": "形似玉石狗头，三叉山犬王传承的钥匙蛊；战内可震慑敌手并唤群犬扑咬。",
+    "acquisition_hint": "商队赌石或由野獠牙与赤铁砂合炼",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 22,
+        "target": "enemy"
+      },
+      {
+        "type": "apply_buff",
+        "buff_id": "weak",
+        "stacks": 1,
+        "duration": 2,
+        "target": "enemy",
+        "power": 1
+      }
+    ]
+  },
+  {
+    "id": "enslave_dog_gall",
+    "name": "狗胆蛊",
+    "path_id": "enslave",
+    "rank": 2,
+    "tags": [
+      "support",
+      "attack"
+    ],
+    "essence_cost": 12,
+    "daily_hunger": 4,
+    "food_item_id": "item_beast_tusk",
+    "food_restore": 42,
+    "alt_food_item_ids": [
+      "item_venom_sac"
+    ],
+    "base_price": 145,
+    "description": "令受驭犬兽胆气倍增、克服百兽王威慑；战内催动可令自身斗志昂扬并回转真元。",
+    "acquisition_hint": "由野獠牙与苦胆囊合炼或犬王传承所得",
+    "effects": [
+      {
+        "type": "apply_buff",
+        "buff_id": "power_surge",
+        "stacks": 1,
+        "duration": 2,
+        "target": "self",
+        "power": 1
+      },
+      {
+        "type": "restore_essence",
+        "power": 16,
+        "target": "self"
+      }
+    ]
   }
 ]

@@ -32,7 +32,7 @@
   "stone_cultivate_mult": 1.6,
   "sub_break_min_essence_ratio": 0.50,
   "sub_break_essence_ratio": 0.30,
-  "rank_break_min_essence_ratio": 0.80,
+  "rank_break_min_essence_ratio": 0.55,
   "rank_break_essence_cost_ratio": 0.70,
   "base_rank_break_rate": [0.55, 0.38],
   "fail_pity_bonus": 0.10,

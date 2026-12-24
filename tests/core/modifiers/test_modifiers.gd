@@ -162,4 +162,4 @@ func test_gu_master_buff_and_stat_block_json_roundtrip() -> void:
 	assert_eq(restored.buffs.get_buff("meridian_shock").remaining, 4)
 	# 确保恢复后没有重复叠加 buff 修正值
 	restored.buffs.remove_buff("meridian_shock", ctx)
-	assert_eq(restored.get_daily_essence_regen(_tables), 12)
+	assert_eq(restored.get_daily_essence_regen(_tables), 11)

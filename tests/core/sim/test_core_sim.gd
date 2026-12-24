@@ -47,51 +47,52 @@ func test_essence_recovery_and_cultivate_bonus_and_debuff() -> void:
 	var ctx: SimContext = _make_ctx()
 	var m: GuMaster = _make_player("talent_c")
 	watch_signals(ctx)
-	# 一转初阶丙等 max_essence = 100 * 1.0 * 0.50 = 50
-	assert_eq(m.get_max_essence(_tables), 50)
+	# 一转初阶丙等（原著校准 27 步四成四）max_essence = 100 * 1.0 * 0.44 = 44
+	assert_eq(m.get_max_essence(_tables), 44)
+	assert_almost_eq(_tables.get_balance().rank_break_min_essence_ratio, 0.55, 0.0001, "原著校准破转门槛应为 55%")
 	m.set_essence(0, ctx)
-	# 平时恢复: floor(50 * 0.25 * 1.0) = 12
+	# 平时恢复: floor(44 * 0.25 * 1.0) = 11
 	DayRunner.tick_day(m, ctx)
-	assert_eq(m.essence, 12)
+	assert_eq(m.essence, 11)
 	assert_signal_emitted(ctx, "essence_changed")
 
-	# 闭关修炼恢复: floor(50 * (0.25 + 0.20) * 1.0) = 22
+	# 闭关修炼恢复: floor(44 * (0.25 + 0.20) * 1.0) = 19
 	var cult: Dictionary = CultivationService.cultivate_day(m, false, ctx)
 	assert_true(bool(cult["ok"]))
 	assert_eq(m.cultivation_progress, 10.0)
 	DayRunner.tick_day(m, ctx)
-	assert_eq(m.essence, 34)
+	assert_eq(m.essence, 30)
 
-	# 经脉震荡 Debuff (-30%): floor(50 * 0.25 * 0.70) = 8
+	# 经脉震荡 Debuff (-30%): floor(44 * 0.25 * 0.70) = 7
 	m.set_essence(0, ctx)
 	m.apply_meridian_shock(2, -0.30, ctx)
 	DayRunner.tick_day(m, ctx)
-	assert_eq(m.essence, 8)
+	assert_eq(m.essence, 7)
 	assert_eq(m.buffs.get_buff("meridian_shock").remaining, 1)
 
-	# 灵石应急回元
+	# 元石应急回元
 	assert_true(m.convert_stone_to_essence(1, ctx))
 	assert_eq(m.spirit_stones, 39)
-	assert_eq(m.essence, 23)
+	assert_eq(m.essence, 22)
 
 
 func test_refine_success_insufficient_and_cross_rank_limits() -> void:
 	var ctx: SimContext = _make_ctx()
-	var m: GuMaster = _make_player("talent_c") # max_essence=50
+	var m: GuMaster = _make_player("talent_c") # max_essence=44
 	watch_signals(ctx)
 
 	var spark: GuInstance = GuLifecycleService.acquire_gu(m, "ember_spark", ctx)
 	assert_not_null(spark)
 	assert_signal_emitted(ctx, "gu_acquired")
 
-	# 本元不足
+	# 真元不足
 	m.set_essence(10, ctx)
 	var fail_res: Dictionary = GuLifecycleService.refine_gu(m, spark.uid, 20, ctx)
 	assert_false(bool(fail_res["ok"]))
-	assert_eq(m.essence, 10, "失败不应扣除本元")
+	assert_eq(m.essence, 10, "失败不应扣除真元")
 
 	# 分两次炼化成功（一转需求 40）
-	m.set_essence(50, ctx)
+	m.set_essence(44, ctx)
 	var step1: Dictionary = GuLifecycleService.refine_gu(m, spark.uid, 15, ctx)
 	assert_true(bool(step1["ok"]))
 	assert_false(bool(step1["completed"]))
@@ -99,14 +100,14 @@ func test_refine_success_insufficient_and_cross_rank_limits() -> void:
 	var step2: Dictionary = GuLifecycleService.refine_gu(m, spark.uid, 40, ctx) # 只会消耗剩余 25
 	assert_true(bool(step2["ok"]))
 	assert_true(bool(step2["completed"]))
-	assert_eq(int(step2["spent"]), 25, "应只扣除完成炼化所需的剩余本元")
-	assert_eq(m.essence, 10)
-	assert_eq(m.get_dao_mark("ember"), 8, "一转炼化应获得 8 点炎道道纹")
+	assert_eq(int(step2["spent"]), 25, "应只扣除完成炼化所需的剩余真元")
+	assert_eq(m.essence, 4)
+	assert_eq(m.get_dao_mark("ember"), 8, "一转炼化应获得 8 点炎道道痕")
 	assert_signal_emitted(ctx, "gu_refined")
 
 	# 跨 1 转炼化：效率 0.50 且反噬掉血 6
 	var wasp: GuInstance = GuLifecycleService.acquire_gu(m, "ember_flare_wasp", ctx)
-	m.set_essence(50, ctx)
+	m.set_essence(44, ctx)
 	var hp_before: int = m.hp
 	var cross_res: Dictionary = GuLifecycleService.refine_gu(m, wasp.uid, 40, ctx)
 	assert_true(bool(cross_res["ok"]))

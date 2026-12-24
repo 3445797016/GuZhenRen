@@ -12,9 +12,9 @@ func before_all() -> void:
 
 func test_all_quests_valid_and_references_exist() -> void:
 	var quests: Array[Dictionary] = QuestService.load_quests(QuestService.DEFAULT_QUESTS_PATH, true)
-	assert_eq(quests.size(), 23, "应包含 7 主线 + 14 角色/世界观 + 2 活动模板，共 23 条任务")
+	assert_eq(quests.size(), 29, "应包含 7 主线 + 20 角色/原著校准/世界观 + 2 活动模板，共 29 条任务")
 	assert_eq(QuestService.get_quests_by_category("world").size(), 7)
-	assert_eq(QuestService.get_quests_by_category("character").size(), 14)
+	assert_eq(QuestService.get_quests_by_category("character").size(), 20)
 	assert_eq(QuestService.get_quests_by_category("activity").size(), 2)
 
 	var seen: Dictionary = {}
@@ -72,6 +72,23 @@ func test_main_story_chain_one_through_seven_and_character_branches() -> void:
 	assert_true(bool(QuestService.resolve_choice(w, "q_char_moyan_gaowan", "execute_gaowan")["ok"]))
 	assert_true(bool(QuestService.resolve_choice(w, "q_char_mochen_box", "send_box_negotiate")["ok"]))
 	assert_true(w.has_flag("mochen_settled"))
+
+	# 原著校准新增支线：兽皮图 -> 年中考核王大 -> 年末擂台 -> 家产任务黄金蜂蜜酒 -> 天元宝莲九叶 -> 三叉山犬王传承。
+	assert_true(bool(QuestService.resolve_choice(w, "q_char_academy_rule", "counter_guard_incident")["ok"]))
+	assert_true(w.has_flag("guard_case_won"))
+	assert_true(bool(QuestService.resolve_choice(w, "q_char_uncle_adoption", "refuse_with_rules")["ok"]))
+	assert_true(bool(QuestService.resolve_choice(w, "q_char_uncle_heritage_task", "harvest_honey_wine")["ok"]))
+	assert_eq(w.player.get_item_count("item_golden_honey_wine"), 1)
+	assert_true(w.has_flag("heritage_reclaimed"))
+	assert_true(bool(QuestService.resolve_choice(w, "q_char_wang_map", "seize_wang_map")["ok"]))
+	assert_true(bool(QuestService.resolve_choice(w, "q_char_midyear_wangda", "win_midyear_and_repel_wangda")["ok"]))
+	assert_true(w.has_flag("wangda_repelled"))
+	assert_true(bool(QuestService.resolve_choice(w, "q_char_yearend_arena", "dominate_arena")["ok"]))
+	assert_true(w.has_flag("yearend_done"))
+	assert_true(bool(QuestService.resolve_choice(w, "q_char_tianyuan_lotus", "nurture_nine_leaf_lotus")["ok"]))
+	assert_true(w.has_flag("tianyuan_lotus_full"))
+	assert_true(bool(QuestService.resolve_choice(w, "q_char_sancha_hound", "clear_hound_round")["ok"]))
+	assert_true(w.has_flag("sancha_hound_cleared"))
 
 
 func test_quest_state_json_roundtrip_and_legacy_default() -> void:
