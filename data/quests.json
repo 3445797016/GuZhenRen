@@ -1,0 +1,638 @@
+[
+  {
+    "id": "q_main_01_rebirth",
+    "category": "world",
+    "chapter": "第1–3章",
+    "name": "主线1：重临五百年前",
+    "location_hint": "石芦寨 / 任意",
+    "summary": "前世遭正道群雄围攻至绝境后自爆，借春秋蝉逆转光阴，重生回十五岁开窍大典前夜。五百年沧桑历历在目，既重活一世，当以永生为唯一目标，借山寨资源破局而起。",
+    "prereq_quests": [],
+    "prereq_flags": [],
+    "min_day": 1,
+    "choices": [
+      {
+        "id": "accept_demon_heart",
+        "label": "确立魔心，筹备开窍大典",
+        "result_text": "心如铁石，不恋旧情。你清点身家，静候次日溶洞开窍大典，并已暗记青竹酒与秘洞之局。",
+        "rewards": {
+          "spirit_stones": 10,
+          "reputation": 0,
+          "set_flags": ["main_01_done", "demon_heart_set"],
+          "causal_text": "主线1完成：确立魔心，准备借开窍大典踏入一转。"
+        }
+      },
+      {
+        "id": "keep_low_profile",
+        "label": "敛藏锋芒，冷眼静观族中暗算",
+        "result_text": "你收起前世凛冽气机，扮作木讷少年，令舅父一家放松戒心，暗中多得一份警觉与悟性底蕴。",
+        "rewards": {
+          "spirit_stones": 5,
+          "dao_marks": { "mind": 6 },
+          "set_flags": ["main_01_done", "low_profile"],
+          "causal_text": "主线1完成：藏拙守静，智道道痕微增。"
+        }
+      }
+    ]
+  },
+  {
+    "id": "q_main_02_awakening",
+    "category": "world",
+    "chapter": "第4–6章",
+    "name": "主线2：开窍大典",
+    "location_hint": "地下溶洞（石芦寨）",
+    "summary": "族中少年齐聚地下溶洞，借希望蛊踏光海开辟空窍元海。前世你二十七步定格丙等（青铜元海四成四），孪生弟弟方正则迈出四十三步测出甲等，一朝云泥反转。",
+    "prereq_quests": ["q_main_01_rebirth"],
+    "prereq_flags": [],
+    "min_day": 1,
+    "choices": [
+      {
+        "id": "calm_c_talent",
+        "label": "平静受封丙等，暗中挑定孤月刃（月道）",
+        "result_text": "面对族人失望与弟弟骤起的傲色，你神色如常迈出二十七步，暗自择定攻伐灵巧的孤月刃作为起点。",
+        "rewards": {
+          "spirit_stones": 15,
+          "gu_ids": ["lunar_blade_gu"],
+          "items": { "item_moon_orchid": 2 },
+          "set_flags": ["main_02_done", "picked_moonblade"],
+          "causal_text": "主线2完成：开窍定格丙等，悄然收下孤月刃。"
+        }
+      },
+      {
+        "id": "note_chicheng_cheat",
+        "label": "留心赤城异样，顺手记下作弊破绽",
+        "result_text": "你冷眼瞥见古月赤城光海虚浮，印证了前世关于爷爷古月赤练暗中作弊的旧闻，暂不揭穿留作日后筹码。",
+        "rewards": {
+          "spirit_stones": 12,
+          "items": { "item_bamboo_liquor": 1 },
+          "set_flags": ["main_02_done", "chicheng_secret_known"],
+          "causal_text": "主线2完成：记下赤家作弊暗线，购得一坛青竹酿备寻酒虫。"
+        }
+      }
+    ]
+  },
+  {
+    "id": "q_main_03_flower_wine",
+    "category": "world",
+    "chapter": "第13–16章",
+    "name": "主线3：探寻花酒遗藏",
+    "location_hint": "瀑布石缝 / 青苔洼",
+    "summary": "在他人撞破前，趁雨后夜入竹林倾倒青竹酒引出酒虫，尾随穿过瀑布石缝进入山壁秘洞。五转魔头花酒行者尸骸犹在，影壁留声更道出当年四代族长偷袭反杀失败的惊天真相。",
+    "prereq_quests": ["q_main_02_awakening"],
+    "prereq_flags": [],
+    "min_day": 1,
+    "choices": [
+      {
+        "id": "loot_all",
+        "label": "独吞十五块元石与青竹酿虫，记下影壁秘闻",
+        "result_text": "你在秘洞中收走十五块元石与青竹酿虫，将影壁所载真相深埋心底，未露半分踪迹。",
+        "days_cost": 1,
+        "rewards": {
+          "spirit_stones": 15,
+          "gu_ids": ["edict_brew_grub"],
+          "items": { "item_bamboo_liquor": 2 },
+          "set_flags": ["main_03_done", "flower_wine_found", "found_brew_grub"],
+          "causal_text": "主线3完成：截胡花酒遗藏，得青竹酿虫与 15 元石。"
+        }
+      },
+      {
+        "id": "preserve_wall_clue",
+        "label": "取走酿虫元石，顺手拓下影壁旧账",
+        "result_text": "除了酿虫与元石，你额外记下四代族长偷袭失败的留声细节，日后足可作为威胁高层或交易的筹码。",
+        "days_cost": 1,
+        "rewards": {
+          "spirit_stones": 15,
+          "gu_ids": ["edict_brew_grub"],
+          "dao_marks": { "information": 6 },
+          "set_flags": ["main_03_done", "flower_wine_found", "wall_evidence_noted"],
+          "causal_text": "主线3完成：获得青竹酿虫并留下影壁旧账线索。"
+        }
+      }
+    ]
+  },
+  {
+    "id": "q_main_04_cicada_first",
+    "category": "world",
+    "chapter": "第17–21章",
+    "name": "主线4：炼化本命与首夺魁首",
+    "location_hint": "石芦寨学堂",
+    "summary": "酒虫内残留五转强者意志，强行炼化必遭反噬！关键刹那，空窍深处沉睡的六转春秋蝉微微一震，散发无上威压瞬间镇压残魂——你得以轻松炼化酒虫与攻伐蛊，连夜夺得学堂头名赏。",
+    "prereq_quests": ["q_main_03_flower_wine"],
+    "prereq_flags": [],
+    "min_day": 1,
+    "choices": [
+      {
+        "id": "cicada_suppress_win",
+        "label": "借春秋蝉威压瞬炼残魂，连夜领头名二十元石",
+        "result_text": "春秋蝉羽翼微颤，五转残魂瞬间灰飞烟灭！你一举收服酒虫，连夜敲响学堂门夺得首名二十块元石，令家老与方正大惊失色。",
+        "rewards": {
+          "spirit_stones": 20,
+          "reputation": 10,
+          "dao_marks": { "chronicle": 8 },
+          "set_flags": ["main_04_done", "cicada_aura_revealed", "academy_first_1"],
+          "causal_text": "主线4完成：春秋蝉威压首显，连夜夺得学堂炼蛊考核第一！"
+        }
+      }
+    ]
+  },
+  {
+    "id": "q_main_05_moonblade_extort",
+    "category": "world",
+    "chapter": "第22–30章",
+    "name": "主线5：月刃考核与“无本生意”",
+    "location_hint": "演武场 / 学堂门口",
+    "summary": "养蛊与提纯真元开销如流水，丙等资质单靠微薄月俸寸步难行。在演武场夺得月刃魁首后，你洞悉“组织本质是资源再分配”，决意堵在学堂门口向同窗开展一场“无本生意”。",
+    "prereq_quests": ["q_main_04_cicada_first"],
+    "prereq_flags": [],
+    "min_day": 1,
+    "choices": [
+      {
+        "id": "extort_classmates",
+        "label": "故意打偏首记后双月刃夺魁，堵门勒索全班",
+        "result_text": "两记月刃行云流水斩落草人头颅！考核散场后你堵住学堂大门放倒漠北、方正等全体同窗，连收两轮元石并购入大量青竹酒精炼中阶真元。",
+        "days_cost": 2,
+        "rewards": {
+          "spirit_stones": 36,
+          "reputation": -8,
+          "items": { "item_bamboo_liquor": 4 },
+          "dao_marks": { "lunar": 8 },
+          "set_flags": ["main_05_done", "extorted_classmates"],
+          "causal_text": "主线5完成：月刃夺魁并堵门勒索同窗，攒下大笔青竹酿。"
+        }
+      },
+      {
+        "id": "take_prize_only",
+        "label": "只领魁首奖赏与微薄规费，稳住族内风评",
+        "result_text": "你未将事做绝，凭借魁首奖赏与学堂教头赞许稳稳积蓄资源，令家族高层更难借题发挥。",
+        "days_cost": 2,
+        "rewards": {
+          "spirit_stones": 22,
+          "reputation": 12,
+          "items": { "item_bamboo_liquor": 2 },
+          "set_flags": ["main_05_done", "moderate_academy"],
+          "causal_text": "主线5完成：月刃夺魁并稳守族内声望。"
+        }
+      }
+    ]
+  },
+  {
+    "id": "q_main_06_caravan_gamble",
+    "category": "world",
+    "chapter": "第39–43章",
+    "name": "主线6：商队赌石与洗白酒虫",
+    "location_hint": "碎石墟 · 赌石场",
+    "summary": "五月商队抵达，赌石场内紫金化石琳琅满目。你盘算着豪掷六十元石博取二转活蛊「癞土蛤蟆」，当众售出赚取第一桶金五百元石，并暗留一块实心石洗白酒虫来源。",
+    "prereq_quests": ["q_main_05_moonblade_extort"],
+    "prereq_flags": [],
+    "min_day": 1,
+    "choices": [
+      {
+        "id": "gamble_six_stones",
+        "label": "豪掷 60 元石连解六块紫金石（需 60 元石）",
+        "requires_stones": 60,
+        "result_text": "咔嚓一声玉屑飞溅，二转活蛊当场跃出！你借族人身份反制强买，当众以五百元石高价出手，净赚暴富并妥善洗白酒虫来历！",
+        "rewards": {
+          "spirit_stones": 440,
+          "reputation": 10,
+          "items": { "item_clear_essence_powder": 1 },
+          "set_flags": ["main_06_done", "won_gamble_500", "laundered_brew_grub"],
+          "causal_text": "主线6完成：赌石大赚并售出二转活蛊，净入 440 元石并洗白酒虫来源。"
+        }
+      },
+      {
+        "id": "buy_single_tip",
+        "label": "暂缺本钱，先倒卖消息与残石积攒百元石",
+        "result_text": "你稳妥挑选小块废石拆解试水，虽未得五百巨款，却也借前世眼光稳赚一笔并留下后续洗白线索。",
+        "rewards": {
+          "spirit_stones": 85,
+          "set_flags": ["main_06_done", "laundered_brew_grub"],
+          "causal_text": "主线6完成：以小博大稳赚 85 元石并备好酒虫说辞。"
+        }
+      }
+    ]
+  },
+  {
+    "id": "q_main_07_inheritance_kill",
+    "category": "world",
+    "chapter": "第44–48章",
+    "name": "主线7：传承现世与暂避风头",
+    "location_hint": "瀑布秘洞 / 石芦寨",
+    "summary": "你本欲以两千元石向失势商少贾金生兜售影壁情报、借其充当暗棋，不料山洞异变竟现出花酒行者真正的「五转力量传承」（条件是覆灭本族）！贾金生顿起杀心，生死只在刹那之间。",
+    "prereq_quests": ["q_main_06_caravan_gamble"],
+    "prereq_flags": [],
+    "min_day": 1,
+    "choices": [
+      {
+        "id": "strike_first_kill",
+        "label": "先下手为强斩杀贾金生，冒雨潜回冲刺中阶",
+        "result_text": "寒光一闪，你果断将起杀心的贾金生斩首灭口并夺其随身财货。次日大雨商队离去，你冷静意识到折损暗棋且留贾富追查隐患，遂暂避风头备战下一阶段！",
+        "days_cost": 1,
+        "rewards": {
+          "spirit_stones": 120,
+          "gu_ids": ["might_white_boar"],
+          "dao_marks": { "crimson": 12, "might": 10 },
+          "set_flags": ["main_07_done", "killed_jia_jinsheng", "jia_fu_risk"],
+          "causal_text": "主线7完成：先手斩杀贾金生夺获白豕力与财货，埋下贾富折返追查伏笔。"
+        }
+      },
+      {
+        "id": "feign_retreat",
+        "label": "早一步借雨雾脱身，放弃传承避开命案隐患",
+        "result_text": "察觉贾金生眼神阴鸷，你借故引开其视线后悄然抽身，虽未获其随身横财，却完全避开了商队清算风险。",
+        "days_cost": 1,
+        "rewards": {
+          "spirit_stones": 35,
+          "dao_marks": { "mind": 10 },
+          "set_flags": ["main_07_done", "spared_jia_jinsheng"],
+          "causal_text": "主线7完成：机警抽身，避免贾家商队追查风波。"
+        }
+      }
+    ]
+  },
+
+  {
+    "id": "q_char_fz_rupture",
+    "category": "character",
+    "chapter": "第17–21章 · 古月方正",
+    "name": "古月方正：兄弟决裂",
+    "location_hint": "石芦寨客栈",
+    "summary": "甲等资质的孪生弟弟方正被族长与舅父捧上云端，心态骤然反转。客栈之中，他为贴身丫鬟沈翠质问于你，欲以胜利者姿态说教。",
+    "prereq_quests": ["q_main_02_awakening"],
+    "prereq_flags": [],
+    "min_day": 1,
+    "choices": [
+      {
+        "id": "slap_and_sell",
+        "label": "当众掌掴并顺手将沈翠换出五块半元石",
+        "result_text": "清脆巴掌震慑客栈众人，你冷笑着将沈翠作价五块半元石抛给方正，从此兄弟彻底决裂，再无羁绊。",
+        "rewards": {
+          "spirit_stones": 6,
+          "reputation": -4,
+          "set_flags": ["fz_ruptured"],
+          "causal_text": "角色线（古月方正）：掌掴方正换走元石，兄弟情分彻底断绝。"
+        }
+      },
+      {
+        "id": "cold_dismiss",
+        "label": "冷漠无视，拂袖而去不留纠缠",
+        "result_text": "你懒得与稚嫩少年口舌相争，一句冷语便令其自讨没趣，省去诸多喧闹。",
+        "rewards": {
+          "dao_marks": { "mind": 4 },
+          "set_flags": ["fz_ruptured"]
+        }
+      }
+    ]
+  },
+  {
+    "id": "q_char_fz_mindgame",
+    "category": "character",
+    "chapter": "第22–30章 · 古月方正",
+    "name": "古月方正：心理博弈",
+    "location_hint": "学堂 / 演武场",
+    "summary": "方正接连在炼蛊与月刃考核中被你碾压，甚至随同窗一道被堵门索要元石。嫉妒与执念正将这位甲等天才推向偏执。",
+    "prereq_quests": ["q_char_fz_rupture", "q_main_04_cicada_first"],
+    "prereq_flags": [],
+    "min_day": 1,
+    "choices": [
+      {
+        "id": "crush_morale",
+        "label": "以冷酷实力击碎其幻想，顺带敲打其靠山",
+        "result_text": "你在演武场稳压方正一筹，令其执念愈深却短期不敢再轻举妄动。",
+        "rewards": {
+          "spirit_stones": 10,
+          "reputation": 6,
+          "set_flags": ["fz_mindgame_won"]
+        }
+      }
+    ]
+  },
+  {
+    "id": "q_char_uncle_adoption",
+    "category": "character",
+    "chapter": "第7–9章 · 舅父家产",
+    "name": "古月冻土：过继之局",
+    "location_hint": "旧宅",
+    "summary": "舅父古月冻土与舅母觊觎双亲遗产，一边诱骗方正过继，一边企图逼你提前独立离家，好名正言顺吞下家业。",
+    "prereq_quests": ["q_main_02_awakening"],
+    "prereq_flags": [],
+    "min_day": 1,
+    "choices": [
+      {
+        "id": "refuse_with_rules",
+        "label": "搬出族规条款硬怼，保住遗产主动权",
+        "result_text": "你冷冷背出族规遗产条文，令古月冻土脸色铁青、算盘落空，只能暗谋他法。",
+        "rewards": {
+          "spirit_stones": 12,
+          "set_flags": ["uncle_foiled"]
+        }
+      }
+    ]
+  },
+  {
+    "id": "q_char_shencui_trap",
+    "category": "character",
+    "chapter": "第10–12章 · 沈翠",
+    "name": "沈翠：美人计反制",
+    "location_hint": "旧宅 / 客栈",
+    "summary": "连降大雨，贴身丫鬟沈翠奉舅母之命色诱陷害，企图坐实你污蔑主母、品行不端的罪名。你早看穿这等拙劣把戏。",
+    "prereq_quests": ["q_char_uncle_adoption"],
+    "prereq_flags": [],
+    "min_day": 1,
+    "choices": [
+      {
+        "id": "intimidate_and_move",
+        "label": "掐颈震慑破局，果断搬入客栈独居",
+        "result_text": "杀意如冰吓得沈翠崩溃伏地，你从容打包细软搬入客栈清静修行，彻底斩断旧宅暗算。",
+        "rewards": {
+          "spirit_stones": 8,
+          "dao_marks": { "killing": 4 },
+          "set_flags": ["moved_to_inn"]
+        }
+      }
+    ]
+  },
+  {
+    "id": "q_char_mobei_duel",
+    "category": "character",
+    "chapter": "第26–48章 · 漠家支脉",
+    "name": "古月漠北：同窗交锋",
+    "location_hint": "演武场",
+    "summary": "乙等资质的古月漠北心高气傲，被你一招放倒后屡次约战，成为你磨砺月刃与近战拳脚的最佳陪练。",
+    "prereq_quests": ["q_main_05_moonblade_extort"],
+    "prereq_flags": [],
+    "min_day": 1,
+    "choices": [
+      {
+        "id": "win_spar_series",
+        "label": "接下连场演武切磋，立下连胜威名",
+        "result_text": "数日交锋下来你招式越发纯熟，击败漠北并赢得演武场众人敬畏。",
+        "rewards": {
+          "spirit_stones": 12,
+          "reputation": 10,
+          "dao_marks": { "might": 6 },
+          "set_flags": ["mobei_beaten"]
+        }
+      }
+    ]
+  },
+  {
+    "id": "q_char_moyan_gaowan",
+    "category": "character",
+    "chapter": "第31–36章 · 漠家支脉",
+    "name": "古月漠颜与高碗：豪奴之死",
+    "location_hint": "学堂宿舍 / 门前",
+    "summary": "漠北之姐、二转蛊师古月漠颜归来替弟出头，受族规限制不敢硬闯宿舍，留下豪奴高碗守门辱骂挑衅。",
+    "prereq_quests": ["q_char_mobei_duel"],
+    "prereq_flags": [],
+    "min_day": 1,
+    "choices": [
+      {
+        "id": "execute_gaowan",
+        "label": "利用孪生身份周旋后，清晨斩杀越界豪奴高碗",
+        "result_text": "高碗仗势欺人却低估了你的果决与中阶真元，一记利落月刃将其斩首当场。",
+        "rewards": {
+          "spirit_stones": 15,
+          "dao_marks": { "killing": 6 },
+          "set_flags": ["gaowan_killed"]
+        }
+      }
+    ]
+  },
+  {
+    "id": "q_char_mochen_box",
+    "category": "character",
+    "chapter": "第37–38章 · 漠家支脉",
+    "name": "古月漠尘：分尸送礼与老狐狸交锋",
+    "location_hint": "漠家后门",
+    "summary": "杀高碗之后，若直接告官反易被漠家压下；你将高碗碎尸装盒送往漠家后门，逼得家老古月漠尘直面你的狠辣与“和解诚意”。",
+    "prereq_quests": ["q_char_moyan_gaowan"],
+    "prereq_flags": [],
+    "min_day": 1,
+    "choices": [
+      {
+        "id": "send_box_negotiate",
+        "label": "后门送盒暗中威胁，索赔三十元石",
+        "result_text": "老狐狸古月漠尘一眼看破你「后门给台阶、盒中藏威慑」的算计，冷汗暗生后罚漠颜禁闭七日，并乖乖赔付三十块元石。",
+        "rewards": {
+          "spirit_stones": 30,
+          "reputation": 8,
+          "dao_marks": { "edict": 6 },
+          "set_flags": ["mochen_settled"]
+        }
+      }
+    ]
+  },
+  {
+    "id": "q_char_chicheng_secret",
+    "category": "character",
+    "chapter": "第4–6章 · 赤家支脉",
+    "name": "古月赤城与赤练：潜伏暗线",
+    "location_hint": "石芦寨",
+    "summary": "赤城所谓「乙等资质」实乃其祖古月赤练暗中作弊伪造（真资仅为丙等）。此刻实力尚微，不宜轻动，须稳妥收藏作日后要挟筹码。",
+    "prereq_quests": ["q_main_02_awakening"],
+    "prereq_flags": [],
+    "min_day": 1,
+    "choices": [
+      {
+        "id": "record_leverage",
+        "label": "暗记破绽不露声色，待时机成熟再换厚利",
+        "result_text": "你在前世情报册上添下赤家一笔，深谙「筹码捏在手里比甩出去更值钱」。",
+        "rewards": {
+          "dao_marks": { "information": 6 },
+          "set_flags": ["chicheng_leverage_held"]
+        }
+      }
+    ]
+  },
+  {
+    "id": "q_char_academy_rule",
+    "category": "character",
+    "chapter": "第22–30章 · 学堂体制",
+    "name": "学堂家老与教头：培养与纵容",
+    "location_hint": "石芦寨学堂",
+    "summary": "你展露出的战斗才情令学堂家老震惊，甚至在堵门勒索同窗时暗中纵容并敲打侍卫；拳脚教头也因全班被你打怕而迎来苦练热潮。",
+    "prereq_quests": ["q_main_05_moonblade_extort"],
+    "prereq_flags": [],
+    "min_day": 1,
+    "choices": [
+      {
+        "id": "respect_elder_rules",
+        "label": "恰如其分示好家老，借体制之盾护自身发育",
+        "result_text": "家老暗许你是可造之材，顺手赏下一点修炼资材并压下了几份控诉。",
+        "rewards": {
+          "spirit_stones": 10,
+          "reputation": 10,
+          "items": { "item_wild_honey": 1 },
+          "set_flags": ["academy_elder_favor"]
+        }
+      }
+    ]
+  },
+  {
+    "id": "q_char_jia_feud",
+    "category": "character",
+    "chapter": "第44–45章 · 贾家商队",
+    "name": "贾富与贾金生：商战内斗",
+    "location_hint": "碎石墟商队",
+    "summary": "你目睹二公子贾金生卖假蛊被兄长贾富当众双倍赔偿打压，一眼洞悉商家兄弟争夺家产继承权的深层裂缝。",
+    "prereq_quests": ["q_main_06_caravan_gamble"],
+    "prereq_flags": [],
+    "min_day": 1,
+    "choices": [
+      {
+        "id": "analyze_jia_brothers",
+        "label": "借商队冲突摸清二人底细，拟定借棋之策",
+        "result_text": "你看透贾富重信誉、贾金生心狠贪功的软肋，获益良多。",
+        "rewards": {
+          "dao_marks": { "mind": 6 },
+          "spirit_stones": 10,
+          "set_flags": ["jia_feud_analyzed"]
+        }
+      }
+    ]
+  },
+  {
+    "id": "q_char_jia_jinsheng_risk",
+    "category": "character",
+    "chapter": "第47章 · 贾家商队",
+    "name": "贾富追查：棋子失控与伏笔",
+    "location_hint": "碎石墟 / 石芦寨",
+    "summary": "雨季商队离去，失踪的二公子贾金生必将引来兄长贾富日后折返追查。须提前清理蛛丝马迹并备好应付说辞。",
+    "prereq_quests": ["q_main_07_inheritance_kill"],
+    "prereq_flags": [],
+    "min_day": 1,
+    "choices": [
+      {
+        "id": "cover_tracks",
+        "label": "借雨夜销毁痕迹，备齐不在场口供",
+        "result_text": "一切血痕随暴雨散入山涧，你心中暗警惕，决意加速冲刺更高转数以应对贾富来袭。",
+        "rewards": {
+          "dao_marks": { "gloom": 6 },
+          "set_flags": ["tracks_covered_jia"]
+        }
+      }
+    ]
+  },
+  {
+    "id": "q_char_jiangya",
+    "category": "character",
+    "chapter": "短篇 · 世界观",
+    "name": "江牙的傲慢",
+    "location_hint": "石芦寨客栈",
+    "summary": "客栈中，哪怕只有丁等资质的青年蛊师江牙也敢肆意欺凌山中凡人猎户，直观揭示了这个世界蛊师与凡人之间不可逾越的阶级鸿沟。",
+    "prereq_quests": [],
+    "prereq_flags": [],
+    "min_day": 1,
+    "choices": [
+      {
+        "id": "observe_class_gap",
+        "label": "冷眼旁观，铭记弱肉强食的铁律",
+        "result_text": "你波澜不惊地饮尽粗茶——唯有自身实力强大，方不受他人摆布。",
+        "rewards": {
+          "spirit_stones": 4,
+          "dao_marks": { "mind": 4 }
+        }
+      }
+    ]
+  },
+  {
+    "id": "q_char_storyteller",
+    "category": "character",
+    "chapter": "第38章 · 人祖传",
+    "name": "说书祖孙：规矩二蛊",
+    "location_hint": "石芦寨客栈",
+    "summary": "客栈独酌老者讲述《人祖传》中人祖收服「规」「矩」二蛊的古老寓言，恰与你方才借族规与碎尸反制漠家的手段遥相呼应。",
+    "prereq_quests": ["q_main_02_awakening"],
+    "prereq_flags": [],
+    "min_day": 1,
+    "choices": [
+      {
+        "id": "comprehend_rules",
+        "label": "请老人喝杯酒，体悟「在光明中行走」之道",
+        "result_text": "你放下几枚碎银听完残篇，心境愈发通透：规则约束弱者，却也可化作强者的盾牌。",
+        "rewards": {
+          "dao_marks": { "edict": 8, "human": 4 },
+          "set_flags": ["heard_rules_legend"]
+        }
+      }
+    ]
+  },
+  {
+    "id": "q_char_wine_shop",
+    "category": "character",
+    "chapter": "第44章 · 酒肆",
+    "name": "酒铺亮宝",
+    "location_hint": "碎石墟酒肆",
+    "summary": "在商铺酒肆故意放出青竹酿虫啜饮猴儿酒，引来低阶蛊师目光与竞价试探，顺理成章把秘洞所得暴露在明面上。",
+    "prereq_quests": ["q_main_03_flower_wine"],
+    "prereq_flags": [],
+    "min_day": 1,
+    "choices": [
+      {
+        "id": "show_brew_grub",
+        "label": "亮出酿虫哄抬身价，拒售造势",
+        "result_text": "众人艳羡叹息，你从容收虫离去，从此人人皆知你手中有稀罕酒蛊，却再难追究真正来处。",
+        "rewards": {
+          "reputation": 6,
+          "items": { "item_bamboo_liquor": 1 },
+          "set_flags": ["wine_shop_shown"]
+        }
+      }
+    ]
+  },
+
+  {
+    "id": "q_act_gamble_season",
+    "category": "activity",
+    "chapter": "活动模板 · 商队",
+    "name": "活动：商队赌石季",
+    "location_hint": "碎石墟赌石场",
+    "summary": "【周期活动模板】行商聚墟期间限时开放原石盲盒，考验眼光与前世记忆，后期可通过 JSON 扩充多档奖池与赛季奖励。",
+    "prereq_quests": [],
+    "prereq_flags": [],
+    "min_day": 1,
+    "choices": [
+      {
+        "id": "try_small_stone",
+        "label": "花 15 元石试切一块薄皮紫金石",
+        "requires_stones": 15,
+        "result_text": "切石声起，虽未开出二转活蛊，却寻得几份上等炼材与稀有花瓣，小赚一笔。",
+        "rewards": {
+          "spirit_stones": 20,
+          "items": { "item_moon_orchid": 2, "item_iron_sand": 2 }
+        }
+      },
+      {
+        "id": "just_browse",
+        "label": "只逛摊记价，待日后大展身手",
+        "result_text": "你默记各摊紫金石成色与行情，未动分毫元石。",
+        "rewards": {
+          "dao_marks": { "luck": 2 }
+        }
+      }
+    ]
+  },
+  {
+    "id": "q_act_arena_streak",
+    "category": "activity",
+    "chapter": "活动模板 · 演武",
+    "name": "活动：演武场三十三连胜",
+    "location_hint": "石芦寨演武场",
+    "summary": "【周期活动模板】雨停入夏，演武场擂台迎战各脉同辈。重现「连胜三十三场」战绩，磨砺道痕与名望（后期可扩展连战关卡）。",
+    "prereq_quests": [],
+    "prereq_flags": [],
+    "min_day": 1,
+    "choices": [
+      {
+        "id": "challenge_arena",
+        "label": "登台演武，检验近期修行成果",
+        "days_cost": 1,
+        "result_text": "拳脚交错、月影纷飞，你在演武场干净利落拿下胜场，赢得众人侧目与些许彩头。",
+        "rewards": {
+          "spirit_stones": 18,
+          "reputation": 12,
+          "dao_marks": { "might": 4, "lunar": 4 }
+        }
+      }
+    ]
+  }
+]

@@ -106,11 +106,20 @@
 - **五大前世知识典藏 + 旧档自动回填**：[reborn_origin.json](../data/reborn_origin.json) 扩充为 `情报库（凡人期）/ 情报库（五域九天）/ 技术库 / 理论库 / 心性库与盲区` 五章并写入 [meta_progress.gd](../core/save/meta_progress.gd) `knowledge_archive`；[origin_service.gd](../core/save/origin_service.gd) 实现悟性幂等加成；[game_state.gd](../autoload/game_state.gd) 在 `continue_game()` 读取旧 `beta_mode` 存档时自动回填。
 - **界面优化与小修复**：[aperture_panel.gd](../ui/panels/aperture_panel.gd) 为 `春秋蝉` 增加独立金框深琥珀卡片并在选中受威压蛊虫时切换按钮为 `威压瞬炼（春秋蝉）`（0 真元亦可点击）；[intel_panel.gd](../ui/panels/intel_panel.gd) 渲染五大知识典藏；[recipe_service.gd](../core/sim/recipe_service.gd) 缺失材料/蛊提示改为中文名称。
 
+### 任务中心（世界任务 1–7 / 角色任务 14 条 / 活动任务模板 2 条）（2026-12-24）
+- **配置与逻辑**：
+  - 新增 [quests.json](../data/quests.json)（23 条可交互任务）：`world` 主线 7 条（重临五百年前 → 开窍大典 → 花酒遗藏 → 炼化本命与首夺魁首 → 月刃考核与勒索 → 商队赌石与洗白酒虫 → 传承现世与暂避风头）、`character` 角色分支 14 条（方正线、舅父冻土/沈翠线、漠家支脉与高碗/漠尘线、赤城作弊暗线、学堂体制线、贾富/贾金生商队线、江牙/说书祖孙/酒铺亮宝短篇）、`activity` 活动模板 2 条。
+  - 新增纯逻辑服务 [quest_service.gd](../core/sim/quest_service.gd)（独立加载校验 `res://data/quests.json`、前置判定、接取/追踪、选项结算及自动续追下一可用任务）；[world_state.gd](../core/sim/world_state.gd) 新增 `quest_state` 字段并支持序列化/反序列化（旧存档缺失字段默认空 `{}`，不升 `save_version`）。
+- **界面与并行探索**：
+  - 新增 [quest_panel.gd](../ui/panels/quest_panel.gd)（三分类标签页、状态标记与 `★` 追踪标识、详情与交互选项，元石不足自动置灰）；[ui_texts.gd](../ui/ui_texts.gd) 新增 `BTN_QUESTS`。
+  - [main.gd](../ui/main.gd) 顶栏接入 `任务` 按钮，右侧栏新增 `★ 当前追踪` 摘要，与大地图自由探索并行、不锁地图；并修复端到端测试检出的 `_tracker_label` 未初始化问题。
+- **测试**：新增 [test_quest_service.gd](../tests/core/sim/test_quest_service.gd)（3/3 通过，覆盖全部 23 条引用校验、主线 1–7 与角色分支串联、存档往返与旧档默认兼容）。
+
 ---
 
 ## 全量测试与实测结果
 
-- **GUT 测试**：**64/64 通过**（13 个测试脚本，882 断言，0 警告，0 孤儿节点，7.264s），含 [test_new_gu_and_dormant_slot.gd](../tests/core/sim/test_new_gu_and_dormant_slot.gd) 新增威压瞬炼测试与 [test_reborn_origin.gd](../tests/core/save/test_reborn_origin.gd) 五大典藏与幂等校验。
+- **GUT 测试**：**67/67 通过**（14 个测试脚本，1038 断言，0 警告，0 孤儿节点，6.694s），含 [test_quest_service.gd](../tests/core/sim/test_quest_service.gd)（3/3）、[test_new_gu_and_dormant_slot.gd](../tests/core/sim/test_new_gu_and_dormant_slot.gd) 与 [test_reborn_origin.gd](../tests/core/save/test_reborn_origin.gd)。
 - **资源导入与冒烟**：`godot --headless --path . --import` 与 `--quit-after 5` 正常退出无报错。
 - **代码卫生检查**：`core/` 0 节点/场景树/autoload 引用、0 `TODO`/`FIXME`/`print(`；运行时与测试目录 0 旧自创流派名残留。
 - **阶段 ② 100 种子 D340 实测（seed 1000–1099）**：在世首领 `100/100`，至少 2 可用招式 **`100/100`**，炉心蝉存活 `100/100`，属性越界人数 **`0`**（邵独眼本元 `259/259`），平均全体 NPC 活蛊 **`22.0`**（原版为 `0.0`）。

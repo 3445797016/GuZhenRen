@@ -34,6 +34,7 @@ var causal_log: Array[Dictionary] = []
 var in_transit: bool = false
 var prev_life_boss_gu_ids: Array[String] = []
 var beta_mode: bool = true
+var quest_state: Dictionary = {}
 
 
 ## 创建全新世界（固定世界种子，支持可选注入永久已知炼方与内测沉睡奇蛊）。
@@ -369,6 +370,7 @@ func to_dict() -> Dictionary:
 		"causal_log": causal_log.duplicate(true),
 		"prev_life_boss_gu_ids": prev_life_boss_gu_ids.duplicate(),
 		"beta_mode": beta_mode,
+		"quest_state": quest_state.duplicate(true),
 	}
 
 
@@ -417,6 +419,8 @@ static func from_dict(data: Dictionary, tables: DataTables) -> WorldState:
 	w.causal_log = _load_dict_array(data.get("causal_log", []))
 	w.prev_life_boss_gu_ids = _load_str_array(data.get("prev_life_boss_gu_ids", []))
 	w.beta_mode = bool(data.get("beta_mode", false))
+	var raw_qs: Variant = data.get("quest_state", {})
+	w.quest_state = (raw_qs as Dictionary).duplicate(true) if raw_qs is Dictionary else {}
 	w.bind_hooks()
 	return w
 

@@ -22,6 +22,8 @@ var _aperture_panel: AperturePanel = null
 var _character_panel: CharacterPanel = null
 var _alchemy_panel: AlchemyPanel = null
 var _intel_panel: IntelPanel = null
+var _quest_panel: QuestPanel = null
+var _tracker_label: Label = null
 var _event_dialog: EventDialog = null
 var _combat_panel: CombatPanel = null
 var _rebirth_panel: RebirthPanel = null
@@ -89,6 +91,7 @@ func _build_layout() -> void:
 		[UiTexts.BTN_CHARACTER, func() -> void: _toggle_panel(_character_panel)],
 		[UiTexts.BTN_ALCHEMY, func() -> void: _toggle_panel(_alchemy_panel)],
 		[UiTexts.BTN_INTEL, func() -> void: _toggle_panel(_intel_panel)],
+		[UiTexts.BTN_QUESTS, func() -> void: _toggle_panel(_quest_panel)],
 		[UiTexts.BTN_SAVE, _on_save_pressed],
 		[UiTexts.BTN_TITLE, _on_back_to_title],
 	]:
@@ -122,6 +125,11 @@ func _build_layout() -> void:
 	_loc_label = Label.new()
 	_loc_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	right_vbox.add_child(_loc_label)
+
+	_tracker_label = Label.new()
+	_tracker_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_tracker_label.add_theme_color_override("font_color", UiTheme.TEXT_GOLD)
+	right_vbox.add_child(_tracker_label)
 
 	var act_hdr: Label = Label.new()
 	act_hdr.text = "── %s ──" % UiTexts.LABEL_ACTIONS
@@ -178,6 +186,11 @@ func _build_layout() -> void:
 	_intel_panel = IntelPanel.new()
 	_intel_panel.closed.connect(_hide_sub_panels)
 	_modal_center.add_child(_intel_panel)
+
+	_quest_panel = QuestPanel.new()
+	_quest_panel.closed.connect(_hide_sub_panels)
+	_quest_panel.action_performed.connect(_on_sub_action)
+	_modal_center.add_child(_quest_panel)
 
 	_event_dialog = EventDialog.new()
 	_event_dialog.choice_selected.connect(_on_event_choice)
@@ -327,6 +340,7 @@ func _hide_sub_panels() -> void:
 	_character_panel.visible = false
 	_alchemy_panel.visible = false
 	_intel_panel.visible = false
+	_quest_panel.visible = false
 
 
 func _refresh_all() -> void:
@@ -354,6 +368,11 @@ func _refresh_all() -> void:
 
 	_map_view.refresh(w)
 	_loc_label.text = "%s（危%d）\n%s" % [loc.name if loc != null else "", loc.danger_level if loc != null else 0, loc.description if loc != null else ""]
+	var trk: Dictionary = QuestService.get_tracked_summary(w)
+	if not trk.is_empty():
+		_tracker_label.text = "★ 当前追踪：%s（%s）" % [str(trk["name"]), str(trk["location_hint"])]
+	else:
+		_tracker_label.text = "★ 任务中心：可自由探索"
 	_rebuild_actions(w, loc)
 	_rebuild_market(w, loc)
 	_refresh_sub_panels()
@@ -387,6 +406,8 @@ func _refresh_sub_panels() -> void:
 		_alchemy_panel.refresh(GameState.world)
 	if _intel_panel.visible:
 		_intel_panel.refresh(GameState.world, GameState.meta)
+	if _quest_panel.visible:
+		_quest_panel.refresh(GameState.world)
 
 
 func _rebuild_actions(w: WorldState, loc: LocationDef) -> void:
