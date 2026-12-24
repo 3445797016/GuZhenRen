@@ -196,6 +196,18 @@
   4. [intel_panel.gd](../ui/panels/intel_panel.gd) 顶部展示 `【前世跟脚】前世六转血道大修（6 转 · 血道）` 与简介。
 - **理由**：既还原「六转血道巨擘借春秋蝉重生、脑藏海量先知与蛊方」的爽感与代入感，又严守三层情报（记忆不能代替物证）与架构纯净原则。
 
+---
+
+## 2026-12-23：春秋蝉威压瞬炼（六转以下）、五大前世典藏与旧档回填
+
+- **问题**：用户实机截图暴露 3 点：① 空窍顶部已有 `春秋蝉` 文字但缺少独立金框卡片不够醒目；② 点击「继续」读取旧存档导致前世记忆仅显示 `醒元散炼方` 且无秘地；③ `春秋蝉` 应具备「沉睡威压直接帮宿主炼化六转以下任何蛊虫」能力，且缺少材料提示出现英文 ID `item_wet_moss`。
+- **决定**：
+  1. **威压瞬炼（数据驱动）**：`GuDef` / `DataTableParsers` 新增 `dormant_refine_max_rank`（`春秋蝉` 设为 `5`）。`GuLifecycleService.refine_gu()` 在目标 `rank <= 5` 时无视转差、0 真元消耗、0 反噬伤害瞬时完成炼化并正常发放道痕；[aperture_panel.gd](../ui/panels/aperture_panel.gd) 将按钮动态显示为 `威压瞬炼（春秋蝉）` 且在 0 真元时仍可点击。
+  2. **金框特殊槽卡片**：将 `春秋蝉` 展示包裹在独立金边深琥珀底 `PanelContainer` 内，一眼可辨与下方凡蛊的区别。
+  3. **五百年五大典藏 + 旧档回填**：[reborn_origin.json](../data/reborn_origin.json) 扩充为 `情报库（凡人期）/ 情报库（五域九天）/ 技术库 / 理论库 / 心性库与盲区` 五章并写入 `MetaProgress.knowledge_archive`；[intel_panel.gd](../ui/panels/intel_panel.gd) 完整展示；[game_state.gd](../autoload/game_state.gd) 在 `continue_game()` 读取 `beta_mode == true` 的旧存档时自动幂等回填（`OriginService` 防止重复叠加悟性）。
+  4. [recipe_service.gd](../core/sim/recipe_service.gd) 缺失材料/蛊报错统一解析为中文显示名（如 `缺少材料: 阴石苔`）。
+- **理由**：直接解决截图中的全部体验痛点，同时严格保留普通模式（`beta_mode = false`）的炼化消耗与跨转反噬平衡。
+
 
 
 

@@ -103,6 +103,7 @@ static func parse_gu(h: DataValidationHelpers, file_name: String, rows: Array, t
 		def.effects = h.parse_effect_list(file_name, id, d, "effects")
 		def.acquisition_hint = h.optional_string(file_name, id, d, "acquisition_hint", "")
 		def.special_food_text = h.optional_string(file_name, id, d, "special_food_text", "")
+		def.dormant_refine_max_rank = h.optional_int(file_name, id, d, "dormant_refine_max_rank", 0, 0, 9)
 		def.use_effect = h.optional_dict(file_name, id, d, "use_effect")
 		if not id.is_empty() and not id.begins_with("["):
 			tables.gu[id] = def

@@ -38,7 +38,7 @@ static func craft(
 	if master.essence < recipe.essence_cost:
 		return {"ok": false, "attempted": false, "success": false, "reason": "本元不足"}
 
-	var plan: Dictionary = _resolve_inputs(master, recipe, selected_gu_uids)
+	var plan: Dictionary = _resolve_inputs(master, recipe, selected_gu_uids, ctx.tables)
 	if not bool(plan["ok"]):
 		return {"ok": false, "attempted": false, "success": false, "reason": str(plan["reason"])}
 
@@ -177,10 +177,11 @@ static func deduce(
 	}
 
 
-static func _resolve_inputs(master: GuMaster, recipe: RecipeDef, selected_gu_uids: Array[String]) -> Dictionary:
+static func _resolve_inputs(master: GuMaster, recipe: RecipeDef, selected_gu_uids: Array[String], tables: DataTables) -> Dictionary:
 	for entry: RecipeDef.EntryDef in recipe.inputs:
 		if entry.kind == "item" and master.get_item_count(entry.ref_id) < entry.count:
-			return {"ok": false, "reason": "缺少材料: %s" % entry.ref_id}
+			var idef: ItemDef = tables.get_item(entry.ref_id)
+			return {"ok": false, "reason": "缺少材料: %s" % (idef.name if idef != null else entry.ref_id)}
 
 	var chosen_uids: Array[String] = []
 	var used_uid_map: Dictionary = {}
@@ -216,7 +217,8 @@ static func _resolve_inputs(master: GuMaster, recipe: RecipeDef, selected_gu_uid
 			used_uid_map[cand.uid] = true
 			need -= 1
 		if need > 0:
-			return {"ok": false, "reason": "缺少所需蛊: %s" % entry.ref_id}
+			var gdef: GuDef = tables.get_gu(entry.ref_id)
+			return {"ok": false, "reason": "缺少所需蛊: %s" % (gdef.name if gdef != null else entry.ref_id)}
 	return {"ok": true, "gu_uids": chosen_uids}
 
 

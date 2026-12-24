@@ -126,4 +126,14 @@ func refresh(world: WorldState, meta: MetaProgress) -> void:
 		var tag_str: String = "沉睡奇蛊" if ag.is_special_dormant else "图鉴预留"
 		lines.append("- [%d转 · %s · %s] %s：%s" % [ag.rank, pd.name if pd != null else ag.path_id, tag_str, ag.name, ag.description])
 
+	if not meta.knowledge_archive.is_empty():
+		lines.append("")
+		lines.append("【五 · 前世五百年知识典藏（情报 / 技术 / 理论 / 心性 / 盲区）】")
+		for sec: Dictionary in meta.knowledge_archive:
+			lines.append("◆ %s" % str(sec.get("category", "")))
+			var entries: Variant = sec.get("entries", [])
+			if entries is Array:
+				for item: Variant in (entries as Array):
+					lines.append("  · %s" % str(item))
+
 	_body.text = "\n".join(lines)

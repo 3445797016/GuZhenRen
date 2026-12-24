@@ -101,11 +101,16 @@
 - [meta_progress.gd](../core/save/meta_progress.gd) 新增 `origin_title` / `origin_summary` / `prev_life_rank` / `prev_life_path`（向后兼容旧存档）；[game_state.gd](../autoload/game_state.gd) 在 `beta_mode = true` 新开局与 D135 试玩时自动注入，保持 `run_evidence` 为空、初始 1 转、元石不变、RNG 零扰动。
 - [intel_panel.gd](../ui/panels/intel_panel.gd) 顶部新增 `【前世跟脚】前世六转血道大修（6 转 · 血道）` 与背景简介；[title_overlay.gd](../ui/panels/title_overlay.gd) 更新内测选项文案。
 
+### 春秋蝉威压瞬炼（六转以下）、五大前世典藏与旧档回填（2026-12-23）
+- **威压瞬炼**：[gu_def.gd](../core/data/defs/gu_def.gd)、[data_table_parsers.gd](../core/data/data_table_parsers.gd)、[gu.json](../data/gu.json) 新增 `dormant_refine_max_rank`（`春秋蝉` 设为 `5`）；[gu_lifecycle_service.gd](../core/sim/gu_lifecycle_service.gd) 支持 0 真元、0 反噬、无视转差瞬间炼化六转以下蛊虫并正常发放道痕。
+- **五大前世知识典藏 + 旧档自动回填**：[reborn_origin.json](../data/reborn_origin.json) 扩充为 `情报库（凡人期）/ 情报库（五域九天）/ 技术库 / 理论库 / 心性库与盲区` 五章并写入 [meta_progress.gd](../core/save/meta_progress.gd) `knowledge_archive`；[origin_service.gd](../core/save/origin_service.gd) 实现悟性幂等加成；[game_state.gd](../autoload/game_state.gd) 在 `continue_game()` 读取旧 `beta_mode` 存档时自动回填。
+- **界面优化与小修复**：[aperture_panel.gd](../ui/panels/aperture_panel.gd) 为 `春秋蝉` 增加独立金框深琥珀卡片并在选中受威压蛊虫时切换按钮为 `威压瞬炼（春秋蝉）`（0 真元亦可点击）；[intel_panel.gd](../ui/panels/intel_panel.gd) 渲染五大知识典藏；[recipe_service.gd](../core/sim/recipe_service.gd) 缺失材料/蛊提示改为中文名称。
+
 ---
 
 ## 全量测试与实测结果
 
-- **GUT 测试**：**63/63 通过**（13 个测试脚本，862 断言，0 警告，0 孤儿节点，6.412s），含新增 [test_reborn_origin.gd](../tests/core/save/test_reborn_origin.gd)（预设引用完整性、先知注入与证物/RNG 隔离、幂等性、存档往返与旧存档兼容）。
+- **GUT 测试**：**64/64 通过**（13 个测试脚本，882 断言，0 警告，0 孤儿节点，7.264s），含 [test_new_gu_and_dormant_slot.gd](../tests/core/sim/test_new_gu_and_dormant_slot.gd) 新增威压瞬炼测试与 [test_reborn_origin.gd](../tests/core/save/test_reborn_origin.gd) 五大典藏与幂等校验。
 - **资源导入与冒烟**：`godot --headless --path . --import` 与 `--quit-after 5` 正常退出无报错。
 - **代码卫生检查**：`core/` 0 节点/场景树/autoload 引用、0 `TODO`/`FIXME`/`print(`；运行时与测试目录 0 旧自创流派名残留。
 - **阶段 ② 100 种子 D340 实测（seed 1000–1099）**：在世首领 `100/100`，至少 2 可用招式 **`100/100`**，炉心蝉存活 `100/100`，属性越界人数 **`0`**（邵独眼本元 `259/259`），平均全体 NPC 活蛊 **`22.0`**（原版为 `0.0`）。

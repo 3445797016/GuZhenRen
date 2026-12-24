@@ -172,6 +172,42 @@ func test_dormant_special_gu_never_starves_and_awakens_on_rebirth() -> void:
 	assert_true(str(summary["dormant_awakening_line"]).contains("春秋蝉"), "轮回结算应触发春秋蝉苏醒演出文案")
 
 
+func test_dormant_cicada_aura_instant_refines_below_rank_six() -> void:
+	var gdef: GuDef = _tables.get_gu(DORMANT_GU_ID)
+	assert_eq(gdef.dormant_refine_max_rank, 5, "六转春秋蝉威压应可震慑 1–5 转（六转以下）蛊虫")
+
+	# beta_mode=true：一转玩家、0 真元，仍可 0 耗无反噬瞬炼一转与三转蛊。
+	var w: WorldState = WorldState.create_new(20261230, _tables, "方源", "talent_c", [], true)
+	w.player.set_essence(0, w.ctx)
+	var hp_before: int = w.player.hp
+
+	var r1_gu: GuInstance = GuLifecycleService.acquire_gu(w.player, "ember_spark", w.ctx, false)
+	var res1: Dictionary = GuLifecycleService.refine_gu(w.player, r1_gu.uid, 0, w.ctx)
+	assert_true(bool(res1["ok"]), "威压覆盖下 0 真元应可瞬炼一转蛊")
+	assert_true(bool(res1["completed"]))
+	assert_true(bool(res1["aura_refined"]))
+	assert_eq(int(res1["spent"]), 0)
+	assert_eq(int(res1["hp_lost"]), 0)
+	assert_eq(w.player.hp, hp_before)
+	assert_true(r1_gu.is_refined())
+
+	var r3_gu: GuInstance = GuLifecycleService.acquire_gu(w.player, "crimson_blood_moon", w.ctx, false)
+	var res3: Dictionary = GuLifecycleService.refine_gu(w.player, r3_gu.uid, 0, w.ctx)
+	assert_true(bool(res3["ok"]), "威压覆盖下应可无视转差瞬炼三转血月残刃")
+	assert_true(bool(res3["aura_refined"]))
+	assert_eq(int(res3["spent"]), 0)
+	assert_eq(int(res3["hp_lost"]), 0)
+	assert_eq(w.player.hp, hp_before)
+	assert_true(r3_gu.is_refined())
+	assert_gt(w.player.get_dao_mark("crimson"), 0, "威压瞬炼后仍应正常获得道痕")
+
+	# beta_mode=false：无春秋蝉时 0 真元且跨转应被拒绝。
+	var normal_w: WorldState = WorldState.create_new(20261230, _tables, "普通", "talent_c", [], false)
+	normal_w.player.set_essence(0, normal_w.ctx)
+	var normal_r3: GuInstance = GuLifecycleService.acquire_gu(normal_w.player, "crimson_blood_moon", normal_w.ctx, false)
+	assert_false(bool(GuLifecycleService.refine_gu(normal_w.player, normal_r3.uid, 0, normal_w.ctx)["ok"]))
+
+
 func test_beta_mode_and_dormant_gu_json_roundtrip() -> void:
 	var w_on: WorldState = WorldState.create_new(20261226, _tables, "内测", "talent_c", [], true)
 	var parsed_on: Dictionary = JSON.parse_string(JSON.stringify(w_on.to_dict())) as Dictionary

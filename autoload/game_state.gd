@@ -62,6 +62,9 @@ func continue_game() -> Dictionary:
 		return res
 	world = res["world"] as WorldState
 	beta_mode = world.beta_mode
+	if world.beta_mode and (meta.origin_title.is_empty() or meta.knowledge_archive.is_empty() or meta.get_known_recipes().size() < 10):
+		OriginService.apply_to_run(meta, world)
+		SaveManager.save_meta(meta)
 	_bind_world(world)
 	return {"ok": true, "error": ""}
 

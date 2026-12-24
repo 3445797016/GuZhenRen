@@ -20,4 +20,5 @@ var acquisition_hint: String = ""
 var is_special_dormant: bool = false
 var is_legend_archive: bool = false
 var special_food_text: String = ""
+var dormant_refine_max_rank: int = 0
 var use_effect: Dictionary = {}

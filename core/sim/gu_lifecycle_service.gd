@@ -42,7 +42,20 @@ static func calc_default_refine_spend(master: GuMaster) -> int:
 	return maxi(1, int(floor(float(master.essence) * 0.5)))
 
 
-## 消耗本元炼化指定蛊实例；跨 1 转效率减半并承受固定反噬伤害。
+## 返回当前空窍中具备炼化威压的沉睡奇蛊定义；无则返回 null。
+static func get_dormant_refine_aura(master: GuMaster, tables: DataTables) -> GuDef:
+	if master == null or tables == null:
+		return null
+	var dormant: GuInstance = master.get_dormant_special_gu()
+	if dormant == null:
+		return null
+	var ddef: GuDef = tables.get_gu(dormant.gu_id)
+	if ddef != null and ddef.dormant_refine_max_rank > 0:
+		return ddef
+	return null
+
+
+## 消耗本元炼化指定蛊实例；若空窍沉睡奇蛊威压覆盖目标转数，则 0 耗瞬炼无反噬。
 static func refine_gu(
 	master: GuMaster,
 	gu_uid: String,
@@ -62,6 +75,26 @@ static func refine_gu(
 	var b: BalanceDef = ctx.tables.get_balance()
 	if gu_def == null:
 		return {"ok": false, "reason": "蛊配置缺失", "spent": 0, "progress_added": 0.0, "completed": false, "hp_lost": 0}
+
+	var aura_def: GuDef = get_dormant_refine_aura(master, ctx.tables)
+	if aura_def != null and gu_def.rank <= aura_def.dormant_refine_max_rank:
+		var added_aura: float = maxf(0.0, 1.0 - inst.refine_progress)
+		inst.refine_progress = 1.0
+		inst.refined_order = ctx.next_refine_order()
+		if master.is_player:
+			ctx.gu_refined.emit(inst.uid, inst.gu_id)
+		master.add_dao_mark(gu_def.path_id, gu_def.rank * b.dao_mark_on_refine_per_rank, ctx)
+		return {
+			"ok": true,
+			"reason": "",
+			"spent": 0,
+			"progress_added": added_aura,
+			"completed": true,
+			"hp_lost": 0,
+			"aura_refined": true,
+			"aura_gu_name": aura_def.name,
+		}
+
 	if gu_def.rank > master.rank + 1:
 		return {"ok": false, "reason": "转数相差悬殊", "spent": 0, "progress_added": 0.0, "completed": false, "hp_lost": 0}
 	if essence_to_spend <= 0:
@@ -101,6 +134,8 @@ static func refine_gu(
 		"progress_added": added,
 		"completed": completed,
 		"hp_lost": hp_lost,
+		"aura_refined": false,
+		"aura_gu_name": "",
 	}
 
 

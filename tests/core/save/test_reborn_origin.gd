@@ -41,7 +41,7 @@ func test_apply_to_run_populates_foreknowledge_without_evidence_or_power_creep()
 	assert_eq(meta.prev_life_rank, 6)
 	assert_eq(meta.prev_life_path, "crimson")
 	assert_eq(meta.best_rank, 6)
-	assert_eq(meta.origin_title, "前世六转血道大修")
+	assert_eq(meta.origin_title, "前世六转血道蛊仙（五百年记忆）")
 
 	# 先知知识齐备：大量蛊方（含血道血月残刃）、秘地、NPC 底细、主线日程、记忆卡。
 	assert_true(w.ctx.is_recipe_known("rec_blood_moon"), "应掌握血道血月残刃蛊方")
@@ -54,6 +54,7 @@ func test_apply_to_run_populates_foreknowledge_without_evidence_or_power_creep()
 	assert_true(w.recorded_event_intel.has("evt_final_crisis"))
 	assert_true(w.recorded_event_intel.has("evt_bandit_ambush"))
 	assert_gte(meta.memory_cards.size(), 9)
+	assert_eq(meta.knowledge_archive.size(), 5, "应包含情报/技术/理论/心性盲区五大典藏章节")
 	assert_eq(w.player.comprehension, base_comp + 10)
 
 	# 严守铁律：不造本世证物、不抬高初始转数/元石、不消耗 RNG。
@@ -62,10 +63,11 @@ func test_apply_to_run_populates_foreknowledge_without_evidence_or_power_creep()
 	assert_eq(w.player.spirit_stones, base_stones, "重生后元石不虚增")
 	assert_eq(w.ctx.rng.to_dict(), rng_snapshot, "注入先知不得扰动确定性 RNG")
 
-	# 重复注入具备幂等性（记忆卡不重复堆叠）。
+	# 重复注入具备幂等性（记忆卡不重复堆叠，悟性不叠加）。
 	var mem_cnt: int = meta.memory_cards.size()
 	OriginService.apply_to_run(meta, w)
 	assert_eq(meta.memory_cards.size(), mem_cnt)
+	assert_eq(w.player.comprehension, base_comp + 10)
 
 
 func test_meta_origin_json_roundtrip_and_legacy_default() -> void:
@@ -74,10 +76,11 @@ func test_meta_origin_json_roundtrip_and_legacy_default() -> void:
 	OriginService.apply_to_run(meta, w)
 	var parsed: Dictionary = JSON.parse_string(JSON.stringify(meta.to_dict())) as Dictionary
 	var loaded: MetaProgress = MetaProgress.from_dict(parsed)
-	assert_eq(loaded.origin_title, "前世六转血道大修")
+	assert_eq(loaded.origin_title, "前世六转血道蛊仙（五百年记忆）")
 	assert_eq(loaded.prev_life_rank, 6)
 	assert_eq(loaded.prev_life_path, "crimson")
 	assert_eq(loaded.get_known_recipes().size(), 19)
+	assert_eq(loaded.knowledge_archive.size(), 5)
 
 	# 旧存档无 origin 字段时安全默认为空/0。
 	parsed.erase("origin_title")

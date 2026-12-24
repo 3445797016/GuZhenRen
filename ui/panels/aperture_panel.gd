@@ -7,6 +7,7 @@ signal action_performed(message: String)
 
 var _world: WorldState = null
 var _selected_uid: String = ""
+var _dormant_card: PanelContainer = null
 var _dormant_label: Label = null
 var _grid: GridContainer = null
 var _detail_label: Label = null
@@ -35,11 +36,17 @@ func _build_ui() -> void:
 	close_btn.pressed.connect(func() -> void: closed.emit())
 	header.add_child(close_btn)
 
+	_dormant_card = PanelContainer.new()
+	_dormant_card.add_theme_stylebox_override(
+		"panel",
+		UiTheme.make_panel_style(Color(0.18, 0.14, 0.06, 0.96), UiTheme.TEXT_GOLD, 12, 8, 2, 6)
+	)
+	_dormant_card.visible = false
+	root.add_child(_dormant_card)
 	_dormant_label = Label.new()
 	_dormant_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_dormant_label.add_theme_color_override("font_color", UiTheme.TEXT_GOLD)
-	_dormant_label.visible = false
-	root.add_child(_dormant_label)
+	_dormant_card.add_child(_dormant_label)
 
 	var scroll: ScrollContainer = ScrollContainer.new()
 	scroll.custom_minimum_size = Vector2(560, 220)
@@ -94,16 +101,20 @@ func refresh(world: WorldState) -> void:
 		var food_line: String = ""
 		if ddef != null and not ddef.special_food_text.is_empty():
 			food_line = "\n食料：%s" % ddef.special_food_text
-		_dormant_label.visible = true
-		_dormant_label.text = "◆ [特殊槽 · 沉睡本命] %s（%d转 · %s）| 不占凡蛊容量 · 永不饥毙%s\n%s" % [
+		var aura_line: String = ""
+		if ddef != null and ddef.dormant_refine_max_rank > 0:
+			aura_line = "\n威压：可直接瞬炼 %d 转及以下任何蛊虫（0 耗无反噬）" % ddef.dormant_refine_max_rank
+		_dormant_card.visible = true
+		_dormant_label.text = "◆ [本命特殊槽 · 沉睡] %s（%d转 · %s）| 不占凡蛊容量 · 永不饥毙%s%s\n%s" % [
 			ddef.name if ddef != null else dormant.gu_id,
 			ddef.rank if ddef != null else 6,
 			pdef.name if pdef != null else "宙道",
 			food_line,
+			aura_line,
 			ddef.description if ddef != null else "",
 		]
 	else:
-		_dormant_label.visible = false
+		_dormant_card.visible = false
 
 	for inst: GuInstance in world.player.gu_list:
 		if inst.is_dormant_special:
@@ -131,6 +142,7 @@ func _update_detail() -> void:
 		_feed_main_btn.disabled = true
 		_feed_alt_btn.disabled = true
 		_refine_btn.disabled = true
+		_refine_btn.text = UiTexts.BTN_REFINE
 		_use_btn.disabled = true
 		return
 	var inst: GuInstance = _world.player.get_gu_by_uid(_selected_uid)
@@ -166,9 +178,12 @@ func _update_detail() -> void:
 		alt_info,
 		def.description,
 	]
+	var aura_def: GuDef = GuLifecycleService.get_dormant_refine_aura(_world.player, _world.ctx.tables)
+	var aura_covers: bool = aura_def != null and def.rank <= aura_def.dormant_refine_max_rank
 	_feed_main_btn.disabled = not inst.alive or food_cnt <= 0
 	_feed_alt_btn.disabled = not inst.alive or not has_alt
-	_refine_btn.disabled = not inst.alive or inst.is_refined() or _world.player.essence <= 0
+	_refine_btn.text = ("威压瞬炼（%s）" % aura_def.name) if (aura_covers and not inst.is_refined()) else UiTexts.BTN_REFINE
+	_refine_btn.disabled = not inst.alive or inst.is_refined() or (not aura_covers and _world.player.essence <= 0)
 	_use_btn.disabled = not inst.alive or not inst.is_refined() or def.use_effect.is_empty()
 
 
@@ -198,7 +213,11 @@ func _on_refine() -> void:
 	var spend: int = GuLifecycleService.calc_default_refine_spend(_world.player)
 	var res: Dictionary = GuLifecycleService.refine_gu(_world.player, _selected_uid, spend, _world.ctx)
 	if bool(res["ok"]):
-		var msg: String = "炼化完成！" if bool(res["completed"]) else "炼化推进（消耗 %d 本元）" % int(res["spent"])
+		var msg: String = ""
+		if bool(res.get("aura_refined", false)):
+			msg = "借「%s」威压震慑，瞬间完成炼化（0 耗无反噬）！" % str(res.get("aura_gu_name", "春秋蝉"))
+		else:
+			msg = "炼化完成！" if bool(res["completed"]) else "炼化推进（消耗 %d 真元）" % int(res["spent"])
 		action_performed.emit(msg)
 	else:
 		action_performed.emit(str(res["reason"]))

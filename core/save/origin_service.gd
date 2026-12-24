@@ -30,6 +30,7 @@ static func apply_to_run(
 		return {"ok": false, "reason": "预设或运行态缺失"}
 	var t: DataTables = world.ctx.tables
 
+	var already_applied: bool = not meta.origin_title.is_empty() and meta.prev_life_rank > 0
 	meta.origin_title = str(preset.get("origin_title", ""))
 	meta.origin_summary = str(preset.get("origin_summary", ""))
 	meta.prev_life_rank = maxi(0, int(preset.get("prev_life_rank", 0)))
@@ -38,7 +39,7 @@ static func apply_to_run(
 		meta.best_rank = meta.prev_life_rank
 
 	var comp_bonus: int = int(preset.get("comprehension_bonus", 0))
-	if comp_bonus != 0 and world.player != null:
+	if not already_applied and comp_bonus != 0 and world.player != null:
 		world.player.comprehension += comp_bonus
 
 	var recipes_added: int = 0
@@ -127,6 +128,13 @@ static func apply_to_run(
 			if t.get_gu(gid) != null:
 				world.prev_life_boss_gu_ids.append(gid)
 
+	var raw_ka: Variant = preset.get("knowledge_archive", [])
+	if raw_ka is Array:
+		meta.knowledge_archive.clear()
+		for sec_v: Variant in (raw_ka as Array):
+			if sec_v is Dictionary:
+				meta.knowledge_archive.append((sec_v as Dictionary).duplicate(true))
+
 	return {
 		"ok": true,
 		"recipes_added": recipes_added,
@@ -134,4 +142,5 @@ static func apply_to_run(
 		"npc_secrets_added": npc_added,
 		"events_added": ev_added,
 		"memory_cards_added": mem_added,
+		"archive_sections": meta.knowledge_archive.size(),
 	}

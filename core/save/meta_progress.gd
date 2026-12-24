@@ -18,6 +18,7 @@ var origin_title: String = ""
 var origin_summary: String = ""
 var prev_life_rank: int = 0
 var prev_life_path: String = ""
+var knowledge_archive: Array[Dictionary] = []
 
 
 ## 从本世 WorldState 合并新情报与前世记忆，返回本世新增情报摘要列表。
@@ -133,6 +134,7 @@ func to_dict() -> Dictionary:
 		"origin_summary": origin_summary,
 		"prev_life_rank": prev_life_rank,
 		"prev_life_path": prev_life_path,
+		"knowledge_archive": knowledge_archive.duplicate(true),
 	}
 
 
@@ -173,6 +175,11 @@ static func from_dict(data: Dictionary) -> MetaProgress:
 	m.origin_summary = str(data.get("origin_summary", ""))
 	m.prev_life_rank = maxi(0, int(data.get("prev_life_rank", 0)))
 	m.prev_life_path = str(data.get("prev_life_path", ""))
+	var raw_ka: Variant = data.get("knowledge_archive", [])
+	if raw_ka is Array:
+		for sec: Variant in (raw_ka as Array):
+			if sec is Dictionary:
+				m.knowledge_archive.append((sec as Dictionary).duplicate(true))
 	return m
 
 
