@@ -17,6 +17,11 @@ static func validate_all(h: DataValidationHelpers, tables: DataTables) -> void:
 
 static func _check_paths(h: DataValidationHelpers, tables: DataTables) -> void:
 	for path_def: PathDef in tables.get_all_paths():
+		if not path_def.parent_path.is_empty():
+			if path_def.parent_path == path_def.id:
+				h.add_error("paths.json", path_def.id, "parent_path", "流派不能以自身为母流派")
+			elif not tables.paths.has(path_def.parent_path):
+				h.add_error("paths.json", path_def.id, "parent_path", "引用的母流派 \"%s\" 不存在" % path_def.parent_path)
 		for i: int in range(path_def.conflict_paths.size()):
 			var cid: String = path_def.conflict_paths[i]
 			if cid == path_def.id:

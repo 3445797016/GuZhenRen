@@ -7,3 +7,4 @@ var name: String = ""
 var description: String = ""
 var color_hex: String = "#FFFFFF"
 var conflict_paths: Array[String] = []
+var parent_path: String = ""

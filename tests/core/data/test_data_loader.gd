@@ -28,7 +28,12 @@ func test_mvp_data_loads_cleanly_with_expected_counts() -> void:
 	assert_eq(result.errors.size(), 0)
 
 	var t: DataTables = result.tables
-	assert_eq(t.get_all_paths().size(), 17, "应有 17 个原著流派（炎/冰雪/木/宙/宇/水/力/骨/金/月/暗/毒/血/智/律/运/天）")
+	assert_eq(t.get_all_paths().size(), 48, "应完整收录原著 48 大流派")
+	assert_eq(t.get_path("charm").parent_path, "mind", "魅情道应为智道分支")
+	assert_eq(t.get_path("void").parent_path, "edict", "虚道应为律道分支")
+	assert_eq(t.get_path("restriction").parent_path, "edict", "禁道应为律道分支")
+	assert_eq(t.get_gu("metal_sword_shadow").path_id, "sword", "寒锋剑影应归入剑道")
+	assert_eq(t.get_gu("edict_sovereign_embryo").path_id, "human", "玄胎大道茧应归入人道")
 	assert_eq(t.get_all_talents().size(), 4, "应有 4 档资质")
 	assert_eq(t.get_all_items().size(), 26, "应有 26 种物品（含新流派食料、薄釉裂片与 3 件证物）")
 	assert_eq(t.get_all_gu().size(), 73, "应有 73 种蛊（62 凡蛊 + 春秋蝉 + 10 高转图鉴蛊）")
@@ -45,6 +50,7 @@ func test_mvp_data_loads_cleanly_with_expected_counts() -> void:
 	assert_eq(spark.food_item_id, "item_sulfur_crumb")
 	assert_eq(t.get_balance().starting_lifespan_days, 450, "绝地短命初始寿元应为 450 天")
 	assert_eq(t.get_path("ember").conflict_paths, ["frost", "tide"])
+	assert_true(t.get_path("light").conflict_paths.has("gloom"))
 	for pdef: PathDef in t.get_all_paths():
 		for cid: String in pdef.conflict_paths:
 			var other: PathDef = t.get_path(cid)

@@ -2041,7 +2041,7 @@
   {
     "id": "metal_sword_shadow",
     "name": "寒锋剑影",
-    "path_id": "metal",
+    "path_id": "sword",
     "rank": 3,
     "tags": [
       "attack"
@@ -2446,7 +2446,7 @@
   {
     "id": "edict_sovereign_embryo",
     "name": "玄胎大道茧",
-    "path_id": "edict",
+    "path_id": "human",
     "rank": 10,
     "tags": [
       "support",

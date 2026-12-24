@@ -28,6 +28,7 @@ static func parse_paths(h: DataValidationHelpers, file_name: String, rows: Array
 		if not def.color_hex.is_empty() and not h.is_hex_color(def.color_hex):
 			h.add_error(file_name, id, "color_hex", "颜色格式必须是 #RRGGBB")
 		def.conflict_paths = h.parse_string_array(file_name, id, d, "conflict_paths", true, 0)
+		def.parent_path = h.optional_string(file_name, id, d, "parent_path", "")
 		if not id.is_empty() and not id.begins_with("["):
 			tables.paths[id] = def
 

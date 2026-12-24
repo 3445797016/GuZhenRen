@@ -173,6 +173,17 @@
   3. 同步更新 `data/items.json`、`data/combos.json`、`data/events.json`、`data/recipes.json`、`data/gu.json`、`ui/panels/aperture_panel.gd`、[gu_catalog.md](gu_catalog.md) 与测试断言。
 - **理由**：不引入空壳流派保持角色面板清晰，同时让全部 73 只蛊与 17 道一一对应原著体系，且 0 破坏旧存档。
 
+---
+
+## 2026-12-23：补齐原著全部 48 大流派与分支关系（`parent_path`）
+
+- **问题**：项目所有者补充了原著 48 种主要流派清单及分支说明（魅情道为智道分支，禁道和虚道为律道分支）。
+- **决定**：
+  1. 在 [path_def.gd](../core/data/defs/path_def.gd)、[data_table_parsers.gd](../core/data/data_table_parsers.gd) 与 [data_cross_ref_validator.gd](../core/data/data_cross_ref_validator.gd) 新增可选 `parent_path` 字段并做跨表校验。
+  2. 将 [paths.json](../data/paths.json) 完整扩充至 **48 道**（保留既有 17 个 `id`，补充其余 31 道并标注 `charm -> mind`、`void -> edict`、`restriction -> edict`），对称补充 `光道 ↔ 暗道` 互斥；将 `寒锋剑影` 归入 `剑道`、`玄胎大道茧` 归入 `人道`。
+  3. [character_panel.gd](../ui/panels/character_panel.gd) 默认折叠未入道（道痕与冲突均为 0）的流派并汇总一行数量，避免 48 行空数据刷屏；全表可在 [gu_catalog.md](gu_catalog.md) 查阅。
+- **理由**：完整对齐用户提供的 48 流派参考图，同时兼顾界面清爽、架构数据驱动与旧存档 100% 兼容。
+
 
 
 

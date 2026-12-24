@@ -61,9 +61,28 @@ func refresh(world: WorldState) -> void:
 		"",
 		"【道纹与流派冲突倍率】",
 	]
-	for path_def: PathDef in t.get_all_paths():
+	var shown_count: int = 0
+	var all_paths: Array[PathDef] = t.get_all_paths()
+	var has_any_mark: bool = false
+	for path_def: PathDef in all_paths:
+		var s0: Dictionary = DaoMarkCalculator.get_conflict_summary(path_def.id, p.dao_marks, t)
+		if int(s0["own"]) > 0 or int(s0["conflict"]) > 0:
+			has_any_mark = true
+			break
+	for path_def: PathDef in all_paths:
 		var sum: Dictionary = DaoMarkCalculator.get_conflict_summary(path_def.id, p.dao_marks, t)
-		lines.append("- %s：%d（冲突 %d） → 倍率 %.2fx" % [path_def.name, int(sum["own"]), int(sum["conflict"]), float(sum["multiplier"])])
+		var active: bool = int(sum["own"]) > 0 or int(sum["conflict"]) > 0
+		if not active and (has_any_mark or not (path_def.id in ["ember", "frost", "moss"])):
+			continue
+		var branch_note: String = ""
+		if not path_def.parent_path.is_empty():
+			var par: PathDef = t.get_path(path_def.parent_path)
+			branch_note = "（%s分支）" % (par.name if par != null else path_def.parent_path)
+		lines.append("- %s%s：%d（冲突 %d） → 倍率 %.2fx" % [path_def.name, branch_note, int(sum["own"]), int(sum["conflict"]), float(sum["multiplier"])])
+		shown_count += 1
+	var hidden_cnt: int = all_paths.size() - shown_count
+	if hidden_cnt > 0:
+		lines.append("- 其余未入道流派（共 %d 道 / 总计 %d 道）：暂无道痕，倍率 1.00x" % [hidden_cnt, all_paths.size()])
 
 	lines.append("")
 	lines.append("【当前状态/Buff】")

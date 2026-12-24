@@ -91,11 +91,16 @@
 - 保留全部既有 `path_id` 英文键，将 [paths.json](../data/paths.json) 显示名对齐原著：**炎道、冰雪道、木道、宙道、水道、力道、骨道、金道、月道、暗道、毒道、血道、智道、律道**，并新增 **`space`（宇道）**、**`luck`（运道）**、**`heaven`（天道）**（合计 17 道）。
 - 将 `天幕水壁` 归回 `水道`、`定界仙游` 归入 `宇道`、`鸿运星囊` 归入 `运道`、`宿命经纬` 归入 `天道`；同步更新 [gu.json](../data/gu.json)、[items.json](../data/items.json)、[combos.json](../data/combos.json)、[events.json](../data/events.json)、[recipes.json](../data/recipes.json)、[aperture_panel.gd](../ui/panels/aperture_panel.gd) 与 [gu_catalog.md](gu_catalog.md)。
 
+### 补齐原著全部 48 大流派与分支关系（2026-12-23）
+- [path_def.gd](../core/data/defs/path_def.gd)、[data_table_parsers.gd](../core/data/data_table_parsers.gd) 与 [data_cross_ref_validator.gd](../core/data/data_cross_ref_validator.gd) 新增可选 `parent_path` 字段并做跨表校验。
+- [paths.json](../data/paths.json) 完整扩充至 **48 道**（含 **魅情道 → 智道**、**虚道 → 律道**、**禁道 → 律道** 分支关系与 `光道 ↔ 暗道` 互斥）；将 `寒锋剑影` 归入 `剑道`、`玄胎大道茧` 归入 `人道`。
+- [character_panel.gd](../ui/panels/character_panel.gd) 改为仅展开已入道或受冲突影响的流派，并汇总折叠其余未入道流派计数；同步更新 [gu_catalog.md](gu_catalog.md)。
+
 ---
 
 ## 全量测试与实测结果
 
-- **GUT 测试**：**60/60 通过**（12 个测试脚本，777 断言，0 警告，0 孤儿节点，6.348s），已同步更新 [test_data_loader.gd](../tests/core/data/test_data_loader.gd) 17 流派及全部对称冲突校验。
+- **GUT 测试**：**60/60 通过**（12 个测试脚本，787 断言，0 警告，0 孤儿节点，6.956s），已同步更新 [test_data_loader.gd](../tests/core/data/test_data_loader.gd) 48 流派、分支关系与对称冲突校验。
 - **资源导入与冒烟**：`godot --headless --path . --import` 与 `--quit-after 5` 正常退出无报错。
 - **代码卫生检查**：`core/` 0 节点/场景树/autoload 引用、0 `TODO`/`FIXME`/`print(`；运行时与测试目录 0 旧自创流派名残留。
 - **阶段 ② 100 种子 D340 实测（seed 1000–1099）**：在世首领 `100/100`，至少 2 可用招式 **`100/100`**，炉心蝉存活 `100/100`，属性越界人数 **`0`**（邵独眼本元 `259/259`），平均全体 NPC 活蛊 **`22.0`**（原版为 `0.0`）。

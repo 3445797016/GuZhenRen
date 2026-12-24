@@ -1,22 +1,80 @@
 [
   {
-    "id": "ember",
-    "name": "炎道",
-    "description": "主高爆发、灼烧与破盾，耗元较高，与冰雪道、水道互相削弱。",
-    "color_hex": "#D94E3B",
-    "conflict_paths": [
-      "frost",
-      "tide"
-    ]
+    "id": "space",
+    "name": "宇道",
+    "description": "司掌空间挪移、洞府界域与跨地传讯。",
+    "color_hex": "#5E8CE6",
+    "conflict_paths": []
   },
   {
-    "id": "frost",
-    "name": "冰雪道",
-    "description": "主护盾、迟缓、汲取真元与稳守反制，与炎道互相削弱。",
-    "color_hex": "#4DA6CC",
-    "conflict_paths": [
-      "ember"
-    ]
+    "id": "chronicle",
+    "name": "宙道",
+    "description": "司掌光阴长河、逆流回溯与延寿留痕。",
+    "color_hex": "#D4AF37",
+    "conflict_paths": []
+  },
+  {
+    "id": "human",
+    "name": "人道",
+    "description": "司掌众生积累、人祖遗泽与至高仙胎。",
+    "color_hex": "#E0C097",
+    "conflict_paths": []
+  },
+  {
+    "id": "heaven",
+    "name": "天道",
+    "description": "司掌天地运行、损有余补不足与宿命经纬。",
+    "color_hex": "#F0E6C8",
+    "conflict_paths": []
+  },
+  {
+    "id": "qi",
+    "name": "气道",
+    "description": "主吐纳天地诸气、冲刷镇压与气流攻守。",
+    "color_hex": "#B7D9E0",
+    "conflict_paths": []
+  },
+  {
+    "id": "enslave",
+    "name": "奴道",
+    "description": "主御使百兽、军团围剿与消耗战。",
+    "color_hex": "#A67B5B",
+    "conflict_paths": []
+  },
+  {
+    "id": "mind",
+    "name": "智道",
+    "description": "主推演谋划、念头思虑、意志与情感。",
+    "color_hex": "#57B8B0",
+    "conflict_paths": []
+  },
+  {
+    "id": "star",
+    "name": "星道",
+    "description": "主星光伐敌、星屑消磨与推算定星。",
+    "color_hex": "#6C7AE0",
+    "conflict_paths": []
+  },
+  {
+    "id": "formation",
+    "name": "阵道",
+    "description": "主布设蛊阵、借助地势与多重协同。",
+    "color_hex": "#6C9A8B",
+    "conflict_paths": []
+  },
+  {
+    "id": "refinement",
+    "name": "炼道",
+    "description": "主合炼升转、控火析材与成蛊成功率。",
+    "color_hex": "#D9822B",
+    "conflict_paths": []
+  },
+  {
+    "id": "metal",
+    "name": "金道",
+    "description": "主锋锐强攻与金罡重甲，攻守兼备。",
+    "color_hex": "#D4A942",
+    "conflict_paths": []
   },
   {
     "id": "moss",
@@ -29,20 +87,6 @@
     ]
   },
   {
-    "id": "chronicle",
-    "name": "宙道",
-    "description": "司掌光阴长河、逆流回溯与延寿留痕，中立不与诸道冲突。",
-    "color_hex": "#D4AF37",
-    "conflict_paths": []
-  },
-  {
-    "id": "space",
-    "name": "宇道",
-    "description": "司掌空间挪移、洞府界域与跨地传讯，中立不与诸道冲突。",
-    "color_hex": "#5E8CE6",
-    "conflict_paths": []
-  },
-  {
     "id": "tide",
     "name": "水道",
     "description": "主水衣护盾、流冲破甲与卸力续航，与炎道互相削弱。",
@@ -52,33 +96,34 @@
     ]
   },
   {
-    "id": "might",
-    "name": "力道",
-    "description": "主兽力爆发、皮甲硬防与永久锻体，与律道互相削弱。",
-    "color_hex": "#B86F38",
+    "id": "ember",
+    "name": "炎道",
+    "description": "主高爆发、灼烧与破盾，耗元较高，与冰雪道、水道互相削弱。",
+    "color_hex": "#D94E3B",
     "conflict_paths": [
-      "edict"
+      "frost",
+      "tide"
     ]
   },
   {
-    "id": "bone",
-    "name": "骨道",
-    "description": "主锐锋骨刺、穿透重击与铸骨固防，中立无直接冲突。",
-    "color_hex": "#CFC7B4",
+    "id": "earth",
+    "name": "土道",
+    "description": "主厚土防御、地脉移形与稳固根基。",
+    "color_hex": "#9E7B56",
     "conflict_paths": []
   },
   {
-    "id": "metal",
-    "name": "金道",
-    "description": "主锋锐强攻与金罡重甲，攻守兼备，中立无直接冲突。",
-    "color_hex": "#D4A942",
+    "id": "wind",
+    "name": "风道",
+    "description": "主疾速挪移、风刃切削与灵巧周旋。",
+    "color_hex": "#6EC6A8",
     "conflict_paths": []
   },
   {
-    "id": "lunar",
-    "name": "月道",
-    "description": "主远程月刃、增幅连携与光盾净化，与暗道互相削弱。",
-    "color_hex": "#7EA8F8",
+    "id": "light",
+    "name": "光道",
+    "description": "主光辉照破、疾闪耀击与驱散隐匿，与暗道互相削弱。",
+    "color_hex": "#F5DE7A",
     "conflict_paths": [
       "gloom"
     ]
@@ -86,35 +131,18 @@
   {
     "id": "gloom",
     "name": "暗道",
-    "description": "主隐匿闪避、黑鬃护甲与伤敌反震，与月道互相削弱。",
+    "description": "主隐匿闪避、黑鬃护甲与伤敌反震，与光道、月道互相削弱。",
     "color_hex": "#665B7A",
     "conflict_paths": [
+      "light",
       "lunar"
     ]
   },
   {
-    "id": "venom",
-    "name": "毒道",
-    "description": "主无视护盾的剧毒侵蚀与慢性消耗，与木道互相削弱。",
-    "color_hex": "#7B4CA6",
-    "conflict_paths": [
-      "moss"
-    ]
-  },
-  {
-    "id": "crimson",
-    "name": "血道",
-    "description": "主以战养战、嗜血续航与流血叠伤，与木道互相削弱。",
-    "color_hex": "#A82E3A",
-    "conflict_paths": [
-      "moss"
-    ]
-  },
-  {
-    "id": "mind",
-    "name": "智道",
-    "description": "主推演谋划、念头思虑与窥测天机，中立无直接冲突。",
-    "color_hex": "#57B8B0",
+    "id": "shadow",
+    "name": "影道",
+    "description": "主影身替死、影遁潜踪与虚实难辨。",
+    "color_hex": "#4E5166",
     "conflict_paths": []
   },
   {
@@ -127,17 +155,212 @@
     ]
   },
   {
+    "id": "might",
+    "name": "力道",
+    "description": "主兽力爆发、皮甲硬防与永久锻体，与律道互相削弱。",
+    "color_hex": "#B86F38",
+    "conflict_paths": [
+      "edict"
+    ]
+  },
+  {
+    "id": "food",
+    "name": "食道",
+    "description": "主精研饲喂、以食养道与削减养蛊负担。",
+    "color_hex": "#D69E6B",
+    "conflict_paths": []
+  },
+  {
+    "id": "painting",
+    "name": "画道",
+    "description": "主泼墨成界、画卷收容与虚实相生。",
+    "color_hex": "#8D7B9E",
+    "conflict_paths": []
+  },
+  {
+    "id": "theft",
+    "name": "偷道",
+    "description": "主窃取蛊虫、挪移气运与奇袭掠夺。",
+    "color_hex": "#7D8597",
+    "conflict_paths": []
+  },
+  {
     "id": "luck",
     "name": "运道",
-    "description": "司掌气运聚散、逢凶化吉与机缘牵引，中立不与诸道冲突。",
+    "description": "司掌气运聚散、逢凶化吉与机缘牵引。",
     "color_hex": "#E6A23C",
     "conflict_paths": []
   },
   {
-    "id": "heaven",
-    "name": "天道",
-    "description": "司掌天地运行、损有余补不足与宿命经纬，中立不与诸道冲突。",
-    "color_hex": "#F0E6C8",
+    "id": "cloud",
+    "name": "云道",
+    "description": "主云雾遮蔽、腾云升降与柔和卸力。",
+    "color_hex": "#C2CFD8",
+    "conflict_paths": []
+  },
+  {
+    "id": "lightning",
+    "name": "雷道",
+    "description": "主迅猛雷击、麻痹震慑与电翼疾驰。",
+    "color_hex": "#8A63D2",
+    "conflict_paths": []
+  },
+  {
+    "id": "information",
+    "name": "信道",
+    "description": "主远距传书、留痕溯源与情报收集。",
+    "color_hex": "#72A8D8",
+    "conflict_paths": []
+  },
+  {
+    "id": "sound",
+    "name": "音道",
+    "description": "主音波群袭、声律干扰与震荡心魂。",
+    "color_hex": "#A288C8",
+    "conflict_paths": []
+  },
+  {
+    "id": "bone",
+    "name": "骨道",
+    "description": "主锐锋骨刺、穿透重击与铸骨固防。",
+    "color_hex": "#CFC7B4",
+    "conflict_paths": []
+  },
+  {
+    "id": "void",
+    "name": "虚道",
+    "description": "律道分支，主虚实转化、穿隙无形与隐秘容器。",
+    "color_hex": "#9FAEC0",
+    "conflict_paths": [],
+    "parent_path": "edict"
+  },
+  {
+    "id": "restriction",
+    "name": "禁道",
+    "description": "律道分支，主封镇压制、禁绝催动与囚锁敌势。",
+    "color_hex": "#6E7B8B",
+    "conflict_paths": [],
+    "parent_path": "edict"
+  },
+  {
+    "id": "soul",
+    "name": "魂道",
+    "description": "主壮魂御敌、荡魂攻伐与奴驭万灵。",
+    "color_hex": "#5C6BC0",
+    "conflict_paths": []
+  },
+  {
+    "id": "sword",
+    "name": "剑道",
+    "description": "主极致锋芒、剑影直劈与凌厉破甲。",
+    "color_hex": "#BFD7EA",
+    "conflict_paths": []
+  },
+  {
+    "id": "blade",
+    "name": "刀道",
+    "description": "主大开大合、刀光斩裂与霸道攻伐。",
+    "color_hex": "#C86D51",
+    "conflict_paths": []
+  },
+  {
+    "id": "pill",
+    "name": "丹道",
+    "description": "主成丹炼药、固本培元与奇效消耗。",
+    "color_hex": "#D4A373",
+    "conflict_paths": []
+  },
+  {
+    "id": "crimson",
+    "name": "血道",
+    "description": "主以战养战、嗜血续航与流血叠伤，与木道互相削弱。",
+    "color_hex": "#A82E3A",
+    "conflict_paths": [
+      "moss"
+    ]
+  },
+  {
+    "id": "venom",
+    "name": "毒道",
+    "description": "主无视护盾的剧毒侵蚀与慢性消耗，与木道互相削弱。",
+    "color_hex": "#7B4CA6",
+    "conflict_paths": [
+      "moss"
+    ]
+  },
+  {
+    "id": "illusion",
+    "name": "幻道",
+    "description": "主迷心幻象、真假难分与干扰判断。",
+    "color_hex": "#BA8EE8",
+    "conflict_paths": []
+  },
+  {
+    "id": "lunar",
+    "name": "月道",
+    "description": "主远程月刃、增幅连携与光盾净化，与暗道互相削弱。",
+    "color_hex": "#7EA8F8",
+    "conflict_paths": [
+      "gloom"
+    ]
+  },
+  {
+    "id": "dream",
+    "name": "梦道",
+    "description": "主入梦探秘、提升流派境界与无声侵蚀。",
+    "color_hex": "#C49BE0",
+    "conflict_paths": []
+  },
+  {
+    "id": "weapon",
+    "name": "兵道",
+    "description": "主百兵齐鸣、甲胄器物与战阵攻伐。",
+    "color_hex": "#B5A68E",
+    "conflict_paths": []
+  },
+  {
+    "id": "killing",
+    "name": "杀道",
+    "description": "主纯粹杀伐、破除生机与绝境斩杀。",
+    "color_hex": "#8B1E24",
+    "conflict_paths": []
+  },
+  {
+    "id": "transformation",
+    "name": "变化道",
+    "description": "主化形百态、拟态荒兽与一专多能。",
+    "color_hex": "#5DA87F",
+    "conflict_paths": []
+  },
+  {
+    "id": "yin_yang",
+    "name": "阴阳道",
+    "description": "主阴阳调和、生死轮转与刚柔并济。",
+    "color_hex": "#B0B5BA",
+    "conflict_paths": []
+  },
+  {
+    "id": "frost",
+    "name": "冰雪道",
+    "description": "主护盾、迟缓、汲取真元与稳守反制，与炎道互相削弱。",
+    "color_hex": "#4DA6CC",
+    "conflict_paths": [
+      "ember"
+    ]
+  },
+  {
+    "id": "charm",
+    "name": "魅情道",
+    "description": "智道分支，主情丝牵引、惑心乱意与人情博弈。",
+    "color_hex": "#E07A9F",
+    "conflict_paths": [],
+    "parent_path": "mind"
+  },
+  {
+    "id": "flight",
+    "name": "飞行道",
+    "description": "主凌空搏杀、极速闪避与高空巡游。",
+    "color_hex": "#88C9E8",
     "conflict_paths": []
   }
 ]
