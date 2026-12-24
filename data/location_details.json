@@ -1,0 +1,474 @@
+{
+  "stone_reed_village": {
+    "subtitle": "吊脚竹楼 · 梯田 · 学堂 · 客栈 · 元泉入口",
+    "bg_path": "res://assets/art/local_maps/stone_reed_village.png",
+    "landmarks": [
+      {
+        "id": "academy",
+        "glyph": "学",
+        "name": "山寨学堂",
+        "tag": "修行 / 考核",
+        "pos": [0.50, 0.44],
+        "color_hex": "#8FD694",
+        "lore": "青石院落中家老讲授蛊道，也是开窍后炼蛊、月刃考核、年中与年末大比的枢纽之地。",
+        "action_id": "open_quests",
+        "action_label": "打开任务中心"
+      },
+      {
+        "id": "stilt_homes",
+        "glyph": "楼",
+        "name": "吊脚竹楼",
+        "tag": "居所 / 休整",
+        "pos": [0.22, 0.47],
+        "color_hex": "#E2BD6B",
+        "lore": "族人依山而建的竹木吊脚楼群，夜灯初上时可见万家烟火，亦藏着舅父家产与旧宅暗算。",
+        "action_id": "rest",
+        "action_label": "休整一日"
+      },
+      {
+        "id": "inn",
+        "glyph": "栈",
+        "name": "山腰客栈",
+        "tag": "情报 / 交易",
+        "pos": [0.81, 0.47],
+        "color_hex": "#E6A23C",
+        "lore": "往来行商与低阶蛊师歇脚饮酒之处，说书老者曾在此讲述《人祖传》中「规」「矩」二蛊。",
+        "action_id": "intel",
+        "action_label": "打探消息"
+      },
+      {
+        "id": "terraces",
+        "glyph": "田",
+        "name": "青碧梯田",
+        "tag": "闭关 / 吐纳",
+        "pos": [0.52, 0.78],
+        "color_hex": "#6BC49A",
+        "lore": "水车轻转、梯田映月，清晨灵气最清，适合静坐吐纳与推演凡蛊炼方。",
+        "action_id": "cultivate",
+        "action_label": "闭关一日"
+      },
+      {
+        "id": "spring_mouth",
+        "glyph": "泉",
+        "name": "元泉洞口",
+        "tag": "禁地 / 线索",
+        "pos": [0.69, 0.22],
+        "color_hex": "#4AA3C7",
+        "lore": "石碑环列、隐有碧光溢出的地下洞口，连通沉渊元泉——传闻深处藏着不可言说的秘辛。",
+        "action_id": "open_intel",
+        "action_label": "查阅情报"
+      }
+    ]
+  },
+  "moss_grotto": {
+    "subtitle": "瀑布石缝 · 赤红泥土 · 地藏花 · 影壁秘洞",
+    "bg_path": "res://assets/art/local_maps/moss_grotto.png",
+    "landmarks": [
+      {
+        "id": "waterfall",
+        "glyph": "瀑",
+        "name": "瀑布石缝",
+        "tag": "入口 / 采集",
+        "pos": [0.16, 0.46],
+        "color_hex": "#5BB8D4",
+        "lore": "青竹林深处的瀑布背后暗藏狭窄石缝，倾倒青竹酒香方可引出珍稀酒虫。",
+        "action_id": "gather",
+        "action_label": "采集灵材"
+      },
+      {
+        "id": "hoard_flower",
+        "glyph": "花",
+        "name": "地藏花",
+        "tag": "奇珍 / 密室",
+        "pos": [0.55, 0.70],
+        "color_hex": "#E76F6F",
+        "lore": "赤红泥土中央绽放的奇异灵花，黄金花液可模拟封印状态，令酒虫沉眠其中。",
+        "action_id": "explore",
+        "action_label": "探索秘洞"
+      },
+      {
+        "id": "wall_relief",
+        "glyph": "壁",
+        "name": "影壁刻痕",
+        "tag": "真相 / 任务",
+        "pos": [0.53, 0.45],
+        "color_hex": "#E2BD6B",
+        "lore": "石壁刻纹记录了五转魔头花酒行者与四代族长生死搏杀的往事，亦暗藏真正传承。",
+        "action_id": "open_quests",
+        "action_label": "查看任务"
+      },
+      {
+        "id": "boulder_slope",
+        "glyph": "石",
+        "name": "圆石斜坡",
+        "tag": "机关 / 炼体",
+        "pos": [0.77, 0.30],
+        "color_hex": "#CFAF76",
+        "lore": "通往第二密室的陡峭斜坡，须咬牙推动巨型圆石前行五十步方能叩开石门。",
+        "action_id": "open_aperture",
+        "action_label": "查看空窍"
+      },
+      {
+        "id": "spider_cocoon",
+        "glyph": "蛛",
+        "name": "地狼蛛石茧",
+        "tag": "险厄 / 伏笔",
+        "pos": [0.80, 0.61],
+        "color_hex": "#B07CC6",
+        "lore": "侧洞蛛丝层层缠绕的灰白石茧，隐约透出冷冽金属光泽，切勿轻举妄动。",
+        "action_id": "open_intel",
+        "action_label": "核查情报"
+      }
+    ]
+  },
+  "rime_creek": {
+    "subtitle": "幽青溪流 · 霜花滩 · 旧窑木栈桥",
+    "bg_path": "res://assets/art/local_maps/rime_creek.png",
+    "landmarks": [
+      {
+        "id": "bridge",
+        "glyph": "桥",
+        "name": "寒溪木桥",
+        "tag": "通道 / 探索",
+        "pos": [0.49, 0.67],
+        "color_hex": "#C8B082",
+        "lore": "横跨冷溪滩的斑驳木桥，清晨白雾弥漫时常有寒溪露凝于桥栏。",
+        "action_id": "explore",
+        "action_label": "探索溪滩"
+      },
+      {
+        "id": "kiln_dock",
+        "glyph": "窑",
+        "name": "旧窑木签点",
+        "tag": "证物 / 关键",
+        "pos": [0.55, 0.43],
+        "color_hex": "#E6A23C",
+        "lore": "废弃石窑旁的货栈码头，D135 药庐失窃案的关键物证「回窑木签」须在此复验。",
+        "action_id": "verify_slip",
+        "action_label": "复验窑签"
+      },
+      {
+        "id": "orchid_bar",
+        "glyph": "霜",
+        "name": "霜花浅滩",
+        "tag": "采集 / 冰材",
+        "pos": [0.22, 0.62],
+        "color_hex": "#7FCBE0",
+        "lore": "冰雪道蛊虫与寒月瓣、霜花瓣的天然产区，水寒刺骨却生机暗藏。",
+        "action_id": "gather",
+        "action_label": "采集寒材"
+      },
+      {
+        "id": "far_ridge",
+        "glyph": "雾",
+        "name": "西北雾径",
+        "tag": "情报 / 秘地",
+        "pos": [0.80, 0.46],
+        "color_hex": "#9FB8AD",
+        "lore": "顺溪上行可望见无名雾冢轮廓，常年为惨白寒雾遮蔽。",
+        "action_id": "intel",
+        "action_label": "打探雾径"
+      }
+    ]
+  },
+  "sunken_well": {
+    "subtitle": "地下溶洞 · 幽青灵泉 · 血幕禁地",
+    "bg_path": "res://assets/art/local_maps/sunken_well.png",
+    "landmarks": [
+      {
+        "id": "spirit_spring",
+        "glyph": "莲",
+        "name": "灵泉宝莲池",
+        "tag": "奇遇 / 元泉",
+        "pos": [0.58, 0.36],
+        "color_hex": "#5DD4C5",
+        "lore": "天然元泉中央浮现晶莹宝莲，莲叶八片半，以元石滋养至九叶圆满可日产五十元石。",
+        "action_id": "explore",
+        "action_label": "探查灵泉"
+      },
+      {
+        "id": "blood_veil",
+        "glyph": "血",
+        "name": "赤血雾幕",
+        "tag": "高危 / 血道",
+        "pos": [0.21, 0.44],
+        "color_hex": "#E05A4E",
+        "lore": "洞壁间忽隐忽现的腥红雾幕，隐隐传出死气与血颅蛊的气息。",
+        "action_id": "open_quests",
+        "action_label": "查看相关任务"
+      },
+      {
+        "id": "stone_stairs",
+        "glyph": "阶",
+        "name": "深渊石阶",
+        "tag": "采集 / 险地",
+        "pos": [0.40, 0.68],
+        "color_hex": "#D2B77D",
+        "lore": "湿滑石阶直通幽暗井底，四周偶有渊底冰核与稀缺高阶凡蛊栖息。",
+        "action_id": "gather",
+        "action_label": "搜寻奇材"
+      },
+      {
+        "id": "lantern_altar",
+        "glyph": "灯",
+        "name": "古灯歇台",
+        "tag": "闭关 / 休整",
+        "pos": [0.80, 0.66],
+        "color_hex": "#E6A23C",
+        "lore": "石灯摇曳之处元气浓郁，虽阴寒逼人却极利冲关破境。",
+        "action_id": "cultivate",
+        "action_label": "借泉闭关"
+      }
+    ]
+  },
+  "cinder_pit": {
+    "subtitle": "赤炭矿坑 · 冶炼火窑 · 熔裂地缝",
+    "bg_path": "res://assets/art/local_maps/cinder_pit.png",
+    "landmarks": [
+      {
+        "id": "magma_core",
+        "glyph": "炭",
+        "name": "赤炭火渊",
+        "tag": "高危 / 采集",
+        "pos": [0.56, 0.72],
+        "color_hex": "#E86A3C",
+        "lore": "坑底炽烈地火翻涌，正是赤炭髓、焰浆膏与炉心蝉孕育之所。",
+        "action_id": "gather",
+        "action_label": "采掘赤炭"
+      },
+      {
+        "id": "smelt_kiln",
+        "glyph": "炉",
+        "name": "岩壁炼炉",
+        "tag": "炼方 / 炎道",
+        "pos": [0.35, 0.28],
+        "color_hex": "#F0A24B",
+        "lore": "依崖砌筑的旧式炼炉余温不散，可借地火推演与合炼炎道蛊虫。",
+        "action_id": "open_alchemy",
+        "action_label": "打开炼方"
+      },
+      {
+        "id": "haul_track",
+        "glyph": "辙",
+        "name": "运矿索道",
+        "tag": "探索 / 账本",
+        "pos": [0.19, 0.74],
+        "color_hex": "#C8A977",
+        "lore": "残破矿道直通西南碎石墟，沿辙蚁可循重车压痕查清赤炭髓去向。",
+        "action_id": "explore",
+        "action_label": "追踪矿道"
+      },
+      {
+        "id": "east_chimney",
+        "glyph": "烟",
+        "name": "东壁烟井",
+        "tag": "情报 / 敌情",
+        "pos": [0.76, 0.28],
+        "color_hex": "#D4886A",
+        "lore": "山势陡峭，站上烟井可俯瞰外寇哨探与邵独眼麾下动向。",
+        "action_id": "open_intel",
+        "action_label": "查看敌情"
+      }
+    ]
+  },
+  "iron_bamboo_ridge": {
+    "subtitle": "黑竹林海 · 猎户木屋 · 绝壁石拱桥",
+    "bg_path": "res://assets/art/local_maps/iron_bamboo_ridge.png",
+    "landmarks": [
+      {
+        "id": "hunter_cabin",
+        "glyph": "屋",
+        "name": "王家猎屋",
+        "tag": "线索 / 任务",
+        "pos": [0.27, 0.42],
+        "color_hex": "#E2BD6B",
+        "lore": "林间炊烟袅袅的猎户木屋，传闻壁炉木炭中藏有一米长的祖传兽皮图。",
+        "action_id": "open_quests",
+        "action_label": "查看猎场任务"
+      },
+      {
+        "id": "bamboo_gorge",
+        "glyph": "桥",
+        "name": "断崖石拱",
+        "tag": "险要 / 探索",
+        "pos": [0.60, 0.42],
+        "color_hex": "#7FC28A",
+        "lore": "两壁黑竹耸立、雾锁深壑，既是年中考核猎野猪的必经之路，亦多伏击凶险。",
+        "action_id": "explore",
+        "action_label": "探索竹岭"
+      },
+      {
+        "id": "boar_trail",
+        "glyph": "豕",
+        "name": "野猪兽径",
+        "tag": "采集 / 兽材",
+        "pos": [0.26, 0.78],
+        "color_hex": "#B88C64",
+        "lore": "泥径上留有成串蹄印，常能拾获野獠牙、山岩蜜与力道凡蛊。",
+        "action_id": "gather",
+        "action_label": "搜采兽材"
+      },
+      {
+        "id": "lantern_camp",
+        "glyph": "营",
+        "name": "石灯哨岗",
+        "tag": "休整 / 戒备",
+        "pos": [0.85, 0.56],
+        "color_hex": "#9FB8AD",
+        "lore": "山路拐角处的古老石灯，可供旅人稍事歇息、提防暗箭。",
+        "action_id": "rest",
+        "action_label": "短暂休整"
+      }
+    ]
+  },
+  "quarry_market": {
+    "subtitle": "石牌坊 · 商队驼场 · 赌石摊 · 碎石酒肆",
+    "bg_path": "res://assets/art/local_maps/quarry_market.png",
+    "landmarks": [
+      {
+        "id": "gamble_pile",
+        "glyph": "赌",
+        "name": "紫金赌石摊",
+        "tag": "机缘 / 任务",
+        "pos": [0.61, 0.56],
+        "color_hex": "#5DD4A8",
+        "lore": "翠色原石堆砌地毯中央，方源曾于贾家商队豪掷六十元石开出二转活蛊「癞土蛤蟆」。",
+        "action_id": "open_quests",
+        "action_label": "查看赌石任务"
+      },
+      {
+        "id": "tavern",
+        "glyph": "肆",
+        "name": "碎石酒肆",
+        "tag": "情报 / 亮宝",
+        "pos": [0.33, 0.34],
+        "color_hex": "#E6A23C",
+        "lore": "往来散修与商队脚夫聚集之所，最适合打探行情或故意亮宝洗白酒虫来历。",
+        "action_id": "intel",
+        "action_label": "打探行情"
+      },
+      {
+        "id": "archway",
+        "glyph": "坊",
+        "name": "石坊寨门",
+        "tag": "商路 / 探索",
+        "pos": [0.27, 0.68],
+        "color_hex": "#D2B77D",
+        "lore": "行商驼队入墟必过之地，亦是 D175 劫商改签与护送契交割要冲。",
+        "action_id": "explore",
+        "action_label": "巡查坊门"
+      },
+      {
+        "id": "caravan_yard",
+        "glyph": "货",
+        "name": "货车营棚",
+        "tag": "坊市 / 炼材",
+        "pos": [0.76, 0.66],
+        "color_hex": "#C8A977",
+        "lore": "各式蛊材、食料与醒元散琳琅满目，右侧坊市栏可直接购售。",
+        "action_id": "open_alchemy",
+        "action_label": "打开炼方"
+      }
+    ]
+  },
+  "ash_kiln_slope": {
+    "subtitle": "阶梯废窑 · 暗烟石阶 · 薄釉残片",
+    "bg_path": "res://assets/art/local_maps/ash_kiln_slope.png",
+    "landmarks": [
+      {
+        "id": "upper_kiln",
+        "glyph": "窑",
+        "name": "高坡残窑",
+        "tag": "探索 / 炎道",
+        "pos": [0.58, 0.28],
+        "color_hex": "#E88B5A",
+        "lore": "砖顶半塌却仍有缕缕余烟，听窑蛾常栖于温热窑壁之间。",
+        "action_id": "explore",
+        "action_label": "搜查残窑"
+      },
+      {
+        "id": "mid_kiln",
+        "glyph": "釉",
+        "name": "碎釉平台",
+        "tag": "采集 / 炼材",
+        "pos": [0.43, 0.50],
+        "color_hex": "#D2B77D",
+        "lore": "遍地散落薄釉裂片、焦炭碎与硫渣屑，是低阶蛊师补给的绝佳去处。",
+        "action_id": "gather",
+        "action_label": "采集窑材"
+      },
+      {
+        "id": "east_kiln",
+        "glyph": "炭",
+        "name": "东坡炭窖",
+        "tag": "炼方 / 闭关",
+        "pos": [0.79, 0.58],
+        "color_hex": "#E6A23C",
+        "lore": "背风干燥的旧炭窖，适合暂避风头、凝神炼制凡蛊。",
+        "action_id": "open_alchemy",
+        "action_label": "合炼凡蛊"
+      },
+      {
+        "id": "lower_bridge",
+        "glyph": "阶",
+        "name": "石桥坡道",
+        "tag": "休整 / 交通",
+        "pos": [0.16, 0.72],
+        "color_hex": "#9FB8AD",
+        "lore": "石阶下通石芦寨、东接赤炭坑，往来挑夫常在此歇脚。",
+        "action_id": "rest",
+        "action_label": "歇脚休整"
+      }
+    ]
+  },
+  "fog_tomb": {
+    "subtitle": "幽雾牌楼 · 前朝残碑 · 枯荣祭坛 · 墓门",
+    "bg_path": "res://assets/art/local_maps/fog_tomb.png",
+    "landmarks": [
+      {
+        "id": "tomb_arch",
+        "glyph": "楼",
+        "name": "雾锁石牌楼",
+        "tag": "秘境 / 入口",
+        "pos": [0.42, 0.45],
+        "color_hex": "#8AC9D6",
+        "lore": "苍青鬼雾萦绕的前朝牌楼，唯 D270–D299 雾散窗口或持先知定位者方可踏入。",
+        "action_id": "open_intel",
+        "action_label": "核查雾散窗口"
+      },
+      {
+        "id": "altar",
+        "glyph": "坛",
+        "name": "枯荣石坛",
+        "tag": "机缘 / 探索",
+        "pos": [0.58, 0.56],
+        "color_hex": "#7CE0C8",
+        "lore": "坛侧隐现幽青微光的枯荣奇花，传闻前朝遗蜕与枯荣籽便镇于此间。",
+        "action_id": "explore",
+        "action_label": "探索石坛"
+      },
+      {
+        "id": "vault_gate",
+        "glyph": "墓",
+        "name": "幽暗墓门",
+        "tag": "高危 / 远遁",
+        "pos": [0.76, 0.28],
+        "color_hex": "#E2BD6B",
+        "lore": "石狮守卫的拱顶墓门，深处封存着离山遗诏与前世六转记忆之外的隐秘。",
+        "action_id": "open_aperture",
+        "action_label": "整备空窍"
+      },
+      {
+        "id": "stele_path",
+        "glyph": "碑",
+        "name": "断碑古阶",
+        "tag": "采集 / 险地",
+        "pos": [0.22, 0.72],
+        "color_hex": "#9FB8AD",
+        "lore": "青苔覆阶、寒气透骨，沿途偶可采集稀缺高阶草木与幽暗蛊材。",
+        "action_id": "gather",
+        "action_label": "搜采灵物"
+      }
+    ]
+  }
+}

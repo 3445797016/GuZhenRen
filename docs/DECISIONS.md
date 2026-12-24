@@ -230,3 +230,15 @@
   3. **内容扩充**：新增物品 `item_golden_honey_wine`（黄金蜂蜜酒）；新增 5 只可玩凡蛊（`might_croc_strength` 鳄力蛊、`earth_hoard_flower` 地藏花、`moss_clear_heat` 清热蛊、`enslave_hound_tame` 驭犬蛊、`enslave_dog_gall` 狗胆蛊）与 3 张合炼蛊方（`rec_clear_heat`、`rec_hound_tame`、`rec_dog_gall`），同步更新 `moss_lotus_treasury` 描述。
   4. **任务中心扩充**：在保持全部既有任务 ID 不变（兼容旧存档）的前提下，校准主线 2/3/5 与 `q_char_academy_rule`（补侍卫破门案），新增 6 条原著校准任务（总计 **29 条**：7 主线 + 20 角色分支 + 2 活动模板）。
 - **理由**：在不破坏存档兼容与纯逻辑架构的前提下，全面提升原著还原度与任务中心可玩深度。
+
+---
+
+## 2026-12-24：总览舆图 ↔ 局部详图双层切换修复
+
+- **问题**：用户反馈点击地图节点无法切换详细地图（当前节点与远端节点被 `disabled = true`，相邻节点直接赶路）。
+- **决定**：
+  1. 在 `ui/` 层独立加载 `data/location_details.json`（不改动 `core/` 纯逻辑与 `DataLoader` 既定表计数），为全部 9 个地点配齐手绘局部底图（`assets/art/local_maps/*.png`）与 4–5 个可点击地标。
+  2. `NodeMapView` 全部已发现印记一律可点击并切换到 `LocalMapView`；将赶路动作拆分为详图内的 `启程前往（X天）`（`travel_requested` 信号），同时支持地标快捷操作（`quick_action_requested`）。
+  3. 保持 `location_selected` 信号向后兼容，返回总览支持左上按钮与 `Esc`。
+- **理由**：彻底解决「点击无法切换详图」问题，既保留原有赶路与任务逻辑，又让玩家能自由预览任意已发现地点的局部风貌与地标情报。
+

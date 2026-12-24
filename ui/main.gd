@@ -110,6 +110,8 @@ func _build_layout() -> void:
 	_map_view.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_map_view.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_map_view.location_selected.connect(_on_location_selected)
+	_map_view.travel_requested.connect(_on_travel_requested)
+	_map_view.quick_action_requested.connect(_on_map_quick_action)
 	mid_hbox.add_child(_map_view)
 
 	var right_scroll: ScrollContainer = ScrollContainer.new()
@@ -249,6 +251,7 @@ func _on_new_game(seed_value: int) -> void:
 	GameState.start_new_game(seed_value)
 	_title_overlay.visible = false
 	_hide_sub_panels()
+	_map_view.close_local_map()
 	_append_log("踏入石芦寨（种子 %d），寒毒入脉，余寿仅 450 天。" % seed_value)
 	_refresh_all()
 
@@ -258,6 +261,7 @@ func _on_demo_d135(seed_value: int) -> void:
 	GameState.start_demo_d135(seed_value)
 	_title_overlay.visible = false
 	_hide_sub_panels()
+	_map_view.close_local_map()
 	_append_log("进入 D135 试玩起点（种子 %d）：可先在石芦寨向杭阿丑取口供，或去冷溪滩复验窑签。" % seed_value)
 	_refresh_all()
 
@@ -269,6 +273,7 @@ func _on_continue_game() -> void:
 		return
 	_title_overlay.visible = false
 	_hide_sub_panels()
+	_map_view.close_local_map()
 	_append_log("读取存档成功。")
 	_refresh_all()
 
@@ -280,6 +285,7 @@ func _on_save_pressed() -> void:
 
 func _on_back_to_title() -> void:
 	_hide_sub_panels()
+	_map_view.close_local_map()
 	_rebirth_panel.visible = false
 	_event_dialog.visible = false
 	_combat_panel.visible = false
@@ -290,6 +296,7 @@ func _on_back_to_title() -> void:
 func _on_rebirth_confirmed() -> void:
 	_rebirth_panel.visible = false
 	_hide_sub_panels()
+	_map_view.close_local_map()
 	GameState.begin_next_life()
 	_append_log("轮回重开（第 %d 世，同种子 %d），前世情报犹在。" % [GameState.meta.rebirth_count + 1, GameState.world_seed])
 	_refresh_all()
@@ -298,10 +305,57 @@ func _on_rebirth_confirmed() -> void:
 func _on_location_selected(loc_id: String) -> void:
 	if GameState.world == null:
 		return
+	var loc: LocationDef = GameState.world.ctx.tables.get_location(loc_id)
+	if not _map_view.is_showing_detail():
+		_map_view.open_local_map(loc_id)
+	if loc != null:
+		_append_log("查阅详图：%s" % loc.name)
+
+
+func _on_travel_requested(loc_id: String) -> void:
+	if GameState.world == null:
+		return
 	var res: Dictionary = WorldActions.travel(GameState.world, loc_id)
 	if not bool(res["ok"]):
 		_append_log(str(res["reason"]))
 	_refresh_all()
+
+
+func _on_map_quick_action(action_id: String) -> void:
+	var w: WorldState = GameState.world
+	if w == null:
+		return
+	match action_id:
+		"open_quests":
+			_toggle_panel(_quest_panel)
+		"open_alchemy":
+			_toggle_panel(_alchemy_panel)
+		"open_aperture":
+			_toggle_panel(_aperture_panel)
+		"open_intel":
+			_toggle_panel(_intel_panel)
+		"cultivate":
+			WorldActions.cultivate_days(w, 1, false)
+			_refresh_all()
+		"gather":
+			WorldActions.gather(w)
+			_refresh_all()
+		"explore":
+			WorldActions.explore_day(w)
+			_refresh_all()
+		"rest":
+			WorldActions.rest_day(w)
+			_refresh_all()
+		"intel":
+			var ir: Dictionary = WorldActions.gather_intel(w)
+			if not bool(ir["ok"]):
+				_append_log(str(ir["reason"]))
+			_refresh_all()
+		"verify_slip":
+			var vr: Dictionary = WorldActions.verify_kiln_slip(w)
+			if not bool(vr["ok"]):
+				_append_log(str(vr["reason"]))
+			_refresh_all()
 
 
 func _on_sub_action(msg: String) -> void:

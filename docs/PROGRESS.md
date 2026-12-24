@@ -137,11 +137,22 @@
   - [combat_panel.gd](../ui/panels/combat_panel.gd) 与 [aperture_panel.gd](../ui/panels/aperture_panel.gd)：接入战斗竹林背景、战报框与自动加载 `gu_icons/<gu_id>.png` 的蛊虫徽章。
   - [main.gd](../ui/main.gd) 与 [ui_texts.gd](../ui/ui_texts.gd)：调高顶栏命/元血条（`26px`）解决截图底边裁字，并将 `灵石回元(1石)` 更新为 `元石回元(1石)`。
 
+### 修复点击无法切换详细地图：双层舆图 + 9 张手绘局部详图（2026-12-24）
+- **根因**：此前 [node_map_view.gd](../ui/widgets/node_map_view.gd) 禁用了当前地点与非相邻远端地点的点击，且点击相邻节点只直接触发赶路，没有局部详图视图。
+- **数据与美术**（均已完成 `--import` 生成 `.import`）：
+  - 新增 9 张手绘水墨局部详图底图（`assets/art/local_maps/*.png`，1152×648，无文字无水印）：石芦寨、青苔洼（含瀑布石缝/地藏花/圆石斜坡/影壁/地狼蛛石茧）、冷溪滩、沉渊井、赤炭坑、黑竹岭、碎石墟、废窑坡、无名雾冢。
+  - 新增 [location_details.json](../data/location_details.json)：为全部 9 处地点配置副标题与 4–5 个可点击子地标（位置、印字、标签、原著/设定说明及快捷操作）。
+- **界面与交互**：
+  - 新增 [local_map_view.gd](../ui/widgets/local_map_view.gd)（顶栏 `‹ 返回总览`、标题副标题、`启程前往（X天）` / `◆ 当前所在` / `需经相邻地点`；可点击圆形地标印记；底部地标详情与快捷操作卡片）。
+  - 更新 [node_map_view.gd](../ui/widgets/node_map_view.gd)：开放全部已发现地点印记点击进入局部详图，支持 `Esc` 返回总览，并拆出 `travel_requested` 与 `quick_action_requested` 信号。
+  - 更新 [main.gd](../ui/main.gd)：点击印记先切换详图、点击详图内「启程前往」执行赶路，并支持地标快捷跳转任务/炼方/空窍/情报或直接执行采集/探索/闭关/休整/打探/复验窑签；开新局/读档/轮回/返回标题时自动收起详图。
+- **测试**：新增 [test_local_map_switch.gd](../tests/ui/test_local_map_switch.gd)（2/2 通过，校验 9 张详图完整性与当前/相邻/远端印记点击切换及返回）。
+
 ---
 
 ## 全量测试与实测结果
 
-- **GUT 测试**：**67/67 通过**（14 个测试脚本，1103 断言，0 警告，0 孤儿节点，6.776s），含 [test_quest_service.gd](../tests/core/sim/test_quest_service.gd)（3/3，覆盖全部 29 条任务）、[test_data_loader.gd](../tests/core/data/test_data_loader.gd)（7/7）、[test_expanded_paths_and_gu.gd](../tests/core/sim/test_expanded_paths_and_gu.gd)（4/4）与校准后的 [test_core_sim.gd](../tests/core/sim/test_core_sim.gd) / [test_modifiers.gd](../tests/core/modifiers/test_modifiers.gd)。
+- **GUT 测试**：**69/69 通过**（15 个测试脚本，1299 断言，0 警告，0 孤儿节点，7.432s），含 [test_local_map_switch.gd](../tests/ui/test_local_map_switch.gd)（2/2）、[test_quest_service.gd](../tests/core/sim/test_quest_service.gd)（3/3）、[test_data_loader.gd](../tests/core/data/test_data_loader.gd)（7/7）与 [test_end_to_end_flow.gd](../tests/ui/test_end_to_end_flow.gd)（1/1）。
 - **资源导入与冒烟**：`godot --headless --path . --import` 与 `--quit-after 5` 正常退出无报错。
 - **代码卫生检查**：`core/` 0 节点/场景树/autoload 引用、0 `TODO`/`FIXME`/`print(`；运行时与测试目录 0 旧自创流派名残留。
 - **阶段 ② 100 种子 D340 实测（seed 1000–1099）**：在世首领 `100/100`，至少 2 可用招式 **`100/100`**，炉心蝉存活 `100/100`，属性越界人数 **`0`**（邵独眼本元 `259/259`），平均全体 NPC 活蛊 **`22.0`**（原版为 `0.0`）。
