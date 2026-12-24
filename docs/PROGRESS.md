@@ -96,11 +96,16 @@
 - [paths.json](../data/paths.json) 完整扩充至 **48 道**（含 **魅情道 → 智道**、**虚道 → 律道**、**禁道 → 律道** 分支关系与 `光道 ↔ 暗道` 互斥）；将 `寒锋剑影` 归入 `剑道`、`玄胎大道茧` 归入 `人道`。
 - [character_panel.gd](../ui/panels/character_panel.gd) 改为仅展开已入道或受冲突影响的流派，并汇总折叠其余未入道流派计数；同步更新 [gu_catalog.md](gu_catalog.md)。
 
+### 主角「前世六转血道」重生先知背景预设（2026-12-23）
+- 新增数据驱动预设 [reborn_origin.json](../data/reborn_origin.json) 与纯逻辑服务 [origin_service.gd](../core/save/origin_service.gd)：开局注入 **19 张非默认蛊方**（含 `血月残刃`、`四味/七香酿虫`、`离愁剧毒`、`耀月芒`、`白玉甲` 等）、秘地 `无名雾冢`、7 名关键 NPC 底细、11 条主线事件日程、9 条前世记忆卡、`prev_life_boss_gu_ids` 及悟性 `+10`。
+- [meta_progress.gd](../core/save/meta_progress.gd) 新增 `origin_title` / `origin_summary` / `prev_life_rank` / `prev_life_path`（向后兼容旧存档）；[game_state.gd](../autoload/game_state.gd) 在 `beta_mode = true` 新开局与 D135 试玩时自动注入，保持 `run_evidence` 为空、初始 1 转、元石不变、RNG 零扰动。
+- [intel_panel.gd](../ui/panels/intel_panel.gd) 顶部新增 `【前世跟脚】前世六转血道大修（6 转 · 血道）` 与背景简介；[title_overlay.gd](../ui/panels/title_overlay.gd) 更新内测选项文案。
+
 ---
 
 ## 全量测试与实测结果
 
-- **GUT 测试**：**60/60 通过**（12 个测试脚本，787 断言，0 警告，0 孤儿节点，6.956s），已同步更新 [test_data_loader.gd](../tests/core/data/test_data_loader.gd) 48 流派、分支关系与对称冲突校验。
+- **GUT 测试**：**63/63 通过**（13 个测试脚本，862 断言，0 警告，0 孤儿节点，6.412s），含新增 [test_reborn_origin.gd](../tests/core/save/test_reborn_origin.gd)（预设引用完整性、先知注入与证物/RNG 隔离、幂等性、存档往返与旧存档兼容）。
 - **资源导入与冒烟**：`godot --headless --path . --import` 与 `--quit-after 5` 正常退出无报错。
 - **代码卫生检查**：`core/` 0 节点/场景树/autoload 引用、0 `TODO`/`FIXME`/`print(`；运行时与测试目录 0 旧自创流派名残留。
 - **阶段 ② 100 种子 D340 实测（seed 1000–1099）**：在世首领 `100/100`，至少 2 可用招式 **`100/100`**，炉心蝉存活 `100/100`，属性越界人数 **`0`**（邵独眼本元 `259/259`），平均全体 NPC 活蛊 **`22.0`**（原版为 `0.0`）。

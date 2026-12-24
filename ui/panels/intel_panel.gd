@@ -37,9 +37,18 @@ func refresh(world: WorldState, meta: MetaProgress) -> void:
 			meta.best_rank,
 			"、".join(meta.endings_reached) if not meta.endings_reached.is_empty() else "暂无",
 		],
-		"",
-		"【一 · 本世证物（轮回清空）】",
 	]
+	if not meta.origin_title.is_empty():
+		var op_def: PathDef = t.get_path(meta.prev_life_path)
+		lines.append("【前世跟脚】%s（%d 转 · %s）" % [
+			meta.origin_title,
+			meta.prev_life_rank,
+			op_def.name if op_def != null else meta.prev_life_path,
+		])
+		if not meta.origin_summary.is_empty():
+			lines.append(meta.origin_summary)
+	lines.append("")
+	lines.append("【一 · 本世证物（轮回清空）】")
 	if world == null or world.run_evidence.is_empty():
 		lines.append("- 暂无（前世记忆无法代替本世物证）")
 	else:

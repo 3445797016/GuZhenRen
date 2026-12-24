@@ -14,6 +14,10 @@ var last_talent_id: String = ""
 var unlocked_starts: Array[String] = []
 var best_rank: int = 1
 var endings_reached: Array[String] = []
+var origin_title: String = ""
+var origin_summary: String = ""
+var prev_life_rank: int = 0
+var prev_life_path: String = ""
 
 
 ## 从本世 WorldState 合并新情报与前世记忆，返回本世新增情报摘要列表。
@@ -125,6 +129,10 @@ func to_dict() -> Dictionary:
 		"unlocked_starts": unlocked_starts.duplicate(),
 		"best_rank": best_rank,
 		"endings_reached": endings_reached.duplicate(),
+		"origin_title": origin_title,
+		"origin_summary": origin_summary,
+		"prev_life_rank": prev_life_rank,
+		"prev_life_path": prev_life_path,
 	}
 
 
@@ -161,6 +169,10 @@ static func from_dict(data: Dictionary) -> MetaProgress:
 	if raw_ends is Array:
 		for e: Variant in (raw_ends as Array):
 			m.endings_reached.append(str(e))
+	m.origin_title = str(data.get("origin_title", ""))
+	m.origin_summary = str(data.get("origin_summary", ""))
+	m.prev_life_rank = maxi(0, int(data.get("prev_life_rank", 0)))
+	m.prev_life_path = str(data.get("prev_life_path", ""))
 	return m
 
 

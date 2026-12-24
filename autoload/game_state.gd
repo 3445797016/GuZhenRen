@@ -31,8 +31,10 @@ func load_meta_or_default() -> void:
 ## 开始全新游戏（可指定世界种子；留空则由时间/默认固定种子生成）。
 func start_new_game(seed_value: int = 20261223, player_name: String = "", forced_talent_id: String = "") -> void:
 	meta = MetaProgress.new()
-	SaveManager.save_meta(meta)
 	world = WorldState.create_new(seed_value, DataDB.get_tables(), player_name, forced_talent_id, [], beta_mode)
+	if beta_mode:
+		OriginService.apply_to_run(meta, world)
+	SaveManager.save_meta(meta)
 	_bind_world(world)
 	SaveManager.save_run(world)
 
@@ -40,6 +42,9 @@ func start_new_game(seed_value: int = 20261223, player_name: String = "", forced
 ## 开启阶段③ D135「药庐失窃→商路改签→炉心蝉断粮」试玩起点。
 func start_demo_d135(seed_value: int = 20261223) -> void:
 	world = WorldState.create_demo_d135(seed_value, DataDB.get_tables(), meta.get_known_recipes(), beta_mode)
+	if beta_mode and meta.origin_title.is_empty():
+		OriginService.apply_to_run(meta, world)
+		SaveManager.save_meta(meta)
 	_bind_world(world)
 	SaveManager.save_run(world)
 

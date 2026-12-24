@@ -184,6 +184,18 @@
   3. [character_panel.gd](../ui/panels/character_panel.gd) 默认折叠未入道（道痕与冲突均为 0）的流派并汇总一行数量，避免 48 行空数据刷屏；全表可在 [gu_catalog.md](gu_catalog.md) 查阅。
 - **理由**：完整对齐用户提供的 48 流派参考图，同时兼顾界面清爽、架构数据驱动与旧存档 100% 兼容。
 
+---
+
+## 2026-12-23：主角「前世六转血道」重生先知背景预设
+
+- **问题**：项目所有者明确主角设定为「前世六转血道，知道前世世界主线剧情和大量知识、蛊方等」，需要让玩家新开局时直接拥有该前世记忆与蛊方库，同时不破坏确定性测试、不虚增初始战力、不混淆「前世记忆」与「本世物证」。
+- **决定**：
+  1. 新增数据驱动预设 [reborn_origin.json](../data/reborn_origin.json) 与纯逻辑服务 [origin_service.gd](../core/save/origin_service.gd)：注入 **19 张非默认蛊方**（含 `血月残刃`、`四味/七香酿虫`、`离愁剧毒`、`耀月芒`、`白玉甲` 等）、秘地 `无名雾冢`、7 名关键 NPC 底细、11 个主线时间节点日程、9 条精选前世记忆卡、`prev_life_boss_gu_ids` 与悟性 `+10`（反映多年修行底蕴）。
+  2. [meta_progress.gd](../core/save/meta_progress.gd) 新增 `origin_title`、`origin_summary`、`prev_life_rank`、`prev_life_path`（向后兼容旧存档，不升 `save_version`）。
+  3. 仅在 `GameState` 的 `beta_mode = true`（标题页默认勾选「重生先知内测」）开新局或 D135 试玩时调用 `OriginService.apply_to_run()`，保持 `WorldState.create_new()` 无副作用、`run_evidence` 为空、初始境界 `1 转`、元石不变、RNG 零扰动。
+  4. [intel_panel.gd](../ui/panels/intel_panel.gd) 顶部展示 `【前世跟脚】前世六转血道大修（6 转 · 血道）` 与简介。
+- **理由**：既还原「六转血道巨擘借春秋蝉重生、脑藏海量先知与蛊方」的爽感与代入感，又严守三层情报（记忆不能代替物证）与架构纯净原则。
+
 
 
 

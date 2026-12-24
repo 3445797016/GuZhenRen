@@ -1,0 +1,125 @@
+{
+  "origin_id": "reborn_rank6_blood",
+  "origin_title": "前世六转血道大修",
+  "prev_life_rank": 6,
+  "prev_life_path": "crimson",
+  "comprehension_bonus": 10,
+  "origin_summary": "前世为六转血道巨擘，遭群雄围攻至绝境后自爆，借空窍中的春秋蝉逆转光阴重生回一转起点。修为与元石尽归零落，然脑海留存大量蛊方、秘地与主线先知记忆（前世记忆仅作先知线索，无法替代本世物证）。",
+  "known_recipe_ids": [
+    "rec_flare_wasp",
+    "rec_mirror_moth",
+    "rec_furnace_core",
+    "rec_glaze_snail",
+    "rec_smolder_borer",
+    "rec_pulse_leech",
+    "rec_vault_clam",
+    "rec_four_brew",
+    "rec_seven_brew",
+    "rec_lunar_crest",
+    "rec_lunar_raiment",
+    "rec_white_jade",
+    "rec_dark_mane",
+    "rec_spiral_lance",
+    "rec_heart_parting",
+    "rec_nine_leaf",
+    "rec_blood_moon",
+    "rec_canopy_mail",
+    "rec_iron_marrow"
+  ],
+  "discovered_locations": [
+    "fog_tomb"
+  ],
+  "known_npc_secret_ids": [
+    "npc_cen_shoushan",
+    "npc_cen_yanqiu",
+    "npc_wen_zhilu",
+    "npc_lu_queya",
+    "npc_ji_changfeng",
+    "npc_hang_achou",
+    "npc_shao_duyan"
+  ],
+  "known_event_ids": [
+    "evt_awakening",
+    "evt_monthly_spar",
+    "evt_frost_tide",
+    "evt_caravan",
+    "evt_beast_raid",
+    "evt_apothecary_theft",
+    "evt_bandit_ambush",
+    "evt_well_eruption",
+    "evt_tomb_opening",
+    "evt_elder_test",
+    "evt_final_crisis"
+  ],
+  "prev_life_boss_gu_ids": [
+    "ember_spark",
+    "ember_scorch_scale",
+    "ember_flare_wasp",
+    "ember_furnace_core"
+  ],
+  "memory_cards": [
+    {
+      "id": "origin_mem_rebirth",
+      "day": 0,
+      "source": "past_life",
+      "summary": "前世六转血道遭群雄围杀自爆，催动春秋蝉逆流光阴重返开窍之日。",
+      "premise": "春秋蝉沉睡空窍，吸食光阴长河河水，切不可强行催动"
+    },
+    {
+      "id": "origin_mem_blood_path",
+      "day": 0,
+      "source": "past_life",
+      "summary": "血道以战养战、耗材极廉，与木道互斥；高转血道真传讲究以血养蛊、借势破局。",
+      "premise": "前世熟知血月残刃等血道秘方，仍需本世集齐主副材合炼"
+    },
+    {
+      "id": "origin_mem_early_brew",
+      "day": 10,
+      "source": "past_life",
+      "summary": "青竹酿可引出提纯真元的青竹酿虫，借其反复提纯可在一二转大幅提速修行。",
+      "premise": "需先置备青竹酿并防范高阶残魂反噬"
+    },
+    {
+      "id": "origin_mem_monthly_spar",
+      "day": 30,
+      "source": "past_life",
+      "summary": "D30/60/90 寨内月考小比，岑砚秋惯施暗手；点破其底细可稳夺头名。",
+      "premise": "若本世行事过早改变局势，对手反应亦会生变"
+    },
+    {
+      "id": "origin_mem_caravan",
+      "day": 75,
+      "source": "past_life",
+      "summary": "D75 商队入墟，陆缺牙握有无名雾冢残图与稀缺食料，亦是赌石暴富良机。",
+      "premise": "须备足元石方能抢先出手"
+    },
+    {
+      "id": "origin_mem_apothecary",
+      "day": 140,
+      "source": "past_life",
+      "summary": "D140 药庐失窃案实与冷溪二封窑号及回窑木签相关，杭阿丑知情却受胁迫。",
+      "premise": "仅凭前世记忆无法直接翻案，须在本世取得罐底拓样与口供物证"
+    },
+    {
+      "id": "origin_mem_ambush",
+      "day": 175,
+      "source": "past_life",
+      "summary": "D175 碎石墟劫商，空罐暗藏赤炭髓运线；改签截粮可削弱邵独眼炉心蝉补给。",
+      "premise": "改签须持有本世有效回窑木签并已复验路线"
+    },
+    {
+      "id": "origin_mem_tomb",
+      "day": 270,
+      "source": "past_life",
+      "summary": "D270 无名雾冢雾散开启，可夺枯荣籽与前朝遗诏，须预留空窍槽位。",
+      "premise": "雾散窗口期短暂，错过则失远遁秘境之机"
+    },
+    {
+      "id": "origin_mem_final",
+      "day": 340,
+      "source": "past_life",
+      "summary": "D340 赤炭崩塌外寇压境，邵独眼率众总攻石芦寨（三转炎道，惯用炉心蝉四蛊阵）。",
+      "premise": "若中途截粮断供或拉拢同盟，战前态势将明显不同"
+    }
+  ]
+}
