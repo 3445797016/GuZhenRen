@@ -16,12 +16,64 @@
     ],
     "base_price": 35,
     "description": "甲壳似灰烬的火虫，催动时弹射炙热火星。",
-    "acquisition_hint": "启灵可选，或石芦寨坊市购买",
+    "acquisition_hint": "启灵可选，或古月山寨坊市购买",
     "effects": [
       {
         "type": "damage",
         "power": 14,
         "target": "enemy"
+      }
+    ],
+    "gu_role": "main",
+    "gallery_tags": [
+      "投射",
+      "传毒",
+      "爆发"
+    ],
+    "tier_stats": [
+      {
+        "rank": 1,
+        "damage": 20,
+        "cooldown": 1.0,
+        "range": 310.0,
+        "projectiles": 1,
+        "pierce": 0,
+        "speed": 420.0,
+        "area_radius": 40.0,
+        "note": "一转火星：触敌微爆灼烧"
+      },
+      {
+        "rank": 2,
+        "damage": 32,
+        "cooldown": 0.88,
+        "range": 350.0,
+        "projectiles": 2,
+        "pierce": 0,
+        "speed": 450.0,
+        "area_radius": 52.0,
+        "note": "二转炎簇：双球溅射"
+      },
+      {
+        "rank": 3,
+        "damage": 49,
+        "cooldown": 0.76,
+        "range": 390.0,
+        "projectiles": 3,
+        "pierce": 1,
+        "speed": 480.0,
+        "area_radius": 68.0,
+        "note": "三转烬浪：连环爆裂引燃"
+      },
+      {
+        "rank": 4,
+        "damage": 75,
+        "cooldown": 0.65,
+        "range": 440.0,
+        "projectiles": 4,
+        "pierce": 2,
+        "speed": 520.0,
+        "area_radius": 90.0,
+        "note": "四转燎原：烈焰蔓延成片焚灭"
       }
     ]
   },
@@ -43,7 +95,7 @@
     ],
     "base_price": 45,
     "description": "背负赤鳞的小甲虫，护身同时能令近身来敌沾染灼意。",
-    "acquisition_hint": "废窑坡采集，或石芦寨坊市购买",
+    "acquisition_hint": "废窑坡采集，或古月山寨坊市购买",
     "effects": [
       {
         "type": "shield",
@@ -169,6 +221,57 @@
           "speed_delta": -3
         }
       }
+    ],
+    "gu_role": "main",
+    "gallery_tags": [
+      "投射",
+      "控制"
+    ],
+    "tier_stats": [
+      {
+        "rank": 1,
+        "damage": 18,
+        "cooldown": 1.05,
+        "range": 320.0,
+        "projectiles": 1,
+        "pierce": 0,
+        "speed": 440.0,
+        "area_radius": 0.0,
+        "note": "一转霜针：命中施加 30% 减速"
+      },
+      {
+        "rank": 2,
+        "damage": 28,
+        "cooldown": 0.92,
+        "range": 360.0,
+        "projectiles": 2,
+        "pierce": 1,
+        "speed": 470.0,
+        "area_radius": 0.0,
+        "note": "二转双针：穿透 1 敌并冰缓"
+      },
+      {
+        "rank": 3,
+        "damage": 44,
+        "cooldown": 0.78,
+        "range": 410.0,
+        "projectiles": 3,
+        "pierce": 2,
+        "speed": 510.0,
+        "area_radius": 0.0,
+        "note": "三转寒雨：三针扇发，概率短时冻结"
+      },
+      {
+        "rank": 4,
+        "damage": 66,
+        "cooldown": 0.64,
+        "range": 470.0,
+        "projectiles": 5,
+        "pierce": 3,
+        "speed": 550.0,
+        "area_radius": 60.0,
+        "note": "四转冰暴：针落化霜环，范围滞敌"
+      }
     ]
   },
   {
@@ -189,7 +292,7 @@
     ],
     "base_price": 45,
     "description": "分泌寒釉覆体的蚌状小蛊，防御稳健。",
-    "acquisition_hint": "冷溪滩采集，或石芦寨坊市购买",
+    "acquisition_hint": "冷溪滩采集，或古月山寨坊市购买",
     "effects": [
       {
         "type": "shield",
@@ -692,7 +795,58 @@
       }
     ],
     "special_food_text": "光阴长河河水（沉睡自汲，不消耗真元与元石）",
-    "dormant_refine_max_rank": 5
+    "dormant_refine_max_rank": 5,
+    "gu_role": "special",
+    "gallery_tags": [
+      "重生",
+      "彩蛋"
+    ],
+    "tier_stats": [
+      {
+        "rank": 1,
+        "damage": 0,
+        "cooldown": 0.0,
+        "range": 0.0,
+        "projectiles": 0,
+        "pierce": 0,
+        "speed": 0.0,
+        "area_radius": 0.0,
+        "note": "沉睡光阴：特殊展示与重生彩蛋，不作初始主攻蛊"
+      },
+      {
+        "rank": 2,
+        "damage": 0,
+        "cooldown": 0.0,
+        "range": 0.0,
+        "projectiles": 0,
+        "pierce": 0,
+        "speed": 0.0,
+        "area_radius": 0.0,
+        "note": "威压初醒：局外保留记忆与图鉴进度"
+      },
+      {
+        "rank": 3,
+        "damage": 0,
+        "cooldown": 0.0,
+        "range": 0.0,
+        "projectiles": 0,
+        "pierce": 0,
+        "speed": 0.0,
+        "area_radius": 0.0,
+        "note": "逆流虚影：濒死结算时触发春秋蝉演出"
+      },
+      {
+        "rank": 4,
+        "damage": 0,
+        "cooldown": 0.0,
+        "range": 0.0,
+        "projectiles": 0,
+        "pierce": 0,
+        "speed": 0.0,
+        "area_radius": 0.0,
+        "note": "光阴长河：留待高阶内容解锁"
+      }
+    ]
   },
   {
     "id": "edict_brew_grub",
@@ -712,7 +866,7 @@
     ],
     "base_price": 65,
     "description": "可反复催用提纯一转本元、增涨修为并回元，亦可作四味酿虫主材。",
-    "acquisition_hint": "石芦寨坊市购得或事件获取",
+    "acquisition_hint": "古月山寨坊市购得或事件获取",
     "effects": [
       {
         "type": "restore_essence",
@@ -726,11 +880,62 @@
       "cultivation_gain": 55,
       "essence_restore": 20,
       "consume": false
-    }
+    },
+    "gu_role": "passive",
+    "gallery_tags": [
+      "回元",
+      "增伤"
+    ],
+    "tier_stats": [
+      {
+        "rank": 1,
+        "damage": 0,
+        "cooldown": 0.0,
+        "range": 0.0,
+        "projectiles": 0,
+        "pierce": 0,
+        "speed": 0.0,
+        "area_radius": 0.0,
+        "note": "一转酒虫：技能冷却 -8%，真元回复 +15%"
+      },
+      {
+        "rank": 2,
+        "damage": 0,
+        "cooldown": 0.0,
+        "range": 0.0,
+        "projectiles": 0,
+        "pierce": 0,
+        "speed": 0.0,
+        "area_radius": 0.0,
+        "note": "二转四味：技能冷却 -15%，真元回复 +30%"
+      },
+      {
+        "rank": 3,
+        "damage": 0,
+        "cooldown": 0.0,
+        "range": 0.0,
+        "projectiles": 0,
+        "pierce": 0,
+        "speed": 0.0,
+        "area_radius": 0.0,
+        "note": "三转七香：技能冷却 -22%，经验拾取 +20%"
+      },
+      {
+        "rank": 4,
+        "damage": 0,
+        "cooldown": 0.0,
+        "range": 0.0,
+        "projectiles": 0,
+        "pierce": 0,
+        "speed": 0.0,
+        "area_radius": 0.0,
+        "note": "四转九眼：技能冷却 -30%，全伤害 +20%"
+      }
+    ]
   },
   {
     "id": "lunar_blade_gu",
-    "name": "孤月刃",
+    "name": "月光蛊",
     "path_id": "lunar",
     "rank": 1,
     "tags": [
@@ -746,12 +951,63 @@
     ],
     "base_price": 48,
     "description": "凝出巴掌大的幽蓝月刃远程袭敌，耗元低且升炼分支丰富。",
-    "acquisition_hint": "石芦寨坊市或冷溪滩采集可得",
+    "acquisition_hint": "古月山寨坊市或冷溪滩采集可得",
     "effects": [
       {
         "type": "damage",
         "power": 18,
         "target": "enemy"
+      }
+    ],
+    "gu_role": "main",
+    "gallery_tags": [
+      "投射",
+      "穿透"
+    ],
+    "tier_stats": [
+      {
+        "rank": 1,
+        "damage": 22,
+        "cooldown": 0.95,
+        "range": 340.0,
+        "projectiles": 1,
+        "pierce": 1,
+        "speed": 460.0,
+        "area_radius": 0.0,
+        "note": "一转月刃：单道蓝月，穿透 1 敌"
+      },
+      {
+        "rank": 2,
+        "damage": 34,
+        "cooldown": 0.85,
+        "range": 390.0,
+        "projectiles": 2,
+        "pierce": 2,
+        "speed": 500.0,
+        "area_radius": 0.0,
+        "note": "二转双月：双刃微散，穿透 2 敌"
+      },
+      {
+        "rank": 3,
+        "damage": 52,
+        "cooldown": 0.72,
+        "range": 440.0,
+        "projectiles": 3,
+        "pierce": 3,
+        "speed": 540.0,
+        "area_radius": 0.0,
+        "note": "三转弧芒：三刃扇斩，穿透 3 敌"
+      },
+      {
+        "rank": 4,
+        "damage": 78,
+        "cooldown": 0.6,
+        "range": 500.0,
+        "projectiles": 5,
+        "pierce": 5,
+        "speed": 580.0,
+        "area_radius": 0.0,
+        "note": "四转月潮：五道满月连斩，贯阵如纸"
       }
     ]
   },
@@ -845,7 +1101,7 @@
     ],
     "base_price": 48,
     "description": "短时激发沛然熊力，既可重击敌人亦能提振自身攻势。",
-    "acquisition_hint": "黑竹岭或石芦寨采集/购得",
+    "acquisition_hint": "黑竹岭或古月山寨采集/购得",
     "effects": [
       {
         "type": "damage",
@@ -917,7 +1173,7 @@
     ],
     "base_price": 44,
     "description": "令周身皮膜如熟铜般厚实，显著提升战斗承伤能力。",
-    "acquisition_hint": "废窑坡或石芦寨坊市",
+    "acquisition_hint": "废窑坡或古月山寨坊市",
     "effects": [
       {
         "type": "shield",
@@ -944,7 +1200,7 @@
     ],
     "base_price": 55,
     "description": "耗元更省、柔韧胜铜的上品护皮蛊，是月岚衣与白玉甲主材。",
-    "acquisition_hint": "石芦寨坊市购得",
+    "acquisition_hint": "古月山寨坊市购得",
     "effects": [
       {
         "type": "shield",
@@ -972,7 +1228,7 @@
     ],
     "base_price": 30,
     "description": "随处可见的基础护皮凡蛊，市价低廉但升炼路线极为广泛。",
-    "acquisition_hint": "石芦寨坊市购得",
+    "acquisition_hint": "古月山寨坊市购得",
     "effects": [
       {
         "type": "shield",
@@ -1054,7 +1310,58 @@
       "permanent_stat_2": "speed",
       "permanent_value_2": 1,
       "consume": true
-    }
+    },
+    "gu_role": "passive",
+    "gallery_tags": [
+      "增伤",
+      "护盾"
+    ],
+    "tier_stats": [
+      {
+        "rank": 1,
+        "damage": 0,
+        "cooldown": 0.0,
+        "range": 0.0,
+        "projectiles": 0,
+        "pierce": 0,
+        "speed": 0.0,
+        "area_radius": 0.0,
+        "note": "一转白豕：伤害 +12%，气血上限 +15"
+      },
+      {
+        "rank": 2,
+        "damage": 0,
+        "cooldown": 0.0,
+        "range": 0.0,
+        "projectiles": 0,
+        "pierce": 0,
+        "speed": 0.0,
+        "area_radius": 0.0,
+        "note": "二转健豕：伤害 +24%，气血上限 +35"
+      },
+      {
+        "rank": 3,
+        "damage": 0,
+        "cooldown": 0.0,
+        "range": 0.0,
+        "projectiles": 0,
+        "pierce": 0,
+        "speed": 0.0,
+        "area_radius": 0.0,
+        "note": "三转铁躯：伤害 +38%，气血上限 +60"
+      },
+      {
+        "rank": 4,
+        "damage": 0,
+        "cooldown": 0.0,
+        "range": 0.0,
+        "projectiles": 0,
+        "pierce": 0,
+        "speed": 0.0,
+        "area_radius": 0.0,
+        "note": "四转蛮王：伤害 +55%，击退效果 +40%"
+      }
+    ]
   },
   {
     "id": "bone_spear_gu",
@@ -1073,12 +1380,64 @@
     ],
     "base_price": 46,
     "description": "凝出森白骨锥刺穿敌方甲胄，亦可升炼为旋骨枪。",
-    "acquisition_hint": "石芦寨坊市购得",
+    "acquisition_hint": "古月山寨坊市购得",
     "effects": [
       {
         "type": "damage",
         "power": 20,
         "target": "enemy"
+      }
+    ],
+    "gu_role": "main",
+    "gallery_tags": [
+      "投射",
+      "爆发",
+      "穿透"
+    ],
+    "tier_stats": [
+      {
+        "rank": 1,
+        "damage": 26,
+        "cooldown": 1.2,
+        "range": 380.0,
+        "projectiles": 1,
+        "pierce": 3,
+        "speed": 560.0,
+        "area_radius": 0.0,
+        "note": "一转骨锥：直线高速穿刺 3 敌"
+      },
+      {
+        "rank": 2,
+        "damage": 42,
+        "cooldown": 1.05,
+        "range": 420.0,
+        "projectiles": 1,
+        "pierce": 5,
+        "speed": 610.0,
+        "area_radius": 0.0,
+        "note": "二转长枪：贯通兽潮列阵"
+      },
+      {
+        "rank": 3,
+        "damage": 64,
+        "cooldown": 0.9,
+        "range": 470.0,
+        "projectiles": 2,
+        "pierce": 7,
+        "speed": 650.0,
+        "area_radius": 0.0,
+        "note": "三转双矛：极高穿透破甲"
+      },
+      {
+        "rank": 4,
+        "damage": 96,
+        "cooldown": 0.74,
+        "range": 530.0,
+        "projectiles": 3,
+        "pierce": 10,
+        "speed": 700.0,
+        "area_radius": 0.0,
+        "note": "四转万骨穿心：横扫直线上全部敌人"
       }
     ]
   },
@@ -1100,7 +1459,7 @@
     ],
     "base_price": 85,
     "description": "一次性淬窍灵珠，炼服后直接令一转蛊师晋升一个小境界。",
-    "acquisition_hint": "石芦寨坊市或奇遇获取",
+    "acquisition_hint": "古月山寨坊市或奇遇获取",
     "effects": [
       {
         "type": "restore_essence",
@@ -1340,8 +1699,8 @@
       "item_rime_petal"
     ],
     "base_price": 112,
-    "description": "孤月刃与微光萤合炼的高威月刃，远程锐利无比。",
-    "acquisition_hint": "由孤月刃与两只微光萤合炼",
+    "description": "月光蛊与微光萤合炼的高威月刃，远程锐利无比。",
+    "acquisition_hint": "由月光蛊与两只微光萤合炼",
     "effects": [
       {
         "type": "damage",
@@ -1368,7 +1727,7 @@
     ],
     "base_price": 108,
     "description": "清辉化作轻柔霓裳，兼具稳固护盾与净化负面状态之能。",
-    "acquisition_hint": "由温玉皮与孤月刃合炼",
+    "acquisition_hint": "由温玉皮与月光蛊合炼",
     "effects": [
       {
         "type": "shield",
@@ -2007,6 +2366,58 @@
           "power_per_turn": 6
         }
       }
+    ],
+    "gu_role": "main",
+    "gallery_tags": [
+      "爆发",
+      "传毒",
+      "回复"
+    ],
+    "tier_stats": [
+      {
+        "rank": 1,
+        "damage": 30,
+        "cooldown": 1.35,
+        "range": 300.0,
+        "projectiles": 1,
+        "pierce": 2,
+        "speed": 390.0,
+        "area_radius": 0.0,
+        "note": "一转血月：猩红月轮，流血并小额嗜血"
+      },
+      {
+        "rank": 2,
+        "damage": 48,
+        "cooldown": 1.18,
+        "range": 340.0,
+        "projectiles": 2,
+        "pierce": 3,
+        "speed": 420.0,
+        "area_radius": 0.0,
+        "note": "二转双血：双轮交叉回旋"
+      },
+      {
+        "rank": 3,
+        "damage": 74,
+        "cooldown": 1.0,
+        "range": 390.0,
+        "projectiles": 3,
+        "pierce": 4,
+        "speed": 450.0,
+        "area_radius": 45.0,
+        "note": "三转血煞：命中爆开血雾溅伤"
+      },
+      {
+        "rank": 4,
+        "damage": 112,
+        "cooldown": 0.85,
+        "range": 450.0,
+        "projectiles": 4,
+        "pierce": 6,
+        "speed": 480.0,
+        "area_radius": 72.0,
+        "note": "四转血潮：狂暴月轮，高额嗜血续航"
+      }
     ]
   },
   {
@@ -2533,6 +2944,57 @@
         "power": 12,
         "target": "self"
       }
+    ],
+    "gu_role": "support",
+    "gallery_tags": [
+      "护盾",
+      "控制"
+    ],
+    "tier_stats": [
+      {
+        "rank": 1,
+        "damage": 12,
+        "cooldown": 4.2,
+        "range": 130.0,
+        "projectiles": 1,
+        "pierce": 99,
+        "speed": 0.0,
+        "area_radius": 110.0,
+        "note": "一转地藏：周期凝盾并震开近身敌"
+      },
+      {
+        "rank": 2,
+        "damage": 20,
+        "cooldown": 3.7,
+        "range": 150.0,
+        "projectiles": 1,
+        "pierce": 99,
+        "speed": 0.0,
+        "area_radius": 135.0,
+        "note": "二转金液：护盾加厚，震波更远"
+      },
+      {
+        "rank": 3,
+        "damage": 32,
+        "cooldown": 3.2,
+        "range": 170.0,
+        "projectiles": 1,
+        "pierce": 99,
+        "speed": 0.0,
+        "area_radius": 160.0,
+        "note": "三转护心：受击自动反震"
+      },
+      {
+        "rank": 4,
+        "damage": 48,
+        "cooldown": 2.6,
+        "range": 200.0,
+        "projectiles": 1,
+        "pierce": 99,
+        "speed": 0.0,
+        "area_radius": 195.0,
+        "note": "四转花城：周期强护盾 + 范围压制"
+      }
     ]
   },
   {
@@ -2569,6 +3031,57 @@
         "power": 22,
         "target": "self"
       }
+    ],
+    "gu_role": "support",
+    "gallery_tags": [
+      "回复",
+      "护盾"
+    ],
+    "tier_stats": [
+      {
+        "rank": 1,
+        "damage": 0,
+        "cooldown": 5.0,
+        "range": 0.0,
+        "projectiles": 0,
+        "pierce": 0,
+        "speed": 0.0,
+        "area_radius": 80.0,
+        "note": "一转清热：恢复 12 点气血并清毒"
+      },
+      {
+        "rank": 2,
+        "damage": 0,
+        "cooldown": 4.3,
+        "range": 0.0,
+        "projectiles": 0,
+        "pierce": 0,
+        "speed": 0.0,
+        "area_radius": 95.0,
+        "note": "二转净脉：恢复 22 点气血"
+      },
+      {
+        "rank": 3,
+        "damage": 0,
+        "cooldown": 3.6,
+        "range": 0.0,
+        "projectiles": 0,
+        "pierce": 0,
+        "speed": 0.0,
+        "area_radius": 115.0,
+        "note": "三转青露：恢复 36 点气血并附薄盾"
+      },
+      {
+        "rank": 4,
+        "damage": 0,
+        "cooldown": 3.0,
+        "range": 0.0,
+        "projectiles": 0,
+        "pierce": 0,
+        "speed": 0.0,
+        "area_radius": 140.0,
+        "note": "四转生生：高额续航与免控净化"
+      }
     ]
   },
   {
@@ -2603,6 +3116,57 @@
         "duration": 2,
         "target": "enemy",
         "power": 1
+      }
+    ],
+    "gu_role": "main",
+    "gallery_tags": [
+      "召唤",
+      "控制"
+    ],
+    "tier_stats": [
+      {
+        "rank": 1,
+        "damage": 16,
+        "cooldown": 2.4,
+        "range": 260.0,
+        "projectiles": 1,
+        "pierce": 0,
+        "speed": 260.0,
+        "area_radius": 0.0,
+        "note": "一转驭犬：唤出 1 只灵犬扑咬"
+      },
+      {
+        "rank": 2,
+        "damage": 24,
+        "cooldown": 2.1,
+        "range": 290.0,
+        "projectiles": 2,
+        "pierce": 0,
+        "speed": 290.0,
+        "area_radius": 0.0,
+        "note": "二转双犬：双犬夹击牵制"
+      },
+      {
+        "rank": 3,
+        "damage": 36,
+        "cooldown": 1.8,
+        "range": 330.0,
+        "projectiles": 3,
+        "pierce": 0,
+        "speed": 320.0,
+        "area_radius": 0.0,
+        "note": "三转狼群：唤犬震慑减速"
+      },
+      {
+        "rank": 4,
+        "damage": 54,
+        "cooldown": 1.5,
+        "range": 380.0,
+        "projectiles": 5,
+        "pierce": 0,
+        "speed": 350.0,
+        "area_radius": 0.0,
+        "note": "四转犬王御群：五犬奔袭围剿"
       }
     ]
   },

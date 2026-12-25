@@ -148,24 +148,41 @@
   - 更新 [main.gd](../ui/main.gd)：点击印记先切换详图、点击详图内「启程前往」执行赶路，并支持地标快捷跳转任务/炼方/空窍/情报或直接执行采集/探索/闭关/休整/打探/复验窑签；开新局/读档/轮回/返回标题时自动收起详图。
 - **测试**：新增 [test_local_map_switch.gd](../tests/ui/test_local_map_switch.gd)（2/2 通过，校验 9 张详图完整性与当前/相邻/远端印记点击切换及返回）。
 
+### 2D 俯视角肉鸽割草转型 Phase 1：数据层、存档 v4、状态机与地名统一（2026-12-25）
+- **分支**：`feat/survivors-pivot`（基于 `c4b4ad9`，`main` 未改动，`project.godot` 未改动）。
+- **新增纯逻辑与配置**：
+  - `core/survivors/`：`enemy_def.gd`、`wave_def.gd`、`chapter_def.gd`、`survivor_data_loader.gd`（跨表引用校验）、`survivor_flow.gd`（10 态场景流转状态机）。
+  - `data/enemies.json`（8 种敌人，含普通/精英/首领/靶场木桩）、`data/waves.json`（15 个波次）、`data/chapters.json`（3 章：`第1章·青茅山`、`第2章·白骨山`、`第3章·三王山`）。
+- **蛊虫扩展与首批精配**：
+  - [gu_def.gd](../core/data/defs/gu_def.gd) 与 [data_table_parsers.gd](../core/data/data_table_parsers.gd) 增加可选字段 `gu_role`、`gallery_tags`、`tier_stats`（1~4 转）及向后兼容回退方法。
+  - [gu.json](../data/gu.json) 首批精配 **11 只**蛊（`main` 6 / `support` 2 / `passive` 2 / `special` 1）；`lunar_blade_gu` 显示名由 `孤月刃` 校准为 `月光蛊`（保留 ID）。
+- **存档 v4 与全局预留**：
+  - [meta_progress.gd](../core/save/meta_progress.gd)、[save_manager.gd](../core/save/save_manager.gd) 与 [world_state.gd](../core/sim/world_state.gd) 升至 `SAVE_VERSION = 4`，支持 `v1 -> v2 -> v3 -> v4` 链式迁移，新增 `unlocked_gu_ids`、`default_main_gu_id`、`meta_stones`、`chapter_progress`、`settings` 及辅助方法。
+  - [game_state.gd](../autoload/game_state.gd) 新增 `HERO_NAME = "方源"`、`survivor_flow` 与 `survivor_data`。
+- **地名与主题**：
+  - 运行时配置、脚本与测试中 `石芦寨` 全部更名为 `古月山寨` / `青茅山古月山寨`（保留 `stone_reed_village` ID）；`data/` 与 `tests/` 中 `孤月刃` 统一更新为 `月光蛊`。
+  - [ui_theme.gd](../ui/ui_theme.gd) 调整为国风暗绿/石板金边色调。
+- **新增测试**：[test_phase1_survivors_data.gd](../tests/core/survivors/test_phase1_survivors_data.gd)（5/5 通过）。
+
 ---
 
 ## 全量测试与实测结果
 
-- **GUT 测试**：**69/69 通过**（15 个测试脚本，1299 断言，0 警告，0 孤儿节点，7.432s），含 [test_local_map_switch.gd](../tests/ui/test_local_map_switch.gd)（2/2）、[test_quest_service.gd](../tests/core/sim/test_quest_service.gd)（3/3）、[test_data_loader.gd](../tests/core/data/test_data_loader.gd)（7/7）与 [test_end_to_end_flow.gd](../tests/ui/test_end_to_end_flow.gd)（1/1）。
+- **GUT 测试**：**74/74 通过**（16 个测试脚本，1932 断言，0 失败，0 警告，0 孤儿节点，7.414s），原 69 条全部通过，新增 Phase 1 测试 5/5 通过。
 - **资源导入与冒烟**：`godot --headless --path . --import` 与 `--quit-after 5` 正常退出无报错。
-- **代码卫生检查**：`core/` 0 节点/场景树/autoload 引用、0 `TODO`/`FIXME`/`print(`；运行时与测试目录 0 旧自创流派名残留。
+- **代码卫生检查**：`core/` 0 节点/场景树/autoload 引用、0 `TODO`/`FIXME`/`print(`；运行时与测试目录 0 `石芦寨`/`石庐寨`/`孤月刃` 残留；`project.godot` 无变更。
 - **阶段 ② 100 种子 D340 实测（seed 1000–1099）**：在世首领 `100/100`，至少 2 可用招式 **`100/100`**，炉心蝉存活 `100/100`，属性越界人数 **`0`**（邵独眼本元 `259/259`），平均全体 NPC 活蛊 **`22.0`**（原版为 `0.0`）。
 - **阶段 ③ D175→D205 同种子（20261223）对照**：
-  - 左 · 救药车（`escort_cart`）：碎石墟焰浆膏库存 `17`，石芦寨赤炭髓库存 `0`，杭口供 `true`，邵独眼四蛊完好。
-  - 右 · 改签截粮（`redirect_crates`）：碎石墟焰浆膏库存 `10`（邵缺髓急购耗去存膏），石芦寨赤炭髓库存 `12`（截获 6 批×2），账本可完整追溯。
+  - 左 · 救药车（`escort_cart`）：碎石墟焰浆膏库存 `17`，古月山寨赤炭髓库存 `0`，杭口供 `true`，邵独眼四蛊完好。
+  - 右 · 改签截粮（`redirect_crates`）：碎石墟焰浆膏库存 `10`（邵缺髓急购耗去存膏），古月山寨赤炭髓库存 `12`（截获 6 批×2），账本可完整追溯。
 - **平衡回归**：`balance_sim.gd --runs=20 --seed=1000 --strategy=aggressive` 正常跑通（NPC 修复活蛊与属性封顶后 20/20 为 `combat_defeat`，后续需调优自动策略与战斗数值节奏）。
 
 ---
 
 ## 已知问题 / 后续阶段建议
 
-1. **双线断粮联动**：当前 `redirect_crates` 会截断 `kiln_return` 并让邵独眼转购消耗碎石墟焰浆膏（17→10），因黑竹岭定期供膏仍在补充，邵独眼仍靠替代食保住了炉心蝉；后续阶段 ④/⑤ 可开放同时拦截 `ridge_nectar` 或提高 `ember_nectar` 竞争度，使断粮更具致命分化。
-2. **平衡参数与自动策略**：NPC 恢复活蛊后简易 `aggressive` 策略 20/20 战败，且尚未触达二三转炼方与取证流程，后续需升级 `balance_sim.gd` 为「护车 / 截粮 / 远遁」三条策略并微调数值。
-3. **文件行数**：`data_validation_helpers.gd`（447 行）、`gu_master.gd`（454 行）、`world_state.gd`（426 行）、`event_service.gd`（403 行）与 `main.gd`（528 行）后续重构可按职责继续拆分。
-4. **图形验收与正式美术**：当前容器为无头 Linux 环境，请拉取更新后在本地 Godot 打开并点击标题页 `试玩：D135 药庐线` 目视走查（注意勿提交 Godot 4.8 自动升级后的 `project.godot`）。
+1. **待验收进入 Phase 2**：完成 Phase 1 汇报并获确认后，再实现俯视角最小战斗闭环（移动、对象池、外环刷怪、月光蛊自动索敌释放、受击闪白/击退/飘字、暂停/重开）。
+2. **双线断粮联动（旧回合制线保留）**：当前 `redirect_crates` 尚未同步拦截 `ridge_nectar`，如需继续维护回合制线可在后续迭代加强。
+3. **音频与导出配置**：`assets/` 当前无音频，且无 `export_presets.cfg`，按计划留到 Phase 5 处理。
+4. **图形验收**：当前容器为无头 Linux 环境，待 Phase 2 可玩 MVP 完成后再集中走查实机画面（勿提交 Godot 4.8 自动升级后的 `project.godot`）。
+

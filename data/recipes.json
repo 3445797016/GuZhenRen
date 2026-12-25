@@ -147,7 +147,7 @@
     "fail_policy": "refund_partial",
     "dao_mark_reward": 4,
     "known_by_default": true,
-    "unlock_hint": "石芦寨学堂传授的基础辅材炼方。",
+    "unlock_hint": "古月山寨学堂传授的基础辅材炼方。",
     "description": "三味凡料调和成醒元散，冲关大境界时可稳固空窍。"
   },
   {
@@ -332,7 +332,7 @@
     "fail_policy": "refund_partial",
     "dao_mark_reward": 10,
     "known_by_default": false,
-    "unlock_hint": "石芦寨坊市打听或自由推演",
+    "unlock_hint": "古月山寨坊市打听或自由推演",
     "description": "以两只青竹酿虫融青竹酿，升炼二转四味酿虫。"
   },
   {
@@ -409,7 +409,7 @@
     "dao_mark_reward": 10,
     "known_by_default": false,
     "unlock_hint": "冷溪滩月华秘录或自由推演",
-    "description": "以孤月刃聚微光萤之力，凝作二转耀月芒。"
+    "description": "以月光蛊聚微光萤之力，凝作二转耀月芒。"
   },
   {
     "id": "rec_lunar_raiment",

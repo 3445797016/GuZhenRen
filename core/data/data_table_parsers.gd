@@ -105,6 +105,20 @@ static func parse_gu(h: DataValidationHelpers, file_name: String, rows: Array, t
 		def.special_food_text = h.optional_string(file_name, id, d, "special_food_text", "")
 		def.dormant_refine_max_rank = h.optional_int(file_name, id, d, "dormant_refine_max_rank", 0, 0, 9)
 		def.use_effect = h.optional_dict(file_name, id, d, "use_effect")
+		def.gu_role = h.optional_string(file_name, id, d, "gu_role", "")
+		if not def.gu_role.is_empty() and not (def.gu_role in ["main", "support", "passive", "special"]):
+			h.add_error(file_name, id, "gu_role", "未知 gu_role \"%s\"" % def.gu_role)
+		def.gallery_tags = h.parse_string_array(file_name, id, d, "gallery_tags", false, 0)
+		if d.has("tier_stats"):
+			if not (d["tier_stats"] is Array):
+				h.add_error(file_name, id, "tier_stats", "tier_stats 必须是 Array")
+			else:
+				for ti: int in range((d["tier_stats"] as Array).size()):
+					var tv: Variant = (d["tier_stats"] as Array)[ti]
+					if tv is Dictionary:
+						def.tier_stats.append((tv as Dictionary).duplicate(true))
+					else:
+						h.add_error(file_name, id, "tier_stats[%d]" % ti, "元素必须是 Object")
 		if not id.is_empty() and not id.begins_with("["):
 			tables.gu[id] = def
 

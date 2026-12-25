@@ -1,8 +1,8 @@
 [
   {
     "id": "stone_reed_village",
-    "name": "石芦寨",
-    "description": "依山而筑的古老山寨，设有基础坊市、药庐炼室与清静石屋。",
+    "name": "古月山寨",
+    "description": "青茅山古月山寨，依山而筑的古老山寨，设有基础坊市、药庐炼室与清静石屋。",
     "danger_level": 0,
     "is_secret": false,
     "is_safe_zone": true,

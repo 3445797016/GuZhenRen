@@ -242,3 +242,16 @@
   3. 保持 `location_selected` 信号向后兼容，返回总览支持左上按钮与 `Esc`。
 - **理由**：彻底解决「点击无法切换详图」问题，既保留原有赶路与任务逻辑，又让玩家能自由预览任意已发现地点的局部风貌与地标情报。
 
+---
+
+## 2026-12-25：2D 俯视角肉鸽割草转型（Phase 1：数据层、存档 v4 与地名口径）
+
+- **问题**：项目决定在独立分支 `feat/survivors-pivot` 上转型为 2D 俯视角「类《吸血鬼幸存者》肉鸽割草 + 营地大厅交互」游戏，同时保留 `main`、现有旧回合制逻辑与 18 张无水印美术资源。
+- **决定**：
+  1. **分支与渐进迁移**：新建 `feat/survivors-pivot`；旧 `core/combat/`、`core/ai/` 等保持原路径不删，`project.godot` 入口暂不切换（留待 Phase 2 MVP 可玩后再切换）。
+  2. **独立配置表与状态机**：新增 `core/survivors/`（`EnemyDef`、`WaveDef`、`ChapterDef`、`SurvivorDataLoader`、`SurvivorFlow`）与 `data/enemies.json`（8 敌）、`data/waves.json`（15 波）、`data/chapters.json`（3 章），不改动旧 `DataLoader` 10 表测试契约。
+  3. **向后兼容的 `GuDef` 扩展**：新增可选字段 `gu_role`、`gallery_tags`、`tier_stats`（1~4 转参数）及安全回退方法（`get_effective_role()`、`get_effective_gallery_tags()`、`get_tier_stat()`）；首批精配 **11 只**代表蛊，其余 67 只可正常加载进图鉴并给出默认值。
+  4. **地名与蛊名统一**：`stone_reed_village` 保留英文 ID 不变，显示名统一改为 **`古月山寨`**（描述/副标题/日志完整使用 **`青茅山古月山寨`**）；第 3 章标题为 **`第3章·三王山`**（说明中标注 `原著山名：三叉山`）；`lunar_blade_gu` 显示名由 `孤月刃` 校准为 **`月光蛊`**（保留原 ID）；`crimson_blood_moon`（`血月残刃`）、`might_white_boar`（`白豕力`）、`edict_brew_grub`（`青竹酿虫`）暂保留原表命名。
+  5. **主角与默认解锁**：`GameState.HERO_NAME = "方源"`；存档升级至 **`SAVE_VERSION = 4`**（保留 `v1 -> v2 -> v3 -> v4` 链式迁移），`MetaProgress` 新增 `unlocked_gu_ids`（默认 `lunar_blade_gu`、`frost_needle`、`crimson_blood_moon`、`might_white_boar`）、`default_main_gu_id`（`lunar_blade_gu`）、`meta_stones`、`chapter_progress`、`settings`。`chronicle_dormant_cicada` 标为 `gu_role: "special"`（展示与重生彩蛋，不作常规初始主攻蛊）。
+  6. **主题微调**：[ui_theme.gd](../ui/ui_theme.gd) 调整为国风暗绿/石板金边色调；不使用带水印参考图，音频与 `export_presets.cfg` 留到 Phase 5。
+- **理由**：在不破坏现有基线与 69 条存量测试的前提下，先筑牢数据驱动、存档迁移与场景流转底座，便于 Phase 2 专注搭建对象池与最小可玩战斗闭环。

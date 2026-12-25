@@ -194,7 +194,7 @@ func _auto_step(w: WorldState, strategy: String, tables: DataTables) -> void:
 			if bool(GuLifecycleService.refine_gu(p, g.uid, GuLifecycleService.calc_default_refine_spend(p), w.ctx)["ok"]):
 				return
 
-	# 4. 在石芦寨且灵石充足、仅 1 只蛊时，买一只配对蛊尝试凑合击
+	# 4. 在古月山寨且灵石充足、仅 1 只蛊时，买一只配对蛊尝试凑合击
 	if p.location_id == "stone_reed_village" and p.get_alive_gu_count() < 2 and p.spirit_stones >= 45:
 		var target_buy: String = "ember_scorch_scale"
 		if p.gu_list.size() > 0 and p.gu_list[0].gu_id == "frost_needle":

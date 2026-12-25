@@ -252,7 +252,7 @@ func _on_new_game(seed_value: int) -> void:
 	_title_overlay.visible = false
 	_hide_sub_panels()
 	_map_view.close_local_map()
-	_append_log("踏入石芦寨（种子 %d），寒毒入脉，余寿仅 450 天。" % seed_value)
+	_append_log("踏入青茅山古月山寨（种子 %d），寒毒入脉，余寿仅 450 天。" % seed_value)
 	_refresh_all()
 
 
@@ -262,7 +262,7 @@ func _on_demo_d135(seed_value: int) -> void:
 	_title_overlay.visible = false
 	_hide_sub_panels()
 	_map_view.close_local_map()
-	_append_log("进入 D135 试玩起点（种子 %d）：可先在石芦寨向杭阿丑取口供，或去冷溪滩复验窑签。" % seed_value)
+	_append_log("进入 D135 试玩起点（种子 %d）：可先在古月山寨向杭阿丑取口供，或去冷溪滩复验窑签。" % seed_value)
 	_refresh_all()
 
 

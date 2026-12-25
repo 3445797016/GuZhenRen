@@ -2,7 +2,7 @@
   {
     "id": "evt_awakening",
     "name": "开山启灵礼",
-    "text": "石芦寨启灵台前石灯幽暗，长老将三只一转幼蛊摆在案上。寒毒已入骨脉，此生余日无多，择一虫护身吧。",
+    "text": "古月山寨启灵台前石灯幽暗，长老将三只一转幼蛊摆在案上。寒毒已入骨脉，此生余日无多，择一虫护身吧。",
     "trigger_type": "fixed",
     "trigger_days": [1],
     "location_ids": ["stone_reed_village"],
@@ -47,7 +47,7 @@
     "location_ids": ["stone_reed_village"],
     "involved_npc_ids": ["npc_cen_yanqiu", "npc_hang_achou"],
     "record_intel": true,
-    "intel_hint": "D30/60/90 石芦寨举行小比，岑砚秋可能暗下手段。",
+    "intel_hint": "D30/60/90 古月山寨举行小比，岑砚秋可能暗下手段。",
     "choices": [
       {
         "id": "spar_yanqiu",
@@ -217,7 +217,7 @@
     "location_ids": ["stone_reed_village"],
     "involved_npc_ids": ["npc_wen_zhilu", "npc_hang_achou"],
     "record_intel": true,
-    "intel_hint": "D140 石芦寨药庐失窃，需本世证物对账或选择担责、交易、拒检。",
+    "intel_hint": "D140 古月山寨药庐失窃，需本世证物对账或选择担责、交易、拒检。",
     "conditions": { "once_per_run": true },
     "choices": [
       {
@@ -353,7 +353,7 @@
       },
       {
         "id": "redirect_crates",
-        "label": "换掉回窑签，让空罐转去石芦寨（需本世有效木签+已验路线）",
+        "label": "换掉回窑签，让空罐转去古月山寨（需本世有效木签+已验路线）",
         "requirements": {
           "all_of": [
             { "run_evidence": "ev_valid_return_slip" },
@@ -362,7 +362,7 @@
           ]
         },
         "outcomes": {
-          "text": "你用本世木签改派回程单据：自 D176 起六批赤炭髓改入石芦寨仓，赤炭坑断粮！",
+          "text": "你用本世木签改派回程单据：自 D176 起六批赤炭髓改入古月山寨仓，赤炭坑断粮！",
           "consume_evidence": ["ev_valid_return_slip"],
           "consume_items": { "item_return_slip": 1 },
           "reputation_delta": 14,
@@ -377,7 +377,7 @@
           },
           "set_run_flags": { "caravan_resolution": "redirect_crates" },
           "add_trace": "changed_seal",
-          "add_causal_log": "D175 改签调走空罐：D176–201 六批赤炭髓转入石芦寨"
+          "add_causal_log": "D175 改签调走空罐：D176–201 六批赤炭髓转入古月山寨"
         }
       },
       {
@@ -466,7 +466,7 @@
   {
     "id": "evt_elder_test",
     "name": "寨主试炼",
-    "text": "岑守山在祖祠召见众骨干，目光如霜刃扫过，暗示石芦寨容不得离心之人。",
+    "text": "岑守山在祖祠召见众骨干，目光如霜刃扫过，暗示古月山寨容不得离心之人。",
     "trigger_type": "fixed",
     "trigger_days": [300],
     "location_ids": ["stone_reed_village"],
@@ -506,7 +506,7 @@
   {
     "id": "evt_final_crisis",
     "name": "赤炭崩塌 · 外寇压境",
-    "text": "地鸣震碎山门，邵独眼趁赤炭地裂率众压境，石芦寨存亡在此一战。",
+    "text": "地鸣震碎山门，邵独眼趁赤炭地裂率众压境，古月山寨存亡在此一战。",
     "trigger_type": "fixed",
     "trigger_days": [340],
     "location_ids": [],
@@ -524,7 +524,7 @@
           "combat_mode": "lethal",
           "allow_flee": false,
           "on_win": {
-            "text": "邵独眼败亡！若已三转并获试炼认可，石芦寨归你执掌。",
+            "text": "邵独眼败亡！若已三转并获试炼认可，古月山寨归你执掌。",
             "trigger_ending_id": "ending_village_rule"
           }
         }

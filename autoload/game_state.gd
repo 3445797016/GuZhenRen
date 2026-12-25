@@ -1,6 +1,8 @@
 extends Node
 ## 全局运行时状态单例：管理 WorldState、MetaProgress、存读档、轮回并桥接 SimContext 信号至 EventBus。
 
+const HERO_NAME: String = "方源"
+
 var world_seed: int = 0
 var is_run_active: bool = false
 var sim_context: SimContext = null
@@ -8,6 +10,10 @@ var player: GuMaster = null
 var world: WorldState = null
 var meta: MetaProgress = MetaProgress.new()
 var last_rebirth_summary: Dictionary = {}
+
+## 割草模式状态机与独立配置加载器（Phase 1 预留接入，不影响现有主场景）。
+var survivor_flow: SurvivorFlow = SurvivorFlow.new()
+var survivor_data: SurvivorDataLoader = SurvivorDataLoader.new()
 
 ## 用户设置（音量、文字速度与内测模式）。
 var master_volume: float = 0.8
@@ -17,6 +23,12 @@ var beta_mode: bool = true
 
 func _ready() -> void:
 	load_meta_or_default()
+	load_survivor_data()
+
+
+## 加载割草模式敌人、波次与章节配置表。
+func load_survivor_data(dir_path: String = SurvivorDataLoader.DEFAULT_DATA_DIR) -> Dictionary:
+	return survivor_data.load_from_dir(dir_path, DataDB.get_tables())
 
 
 ## 从磁盘读取局外永久进度，不存在或损坏时使用空进度。
