@@ -56,7 +56,7 @@ func test_life_steal_poison_pierce_and_thorn_reflect_combat() -> void:
 	session.advance_to_player_or_end()
 	var hp_before: int = w.player.hp
 	var cast_blood: Dictionary = session.execute_action(w.player.id, {"type": "use_gu", "gu_uid": blood_gu.uid})
-	assert_true(bool(cast_blood["ok"]), "血月残刃应可施展")
+	assert_true(bool(cast_blood["ok"]), "血月蛊应可施展")
 	assert_gt(w.player.hp, hp_before, "嗜血效果应回复攻击方生命")
 
 	# 验证影反刺反震与无视护盾剧毒 DoT。

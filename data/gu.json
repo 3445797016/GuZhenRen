@@ -1274,7 +1274,7 @@
   },
   {
     "id": "might_white_boar",
-    "name": "白豕力",
+    "name": "白豕蛊",
     "path_id": "might",
     "rank": 1,
     "tags": [
@@ -1803,7 +1803,7 @@
     ],
     "base_price": 118,
     "description": "白玉光泽覆满全身，是二转中兼具高盾与提防的厚重甲蛊。",
-    "acquisition_hint": "由白豕力、温玉皮与野獠牙合炼",
+    "acquisition_hint": "由白豕蛊、温玉皮与野獠牙合炼",
     "effects": [
       {
         "type": "shield",
@@ -2329,7 +2329,7 @@
   },
   {
     "id": "crimson_blood_moon",
-    "name": "血月残刃",
+    "name": "血月蛊",
     "path_id": "crimson",
     "rank": 3,
     "tags": [

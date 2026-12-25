@@ -164,25 +164,32 @@
   - [ui_theme.gd](../ui/ui_theme.gd) 调整为国风暗绿/石板金边色调。
 - **新增测试**：[test_phase1_survivors_data.gd](../tests/core/survivors/test_phase1_survivors_data.gd)（5/5 通过）。
 
+### 2D 俯视角肉鸽割草转型 Phase 2：可玩最小战斗闭环 MVP（2026-12-25）
+- **命名微调**：`crimson_blood_moon` 显示名改为 **`血月蛊`**，`might_white_boar` 显示名改为 **`白豕蛊`**（保留英文 ID，同步更新 `data/`、`docs/gu_catalog.md` 与旧测试注释）。
+- **核心纯逻辑（`core/survivors/`）**：
+  - [wave_spawner.gd](../core/survivors/wave_spawner.gd)：外环刷怪、`max_alive` 上限控制、波次保底精英、无尽模式循环与血速递增缩放。
+  - [survivor_combat_math.gd](../core/survivors/survivor_combat_math.gd)：软性分离斥力、最近目标自动索敌、抗击退缩放、扇形弹道、4 只蛊 1~4 转参数与被动加成汇总。
+  - [survivor_progression.gd](../core/survivors/survivor_progression.gd)：经验曲线、升级 **3 选 1** 强化池（`月光蛊` / `霜针虫` / `血月蛊` / `白豕蛊` 1~4 转与满转回血/元石兜底）。
+  - [survivor_session.gd](../core/survivors/survivor_session.gd)：气血/真元/无敌帧（0.65s）、击杀与元石统计、武器冷却调度及 `MetaProgress` 结算落盘。
+- **场景、对象池与双端 HUD（`scenes/`）**：
+  - [object_pool.gd](../scenes/battle/object_pool.gd)：通用节点对象池，预热并复用敌人、投射物、经验珠、白色伤害飘字四类节点。
+  - [virtual_joystick.gd](../scenes/widgets/virtual_joystick.gd)（`class_name TouchJoystick`，避让 Godot 4.7 原生 `VirtualJoystick`）：触控/鼠标双端摇杆，兼容 Phase 3 大厅复用。
+  - 独立可运行场景 [survivor_battle.tscn](../scenes/battle/survivor_battle.tscn) + [survivor_battle.gd](../scenes/battle/survivor_battle.gd) + [survivor_arena_bg.gd](../scenes/battle/survivor_arena_bg.gd) + [survivor_hud.gd](../scenes/battle/survivor_hud.gd) + 5 个 `_draw()` 实体/特效节点（月刃穿透轨迹、霜针冰缓蓝环、血月旋转月轮/嗜血脉冲/血雾波纹、受击闪白与红血条）。
+  - 标题页入口：[title_overlay.gd](../ui/panels/title_overlay.gd) 与 [main.gd](../ui/main.gd) 新增不破坏原模式的「试玩割草模式（青茅山 MVP）」快捷按钮。
+- **新增测试**：[test_phase2_survivors_battle.gd](../tests/core/survivors/test_phase2_survivors_battle.gd)（6/6 通过）。
+
 ---
 
 ## 全量测试与实测结果
 
-- **GUT 测试**：**74/74 通过**（16 个测试脚本，1932 断言，0 失败，0 警告，0 孤儿节点，7.414s），原 69 条全部通过，新增 Phase 1 测试 5/5 通过。
-- **资源导入与冒烟**：`godot --headless --path . --import` 与 `--quit-after 5` 正常退出无报错。
-- **代码卫生检查**：`core/` 0 节点/场景树/autoload 引用、0 `TODO`/`FIXME`/`print(`；运行时与测试目录 0 `石芦寨`/`石庐寨`/`孤月刃` 残留；`project.godot` 无变更。
-- **阶段 ② 100 种子 D340 实测（seed 1000–1099）**：在世首领 `100/100`，至少 2 可用招式 **`100/100`**，炉心蝉存活 `100/100`，属性越界人数 **`0`**（邵独眼本元 `259/259`），平均全体 NPC 活蛊 **`22.0`**（原版为 `0.0`）。
-- **阶段 ③ D175→D205 同种子（20261223）对照**：
-  - 左 · 救药车（`escort_cart`）：碎石墟焰浆膏库存 `17`，古月山寨赤炭髓库存 `0`，杭口供 `true`，邵独眼四蛊完好。
-  - 右 · 改签截粮（`redirect_crates`）：碎石墟焰浆膏库存 `10`（邵缺髓急购耗去存膏），古月山寨赤炭髓库存 `12`（截获 6 批×2），账本可完整追溯。
-- **平衡回归**：`balance_sim.gd --runs=20 --seed=1000 --strategy=aggressive` 正常跑通（NPC 修复活蛊与属性封顶后 20/20 为 `combat_defeat`，后续需调优自动策略与战斗数值节奏）。
+- **GUT 测试**：**80/80 通过**（17 个测试脚本，2005 断言，0 失败，0 警告，0 孤儿节点，8.856s），含 Phase 1（5/5）与 Phase 2（6/6）。
+- **资源导入与冒烟**：`godot --headless --path . --import` 与 `godot --headless --path . res://scenes/battle/survivor_battle.tscn --quit-after 30` 正常退出无报错。
+- **代码卫生检查**：`core/` 0 节点/场景树/autoload 引用、0 `TODO`/`FIXME`/`print(`；`project.godot` 无变更。
 
 ---
 
 ## 已知问题 / 后续阶段建议
 
-1. **待验收进入 Phase 2**：完成 Phase 1 汇报并获确认后，再实现俯视角最小战斗闭环（移动、对象池、外环刷怪、月光蛊自动索敌释放、受击闪白/击退/飘字、暂停/重开）。
-2. **双线断粮联动（旧回合制线保留）**：当前 `redirect_crates` 尚未同步拦截 `ridge_nectar`，如需继续维护回合制线可在后续迭代加强。
-3. **音频与导出配置**：`assets/` 当前无音频，且无 `export_presets.cfg`，按计划留到 Phase 5 处理。
-4. **图形验收**：当前容器为无头 Linux 环境，待 Phase 2 可玩 MVP 完成后再集中走查实机画面（勿提交 Godot 4.8 自动升级后的 `project.godot`）。
-
+1. **待试玩验收进入 Phase 3**：请先运行 `godot --path .` 点「试玩割草模式（青茅山 MVP）」或直接运行 `survivor_battle.tscn` 验收战斗手感；确认后再开发 **Phase 3（营地大厅交互、玩法选择面板、无尽开局选蛊、试蛊靶场实时 DPS）**。
+2. **文件行数**：`survivor_battle.gd`（448 行）与 `survivor_hud.gd`（420 行）略超 400 行建议值，Phase 3 扩充模式时可顺带拆出模态框组件。
+3. **音频与导出配置**：仍留待 Phase 5 处理。

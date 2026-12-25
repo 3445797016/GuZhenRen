@@ -485,7 +485,7 @@
     "dao_mark_reward": 10,
     "known_by_default": false,
     "unlock_hint": "力道经典防具炼方，自由推演可得",
-    "description": "白豕力融温玉皮与野獠牙，炼成二转白玉甲。"
+    "description": "白豕蛊融温玉皮与野獠牙，炼成二转白玉甲。"
   },
   {
     "id": "rec_dark_mane",
@@ -646,7 +646,7 @@
   },
   {
     "id": "rec_blood_moon",
-    "name": "血月残刃炼方",
+    "name": "血月蛊炼方",
     "primary_path": "crimson",
     "inputs": [
       {
@@ -680,7 +680,7 @@
     "dao_mark_reward": 15,
     "known_by_default": false,
     "unlock_hint": "血道禁传炼方，自由推演可得",
-    "description": "以赤血蕊浸染耀月芒，炼成三转血月残刃。"
+    "description": "以赤血蕊浸染耀月芒，炼成三转血月蛊。"
   },
   {
     "id": "rec_canopy_mail",

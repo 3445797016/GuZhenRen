@@ -193,7 +193,7 @@ func test_dormant_cicada_aura_instant_refines_below_rank_six() -> void:
 
 	var r3_gu: GuInstance = GuLifecycleService.acquire_gu(w.player, "crimson_blood_moon", w.ctx, false)
 	var res3: Dictionary = GuLifecycleService.refine_gu(w.player, r3_gu.uid, 0, w.ctx)
-	assert_true(bool(res3["ok"]), "威压覆盖下应可无视转差瞬炼三转血月残刃")
+	assert_true(bool(res3["ok"]), "威压覆盖下应可无视转差瞬炼三转血月蛊")
 	assert_true(bool(res3["aura_refined"]))
 	assert_eq(int(res3["spent"]), 0)
 	assert_eq(int(res3["hp_lost"]), 0)

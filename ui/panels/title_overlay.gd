@@ -5,6 +5,7 @@ extends ColorRect
 signal new_game_requested(seed_value: int)
 signal continue_requested()
 signal demo_d135_requested(seed_value: int)
+signal survivor_trial_requested()
 
 const TITLE_BG_PATH: String = "res://assets/art/title_bg.png"
 
@@ -104,6 +105,17 @@ func _init() -> void:
 		demo_d135_requested.emit(val if val != 0 else 20261223)
 	)
 	box.add_child(demo_btn)
+
+	var surv_btn: Button = Button.new()
+	surv_btn.text = "试玩割草模式（青茅山 MVP）"
+	surv_btn.custom_minimum_size = Vector2(0, 38)
+	surv_btn.add_theme_stylebox_override(
+		"normal",
+		UiTheme.make_panel_style(Color(0.14, 0.25, 0.19, 1.0), UiTheme.BORDER_GOLD, 10, 6, 1, 4)
+	)
+	surv_btn.add_theme_color_override("font_color", UiTheme.TEXT_GOLD)
+	surv_btn.pressed.connect(func() -> void: survivor_trial_requested.emit())
+	box.add_child(surv_btn)
 
 	var set_btn: Button = Button.new()
 	set_btn.text = UiTexts.BTN_SETTINGS

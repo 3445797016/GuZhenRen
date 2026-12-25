@@ -255,3 +255,15 @@
   5. **主角与默认解锁**：`GameState.HERO_NAME = "方源"`；存档升级至 **`SAVE_VERSION = 4`**（保留 `v1 -> v2 -> v3 -> v4` 链式迁移），`MetaProgress` 新增 `unlocked_gu_ids`（默认 `lunar_blade_gu`、`frost_needle`、`crimson_blood_moon`、`might_white_boar`）、`default_main_gu_id`（`lunar_blade_gu`）、`meta_stones`、`chapter_progress`、`settings`。`chronicle_dormant_cicada` 标为 `gu_role: "special"`（展示与重生彩蛋，不作常规初始主攻蛊）。
   6. **主题微调**：[ui_theme.gd](../ui/ui_theme.gd) 调整为国风暗绿/石板金边色调；不使用带水印参考图，音频与 `export_presets.cfg` 留到 Phase 5。
 - **理由**：在不破坏现有基线与 69 条存量测试的前提下，先筑牢数据驱动、存档迁移与场景流转底座，便于 Phase 2 专注搭建对象池与最小可玩战斗闭环。
+
+---
+
+## 2026-12-25：2D 俯视角肉鸽割草转型（Phase 2：可玩最小战斗闭环 MVP）
+
+- **问题**：需要在不切换 `project.godot` 默认入口的前提下，在 `feat/survivors-pivot` 上交付可直接运行试玩的 `survivor_battle.tscn`，并完成命名微调（`血月蛊`、`白豕蛊`）与核心战斗闭环。
+- **决定**：
+  1. **显示名微调**：保留英文 ID 不变，将 `crimson_blood_moon` 显示名统一改为 **`血月蛊`**、`might_white_boar` 显示名统一改为 **`白豕蛊`**（同步更新配方/任务/先知记录/图鉴文档与旧测试注释）。
+  2. **摇杆类名避让**：Godot `4.7.2` 原生已存在 `VirtualJoystick` 类，因此 [virtual_joystick.gd](../scenes/widgets/virtual_joystick.gd) 保留原文件路径，脚本 `class_name` 命名为 `TouchJoystick`（同时支持移动端多点触控与 PC 鼠标拖拽）。
+  3. **纯逻辑下沉与对象池**：新增 `WaveSpawner`、`SurvivorCombatMath`、`SurvivorProgression`、`SurvivorSession` 四个纯逻辑类（全部 `RefCounted`、确定性 `RngService`）；场景层用 `ObjectPool` 复用敌人/投射物/经验珠/伤害飘字四类节点，重开时 `release_all()`、退出时 `dispose_all()`。
+  4. **入口策略**：`TitleOverlay` 新增金边「试玩割草模式（青茅山 MVP）」快捷按钮切换至 `res://scenes/battle/survivor_battle.tscn`，既支持直接运行独立场景，也不破坏原回合制玩法；正式默认主场景待 Phase 3 营地大厅完成后切换。
+- **理由**：兼顾了最小可玩体验、双端输入复用与零回归风险，所有关键战斗数值均具备单测覆盖。
