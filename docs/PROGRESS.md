@@ -214,22 +214,32 @@
   - 更新 [README.md](../README.md) 并新增 [EXPORT_GUIDE.md](EXPORT_GUIDE.md)（Windows `.exe` / Android `.apk` / Web HTML5 导出指引，未预提交 `export_presets.cfg`）。
 - **新增测试**：[test_phase5_audio_and_stress.gd](../tests/core/survivors/test_phase5_audio_and_stress.gd)（4/4 通过）。
 
+### 3D 透视渲染升级分支（`feat/render-3d-25d`）Render Step R1（2026-12-25）
+- **独立分支**：自 `feat/survivors-pivot`（`3965dd6`）切出 `feat/render-3d-25d`，**未改动 `project.godot`**，保留原 2D 大厅与旧回合制入口完好。
+- **坐标映射与纹理缓存**：
+  - [render_3d_coord.gd](../scenes/render3d/render_3d_coord.gd)：`PX_TO_M = 0.01`（`XY → XZ` 零翻转）、防 Z-fighting 高度分层（`LAYER_SHADOW = 0.012` / `LAYER_PATH = 0.016` / `LAYER_LAMP_GLOW = 0.018` / `LAYER_RUNE = 0.020` / `LAYER_INTERACT = 0.028` / `LAYER_PORTAL_PAD = 0.036`）、纯数学 `ray_to_ground_logic()`（含平行/背向/零向量回退）及带 `is_position_behind()` 保护的 `project_to_screen()`。
+  - [billboard_texture_factory.gd](../scenes/render3d/billboard_texture_factory.gd)：全局缓存程序化 `ImageTexture`（青石地砖、悬崖立面、椭圆阴影、暖灯地面光晕、青铜八角阵纹、交互金环、试炼灵涡、石碑符文、方源与传功长老纸片人 Billboard、松柏与远山剪影）。
+- **3D 透视营地大厅**：
+  - [lobby_courtyard_3d.gd](../scenes/render3d/lobby_courtyard_3d.gd)：带厚度立面（`y: -0.95..0`）与深层基岩的抬高石台、金铜压边、南北引道、中央八角阵纹、石栏、四角暖灯（无阴影低半径 `OmniLight3D`）、外围远山峰峦剪影、松柏纸片（`ALPHA_CUT_DISCARD`）与漂浮雾带。
+  - [lobby_facility_3d.gd](../scenes/render3d/lobby_facility_3d.gd)：立体牌坊试炼之门（双层飞檐 + 旋转幽青灵涡）、图鉴/道心石碑、八角青铜炼蛊台与余烬、传功长老纸片人 Billboard。
+  - [lobby_3d.gd](../scenes/render3d/lobby_3d.gd) & [lobby_3d.tscn](../scenes/render3d/lobby_3d.tscn)：`Perspective FOV 42°` + 俯角 `-52°` + `FOG_MODE_DEPTH` 墨绿山雾 + 零实时阴影；复用全部现有 UI 面板（`ModeSelectPanel` / `GuCodexPanel` / `LobbyInfoModals` / `LobbyMinimap` / `TouchJoystick` / `AudioManager`），名牌改用 2D `CanvasLayer` 屏幕投影避免 `Label3D` 开销；试炼之门暂跳现有 `survivor_battle.tscn`（R2 切换至 `battle_3d.tscn`）。
+- **新增测试**：[test_render3d_r1.gd](../tests/core/survivors/test_render3d_r1.gd)（4/4 通过，覆盖坐标往返、分层递增、射线求交回退、纹理缓存与 `Lobby3D` 冒烟/交互/无阴影/雾效）。
+
 ---
 
 ## 全量测试与实测结果
 
-- **GUT 测试**：**93/93 通过**（20 个测试脚本，7467 断言，0 失败，0 警告，**0 孤儿节点**，11.034s）。
-- **性能压测**：`128 敌 + 64 投射物 × 15 帧`（含分离斥力与碰撞命中计算），命中 `1076` 次，0 `NaN`/0 `Inf`，总耗时 **`61.05 ms`**（约 `4.07 ms/帧`）。
-- **全场景冒烟**：`godot --headless --path . --quit-after 25`（默认大厅）、`survivor_lobby.tscn`、`survivor_battle.tscn`、`res://ui/main.tscn`（归档回合制）全部正常退出无报错。
+- **GUT 测试**：**97/97 通过**（21 个测试脚本，7543 断言，0 失败，0 警告，**0 孤儿节点**，13.87s）。
+- **性能压测**：`128 敌 + 64 投射物 × 15 帧`（含分离斥力与碰撞命中计算），命中 `1076` 次，0 `NaN`/0 `Inf`，总耗时 **`66.06 ms`**（约 `4.40 ms/帧`）。
+- **无头冒烟**：`godot --headless --path . res://scenes/render3d/lobby_3d.tscn --quit-after 25` 正常退出无报错。
 - **代码卫生检查**：`core/` 0 节点/场景树/autoload 引用、0 `TODO`/`FIXME`/`print(`。
 
 ---
 
 ## 已知问题 / 后续阶段建议
 
-1. **待最终试玩验收与合并**：请拉取 `feat/survivors-pivot` 实机走查大厅、试炼之门、无尽/精英/靶场、图鉴石碑与程序化音效，验收通过后再决定是否合并回 `main`。
-2. **可选远期升级**：
-   - 将其余 7 只精配蛊（`灰烬虫`、`骨锥虫`、`驭犬蛊`、`地藏花`、`清热蛊`、`青竹酿虫`）接入实战/靶场；
-   - 若后续需要更强透视感，可单开渲染分支迁移至 Godot `Node3D` 倾斜摄像机真 2.5D（`core/survivors/` 零修改可复用）。
+1. **待 R1 实机视觉验收**：请在本地拉取 `feat/render-3d-25d` 运行 `godot --path . res://scenes/render3d/lobby_3d.tscn`，确认俯角、远山雾效、石台厚度与四角暖灯观感后再启动 **Render Step R2**（`battle_3d.tscn`）。
+2. **R2/R3 规划**：R2 完成 3D 透视战斗场景（复用 `core/survivors/` + 射线瞄准 + 2D 投影飘字池 + 视锥外环刷怪校验）；R3 视验收结果决定是否切换 `project.godot` 默认入口并完成 3D 实例压测与文档收尾。
+
 
 
