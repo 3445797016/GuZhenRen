@@ -23,6 +23,7 @@ var _interact_btn: Button = null
 var _joystick: TouchJoystick = null
 var _minimap: LobbyMinimap = null
 var _mode_panel: ModeSelectPanel = null
+var _codex_panel: GuCodexPanel = null
 var _info_modals: LobbyInfoModals = null
 var _last_dir: Vector2 = Vector2.UP
 
@@ -39,6 +40,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if _is_any_modal_open():
 		if event.is_action_pressed("ui_cancel"):
 			_mode_panel.visible = false
+			_codex_panel.visible = false
 			_info_modals.hide_all()
 		return
 	if event.is_action_pressed("ui_accept") or (event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo and (event as InputEventKey).keycode == KEY_E):
@@ -104,11 +106,7 @@ func _interact_with(fac: LobbyFacilityNode) -> void:
 			_mode_panel.open(_sdata, _tables)
 		"codex":
 			GameState.survivor_flow.open_codex()
-			var count: int = _tables.gu.size() if _tables != null else 0
-			_info_modals.show_simple(
-				"图鉴石碑（Phase 4 完整版预告）",
-				"当前已载入 %d 只蛊虫配置，已解锁 %d 只。\n\nPhase 4 将在此处开放：\n· 类型 / 标签 / 流派三维筛选\n· 1~4 转弹道与效果动态演示预览\n· 设为默认开局主攻蛊操作" % [count, GameState.meta.unlocked_gu_ids.size()]
-			)
+			_codex_panel.open(_tables, _sdata)
 		"heart":
 			_info_modals.show_heart_stele(_sdata.get_sorted_chapters(), _tables.gu.size() if _tables != null else 0)
 		"alchemy":
@@ -128,13 +126,16 @@ func _interact_with(fac: LobbyFacilityNode) -> void:
 
 func _on_launch_mode(chapter_id: String, mode: String, main_gu_id: String) -> void:
 	GameState.survivor_flow.start_run(mode, chapter_id, main_gu_id)
-	if get_tree() != null:
+	if get_tree() != null and get_tree().current_scene == self:
 		get_tree().change_scene_to_file(BATTLE_SCENE_PATH)
 
 
 func _refresh_hud() -> void:
 	if _stones_lbl != null:
-		_stones_lbl.text = "元石：%d" % GameState.meta.meta_stones
+		var gid: String = GameState.meta.default_main_gu_id
+		var gdef: GuDef = _tables.get_gu(gid) if _tables != null else null
+		var gname: String = gdef.name if gdef != null else gid
+		_stones_lbl.text = "元石：%d  |  默认主攻：%s" % [GameState.meta.meta_stones, gname]
 
 
 func _update_minimap() -> void:
@@ -145,7 +146,11 @@ func _update_minimap() -> void:
 
 
 func _is_any_modal_open() -> bool:
-	return (_mode_panel != null and _mode_panel.visible) or (_info_modals != null and _info_modals._backdrop.visible)
+	return (
+		(_mode_panel != null and _mode_panel.visible)
+		or (_codex_panel != null and _codex_panel.visible)
+		or (_info_modals != null and _info_modals._backdrop.visible)
+	)
 
 
 func _build_world() -> void:
@@ -276,6 +281,15 @@ func _build_hud() -> void:
 	_mode_panel.launch_requested.connect(_on_launch_mode)
 	_mode_panel.closed.connect(func() -> void: GameState.survivor_flow.enter_lobby())
 	_root.add_child(_mode_panel)
+
+	_codex_panel = GuCodexPanel.new()
+	_codex_panel.main_gu_equipped.connect(func(_gid: String) -> void: _refresh_hud())
+	_codex_panel.range_test_requested.connect(func(gid: String) -> void: _on_launch_mode("ch_qingmao", "range", gid))
+	_codex_panel.closed.connect(func() -> void:
+		GameState.survivor_flow.enter_lobby()
+		_refresh_hud()
+	)
+	_root.add_child(_codex_panel)
 
 	_info_modals = LobbyInfoModals.new()
 	_info_modals.settings_changed.connect(_refresh_hud)

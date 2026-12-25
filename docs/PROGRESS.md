@@ -192,19 +192,27 @@
   - 标题页快捷按钮升级为 **`进入营地大厅（割草模式）`**（`project.godot` 仍未修改默认入口）。
 - **新增测试**：[test_phase3_lobby_and_modes.gd](../tests/core/survivors/test_phase3_lobby_and_modes.gd)（5/5 通过）。
 
+### 2D/2.5D 肉鸽割草转型 Phase 4：完整「蛊虫图鉴」面板与 1~4 转动态演示（2026-12-25）
+- **纯逻辑新增**：[gu_codex_filter.gd](../core/survivors/gu_codex_filter.gd)（186 行）支持全部 **78 只蛊**（11 精配 + 67 图鉴预览估算）三维叠加筛选（类型 / 标签 / 21 个实际有蛊流派含数量角标）+ 关键词搜索 + 解锁条件文案 + 默认主攻装配校验 + 演示原型推断。
+- **动态演示与图鉴界面**：
+  - [gu_tier_preview.gd](../scenes/lobby/gu_tier_preview.gd)（210 行）：纯 `_draw()` 循环演示 `projectile`（扇形弹道/穿透/爆环/伤害数字）、`summon`（灵犬扑咬）、`shield` / `heal` / `passive`（光环脉动）及 `special`（春秋蝉光阴涟漪）。
+  - [gu_codex_detail.gd](../scenes/lobby/gu_codex_detail.gd)（232 行）：图标/徽章兜底、流派/定位/精配或预览标识、1~4 转切换与四档速览、`设为默认开局主攻`（持久化 `MetaProgress`）、`前往试蛊靶场测试` 快捷入口。
+  - [gu_codex_panel.gd](../scenes/lobby/gu_codex_panel.gd)（316 行）：顶部汇总栏、三维 `HFlowContainer` 筛选芯片、搜索/一键重置、滚动列表（区分 `已装配`/`已解锁`/`锁` 及空状态提示），已接入 [survivor_lobby.gd](../scenes/lobby/survivor_lobby.gd)（`图鉴石碑` 触发）。
+- **战斗脚本瘦身**：抽离 [range_target_controller.gd](../scenes/battle/range_target_controller.gd)（81 行），`survivor_battle.gd` 由 530 行降至 484 行，并支持从图鉴快捷携 `白豕蛊` 进入靶场。
+- **新增测试**：[test_phase4_codex.gd](../tests/core/survivors/test_phase4_codex.gd)（4/4 通过）。
+
 ---
 
 ## 全量测试与实测结果
 
-- **GUT 测试**：**85/85 通过**（18 个测试脚本，2998 断言，0 失败，0 警告，0 孤儿节点，7.478s），含 Phase 1（5/5）、Phase 2（6/6）与 Phase 3（5/5）。
-- **场景冒烟**：`godot --headless --path . --import`、`survivor_lobby.tscn --quit-after 25` 与 `survivor_battle.tscn --quit-after 25` 均正常退出无报错。
+- **GUT 测试**：**89/89 通过**（19 个测试脚本，3600 断言，0 失败，0 警告，0 孤儿节点，12.106s），含 Phase 1（5/5）、Phase 2（6/6）、Phase 3（5/5）与 Phase 4（4/4）。
+- **场景冒烟**：`survivor_lobby.tscn --quit-after 25` 与 `survivor_battle.tscn --quit-after 25` 均正常退出无报错。
 - **代码卫生检查**：`core/` 0 节点/场景树/autoload 引用、0 `TODO`/`FIXME`/`print(`；`project.godot` 无变更。
 
 ---
 
 ## 已知问题 / 后续阶段建议
 
-1. **视角确认（伪 2.5D vs 真 `Node3D` 2.5D）**：当前已在大厅加入 Y-Sort 纵深、立体立面与投影（伪 2.5D），若你希望升级为 **Godot `Node3D` 俯角 2.5D 摄像机（真 3D 地面 + 立体建筑 + Billboard 精灵）**，请在验收时明确告知，我们可在 Phase 4 前决定渲染路线。
-2. **文件行数**：`survivor_battle.gd` 当前为 530 行（因整合靶场木桩/练习怪与 4 模式流程），后续迭代可再抽出靶场控制器。
-3. **待验收进入 Phase 4**：完整 **「蛊虫图鉴」面板**（类型/标签/流派三维筛选 + 1~4 转弹道动态演示预览）。
-4. **音频与导出配置**：仍留待 Phase 5 处理。
+1. **待验收进入 Phase 5**：视觉打磨、音效接口与静音开关、双端适配与打包（`export_presets.cfg`）、是否升级为 `Node3D` 倾斜透视 2.5D 以及是否将 `project.godot` 默认主场景切到 `survivor_lobby.tscn`。
+2. **靶场实装蛊扩充**：当前 `前往试蛊靶场测试` 支持 4 只已实装蛊（`月光蛊`、`霜针虫`、`血月蛊`、`白豕蛊`），后续阶段可逐步扩展其余 7 只精配蛊（`灰烬虫`、`骨锥虫`、`驭犬蛊`、`地藏花`、`清热蛊`、`青竹酿虫`）的实时弹道逻辑。
+

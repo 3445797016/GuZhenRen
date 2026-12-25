@@ -41,8 +41,7 @@ var _last_move_dir: Vector2 = Vector2.RIGHT
 var _hud_refresh_acc: float = 0.0
 var _lifesteal_heal_acc: float = 0.0
 var _range_clock: float = 0.0
-var _range_mobs_enabled: bool = false
-var _range_orbit_angle: float = 0.0
+var _range_ctrl: RangeTargetController = RangeTargetController.new()
 var _range_dummy_node: BattleEnemyNode = null
 
 
@@ -95,7 +94,11 @@ func start_battle(chapter_id: String = "ch_qingmao", mode: String = "normal", ma
 	_rng.reseed(int(Time.get_ticks_usec()) ^ 20261225)
 	var auto_aim: bool = bool(GameState.meta.settings.get("auto_aim", true))
 	var show_dmg: bool = bool(GameState.meta.settings.get("show_damage_numbers", true))
-	_session.setup(chapter_id, mode, wave_list, main_gu_id, auto_aim, show_dmg)
+	var boar_init: int = 1 if (mode == "range" and main_gu_id == "might_white_boar") else 0
+	var actual_main: String = "lunar_blade_gu" if main_gu_id == "might_white_boar" else main_gu_id
+	_session.setup(chapter_id, mode, wave_list, actual_main, auto_aim, show_dmg)
+	if boar_init > 0:
+		_session.set_range_loadout(actual_main, 1, boar_init)
 	_player_node.position = Vector2.ZERO
 	_camera.position = Vector2.ZERO
 	_arena_bg.update_focus(Vector2.ZERO)
@@ -104,7 +107,7 @@ func start_battle(chapter_id: String = "ch_qingmao", mode: String = "normal", ma
 	_is_leveling = false
 	_lifesteal_heal_acc = 0.0
 	_range_clock = 0.0
-	_range_mobs_enabled = false
+	_range_ctrl.reset()
 	_range_dummy_node = null
 	_dps_tracker.reset()
 
@@ -113,8 +116,9 @@ func start_battle(chapter_id: String = "ch_qingmao", mode: String = "normal", ma
 		_hud.joystick.reset()
 	if _mode == "range":
 		_hint_text = "靶场模式：右侧切换蛊虫/转数/白豕蛊与移动练习怪"
-		_setup_range_dummy()
-		_hud.set_range_mode(true, _session.main_gu_id, 1, 0)
+		_range_ctrl.setup_dummy(_enemy_pool, _sdata)
+		_range_dummy_node = _range_ctrl.dummy_node
+		_hud.set_range_mode(true, _session.main_gu_id, 1, boar_init)
 	else:
 		_hint_text = "WASD / 方向键 / 摇杆移动 · 收集玉珠升级三选一"
 		_hud.set_range_mode(false)
@@ -137,7 +141,7 @@ func _process(delta: float) -> void:
 
 	if _mode == "range":
 		_range_clock += dt
-		_update_range_targets(dt)
+		_range_ctrl.tick(dt, _enemy_pool, _sdata)
 	else:
 		_spawn_enemies(dt)
 
@@ -164,58 +168,8 @@ func _process(delta: float) -> void:
 			_hud.update_range_stats(_dps_tracker.get_snapshot(_range_clock), gd.name if gd != null else _session.main_gu_id, cur_r)
 
 
-func _setup_range_dummy() -> void:
-	var dummy_def: EnemyDef = _sdata.get_enemy("enemy_target_dummy")
-	if dummy_def == null:
-		return
-	var node: BattleEnemyNode = _enemy_pool.acquire() as BattleEnemyNode
-	if node != null:
-		node.setup(dummy_def, Vector2(210, 0), 1.0, 0.0)
-		_range_dummy_node = node
-
-
 func _set_range_moving_mobs(enabled: bool) -> void:
-	_range_mobs_enabled = enabled
-	for n: Node in _enemy_pool.get_active_items():
-		var e: BattleEnemyNode = n as BattleEnemyNode
-		if e != null and e != _range_dummy_node:
-			_enemy_pool.release(e)
-	if enabled:
-		_spawn_range_practice_mobs()
-
-
-func _spawn_range_practice_mobs() -> void:
-	var wolf_def: EnemyDef = _sdata.get_enemy("enemy_wild_wolf")
-	var boar_def: EnemyDef = _sdata.get_enemy("enemy_mountain_boar")
-	var center: Vector2 = _range_dummy_node.position if _range_dummy_node != null else Vector2(210, 0)
-	for i: int in range(3):
-		var ed: EnemyDef = boar_def if i == 2 else wolf_def
-		if ed == null:
-			continue
-		var mob: BattleEnemyNode = _enemy_pool.acquire() as BattleEnemyNode
-		if mob != null:
-			var ang: float = float(i) * TAU / 3.0
-			mob.setup(ed, center + Vector2(cos(ang), sin(ang)) * 115.0, 3.0, 0.65)
-			mob.contact_damage = 0
-
-
-func _update_range_targets(dt: float) -> void:
-	if _range_dummy_node != null and _range_dummy_node.hp < 500000:
-		_range_dummy_node.hp = _range_dummy_node.max_hp
-	if not _range_mobs_enabled:
-		return
-	_range_orbit_angle += dt * 0.9
-	var center: Vector2 = _range_dummy_node.position if _range_dummy_node != null else Vector2(210, 0)
-	var mob_idx: int = 0
-	for n: Node in _enemy_pool.get_active_items():
-		var e: BattleEnemyNode = n as BattleEnemyNode
-		if e == null or not e.alive or e == _range_dummy_node:
-			continue
-		var target_pos: Vector2 = center + Vector2(cos(_range_orbit_angle + float(mob_idx) * 2.1), sin(_range_orbit_angle + float(mob_idx) * 2.1)) * 115.0
-		e.position = e.position.lerp(target_pos, minf(1.0, dt * 3.5))
-		mob_idx += 1
-	if mob_idx == 0:
-		_spawn_range_practice_mobs()
+	_range_ctrl.set_moving_mobs(enabled, _enemy_pool, _sdata)
 
 
 func _update_player_movement(dt: float) -> void:

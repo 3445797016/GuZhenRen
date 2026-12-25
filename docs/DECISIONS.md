@@ -279,3 +279,15 @@
   3. **2.5D 斜俯视过渡**：营地大厅采用 **`y_sort_enabled = true` + 立体台基/立面/投影/飞檐** 做出伪 2.5D 纵深遮挡；同时向用户明确对比「2D 斜俯视伪 2.5D」与「Godot `Node3D` 真正 2.5D 俯角摄像机」，待用户拍板是否在后续阶段迁移至 `Node3D`。
   4. **导航闭环与通关解锁**：标题页按钮升级为 `进入营地大厅（割草模式）`（`project.godot` 仍保持暂不改默认主场景）；通关普通/精英试炼后按 `chapters.json` 的 `unlock_gu_on_clear` 解锁对应蛊虫并写入 `MetaProgress` 落盘。
 - **理由**：完整打通 `标题页 ↔ 营地大厅 ↔ 试炼之门（普通/精英/无尽/靶场） ↔ 暂停/结算 ↔ 营地大厅` 闭环，且全部新增规则均具备独立纯逻辑单测。
+
+---
+
+## 2026-12-25：2D/2.5D 肉鸽割草转型（Phase 4：完整「蛊虫图鉴」面板与 1~4 转动态演示）
+
+- **问题**：用户确认先维持现有 2D 斜俯视伪 2.5D（是否迁 `Node3D` 留待 Phase 5 结合实机观感决定），要求立即完成图鉴石碑对应的完整「蛊虫图鉴」面板，覆盖全部 78 只蛊、三维组合筛选及 1~4 转动态效果演示，并顺手瘦身 `survivor_battle.gd`。
+- **决定**：
+  1. **纯逻辑筛选与原型推断**：新增 [gu_codex_filter.gd](../core/survivors/gu_codex_filter.gd)，支持 `类型 + 标签 + 流派` 三维叠加筛选与关键词搜索；流派芯片由 `collect_path_counts()` 动态汇总（仅显示有蛊虫的 **21 个流派**并带数量角标），避免满屏空流派。
+  2. **1~4 转动态演示**：新增 [gu_tier_preview.gd](../scenes/lobby/gu_tier_preview.gd) 使用纯 `_draw()` 循环演示 `projectile`（扇形弹道/穿透/爆环）、`summon`（灵犬扑咬）、`shield` / `heal` / `passive`（光环脉动）及 `special`（春秋蝉光阴涟漪），并在界面显式区分 `精配实装` 与 `图鉴预览`。
+  3. **面板拆分与靶场联动**：图鉴拆分为 [gu_codex_panel.gd](../scenes/lobby/gu_codex_panel.gd)（316 行）与 [gu_codex_detail.gd](../scenes/lobby/gu_codex_detail.gd)（232 行），列表清理时先 `remove_child` 再 `queue_free` 消除同帧闪烁；支持已解锁主攻蛊设为默认开局主攻（持久化 `MetaProgress`）及一键 `前往试蛊靶场测试`。
+  4. **战斗脚本瘦身**：抽离 [range_target_controller.gd](../scenes/battle/range_target_controller.gd)（81 行），`survivor_battle.gd` 由 530 行降至 484 行。
+- **理由**：完整覆盖全部 78 只蛊的浏览与 1~4 转可视化，且无新依赖、无破坏现有玩法或 `project.godot`。
