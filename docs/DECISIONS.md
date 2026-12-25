@@ -291,3 +291,15 @@
   3. **面板拆分与靶场联动**：图鉴拆分为 [gu_codex_panel.gd](../scenes/lobby/gu_codex_panel.gd)（316 行）与 [gu_codex_detail.gd](../scenes/lobby/gu_codex_detail.gd)（232 行），列表清理时先 `remove_child` 再 `queue_free` 消除同帧闪烁；支持已解锁主攻蛊设为默认开局主攻（持久化 `MetaProgress`）及一键 `前往试蛊靶场测试`。
   4. **战斗脚本瘦身**：抽离 [range_target_controller.gd](../scenes/battle/range_target_controller.gd)（81 行），`survivor_battle.gd` 由 530 行降至 484 行。
 - **理由**：完整覆盖全部 78 只蛊的浏览与 1~4 转可视化，且无新依赖、无破坏现有玩法或 `project.godot`。
+
+---
+
+## 2026-12-25：2D/2.5D 肉鸽割草转型（Phase 5：视觉精修、程序化音效、默认入口切换与导出文档）
+
+- **问题**：需完成最终视觉与打击感精修、零外部依赖音效、默认入口切换至营地大厅（同时保留旧版回合制归档入口）、双端触控适配、性能压测与导出指引。
+- **决定**：
+  1. **渲染视角**：维持 2D 斜俯视伪 2.5D（不迁 `Node3D`），通过飘动水墨山雾微尘、椭圆脚底投影、行走起伏、朝向微点、暴击弹性飘字、屏幕微震、升级金色涟漪、经验珠磁吸拖尾与低血量（`< 30%`）边缘红脉警示全面提升层次与打击感。
+  2. **零依赖程序化音效**：新增 [audio_manager.gd](../autoload/audio_manager.gd)（内存合成 11 种 16-bit PCM `AudioStreamWAV`），带最小间隔节流与微弱随机音高，联动 `MetaProgress.settings.master_volume`（支持静音 `0.0` 与实时试听）。
+  3. **主入口切换与旧版归档**：将 `project.godot` 的 `run/main_scene` 切换为 `res://scenes/lobby/survivor_lobby.tscn`、`window/stretch/aspect` 设为 `expand`（自适应手机宽屏），注册 `AudioManager` autoload；在大厅「道心石碑」设置中保留 `旧版回合制模式（归档）` 跳转回 `res://ui/main.tscn`。
+  4. **触控默认值与导出指引**：`DEFAULT_SETTINGS.touch_controls` 默认 `true` 并支持暂停菜单/道心石碑随时开关；编写 [EXPORT_GUIDE.md](EXPORT_GUIDE.md)，不预提交未经本地模板验证的 `export_presets.cfg`。
+- **理由**：形成完整可发布、可回归、双端友好且零外部音频版权风险的成品基线，随时可供实机验收与后续合并 `main`。

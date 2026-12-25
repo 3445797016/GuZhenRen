@@ -8,6 +8,7 @@ signal restart_pressed()
 signal exit_pressed()
 signal aim_toggled()
 signal dmg_text_toggled(enabled: bool)
+signal touch_toggled(enabled: bool)
 signal level_up_selected(choice: Dictionary)
 signal range_loadout_changed(main_gu_id: String, tier_rank: int, boar_rank: int)
 signal range_mobs_toggled(enabled: bool)
@@ -29,6 +30,7 @@ var _hint_lbl: Label = null
 
 var _aim_btn: Button = null
 var _gu_box: HBoxContainer = null
+var _low_hp_vignette: LowHpVignette = null
 var _modals: SurvivorModals = null
 var _range_panel: SurvivorRangePanel = null
 
@@ -40,6 +42,9 @@ func _ready() -> void:
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.theme = UiTheme.build_theme()
 	add_child(_root)
+
+	_low_hp_vignette = LowHpVignette.new()
+	_root.add_child(_low_hp_vignette)
 
 	_build_top_left()
 	_build_top_center()
@@ -53,8 +58,19 @@ func _ready() -> void:
 	_modals.exit_pressed.connect(func() -> void: exit_pressed.emit())
 	_modals.aim_toggled.connect(func() -> void: aim_toggled.emit())
 	_modals.dmg_text_toggled.connect(func(on: bool) -> void: dmg_text_toggled.emit(on))
+	_modals.touch_toggled.connect(func(on: bool) -> void:
+		set_joystick_visible(on)
+		touch_toggled.emit(on)
+	)
 	_modals.level_up_selected.connect(func(ch: Dictionary) -> void: level_up_selected.emit(ch))
 	_root.add_child(_modals)
+
+
+func set_joystick_visible(visible_on: bool) -> void:
+	if joystick != null:
+		joystick.visible = visible_on
+		if not visible_on:
+			joystick.reset()
 
 
 func set_range_mode(enabled: bool, main_gu_id: String = "lunar_blade_gu", tier_rank: int = 1, boar_rank: int = 0) -> void:
@@ -75,6 +91,9 @@ func update_hud(session: SurvivorSession, tables: DataTables, map_title: String,
 	_hp_bar.max_value = maxi(1, session.max_hp)
 	_hp_bar.value = session.hp
 	_hp_lbl.text = "气血 %d / %d" % [session.hp, session.max_hp]
+	if _low_hp_vignette != null:
+		var ratio: float = float(session.hp) / float(maxi(1, session.max_hp))
+		_low_hp_vignette.set_hp_ratio(1.0 if session.mode == "range" else ratio)
 
 	_ess_bar.max_value = maxi(1, session.max_essence)
 	_ess_bar.value = int(round(session.essence))
@@ -104,7 +123,8 @@ func update_hud(session: SurvivorSession, tables: DataTables, map_title: String,
 	_aim_btn.text = "瞄准：自动" if session.auto_aim else "瞄准：手动"
 
 	for c: Node in _gu_box.get_children():
-		c.queue_free()
+		_gu_box.remove_child(c)
+		c.free()
 	for gid: String in SurvivorProgression.MVP_GU_POOL:
 		var r: int = session.progression.get_gu_rank(gid)
 		if r <= 0:
@@ -120,8 +140,8 @@ func update_hud(session: SurvivorSession, tables: DataTables, map_title: String,
 		_gu_box.add_child(pill)
 
 
-func set_pause_visible(show_modal: bool, auto_aim: bool, show_dmg: bool) -> void:
-	_modals.set_pause_visible(show_modal, auto_aim, show_dmg)
+func set_pause_visible(show_modal: bool, auto_aim: bool, show_dmg: bool, show_touch: bool = true) -> void:
+	_modals.set_pause_visible(show_modal, auto_aim, show_dmg, show_touch)
 
 
 func show_level_up_choices(choices: Array[Dictionary]) -> void:

@@ -41,6 +41,9 @@ var _last_move_dir: Vector2 = Vector2.RIGHT
 var _hud_refresh_acc: float = 0.0
 var _lifesteal_heal_acc: float = 0.0
 var _range_clock: float = 0.0
+var _shake_timer: float = 0.0
+var _shake_power: float = 0.0
+var _shake_duration: float = 0.2
 var _range_ctrl: RangeTargetController = RangeTargetController.new()
 var _range_dummy_node: BattleEnemyNode = null
 
@@ -182,15 +185,22 @@ func _update_player_movement(dt: float) -> void:
 		move_vec.x -= 1.0
 	if Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT):
 		move_vec.x += 1.0
-	if _hud.joystick != null and _hud.joystick.get_vector().length_squared() > 0.01:
+	if _hud.joystick != null and _hud.joystick.visible and _hud.joystick.get_vector().length_squared() > 0.01:
 		move_vec += _hud.joystick.get_vector()
 	if move_vec.length_squared() > 1.0:
 		move_vec = move_vec.normalized()
-	if move_vec.length_squared() > 0.001:
+	var moving: bool = move_vec.length_squared() > 0.001
+	if moving:
 		_last_move_dir = move_vec.normalized()
 	_player_node.position += move_vec * _session.move_speed * dt
-	_camera.position = _player_node.position
-	_arena_bg.update_focus(_camera.position)
+	_player_node.is_moving = moving
+	var shake_off: Vector2 = Vector2.ZERO
+	if _shake_timer > 0.0:
+		_shake_timer = maxf(0.0, _shake_timer - dt)
+		var mag: float = _shake_power * (_shake_timer / maxf(0.05, _shake_duration))
+		shake_off = Vector2(sin(_shake_timer * 65.0) * mag, cos(_shake_timer * 79.0) * mag)
+	_camera.position = _player_node.position + shake_off
+	_arena_bg.update_focus(_player_node.position, dt)
 
 
 func _resolve_aim_dir() -> Vector2:
@@ -223,8 +233,15 @@ func _spawn_enemies(dt: float) -> void:
 
 func _fire_weapons(dt: float, aim_dir: Vector2) -> void:
 	for stats: Dictionary in _session.tick_weapons(dt, _tables):
+		var gid: String = str(stats["gu_id"])
+		if gid == "frost_needle":
+			AudioManager.play("cast_ice")
+		elif gid == "crimson_blood_moon":
+			AudioManager.play("cast_blood")
+		else:
+			AudioManager.play("cast_moon")
 		var count: int = maxi(1, int(stats.get("projectiles", 1)))
-		var spread: float = 13.0 if str(stats["gu_id"]) == "frost_needle" else 16.0
+		var spread: float = 13.0 if gid == "frost_needle" else 16.0
 		for ang: float in SurvivorCombatMath.compute_fan_angles(count, spread):
 			var proj: BattleProjectileNode = _proj_pool.acquire() as BattleProjectileNode
 			if proj != null:
@@ -259,8 +276,10 @@ func _resolve_projectile_hit(proj: BattleProjectileNode, e: BattleEnemyNode) -> 
 	var kb: Vector2 = SurvivorCombatMath.compute_knockback(proj.direction, proj.knockback, e.knockback_resist)
 	var killed: bool = e.apply_hit(proj.damage, kb, proj.slow_ratio, proj.slow_duration, proj.bleed_dps)
 	_record_damage(proj.damage)
+	var is_crit: bool = proj.damage >= 65
+	AudioManager.play("crit_hit" if is_crit else "hit")
 	var dmg_col: Color = Color(0.75, 0.94, 1.0) if proj.gu_id == "frost_needle" else (Color(1.0, 0.72, 0.68) if proj.gu_id == "crimson_blood_moon" else Color.WHITE)
-	_spawn_damage_text(e.position + Vector2(0, -e.radius - 6.0), str(proj.damage), dmg_col, 19)
+	_spawn_damage_text(e.position + Vector2(0, -e.radius - 6.0), str(proj.damage), dmg_col, 19, is_crit)
 	if proj.lifesteal_ratio > 0.0:
 		_lifesteal_heal_acc += float(proj.damage) * proj.lifesteal_ratio
 		if _lifesteal_heal_acc >= 1.0:
@@ -318,12 +337,16 @@ func _update_enemies(dt: float) -> void:
 		var to_player: Vector2 = _player_node.position - e.position
 		var dist: float = to_player.length()
 		var chase_dir: Vector2 = to_player / dist if dist > 0.001 else Vector2.ZERO
+		if absf(chase_dir.x) > 0.08:
+			e.facing_x = 1.0 if chase_dir.x >= 0.0 else -1.0
 		var sep: Vector2 = SurvivorCombatMath.compute_separation(i, e.position, e.radius, positions, radii, 130.0)
 		e.position += (chase_dir * e.get_effective_speed() + sep + e.knockback_vel) * dt
 		if dist <= e.radius + _player_node.radius - 2.0:
 			var dmg: int = _session.apply_player_damage(e.contact_damage)
 			if dmg > 0:
-				_spawn_damage_text(_player_node.position + Vector2(0, -24), "-%d" % dmg, Color(1.0, 0.30, 0.28), 22)
+				_trigger_shake(8.5, 0.22)
+				AudioManager.play("player_hurt")
+				_spawn_damage_text(_player_node.position + Vector2(0, -24), "-%d" % dmg, Color(1.0, 0.30, 0.28), 22, true)
 				_hud.update_hud(_session, _tables, _map_title, _hint_text)
 				if _session.is_finished:
 					_finish_battle(false)
@@ -340,6 +363,10 @@ func _kill_enemy(e: BattleEnemyNode) -> void:
 	if not e.alive:
 		return
 	var pos: Vector2 = e.position
+	if e.tier == "boss":
+		_trigger_shake(12.0, 0.34)
+	elif e.tier == "elite":
+		_trigger_shake(5.5, 0.16)
 	_enemy_pool.release(e)
 	_session.record_kill(e.stone_drop)
 	var orb: BattleXpOrbNode = _orb_pool.acquire() as BattleXpOrbNode
@@ -356,9 +383,14 @@ func _update_orbs(dt: float) -> void:
 		var d: float = diff.length()
 		if d <= XP_PICKUP_RANGE:
 			_session.progression.gain_xp(orb.xp_value)
+			AudioManager.play("pickup_xp")
 			_orb_pool.release(orb)
 		elif d <= XP_MAGNET_RANGE:
-			orb.position += (diff / maxf(1.0, d)) * 340.0 * dt
+			var dir: Vector2 = diff / maxf(1.0, d)
+			orb.set_magnet_dir(dir)
+			orb.position += dir * 360.0 * dt
+		else:
+			orb.set_magnet_dir(Vector2.ZERO)
 
 
 func _update_damage_texts(dt: float) -> void:
@@ -368,21 +400,30 @@ func _update_damage_texts(dt: float) -> void:
 			_text_pool.release(t)
 
 
-func _spawn_damage_text(pos: Vector2, text: String, col: Color = Color.WHITE, font_size: int = 18) -> void:
+func _spawn_damage_text(pos: Vector2, text: String, col: Color = Color.WHITE, font_size: int = 18, is_crit: bool = false) -> void:
 	if not _session.show_damage_numbers:
 		return
 	var t: BattleDamageTextNode = _text_pool.acquire() as BattleDamageTextNode
 	if t != null:
-		t.setup(pos, text, col, font_size)
+		t.setup(pos, text, col, font_size, is_crit)
+
+
+func _trigger_shake(power: float, duration: float) -> void:
+	_shake_power = maxf(_shake_power, power)
+	_shake_duration = maxf(duration, 0.08)
+	_shake_timer = maxf(_shake_timer, duration)
 
 
 func _open_level_up() -> void:
 	_is_leveling = true
+	_player_node.trigger_level_up_pulse()
+	AudioManager.play("level_up")
 	_hud.show_level_up_choices(_session.progression.roll_level_up_choices(_tables, _rng, 3))
 	_hud.update_hud(_session, _tables, _map_title, "空窍晋升！请选择一项强化")
 
 
 func _on_level_up_selected(choice: Dictionary) -> void:
+	AudioManager.play("ui_click")
 	_session.apply_level_up_choice(choice)
 	_hud.hide_level_up()
 	_is_leveling = false
@@ -392,12 +433,15 @@ func _on_level_up_selected(choice: Dictionary) -> void:
 
 func _toggle_pause() -> void:
 	_is_paused = not _is_paused
-	_hud.set_pause_visible(_is_paused, _session.auto_aim, _session.show_damage_numbers)
+	AudioManager.play("ui_click")
+	var show_touch: bool = bool(GameState.meta.settings.get("touch_controls", true))
+	_hud.set_pause_visible(_is_paused, _session.auto_aim, _session.show_damage_numbers, show_touch)
 
 
 func _on_aim_toggled() -> void:
 	_session.auto_aim = not _session.auto_aim
 	GameState.meta.settings["auto_aim"] = _session.auto_aim
+	AudioManager.play("ui_click")
 	_hud.update_hud(_session, _tables, _map_title, "已切换为%s瞄准" % ("自动" if _session.auto_aim else "手动（跟随鼠标）"))
 
 
@@ -407,6 +451,7 @@ func _on_dmg_text_toggled(enabled: bool) -> void:
 
 
 func _finish_battle(victory: bool) -> void:
+	AudioManager.play("victory" if victory else "defeat", 0.0)
 	var summary: Dictionary = _session.settle_to_meta(GameState.meta, victory, _chapter_reward_stones, _chapter_def)
 	SaveManager.save_meta(GameState.meta)
 	_hud.update_hud(_session, _tables, _map_title, "战斗结束")
@@ -467,14 +512,23 @@ func _build_scene_tree() -> void:
 	_hud.exit_pressed.connect(_on_exit_pressed)
 	_hud.aim_toggled.connect(_on_aim_toggled)
 	_hud.dmg_text_toggled.connect(_on_dmg_text_toggled)
+	_hud.touch_toggled.connect(func(on: bool) -> void:
+		GameState.meta.settings["touch_controls"] = on
+		SaveManager.save_meta(GameState.meta)
+	)
 	_hud.level_up_selected.connect(_on_level_up_selected)
 	_hud.range_loadout_changed.connect(func(gid: String, r: int, br: int) -> void:
+		AudioManager.play("ui_click")
 		_session.set_range_loadout(gid, r, br)
 		_hud.update_hud(_session, _tables, _map_title, "已切换靶场配装")
 	)
 	_hud.range_mobs_toggled.connect(_set_range_moving_mobs)
-	_hud.range_reset_pressed.connect(func() -> void: _dps_tracker.reset())
+	_hud.range_reset_pressed.connect(func() -> void:
+		AudioManager.play("ui_click")
+		_dps_tracker.reset()
+	)
 	add_child(_hud)
+	_hud.set_joystick_visible(bool(GameState.meta.settings.get("touch_controls", true)))
 
 
 func _init_pools() -> void:

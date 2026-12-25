@@ -13,7 +13,7 @@ const DEFAULT_MAIN_GU_ID: String = "lunar_blade_gu"
 const DEFAULT_SETTINGS: Dictionary = {
 	"master_volume": 0.8,
 	"auto_aim": true,
-	"touch_controls": false,
+	"touch_controls": true,
 	"show_damage_numbers": true,
 }
 

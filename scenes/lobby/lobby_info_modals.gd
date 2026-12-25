@@ -4,6 +4,7 @@ extends Control
 
 signal closed()
 signal settings_changed()
+signal legacy_mode_requested()
 
 var _backdrop: ColorRect = null
 var _title_lbl: Label = null
@@ -12,6 +13,7 @@ var _settings_box: VBoxContainer = null
 var _vol_slider: HSlider = null
 var _aim_chk: CheckBox = null
 var _dmg_chk: CheckBox = null
+var _touch_chk: CheckBox = null
 
 
 func _ready() -> void:
@@ -51,6 +53,7 @@ func show_heart_stele(chapters: Array[ChapterDef], total_gu_count: int) -> void:
 	_vol_slider.set_value_no_signal(float(meta.settings.get("master_volume", 0.8)))
 	_aim_chk.set_pressed_no_signal(bool(meta.settings.get("auto_aim", true)))
 	_dmg_chk.set_pressed_no_signal(bool(meta.settings.get("show_damage_numbers", true)))
+	_touch_chk.set_pressed_no_signal(bool(meta.settings.get("touch_controls", true)))
 	_settings_box.visible = true
 	_backdrop.visible = true
 
@@ -76,7 +79,7 @@ func _build_ui() -> void:
 	center.add_child(card)
 
 	var box: VBoxContainer = VBoxContainer.new()
-	box.add_theme_constant_override("separation", 12)
+	box.add_theme_constant_override("separation", 10)
 	card.add_child(box)
 
 	_title_lbl = Label.new()
@@ -92,11 +95,11 @@ func _build_ui() -> void:
 
 	_settings_box = VBoxContainer.new()
 	_settings_box.visible = false
-	_settings_box.add_theme_constant_override("separation", 8)
+	_settings_box.add_theme_constant_override("separation", 7)
 	box.add_child(_settings_box)
 
 	var vl: Label = Label.new()
-	vl.text = "主音量（音效接口预留于 Phase 5）："
+	vl.text = "主音量（拉动可实时试听程序化音效，0 为静音）："
 	vl.add_theme_font_size_override("font_size", 13)
 	_settings_box.add_child(vl)
 	_vol_slider = HSlider.new()
@@ -104,8 +107,8 @@ func _build_ui() -> void:
 	_vol_slider.max_value = 1.0
 	_vol_slider.step = 0.05
 	_vol_slider.value_changed.connect(func(v: float) -> void:
-		GameState.master_volume = v
-		GameState.meta.settings["master_volume"] = v
+		AudioManager.set_master_volume(v, true)
+		AudioManager.play("ui_click", 0.0)
 		SaveManager.save_meta(GameState.meta)
 		settings_changed.emit()
 	)
@@ -129,10 +132,31 @@ func _build_ui() -> void:
 	)
 	_settings_box.add_child(_dmg_chk)
 
+	_touch_chk = CheckBox.new()
+	_touch_chk.text = "显示触控虚拟摇杆"
+	_touch_chk.toggled.connect(func(on: bool) -> void:
+		GameState.meta.settings["touch_controls"] = on
+		SaveManager.save_meta(GameState.meta)
+		settings_changed.emit()
+	)
+	_settings_box.add_child(_touch_chk)
+
+	var legacy_btn: Button = Button.new()
+	legacy_btn.text = "旧版回合制模式（归档）"
+	legacy_btn.add_theme_font_size_override("font_size", 12)
+	legacy_btn.add_theme_color_override("font_color", UiTheme.TEXT_MUTED)
+	legacy_btn.pressed.connect(func() -> void:
+		AudioManager.play("ui_click")
+		_backdrop.visible = false
+		legacy_mode_requested.emit()
+	)
+	_settings_box.add_child(legacy_btn)
+
 	var close_btn: Button = Button.new()
 	close_btn.text = "关闭"
 	close_btn.custom_minimum_size = Vector2(0, 36)
 	close_btn.pressed.connect(func() -> void:
+		AudioManager.play("ui_click")
 		_backdrop.visible = false
 		closed.emit()
 	)

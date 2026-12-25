@@ -7,11 +7,13 @@ signal restart_pressed()
 signal exit_pressed()
 signal aim_toggled()
 signal dmg_text_toggled(enabled: bool)
+signal touch_toggled(enabled: bool)
 signal level_up_selected(choice: Dictionary)
 
 var _pause_overlay: ColorRect = null
 var _pause_aim_chk: CheckBox = null
 var _pause_dmg_chk: CheckBox = null
+var _pause_touch_chk: CheckBox = null
 
 var _level_overlay: ColorRect = null
 var _level_cards_box: HBoxContainer = null
@@ -29,10 +31,11 @@ func _ready() -> void:
 	_build_result_modal()
 
 
-func set_pause_visible(show_modal: bool, auto_aim: bool, show_dmg: bool) -> void:
+func set_pause_visible(show_modal: bool, auto_aim: bool, show_dmg: bool, show_touch: bool = true) -> void:
 	_pause_overlay.visible = false
 	_pause_aim_chk.set_pressed_no_signal(auto_aim)
 	_pause_dmg_chk.set_pressed_no_signal(show_dmg)
+	_pause_touch_chk.set_pressed_no_signal(show_touch)
 	_pause_overlay.visible = show_modal
 
 
@@ -147,6 +150,11 @@ func _build_pause_modal() -> void:
 	_pause_dmg_chk.text = "显示白色伤害飘字"
 	_pause_dmg_chk.toggled.connect(func(on: bool) -> void: dmg_text_toggled.emit(on))
 	box.add_child(_pause_dmg_chk)
+
+	_pause_touch_chk = CheckBox.new()
+	_pause_touch_chk.text = "显示触控虚拟摇杆"
+	_pause_touch_chk.toggled.connect(func(on: bool) -> void: touch_toggled.emit(on))
+	box.add_child(_pause_touch_chk)
 
 	for pair: Array in [
 		["继续游戏", func() -> void: resume_pressed.emit()],

@@ -292,9 +292,19 @@ func _build_hud() -> void:
 	_root.add_child(_codex_panel)
 
 	_info_modals = LobbyInfoModals.new()
-	_info_modals.settings_changed.connect(_refresh_hud)
+	_info_modals.settings_changed.connect(func() -> void:
+		_refresh_hud()
+		if _joystick != null:
+			_joystick.visible = bool(GameState.meta.settings.get("touch_controls", true))
+	)
+	_info_modals.legacy_mode_requested.connect(func() -> void:
+		if get_tree() != null and get_tree().current_scene == self:
+			get_tree().change_scene_to_file(MAIN_SCENE_PATH)
+	)
 	_info_modals.closed.connect(func() -> void: GameState.survivor_flow.enter_lobby())
 	_root.add_child(_info_modals)
+	if _joystick != null:
+		_joystick.visible = bool(GameState.meta.settings.get("touch_controls", true))
 
 
 func _ensure_data() -> void:

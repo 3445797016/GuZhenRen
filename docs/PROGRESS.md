@@ -201,18 +201,35 @@
 - **战斗脚本瘦身**：抽离 [range_target_controller.gd](../scenes/battle/range_target_controller.gd)（81 行），`survivor_battle.gd` 由 530 行降至 484 行，并支持从图鉴快捷携 `白豕蛊` 进入靶场。
 - **新增测试**：[test_phase4_codex.gd](../tests/core/survivors/test_phase4_codex.gd)（4/4 通过）。
 
+### 2D/2.5D 肉鸽割草转型 Phase 5：视觉精修、程序化音效、默认入口切换与压测（2026-12-25）
+- **零外部依赖程序化音效**：新增 [audio_manager.gd](../autoload/audio_manager.gd)（内存合成 11 种 16-bit PCM `AudioStreamWAV`：`ui_click`、`cast_moon`、`cast_ice`、`cast_blood`、`hit`、`crit_hit`、`pickup_xp`、`level_up`、`player_hurt`、`victory`、`defeat`），支持节流防爆音、随机微调音高、静音 `0.0` 与滑块实时试听。
+- **视觉与打击感精修**：
+  - [survivor_arena_bg.gd](../scenes/battle/survivor_arena_bg.gd)：飘动水墨山雾与微尘层，适配 `expand` 宽屏背景铺满。
+  - [battle_player_node.gd](../scenes/battle/battle_player_node.gd) / [battle_enemy_node.gd](../scenes/battle/battle_enemy_node.gd)：椭圆脚底接触投影、行走起伏、敌人朝向微点、强化首领/精英光环与常驻血条、升级金色涟漪。
+  - [battle_damage_text_node.gd](../scenes/battle/battle_damage_text_node.gd) / [battle_xp_orb_node.gd](../scenes/battle/battle_xp_orb_node.gd) / [low_hp_vignette.gd](../scenes/battle/low_hp_vignette.gd)：暴击弹出弹性缩放与金黄着色、经验珠磁吸拖尾、低血量（`< 30%`）边缘红脉警示。
+  - [survivor_battle.gd](../scenes/battle/survivor_battle.gd)：受击/首领/精英击杀屏幕微震、音效触发与触控摇杆显隐开关。
+- **入口切换、触控开关与导出文档**：
+  - `project.godot`：`run/main_scene` 切换至 `res://scenes/lobby/survivor_lobby.tscn`，注册 `AudioManager` autoload，`window/stretch/aspect="expand"`。
+  - [lobby_info_modals.gd](../scenes/lobby/lobby_info_modals.gd) & [survivor_lobby.gd](../scenes/lobby/survivor_lobby.gd)：道心石碑新增 `显示触控虚拟摇杆` 开关（默认 `true`）及低干扰归档入口 `旧版回合制模式（归档）`（跳回 `res://ui/main.tscn`）。
+  - 更新 [README.md](../README.md) 并新增 [EXPORT_GUIDE.md](EXPORT_GUIDE.md)（Windows `.exe` / Android `.apk` / Web HTML5 导出指引，未预提交 `export_presets.cfg`）。
+- **新增测试**：[test_phase5_audio_and_stress.gd](../tests/core/survivors/test_phase5_audio_and_stress.gd)（4/4 通过）。
+
 ---
 
 ## 全量测试与实测结果
 
-- **GUT 测试**：**89/89 通过**（19 个测试脚本，3600 断言，0 失败，0 警告，0 孤儿节点，12.106s），含 Phase 1（5/5）、Phase 2（6/6）、Phase 3（5/5）与 Phase 4（4/4）。
-- **场景冒烟**：`survivor_lobby.tscn --quit-after 25` 与 `survivor_battle.tscn --quit-after 25` 均正常退出无报错。
-- **代码卫生检查**：`core/` 0 节点/场景树/autoload 引用、0 `TODO`/`FIXME`/`print(`；`project.godot` 无变更。
+- **GUT 测试**：**93/93 通过**（20 个测试脚本，7467 断言，0 失败，0 警告，**0 孤儿节点**，11.034s）。
+- **性能压测**：`128 敌 + 64 投射物 × 15 帧`（含分离斥力与碰撞命中计算），命中 `1076` 次，0 `NaN`/0 `Inf`，总耗时 **`61.05 ms`**（约 `4.07 ms/帧`）。
+- **全场景冒烟**：`godot --headless --path . --quit-after 25`（默认大厅）、`survivor_lobby.tscn`、`survivor_battle.tscn`、`res://ui/main.tscn`（归档回合制）全部正常退出无报错。
+- **代码卫生检查**：`core/` 0 节点/场景树/autoload 引用、0 `TODO`/`FIXME`/`print(`。
 
 ---
 
 ## 已知问题 / 后续阶段建议
 
-1. **待验收进入 Phase 5**：视觉打磨、音效接口与静音开关、双端适配与打包（`export_presets.cfg`）、是否升级为 `Node3D` 倾斜透视 2.5D 以及是否将 `project.godot` 默认主场景切到 `survivor_lobby.tscn`。
-2. **靶场实装蛊扩充**：当前 `前往试蛊靶场测试` 支持 4 只已实装蛊（`月光蛊`、`霜针虫`、`血月蛊`、`白豕蛊`），后续阶段可逐步扩展其余 7 只精配蛊（`灰烬虫`、`骨锥虫`、`驭犬蛊`、`地藏花`、`清热蛊`、`青竹酿虫`）的实时弹道逻辑。
+1. **待最终试玩验收与合并**：请拉取 `feat/survivors-pivot` 实机走查大厅、试炼之门、无尽/精英/靶场、图鉴石碑与程序化音效，验收通过后再决定是否合并回 `main`。
+2. **可选远期升级**：
+   - 将其余 7 只精配蛊（`灰烬虫`、`骨锥虫`、`驭犬蛊`、`地藏花`、`清热蛊`、`青竹酿虫`）接入实战/靶场；
+   - 若后续需要更强透视感，可单开渲染分支迁移至 Godot `Node3D` 倾斜摄像机真 2.5D（`core/survivors/` 零修改可复用）。
+
 
