@@ -268,8 +268,8 @@ func _on_demo_d135(seed_value: int) -> void:
 
 
 func _on_survivor_trial() -> void:
-	GameState.survivor_flow.start_run("normal", "ch_qingmao", GameState.meta.default_main_gu_id)
-	get_tree().change_scene_to_file("res://scenes/battle/survivor_battle.tscn")
+	GameState.survivor_flow.enter_lobby()
+	get_tree().change_scene_to_file("res://scenes/lobby/survivor_lobby.tscn")
 
 
 func _on_continue_game() -> void:

@@ -178,18 +178,33 @@
   - 标题页入口：[title_overlay.gd](../ui/panels/title_overlay.gd) 与 [main.gd](../ui/main.gd) 新增不破坏原模式的「试玩割草模式（青茅山 MVP）」快捷按钮。
 - **新增测试**：[test_phase2_survivors_battle.gd](../tests/core/survivors/test_phase2_survivors_battle.gd)（6/6 通过）。
 
+### 2D/2.5D 肉鸽割草转型 Phase 3：营地大厅、试炼之门与试蛊靶场（2026-12-25）
+- **Phase 2 优化**：
+  - 刷怪外环调整为 **`750 ~ 860 px`**（大于 `1280x720` 半对角线 `734.3 px`），彻底杜绝屏幕内刷怪穿帮。
+  - 将暂停/升级 3 选 1/结算弹窗拆分为 [survivor_modals.gd](../scenes/battle/survivor_modals.gd)，靶场面板拆分为 [survivor_range_panel.gd](../scenes/battle/survivor_range_panel.gd)，[survivor_hud.gd](../scenes/battle/survivor_hud.gd) 精简至 269 行。
+- **纯逻辑新增（`core/survivors/`）**：
+  - [survivor_rules.gd](../core/survivors/survivor_rules.gd)：章节解锁判定、精英倍率缩放（不污染原 `WaveDef`）、无尽开局选蛊校验、通关解锁写入 `MetaProgress` 与视野矩形外检测。
+  - [range_dps_tracker.gd](../core/survivors/range_dps_tracker.gd)：近 5 秒滚动 DPS、累计伤害、命中次数与单次最高统计。
+- **营地大厅与多模式场景（`scenes/`）**：
+  - [survivor_lobby.tscn](../scenes/lobby/survivor_lobby.tscn) + [survivor_lobby.gd](../scenes/lobby/survivor_lobby.gd)：2.5D `y_sort_enabled` 斜俯视石板庭院、立面建筑与投影（[lobby_courtyard_bg.gd](../scenes/lobby/lobby_courtyard_bg.gd)、[lobby_facility_node.gd](../scenes/lobby/lobby_facility_node.gd)）、小地图（[lobby_minimap.gd](../scenes/lobby/lobby_minimap.gd)）、`TouchJoystick` + `WASD`/`E`/`空格`/`Enter` 交互、5 大设施（试炼之门、图鉴石碑占位、道心石碑进度/设置、炼蛊台占位、传功长老复用 `npcs.json`）。
+  - [mode_select_panel.gd](../scenes/lobby/mode_select_panel.gd)：3 章页签、普通/精英试炼、无尽生存（先弹开局主攻蛊选择）、试蛊靶场入口。
+  - [survivor_battle.gd](../scenes/battle/survivor_battle.gd)：接通 `normal` / `elite` / `endless` / `range` 四模式、靶场固定高血量木桩 + 移动练习怪开关 + 实时切蛊/转数/白豕蛊/重置统计、通关解锁蛊虫与结算返回大厅。
+  - 标题页快捷按钮升级为 **`进入营地大厅（割草模式）`**（`project.godot` 仍未修改默认入口）。
+- **新增测试**：[test_phase3_lobby_and_modes.gd](../tests/core/survivors/test_phase3_lobby_and_modes.gd)（5/5 通过）。
+
 ---
 
 ## 全量测试与实测结果
 
-- **GUT 测试**：**80/80 通过**（17 个测试脚本，2005 断言，0 失败，0 警告，0 孤儿节点，8.856s），含 Phase 1（5/5）与 Phase 2（6/6）。
-- **资源导入与冒烟**：`godot --headless --path . --import` 与 `godot --headless --path . res://scenes/battle/survivor_battle.tscn --quit-after 30` 正常退出无报错。
+- **GUT 测试**：**85/85 通过**（18 个测试脚本，2998 断言，0 失败，0 警告，0 孤儿节点，7.478s），含 Phase 1（5/5）、Phase 2（6/6）与 Phase 3（5/5）。
+- **场景冒烟**：`godot --headless --path . --import`、`survivor_lobby.tscn --quit-after 25` 与 `survivor_battle.tscn --quit-after 25` 均正常退出无报错。
 - **代码卫生检查**：`core/` 0 节点/场景树/autoload 引用、0 `TODO`/`FIXME`/`print(`；`project.godot` 无变更。
 
 ---
 
 ## 已知问题 / 后续阶段建议
 
-1. **待试玩验收进入 Phase 3**：请先运行 `godot --path .` 点「试玩割草模式（青茅山 MVP）」或直接运行 `survivor_battle.tscn` 验收战斗手感；确认后再开发 **Phase 3（营地大厅交互、玩法选择面板、无尽开局选蛊、试蛊靶场实时 DPS）**。
-2. **文件行数**：`survivor_battle.gd`（448 行）与 `survivor_hud.gd`（420 行）略超 400 行建议值，Phase 3 扩充模式时可顺带拆出模态框组件。
-3. **音频与导出配置**：仍留待 Phase 5 处理。
+1. **视角确认（伪 2.5D vs 真 `Node3D` 2.5D）**：当前已在大厅加入 Y-Sort 纵深、立体立面与投影（伪 2.5D），若你希望升级为 **Godot `Node3D` 俯角 2.5D 摄像机（真 3D 地面 + 立体建筑 + Billboard 精灵）**，请在验收时明确告知，我们可在 Phase 4 前决定渲染路线。
+2. **文件行数**：`survivor_battle.gd` 当前为 530 行（因整合靶场木桩/练习怪与 4 模式流程），后续迭代可再抽出靶场控制器。
+3. **待验收进入 Phase 4**：完整 **「蛊虫图鉴」面板**（类型/标签/流派三维筛选 + 1~4 转弹道动态演示预览）。
+4. **音频与导出配置**：仍留待 Phase 5 处理。

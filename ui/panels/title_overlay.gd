@@ -107,7 +107,7 @@ func _init() -> void:
 	box.add_child(demo_btn)
 
 	var surv_btn: Button = Button.new()
-	surv_btn.text = "试玩割草模式（青茅山 MVP）"
+	surv_btn.text = "进入营地大厅（割草模式）"
 	surv_btn.custom_minimum_size = Vector2(0, 38)
 	surv_btn.add_theme_stylebox_override(
 		"normal",

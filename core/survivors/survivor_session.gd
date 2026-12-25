@@ -77,9 +77,23 @@ func tick_player_timers(dt: float) -> void:
 	essence = minf(float(max_essence), essence + 9.0 * dt)
 
 
-## 尝试对玩家造成接触伤害；处于无敌帧或已结束时忽略并返回 0。
+## 试蛊靶场专用：实时切换主攻蛊、1~4 转数以及白豕蛊被动开关。
+func set_range_loadout(new_main_gu_id: String, tier_rank: int, boar_rank: int) -> void:
+	var safe_main: String = "lunar_blade_gu" if new_main_gu_id == "might_white_boar" else new_main_gu_id
+	main_gu_id = safe_main
+	progression.gu_ranks.clear()
+	progression.gu_ranks[safe_main] = clampi(tier_rank, 1, SurvivorProgression.MAX_TIER_RANK)
+	if boar_rank > 0:
+		progression.gu_ranks["might_white_boar"] = clampi(boar_rank, 1, SurvivorProgression.MAX_TIER_RANK)
+	max_hp = BASE_MAX_HP + int(progression.get_passive_bonuses()["max_hp_bonus"])
+	hp = max_hp
+	weapon_cooldowns.clear()
+	weapon_cooldowns[safe_main] = 0.12
+
+
+## 尝试对玩家造成接触伤害；处于无敌帧、靶场模式或已结束时忽略并返回 0。
 func apply_player_damage(raw_damage: int) -> int:
-	if is_finished or raw_damage <= 0 or invuln_timer > 0.0:
+	if is_finished or mode == "range" or raw_damage <= 0 or invuln_timer > 0.0:
 		return 0
 	var dealt: int = maxi(1, raw_damage)
 	hp = maxi(0, hp - dealt)
@@ -162,11 +176,17 @@ func build_result_summary(victory: bool, chapter_reward_stones: int = 0) -> Dict
 		"kills": kills,
 		"damage_dealt": damage_dealt,
 		"stones_earned": total_stones,
+		"newly_unlocked_gu_ids": [],
 	}
 
 
-## 将本局结算写入 MetaProgress（永久元石、通关进度、设置），返回结算摘要。
-func settle_to_meta(meta: MetaProgress, victory: bool, chapter_reward_stones: int = 0) -> Dictionary:
+## 将本局结算写入 MetaProgress（永久元石、通关进度、解锁蛊虫、设置），返回结算摘要。
+func settle_to_meta(
+	meta: MetaProgress,
+	victory: bool,
+	chapter_reward_stones: int = 0,
+	chapter_def: ChapterDef = null
+) -> Dictionary:
 	var summary: Dictionary = build_result_summary(victory, chapter_reward_stones)
 	if meta != null:
 		meta.add_meta_stones(int(summary["stones_earned"]))
@@ -174,6 +194,8 @@ func settle_to_meta(meta: MetaProgress, victory: bool, chapter_reward_stones: in
 			meta.record_chapter_clear(chapter_id, "endless", int(round(spawner.total_elapsed)))
 		elif victory:
 			meta.record_chapter_clear(chapter_id, mode)
+			var unlocked: Array[String] = SurvivorRules.settle_chapter_unlocks(meta, chapter_def, mode, victory)
+			summary["newly_unlocked_gu_ids"] = unlocked
 		meta.settings["auto_aim"] = auto_aim
 		meta.settings["show_damage_numbers"] = show_damage_numbers
 	return summary

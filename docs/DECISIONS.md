@@ -267,3 +267,15 @@
   3. **纯逻辑下沉与对象池**：新增 `WaveSpawner`、`SurvivorCombatMath`、`SurvivorProgression`、`SurvivorSession` 四个纯逻辑类（全部 `RefCounted`、确定性 `RngService`）；场景层用 `ObjectPool` 复用敌人/投射物/经验珠/伤害飘字四类节点，重开时 `release_all()`、退出时 `dispose_all()`。
   4. **入口策略**：`TitleOverlay` 新增金边「试玩割草模式（青茅山 MVP）」快捷按钮切换至 `res://scenes/battle/survivor_battle.tscn`，既支持直接运行独立场景，也不破坏原回合制玩法；正式默认主场景待 Phase 3 营地大厅完成后切换。
 - **理由**：兼顾了最小可玩体验、双端输入复用与零回归风险，所有关键战斗数值均具备单测覆盖。
+
+---
+
+## 2026-12-25：2D/2.5D 肉鸽割草转型（Phase 3：营地大厅、试炼之门、无尽选蛊与试蛊靶场）
+
+- **问题**：需要在 Phase 2 基础上修复 1280×720 刷怪穿帮、拆分战斗弹窗，并交付营地大厅、试炼之门（普通/精英/无尽/靶场）、实时 5s 滚动 DPS 靶场与完整导航闭环；同时用户提出「为什么还是 2D，不是要 2.5D 吗」的视角反馈。
+- **决定**：
+  1. **视野外环刷怪**：[survivor_rules.gd](../core/survivors/survivor_rules.gd) 将刷怪半径固定为 **`750 ~ 860 px`**（大于 1280×720 半对角线 `734.3 px`），确保怪物严格从屏幕外自然走入。
+  2. **代码拆分**：将暂停/升级 3 选 1/结算弹窗拆出至 [survivor_modals.gd](../scenes/battle/survivor_modals.gd)，靶场面板拆出至 [survivor_range_panel.gd](../scenes/battle/survivor_range_panel.gd)，`survivor_hud.gd` 降至 269 行。
+  3. **2.5D 斜俯视过渡**：营地大厅采用 **`y_sort_enabled = true` + 立体台基/立面/投影/飞檐** 做出伪 2.5D 纵深遮挡；同时向用户明确对比「2D 斜俯视伪 2.5D」与「Godot `Node3D` 真正 2.5D 俯角摄像机」，待用户拍板是否在后续阶段迁移至 `Node3D`。
+  4. **导航闭环与通关解锁**：标题页按钮升级为 `进入营地大厅（割草模式）`（`project.godot` 仍保持暂不改默认主场景）；通关普通/精英试炼后按 `chapters.json` 的 `unlock_gu_on_clear` 解锁对应蛊虫并写入 `MetaProgress` 落盘。
+- **理由**：完整打通 `标题页 ↔ 营地大厅 ↔ 试炼之门（普通/精英/无尽/靶场） ↔ 暂停/结算 ↔ 营地大厅` 闭环，且全部新增规则均具备独立纯逻辑单测。

@@ -1,19 +1,19 @@
 class_name SurvivorBattle
 extends Node2D
-## 2D 俯视角肉鸽割草战斗主场景（可独立运行 `survivor_battle.tscn` 试玩验收）。
+## 2D/2.5D 俯视角肉鸽割草战斗主场景（支持普通/精英/无尽/试蛊靶场四种模式）。
 
 signal exit_requested()
 
-const SPAWN_RADIUS_MIN: float = 490.0
-const SPAWN_RADIUS_MAX: float = 650.0
 const XP_MAGNET_RANGE: float = 115.0
 const XP_PICKUP_RANGE: float = 24.0
-const MAIN_SCENE_PATH: String = "res://ui/main.tscn"
+const LOBBY_SCENE_PATH: String = "res://scenes/lobby/survivor_lobby.tscn"
 
 var _session: SurvivorSession = SurvivorSession.new()
 var _rng: RngService = RngService.new()
+var _dps_tracker: RangeDpsTracker = RangeDpsTracker.new()
 var _tables: DataTables = null
 var _sdata: SurvivorDataLoader = null
+var _chapter_def: ChapterDef = null
 var _chapter_id: String = "ch_qingmao"
 var _mode: String = "normal"
 var _map_title: String = "青茅山 · 竹海狼潮"
@@ -24,7 +24,6 @@ var _arena_bg: SurvivorArenaBg = null
 var _player_node: BattlePlayerNode = null
 var _camera: Camera2D = null
 var _hud: SurvivorHud = null
-
 var _enemy_layer: Node2D = null
 var _orb_layer: Node2D = null
 var _proj_layer: Node2D = null
@@ -41,13 +40,21 @@ var _is_leveling: bool = false
 var _last_move_dir: Vector2 = Vector2.RIGHT
 var _hud_refresh_acc: float = 0.0
 var _lifesteal_heal_acc: float = 0.0
+var _range_clock: float = 0.0
+var _range_mobs_enabled: bool = false
+var _range_orbit_angle: float = 0.0
+var _range_dummy_node: BattleEnemyNode = null
 
 
 func _ready() -> void:
 	_ensure_data_loaded()
 	_build_scene_tree()
 	_init_pools()
-	start_battle(_chapter_id, _mode, GameState.meta.default_main_gu_id)
+	var flow: SurvivorFlow = GameState.survivor_flow
+	var start_ch: String = flow.active_chapter_id if not flow.active_chapter_id.is_empty() else "ch_qingmao"
+	var start_mode: String = flow.active_mode if not flow.active_mode.is_empty() else "normal"
+	var start_gu: String = flow.selected_main_gu_id if not flow.selected_main_gu_id.is_empty() else GameState.meta.default_main_gu_id
+	start_battle(start_ch, start_mode, start_gu)
 
 
 func _exit_tree() -> void:
@@ -57,34 +64,34 @@ func _exit_tree() -> void:
 	_text_pool.dispose_all()
 
 
-## 对外入口：启动/重开指定章节、模式与初始主攻蛊的战斗。
+## 启动或重开指定章节、模式与初始主攻蛊的战斗。
 func start_battle(chapter_id: String = "ch_qingmao", mode: String = "normal", main_gu_id: String = "lunar_blade_gu") -> void:
 	_ensure_data_loaded()
 	_chapter_id = chapter_id
 	_mode = mode
-	var ch: ChapterDef = _sdata.get_chapter(chapter_id)
+	_chapter_def = _sdata.get_chapter(chapter_id)
 	var wave_ids: Array[String] = []
-	if ch != null:
-		_map_title = "%s · %s" % [ch.name.replace("第1章·", "").replace("第2章·", "").replace("第3章·", ""), ch.subtitle.split(" · ")[-1]]
-		_chapter_reward_stones = ch.reward_stones_elite if mode == "elite" else ch.reward_stones_normal
-		wave_ids = ch.elite_wave_ids if mode == "elite" else (ch.endless_wave_ids if mode == "endless" else ch.normal_wave_ids)
+	if _mode == "range":
+		_map_title = "试蛊靶场"
+		_chapter_reward_stones = 0
+		wave_ids = ["wave_range_dummy"]
+	elif _chapter_def != null:
+		var short_name: String = _chapter_def.name.replace("第1章·", "").replace("第2章·", "").replace("第3章·", "")
+		_map_title = "%s · %s" % [short_name, _chapter_def.subtitle.split(" · ")[-1]]
+		_chapter_reward_stones = _chapter_def.reward_stones_elite if mode == "elite" else _chapter_def.reward_stones_normal
+		wave_ids = _chapter_def.elite_wave_ids if mode == "elite" else (_chapter_def.endless_wave_ids if mode == "endless" else _chapter_def.normal_wave_ids)
 	else:
 		_map_title = "青茅山 · 试炼"
 		wave_ids = ["wave_qm_n1", "wave_qm_n2", "wave_qm_n3"]
 
-	var wave_list: Array[WaveDef] = []
+	var base_waves: Array[WaveDef] = []
 	for wid: String in wave_ids:
 		var wd: WaveDef = _sdata.get_wave(wid)
 		if wd != null:
-			wave_list.append(wd)
+			base_waves.append(wd)
+	var wave_list: Array[WaveDef] = SurvivorRules.build_mode_waves(base_waves, mode)
 
-	_enemy_pool.release_all()
-	_proj_pool.release_all()
-	_orb_pool.release_all()
-	_text_pool.release_all()
-	for v: Node in _vfx_layer.get_children():
-		v.queue_free()
-
+	_clear_pools_and_vfx()
 	_rng.reseed(int(Time.get_ticks_usec()) ^ 20261225)
 	var auto_aim: bool = bool(GameState.meta.settings.get("auto_aim", true))
 	var show_dmg: bool = bool(GameState.meta.settings.get("show_damage_numbers", true))
@@ -96,41 +103,54 @@ func start_battle(chapter_id: String = "ch_qingmao", mode: String = "normal", ma
 	_is_paused = false
 	_is_leveling = false
 	_lifesteal_heal_acc = 0.0
-	_hint_text = "WASD / 方向键 / 摇杆移动 · 收集玉珠升级三选一"
+	_range_clock = 0.0
+	_range_mobs_enabled = false
+	_range_dummy_node = null
+	_dps_tracker.reset()
+
 	_hud.hide_all_modals()
 	if _hud.joystick != null:
 		_hud.joystick.reset()
+	if _mode == "range":
+		_hint_text = "靶场模式：右侧切换蛊虫/转数/白豕蛊与移动练习怪"
+		_setup_range_dummy()
+		_hud.set_range_mode(true, _session.main_gu_id, 1, 0)
+	else:
+		_hint_text = "WASD / 方向键 / 摇杆移动 · 收集玉珠升级三选一"
+		_hud.set_range_mode(false)
 	_hud.update_hud(_session, _tables, _map_title, _hint_text)
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel"):
-		if not _session.is_finished and not _is_leveling:
-			_toggle_pause()
+	if event.is_action_pressed("ui_cancel") and not _session.is_finished and not _is_leveling:
+		_toggle_pause()
 
 
 func _process(delta: float) -> void:
 	if _is_paused or _is_leveling or _session.is_finished:
 		return
 	var dt: float = minf(delta, 0.05)
-
 	_session.tick_player_timers(dt)
 	_update_player_movement(dt)
 	var aim_dir: Vector2 = _resolve_aim_dir()
 	_player_node.update_visual(aim_dir, _session.invuln_timer, dt)
 
-	_spawn_enemies(dt)
+	if _mode == "range":
+		_range_clock += dt
+		_update_range_targets(dt)
+	else:
+		_spawn_enemies(dt)
+
 	_fire_weapons(dt, aim_dir)
 	_update_projectiles(dt)
 	_update_enemies(dt)
 	_update_orbs(dt)
 	_update_damage_texts(dt)
 
-	if _session.progression.pending_level_ups > 0:
+	if _mode != "range" and _session.progression.pending_level_ups > 0:
 		_open_level_up()
 		return
-
-	if _session.spawner.all_waves_cleared and _enemy_pool.get_stats()["active"] == 0:
+	if _mode != "range" and _mode != "endless" and _session.spawner.all_waves_cleared and _enemy_pool.get_stats()["active"] == 0:
 		_finish_battle(true)
 		return
 
@@ -138,6 +158,64 @@ func _process(delta: float) -> void:
 	if _hud_refresh_acc >= 0.08:
 		_hud_refresh_acc = 0.0
 		_hud.update_hud(_session, _tables, _map_title, _hint_text)
+		if _mode == "range":
+			var gd: GuDef = _tables.get_gu(_session.main_gu_id)
+			var cur_r: int = _session.progression.get_gu_rank(_session.main_gu_id)
+			_hud.update_range_stats(_dps_tracker.get_snapshot(_range_clock), gd.name if gd != null else _session.main_gu_id, cur_r)
+
+
+func _setup_range_dummy() -> void:
+	var dummy_def: EnemyDef = _sdata.get_enemy("enemy_target_dummy")
+	if dummy_def == null:
+		return
+	var node: BattleEnemyNode = _enemy_pool.acquire() as BattleEnemyNode
+	if node != null:
+		node.setup(dummy_def, Vector2(210, 0), 1.0, 0.0)
+		_range_dummy_node = node
+
+
+func _set_range_moving_mobs(enabled: bool) -> void:
+	_range_mobs_enabled = enabled
+	for n: Node in _enemy_pool.get_active_items():
+		var e: BattleEnemyNode = n as BattleEnemyNode
+		if e != null and e != _range_dummy_node:
+			_enemy_pool.release(e)
+	if enabled:
+		_spawn_range_practice_mobs()
+
+
+func _spawn_range_practice_mobs() -> void:
+	var wolf_def: EnemyDef = _sdata.get_enemy("enemy_wild_wolf")
+	var boar_def: EnemyDef = _sdata.get_enemy("enemy_mountain_boar")
+	var center: Vector2 = _range_dummy_node.position if _range_dummy_node != null else Vector2(210, 0)
+	for i: int in range(3):
+		var ed: EnemyDef = boar_def if i == 2 else wolf_def
+		if ed == null:
+			continue
+		var mob: BattleEnemyNode = _enemy_pool.acquire() as BattleEnemyNode
+		if mob != null:
+			var ang: float = float(i) * TAU / 3.0
+			mob.setup(ed, center + Vector2(cos(ang), sin(ang)) * 115.0, 3.0, 0.65)
+			mob.contact_damage = 0
+
+
+func _update_range_targets(dt: float) -> void:
+	if _range_dummy_node != null and _range_dummy_node.hp < 500000:
+		_range_dummy_node.hp = _range_dummy_node.max_hp
+	if not _range_mobs_enabled:
+		return
+	_range_orbit_angle += dt * 0.9
+	var center: Vector2 = _range_dummy_node.position if _range_dummy_node != null else Vector2(210, 0)
+	var mob_idx: int = 0
+	for n: Node in _enemy_pool.get_active_items():
+		var e: BattleEnemyNode = n as BattleEnemyNode
+		if e == null or not e.alive or e == _range_dummy_node:
+			continue
+		var target_pos: Vector2 = center + Vector2(cos(_range_orbit_angle + float(mob_idx) * 2.1), sin(_range_orbit_angle + float(mob_idx) * 2.1)) * 115.0
+		e.position = e.position.lerp(target_pos, minf(1.0, dt * 3.5))
+		mob_idx += 1
+	if mob_idx == 0:
+		_spawn_range_practice_mobs()
 
 
 func _update_player_movement(dt: float) -> void:
@@ -163,21 +241,20 @@ func _update_player_movement(dt: float) -> void:
 
 func _resolve_aim_dir() -> Vector2:
 	if not _session.auto_aim:
-		var mouse_world: Vector2 = get_global_mouse_position()
-		var diff: Vector2 = mouse_world - _player_node.position
+		var diff: Vector2 = get_global_mouse_position() - _player_node.position
 		return diff.normalized() if diff.length_squared() > 4.0 else _last_move_dir
 	var positions: Array[Vector2] = []
 	for n: Node in _enemy_pool.get_active_items():
 		var e: BattleEnemyNode = n as BattleEnemyNode
 		if e != null and e.alive:
 			positions.append(e.position)
-	return SurvivorCombatMath.find_nearest_enemy_dir(_player_node.position, positions, 560.0, _last_move_dir)
+	return SurvivorCombatMath.find_nearest_enemy_dir(_player_node.position, positions, 580.0, _last_move_dir)
 
 
 func _spawn_enemies(dt: float) -> void:
 	var active_count: int = int(_enemy_pool.get_stats()["active"])
 	var reqs: Array[Dictionary] = _session.spawner.tick(
-		dt, active_count, _player_node.position, SPAWN_RADIUS_MIN, SPAWN_RADIUS_MAX, _rng
+		dt, active_count, _player_node.position, SurvivorRules.SPAWN_RADIUS_MIN, SurvivorRules.SPAWN_RADIUS_MAX, _rng
 	)
 	for req: Dictionary in reqs:
 		var edef: EnemyDef = _sdata.get_enemy(str(req["enemy_id"]))
@@ -191,12 +268,10 @@ func _spawn_enemies(dt: float) -> void:
 
 
 func _fire_weapons(dt: float, aim_dir: Vector2) -> void:
-	var ready_list: Array[Dictionary] = _session.tick_weapons(dt, _tables)
-	for stats: Dictionary in ready_list:
+	for stats: Dictionary in _session.tick_weapons(dt, _tables):
 		var count: int = maxi(1, int(stats.get("projectiles", 1)))
 		var spread: float = 13.0 if str(stats["gu_id"]) == "frost_needle" else 16.0
-		var offsets: Array[float] = SurvivorCombatMath.compute_fan_angles(count, spread)
-		for ang: float in offsets:
+		for ang: float in SurvivorCombatMath.compute_fan_angles(count, spread):
 			var proj: BattleProjectileNode = _proj_pool.acquire() as BattleProjectileNode
 			if proj != null:
 				proj.setup(stats, _player_node.position + aim_dir * 16.0, aim_dir.rotated(ang))
@@ -214,14 +289,11 @@ func _update_projectiles(dt: float) -> void:
 		var pr: float = proj.get_hit_radius()
 		for en: Node in active_enemies:
 			var e: BattleEnemyNode = en as BattleEnemyNode
-			if e == null or not e.alive:
-				continue
-			var eid_key: int = e.get_instance_id()
-			if proj.hit_ids.has(eid_key):
+			if e == null or not e.alive or proj.hit_ids.has(e.get_instance_id()):
 				continue
 			var hit_dist: float = pr + e.radius
 			if proj.position.distance_squared_to(e.position) <= hit_dist * hit_dist:
-				proj.hit_ids[eid_key] = true
+				proj.hit_ids[e.get_instance_id()] = true
 				_resolve_projectile_hit(proj, e)
 				if proj.pierce_left <= 0:
 					_proj_pool.release(proj)
@@ -232,10 +304,9 @@ func _update_projectiles(dt: float) -> void:
 func _resolve_projectile_hit(proj: BattleProjectileNode, e: BattleEnemyNode) -> void:
 	var kb: Vector2 = SurvivorCombatMath.compute_knockback(proj.direction, proj.knockback, e.knockback_resist)
 	var killed: bool = e.apply_hit(proj.damage, kb, proj.slow_ratio, proj.slow_duration, proj.bleed_dps)
-	_session.damage_dealt += proj.damage
+	_record_damage(proj.damage)
 	var dmg_col: Color = Color(0.75, 0.94, 1.0) if proj.gu_id == "frost_needle" else (Color(1.0, 0.72, 0.68) if proj.gu_id == "crimson_blood_moon" else Color.WHITE)
 	_spawn_damage_text(e.position + Vector2(0, -e.radius - 6.0), str(proj.damage), dmg_col, 19)
-
 	if proj.lifesteal_ratio > 0.0:
 		_lifesteal_heal_acc += float(proj.damage) * proj.lifesteal_ratio
 		if _lifesteal_heal_acc >= 1.0:
@@ -245,11 +316,9 @@ func _resolve_projectile_hit(proj: BattleProjectileNode, e: BattleEnemyNode) -> 
 			if real_h > 0:
 				_player_node.trigger_lifesteal_pulse()
 				_spawn_damage_text(_player_node.position + Vector2(0, -24), "+%d" % real_h, Color(0.42, 0.96, 0.62), 16)
-
 	if proj.area_radius > 0.0:
 		_trigger_aoe_splash(proj.position, proj.area_radius, maxi(1, int(round(float(proj.damage) * 0.45))), proj.gu_id, e.get_instance_id())
-
-	if killed:
+	if killed and e != _range_dummy_node:
 		_kill_enemy(e)
 
 
@@ -265,42 +334,39 @@ func _trigger_aoe_splash(center: Vector2, aoe_r: float, splash_dmg: int, gu_id: 
 			continue
 		if center.distance_squared_to(other.position) <= r2:
 			var dead: bool = other.apply_hit(splash_dmg, Vector2.ZERO, 0.35 if gu_id == "frost_needle" else 0.0, 1.6, 0.0)
-			_session.damage_dealt += splash_dmg
+			_record_damage(splash_dmg)
 			_spawn_damage_text(other.position + Vector2(0, -other.radius), str(splash_dmg), col, 15)
-			if dead:
+			if dead and other != _range_dummy_node:
 				_kill_enemy(other)
 
 
 func _update_enemies(dt: float) -> void:
-	var active: Array[Node] = _enemy_pool.get_active_items()
 	var positions: Array[Vector2] = []
 	var radii: Array[float] = []
 	var enemies: Array[BattleEnemyNode] = []
-	for n: Node in active:
+	for n: Node in _enemy_pool.get_active_items():
 		var e: BattleEnemyNode = n as BattleEnemyNode
 		if e != null and e.alive:
 			enemies.append(e)
 			positions.append(e.position)
 			radii.append(e.radius)
-
 	for i: int in range(enemies.size()):
 		var e: BattleEnemyNode = enemies[i]
 		var bleed_dmg: int = e.tick_status(dt)
 		if bleed_dmg > 0:
-			_session.damage_dealt += bleed_dmg
+			_record_damage(bleed_dmg)
 			_spawn_damage_text(e.position + Vector2(0, -e.radius), str(bleed_dmg), Color(0.95, 0.32, 0.30), 15)
-			if e.hp <= 0:
+			if e.hp <= 0 and e != _range_dummy_node:
 				_kill_enemy(e)
 				continue
-
+		if _mode == "range":
+			continue
 		var to_player: Vector2 = _player_node.position - e.position
 		var dist: float = to_player.length()
 		var chase_dir: Vector2 = to_player / dist if dist > 0.001 else Vector2.ZERO
 		var sep: Vector2 = SurvivorCombatMath.compute_separation(i, e.position, e.radius, positions, radii, 130.0)
 		e.position += (chase_dir * e.get_effective_speed() + sep + e.knockback_vel) * dt
-
-		var contact_dist: float = e.radius + _player_node.radius - 2.0
-		if dist <= contact_dist:
+		if dist <= e.radius + _player_node.radius - 2.0:
 			var dmg: int = _session.apply_player_damage(e.contact_damage)
 			if dmg > 0:
 				_spawn_damage_text(_player_node.position + Vector2(0, -24), "-%d" % dmg, Color(1.0, 0.30, 0.28), 22)
@@ -310,17 +376,21 @@ func _update_enemies(dt: float) -> void:
 					return
 
 
+func _record_damage(dmg: int) -> void:
+	_session.damage_dealt += dmg
+	if _mode == "range":
+		_dps_tracker.record_hit(dmg, _range_clock)
+
+
 func _kill_enemy(e: BattleEnemyNode) -> void:
 	if not e.alive:
 		return
 	var pos: Vector2 = e.position
-	var xp_v: int = e.xp_drop
-	var st_v: int = e.stone_drop
 	_enemy_pool.release(e)
-	_session.record_kill(st_v)
+	_session.record_kill(e.stone_drop)
 	var orb: BattleXpOrbNode = _orb_pool.acquire() as BattleXpOrbNode
 	if orb != null:
-		orb.setup(pos, xp_v)
+		orb.setup(pos, e.xp_drop)
 
 
 func _update_orbs(dt: float) -> void:
@@ -354,8 +424,7 @@ func _spawn_damage_text(pos: Vector2, text: String, col: Color = Color.WHITE, fo
 
 func _open_level_up() -> void:
 	_is_leveling = true
-	var choices: Array[Dictionary] = _session.progression.roll_level_up_choices(_tables, _rng, 3)
-	_hud.show_level_up_choices(choices)
+	_hud.show_level_up_choices(_session.progression.roll_level_up_choices(_tables, _rng, 3))
 	_hud.update_hud(_session, _tables, _map_title, "空窍晋升！请选择一项强化")
 
 
@@ -384,25 +453,34 @@ func _on_dmg_text_toggled(enabled: bool) -> void:
 
 
 func _finish_battle(victory: bool) -> void:
-	var summary: Dictionary = _session.settle_to_meta(GameState.meta, victory, _chapter_reward_stones)
+	var summary: Dictionary = _session.settle_to_meta(GameState.meta, victory, _chapter_reward_stones, _chapter_def)
 	SaveManager.save_meta(GameState.meta)
 	_hud.update_hud(_session, _tables, _map_title, "战斗结束")
-	_hud.show_result(summary)
+	_hud.show_result(summary, _tables)
 
 
 func _on_exit_pressed() -> void:
 	exit_requested.emit()
 	if get_tree() != null and get_tree().current_scene == self:
-		get_tree().change_scene_to_file(MAIN_SCENE_PATH)
+		GameState.survivor_flow.enter_lobby()
+		get_tree().change_scene_to_file(LOBBY_SCENE_PATH)
 	else:
 		queue_free()
+
+
+func _clear_pools_and_vfx() -> void:
+	_enemy_pool.release_all()
+	_proj_pool.release_all()
+	_orb_pool.release_all()
+	_text_pool.release_all()
+	for v: Node in _vfx_layer.get_children():
+		v.queue_free()
 
 
 func _ensure_data_loaded() -> void:
 	_tables = DataDB.get_tables()
 	if _tables == null or _tables.gu.is_empty():
-		var res: DataLoader.LoadResult = DataLoader.new().load_from_dir("res://data")
-		_tables = res.tables
+		_tables = DataLoader.new().load_from_dir("res://data").tables
 	_sdata = GameState.survivor_data
 	if _sdata == null or _sdata.waves.is_empty():
 		_sdata = SurvivorDataLoader.new()
@@ -412,10 +490,10 @@ func _ensure_data_loaded() -> void:
 func _build_scene_tree() -> void:
 	_arena_bg = SurvivorArenaBg.new()
 	add_child(_arena_bg)
-
 	_orb_layer = Node2D.new()
 	add_child(_orb_layer)
 	_enemy_layer = Node2D.new()
+	_enemy_layer.y_sort_enabled = true
 	add_child(_enemy_layer)
 	_player_node = BattlePlayerNode.new()
 	add_child(_player_node)
@@ -425,19 +503,23 @@ func _build_scene_tree() -> void:
 	add_child(_vfx_layer)
 	_text_layer = Node2D.new()
 	add_child(_text_layer)
-
 	_camera = Camera2D.new()
 	_camera.enabled = true
 	add_child(_camera)
-
 	_hud = SurvivorHud.new()
 	_hud.pause_pressed.connect(_toggle_pause)
 	_hud.resume_pressed.connect(_toggle_pause)
-	_hud.restart_pressed.connect(func() -> void: start_battle(_chapter_id, _mode, GameState.meta.default_main_gu_id))
+	_hud.restart_pressed.connect(func() -> void: start_battle(_chapter_id, _mode, _session.main_gu_id))
 	_hud.exit_pressed.connect(_on_exit_pressed)
 	_hud.aim_toggled.connect(_on_aim_toggled)
 	_hud.dmg_text_toggled.connect(_on_dmg_text_toggled)
 	_hud.level_up_selected.connect(_on_level_up_selected)
+	_hud.range_loadout_changed.connect(func(gid: String, r: int, br: int) -> void:
+		_session.set_range_loadout(gid, r, br)
+		_hud.update_hud(_session, _tables, _map_title, "已切换靶场配装")
+	)
+	_hud.range_mobs_toggled.connect(_set_range_moving_mobs)
+	_hud.range_reset_pressed.connect(func() -> void: _dps_tracker.reset())
 	add_child(_hud)
 
 
