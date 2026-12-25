@@ -225,21 +225,33 @@
   - [lobby_3d.gd](../scenes/render3d/lobby_3d.gd) & [lobby_3d.tscn](../scenes/render3d/lobby_3d.tscn)：`Perspective FOV 42°` + 俯角 `-52°` + `FOG_MODE_DEPTH` 墨绿山雾 + 零实时阴影；复用全部现有 UI 面板（`ModeSelectPanel` / `GuCodexPanel` / `LobbyInfoModals` / `LobbyMinimap` / `TouchJoystick` / `AudioManager`），名牌改用 2D `CanvasLayer` 屏幕投影避免 `Label3D` 开销；试炼之门暂跳现有 `survivor_battle.tscn`（R2 切换至 `battle_3d.tscn`）。
 - **新增测试**：[test_render3d_r1.gd](../tests/core/survivors/test_render3d_r1.gd)（4/4 通过，覆盖坐标往返、分层递增、射线求交回退、纹理缓存与 `Lobby3D` 冒烟/交互/无阴影/雾效）。
 
+### 3D 透视渲染升级分支（`feat/render-3d-25d`）Render Step R2（2026-12-25）
+- **视锥外环与工具扩展**：
+  - [render_3d_coord.gd](../scenes/render3d/render_3d_coord.gd)：新增 `LAYER_ORB (0.24)`、`LAYER_PROJECTILE (0.42)`、`compute_frustum_max_ground_radius()`、`compute_camera_ground_radius()` 与 `compute_safe_spawn_radii_px()`。`1280×720` 下 `FOV 40° / pitch -56° / offset (0, 8.79, 5.93)` 实测远端 `-Z` 角点为 `(±9.09, -6.17) m`（最大半径 **`10.99 m`**），动态外扩刷怪外环至 **`[1178.5, 1288.5] px`（`[11.79, 12.89] m`）**，不修改原 2D `750 / 860 px` 常量。
+  - [object_pool.gd](../scenes/battle/object_pool.gd)：兼容 `Node3D` 节点的激活/回收显隐切换。
+- **3D 透视战场与对象池实体**：
+  - [battle_texture_factory.gd](../scenes/render3d/battle_texture_factory.gd)：缓存暗绿无缝石板地面、7 类敌人/木桩纸片剪影、3 种浮空投射物（月刃/冰针/血月）、精英/首领光环、AoE 波纹环与碎石/草簇剪影。
+  - [battle_arena_3d.gd](../scenes/render3d/battle_arena_3d.gd)：UV 随玩家 `XZ` 平滑滚动地面 + 20 个循环回绕参照物剪影 + 地面波纹/升级涟漪特效（`LAYER_INTERACT`）。
+  - [battle_enemy_3d.gd](../scenes/render3d/battle_enemy_3d.gd) / [battle_projectile_3d.gd](../scenes/render3d/battle_projectile_3d.gd) / [battle_xp_orb_3d.gd](../scenes/render3d/battle_xp_orb_3d.gd) / [battle_hp_overlay_2d.gd](../scenes/render3d/battle_hp_overlay_2d.gd) / [range_target_3d_controller.gd](../scenes/render3d/range_target_3d_controller.gd)。
+  - [battle_3d.gd](../scenes/render3d/battle_3d.gd) & [battle_3d.tscn](../scenes/render3d/battle_3d.tscn)：100% 复用 `core/survivors/*`、`SurvivorHud`、`BattleDamageTextNode`（2D `CanvasLayer` 屏幕投影 + `is_position_behind()` 保护）、`AudioManager`、`h_offset/v_offset` 微震与全 4 模式（`normal`/`elite`/`endless`/`range`）；手动瞄准走 `ray_to_ground_logic()`；返回大厅跳回 `lobby_3d.tscn`。
+- **3D 闭环接线**：[lobby_3d.gd](../scenes/render3d/lobby_3d.gd) 试炼之门与图鉴靶场入口已切换至 `battle_3d.tscn`；原 2D `survivor_lobby.tscn ↔ survivor_battle.tscn` 链路完全不受影响。
+- **新增测试**：[test_render3d_r2.gd](../tests/core/survivors/test_render3d_r2.gd)（4/4 通过，覆盖透视视锥求交/安全外环、纹理缓存、`Battle3D` 四模式与池回收、背面投影保护及 3D 接线）。
+
 ---
 
 ## 全量测试与实测结果
 
-- **GUT 测试**：**97/97 通过**（21 个测试脚本，7543 断言，0 失败，0 警告，**0 孤儿节点**，13.87s）。
-- **性能压测**：`128 敌 + 64 投射物 × 15 帧`（含分离斥力与碰撞命中计算），命中 `1076` 次，0 `NaN`/0 `Inf`，总耗时 **`66.06 ms`**（约 `4.40 ms/帧`）。
-- **无头冒烟**：`godot --headless --path . res://scenes/render3d/lobby_3d.tscn --quit-after 25` 正常退出无报错。
-- **代码卫生检查**：`core/` 0 节点/场景树/autoload 引用、0 `TODO`/`FIXME`/`print(`。
+- **GUT 测试**：**101/101 通过**（22 个测试脚本，8051 断言，0 失败，0 警告，**0 孤儿节点**，13.815s）。
+- **性能压测**：`128 敌 + 64 投射物 × 15 帧`（含分离斥力与碰撞命中计算），命中 `1076` 次，0 `NaN`/0 `Inf`，总耗时 **`62.51 ms`**（约 `4.17 ms/帧`）。
+- **无头冒烟**：`lobby_3d.tscn`、`battle_3d.tscn`、`survivor_lobby.tscn` 全部正常退出无报错。
+- **代码卫生检查**：`core/` 0 节点/场景树/autoload 引用、0 `TODO`/`FIXME`/`print(`；`project.godot` 未改动。
 
 ---
 
 ## 已知问题 / 后续阶段建议
 
-1. **待 R1 实机视觉验收**：请在本地拉取 `feat/render-3d-25d` 运行 `godot --path . res://scenes/render3d/lobby_3d.tscn`，确认俯角、远山雾效、石台厚度与四角暖灯观感后再启动 **Render Step R2**（`battle_3d.tscn`）。
-2. **R2/R3 规划**：R2 完成 3D 透视战斗场景（复用 `core/survivors/` + 射线瞄准 + 2D 投影飘字池 + 视锥外环刷怪校验）；R3 视验收结果决定是否切换 `project.godot` 默认入口并完成 3D 实例压测与文档收尾。
+1. **待 R2 实机视觉验收**：请在本地拉取 `feat/render-3d-25d` 运行 `godot --path . res://scenes/render3d/lobby_3d.tscn`，经试炼之门进入 3D 战场与试蛊靶场走查手感、视角、飘字与刷怪节奏。
+2. **R3 规划**：验收通过后决定是否切换 `project.godot` 默认入口为 `lobby_3d.tscn`（保留 2D/旧回合制切换入口）、补做 3D 实例压测并更新导出文档。
 
 
 

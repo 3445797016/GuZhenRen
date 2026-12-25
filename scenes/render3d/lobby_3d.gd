@@ -10,8 +10,8 @@ const CAMERA_PITCH_DEG: float = -52.0
 const CAMERA_DIST: float = 11.4
 const CAMERA_OFFSET: Vector3 = Vector3(0.0, 8.98, 7.02) # sin(52°)*11.4, cos(52°)*11.4
 
-## R1 期间试炼之门暂跳现有 2D 战斗场景；R2 完成后切换至 res://scenes/render3d/battle_3d.tscn。
-const BATTLE_SCENE_PATH: String = "res://scenes/battle/survivor_battle.tscn"
+## R2 已完成：试炼之门与图鉴试蛊靶场跳转 3D 透视战斗场景（原 2D 大厅仍走 survivor_battle.tscn）。
+const BATTLE_SCENE_PATH: String = "res://scenes/render3d/battle_3d.tscn"
 const LOBBY_2D_PATH: String = "res://scenes/lobby/survivor_lobby.tscn"
 const MAIN_SCENE_PATH: String = "res://ui/main.tscn"
 

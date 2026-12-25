@@ -99,6 +99,8 @@ func _create_instance() -> Node:
 func _activate(inst: Node) -> void:
 	if inst is CanvasItem:
 		(inst as CanvasItem).visible = true
+	elif inst is Node3D:
+		(inst as Node3D).visible = true
 	inst.set_process(true)
 	if inst.has_method("on_pool_acquire"):
 		inst.call("on_pool_acquire")
@@ -109,4 +111,6 @@ func _deactivate(inst: Node) -> void:
 		inst.call("on_pool_release")
 	if inst is CanvasItem:
 		(inst as CanvasItem).visible = false
+	elif inst is Node3D:
+		(inst as Node3D).visible = false
 	inst.set_process(false)
