@@ -16,6 +16,7 @@ var middle: float = 0.0
 var spent: int = 0
 var paid: bool = false
 var hours: float = 0.0
+var practice: GuPractice = GuPractice.new()
 var spar: VillageSpar = VillageSpar.new()
 var outcome: String = ""
 var last_strong: bool = false
@@ -332,7 +333,7 @@ func cast(offset: float = 0.0) -> int:
 
 ## 只持久化已经消耗的资源与已结算的奖励，重进场景重新开考或约战。
 func snapshot() -> Dictionary:
-	return {"save_version":2, "pos":[pos.x,pos.y], "step":step,"seen":seen.duplicate(),
+	return {"save_version":2,"practice":practice.snapshot(), "pos":[pos.x,pos.y], "step":step,"seen":seen.duplicate(),
 		"power":power,"strikes":strikes if passed() else 0,"inside":inside,
 		"middle":middle,"spent":spent,"paid":paid,"hours":hours}
 
@@ -382,6 +383,11 @@ func migrate_save(value: Variant) -> bool:
 	if not walkable(restored):
 		inside = prior
 		return false
+	var next: GuPractice = GuPractice.new()
+	if value.has("practice") and not next.restore(value.practice):
+		inside = prior
+		return false
+	practice = next
 	pos = restored
 	step = int(value.step)
 	strikes = int(rules.hits) if completed else 0

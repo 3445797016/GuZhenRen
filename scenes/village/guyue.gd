@@ -5,7 +5,7 @@ const SAVE: String = "user://guyue_walk_v1.json"
 var v: VillageWalk = VillageWalk.new()
 var art: VillageArt = VillageArt.new()
 var hud: VillageHud = VillageHud.new()
-var book: VillageGuAtlas = VillageGuAtlas.new()
+var book: PracticeBook = PracticeBook.new()
 var cam: Camera3D = Camera3D.new()
 var stick: TouchJoystick = TouchJoystick.new()
 var _cooldown: float = 0.0
@@ -53,6 +53,9 @@ func _ready() -> void:
 	book.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	book.closed.connect(_atlas)
 	book.navigate.connect(_go)
+	book.changed.connect(_save)
+	hud.practice_toggle.connect(_practice)
+	hud.invoke.connect(_invoke)
 	art.update_actor(v,Vector2.ZERO,1.0)
 	cam.position = _camera_at()
 
@@ -86,7 +89,7 @@ func _process(delta: float) -> void:
 		_blade(v.spar.origin,v.spar.end,false)
 	art.sync_spar(v)
 	if not result.is_empty():
-		hud.say(v.world.combat[result])
+		_result(result)
 	if not is_equal_approx(before,v.power):
 		_dirty = true
 	cam.size = lerpf(cam.size,_zoom,1-exp(-9.5*dt))
@@ -109,6 +112,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif not hud.expanded:
 			match event.keycode:
 				KEY_G: _atlas()
+				KEY_H: _practice()
+				KEY_1: _invoke(0)
+				KEY_2: _invoke(1)
+				KEY_3: _invoke(2)
+				KEY_4: _invoke(3)
 				KEY_E, KEY_ENTER: _interact()
 				KEY_SPACE: _attack()
 				KEY_Q: _action("brew")
@@ -143,11 +151,46 @@ func _click(pixel: Vector2) -> void:
 
 func _atlas() -> void:
 	if book.visible:
+		if book.mode:
+			book.toggle_practice()
 		book.hide()
 	else:
 		book.open()
 	stick.reset()
 	stick.visible = DisplayServer.is_touchscreen_available() and not book.visible
+
+
+func _practice() -> void:
+	if not book.visible:
+		_atlas()
+	if book.visible:
+		book.toggle_practice()
+
+
+func _result(result: String) -> void:
+	if result=="win":
+		hud.say(v.practice.reward())
+		_save()
+	elif result!="":
+		hud.say(v.world.combat.get(result,result))
+
+
+func _invoke(slot: int) -> void:
+	if _cooldown>0 or book.visible or hud.expanded:
+		return
+	if not v.spar.active:
+		hud.say(v.practice.ui.nobattle)
+		return
+	v.trail.clear()
+	var result: String = v.spar.invoke(v,slot)
+	if v.spar.effect!="":
+		_cooldown = v.practice.b.combo_delay if slot==3 else v.practice.b.cooldown
+		if v.spar.effect in ["miss","moon","moonpower","arc","far","bleed","frost","burn","burst","drain"]:
+			var to: Vector2 = v.spar.rival if v.spar.effect!="miss" else v.pos+v.facing*v.rules.range
+			_blade(v.pos,to,slot==3,0.0,v.spar.effect)
+		_save()
+	_result(result)
+	art.sync_spar(v)
 
 
 func _map() -> void:
@@ -188,6 +231,7 @@ func _action(kind: String) -> void:
 			hud.say(labels.leave)
 		elif v.passed() and v.nearest()==v.world.arena.field and v.spar.begin(v.world.arena,v.rules,v.pos):
 			v.trail.clear()
+			v.spar.scale_trial(v.practice)
 			hud.say(labels.ready)
 		art.sync_spar(v)
 		return
@@ -235,7 +279,7 @@ func _duel(melee: bool, direction: Vector2 = Vector2.ZERO) -> void:
 		_blade(v.pos,v.pos+v.facing*length,v.last_strong)
 		_save()
 	if result!="":
-		hud.say(v.world.combat[result])
+		_result(result)
 	art.sync_spar(v)
 
 
@@ -261,7 +305,7 @@ func _attack() -> void:
 	_save()
 
 
-func _blade(start: Vector2, end: Vector2, strong: bool, offset: float = 0.0) -> void:
+func _blade(start: Vector2, end: Vector2, strong: bool, offset: float = 0.0, effect: String = "") -> void:
 	var blade: Sprite3D = Sprite3D.new()
 	blade.texture = SurvivorAssetLoader.get_moonblade_fx_texture()
 	blade.position = VillageArt.at(start,1.05)
@@ -274,6 +318,11 @@ func _blade(start: Vector2, end: Vector2, strong: bool, offset: float = 0.0) -> 
 	var turn: Vector2 = cam.unproject_position(dest)-cam.unproject_position(blade.position)
 	blade.rotate_object_local(Vector3.BACK,-turn.angle())
 	var tw: Tween = create_tween()
+	if effect=="arc":
+		blade.modulate = Color("77ed98")
+		tw.tween_property(blade,"position",(dest+blade.position)/2+cam.basis.x*1.6,0.12).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	elif effect in ["bleed","burn","drain"]:
+		blade.modulate = Color("ff6253")
 	tw.tween_property(blade,"position",dest,0.16)
 	tw.tween_callback(blade.queue_free)
 

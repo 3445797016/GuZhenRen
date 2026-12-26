@@ -1,0 +1,274 @@
+class_name PracticeBook
+extends VillageGuAtlas
+## 与原图鉴共用图版和搜索框。分页只影响展示，操作通过稳定的蛊 ID 结算。
+signal changed
+var mode: bool = false
+var tab: int = 0
+var index: int = 0
+var scroll: int = 0
+var rows: Array = []
+var art_by_id: Dictionary = {}
+var notice: String = ""
+var p: GuPractice
+var t: Dictionary
+const PER_PAGE: int = 10
+
+
+## 从选中图格进入对应蛊的管理页。
+func toggle_practice() -> void:
+	mode = not mode
+	search.text = ""
+	search.release_focus()
+	if mode:
+		p = v.practice
+		t = p.ui
+		for card: Dictionary in catalog.entries:
+			art_by_id[p.ids[card.title]] = card
+		tab = 0
+		notice = ""
+		_refresh(p.ids[cards[picked].title] if not cards.is_empty() else "")
+	else:
+		search.show()
+		_filter("")
+	queue_redraw()
+
+
+func _refresh(id: String = "") -> void:
+	rows.clear()
+	search.visible = tab<=1
+	match tab:
+		0,1:
+			for key: String in p.items:
+				var item: Dictionary = p.items[key]
+				if tab==1 and not p.bag.has(key):
+					continue
+				if search.text.strip_edges().is_empty() or search.text.strip_edges() in item.name:
+					rows.append(key)
+			var order: Dictionary = {}
+			for card: Dictionary in catalog.entries:
+				order[p.ids[card.title]] = order.size()
+			rows.sort_custom(func(a: String,bid: String) -> bool:
+				if p.items[a].rank!=p.items[bid].rank:
+					return p.items[a].rank<p.items[bid].rank
+				return order.get(a,999)<order.get(bid,999))
+		2: rows = p.book.recipes.duplicate()
+		3: rows = p.book.moves.duplicate()
+	index = maxi(0,rows.find(id)) if id!="" and tab<2 else 0
+	scroll = floori(float(index)/PER_PAGE)
+	queue_redraw()
+
+
+func _filter(term: String) -> void:
+	if mode:
+		_refresh()
+	else:
+		super._filter(term)
+
+
+func _turn(to: int) -> void:
+	if not mode:
+		super._turn(to)
+	elif rows.size()>0:
+		scroll = clampi(scroll+signi(to-page),0,ceili(float(rows.size())/PER_PAGE)-1)
+		index = scroll*PER_PAGE
+		queue_redraw()
+
+
+func _input(event: InputEvent) -> void:
+	if visible and event is InputEventKey and event.pressed and not event.echo and not search.has_focus() and event.keycode==KEY_H and not enlarged:
+		toggle_practice()
+		get_viewport().set_input_as_handled()
+	else:
+		super._input(event)
+
+
+func _activate(key: String) -> void:
+	if key=="switch":
+		toggle_practice()
+		return
+	if not mode or key=="close":
+		super._activate(key)
+		return
+	search.release_focus()
+	notice = ""
+	var id: String = rows[index] if tab<2 and not rows.is_empty() else ""
+	if key.begins_with("tab"):
+		tab = key.substr(3).to_int()
+		search.text = ""
+		_refresh(id)
+	elif key.begins_with("row"):
+		index = key.substr(3).to_int()
+	elif key.begins_with("part"):
+		tab = 0
+		search.text = ""
+		_refresh(key.substr(4))
+	elif key in ["prev","next"]:
+		_turn(page+(1 if key=="next" else -1))
+	elif key=="field":
+		if v.spar.active:
+			return
+		toggle_practice()
+		closed.emit()
+		navigate.emit(v.world.arena.field if not v.inside else v.world.exit)
+		return
+	elif v.spar.active:
+		notice = t.locked
+	else:
+		match key:
+			"day":
+				p.tick_day()
+				notice = t.time % [int(p.b.harvest),p.lost]
+				if tab<2:
+					_refresh(id)
+			"train","relic":
+				notice = p.train(key=="relic")
+				if key=="train" and p.lost>0 and notice==p.realm():
+					notice += "   "+t.died % p.lost
+			"buy","refine","feed": notice = p.manage(key,id)
+			"combine": notice = p.combine(index,tab==3)
+			_:
+				if key.begins_with("slot"):
+					notice = p.manage("equip",id,key.substr(4).to_int())
+		changed.emit()
+	queue_redraw()
+
+
+func _draw() -> void:
+	if not mode:
+		super._draw()
+		if not enlarged:
+			_button("switch",Rect2(422,34,148,40),v.practice.ui.open)
+		return
+	_zones.clear()
+	draw_rect(Rect2(Vector2.ZERO,size),Color("071713dc"))
+	draw_set_transform(_origin,0,Vector2.ONE*_scale)
+	draw_rect(Rect2(19,13,1242,694),JADE)
+	draw_rect(Rect2(23,17,1234,686),GOLD,false,1)
+	draw_rect(Rect2(31,89,1218,606),PAPER)
+	_ink(t.title,133,66,35,PAPER,true)
+	_button("switch",Rect2(232,34,132,40),t.back)
+	_ink(p.realm(),468,61,20,GOLD)
+	_ink(t.stock % [p.day,p.money],685,61,16,PAPER)
+	_button("close",Rect2(1105,34,124,40),_ui.back,true)
+	for i: int in t.tabs.size():
+		_button("tab"+str(i),Rect2(53+i*140,107,128,44),t.tabs[i],tab==i)
+	_button("day",Rect2(782,107,196,44),t.day)
+	_button("field",Rect2(995,107,224,44),t.field)
+	if tab==4:
+		_progression()
+	else:
+		_list_rows()
+		if rows.is_empty():
+			_ink(t.none if tab==1 else _ui.blank,888,372,22)
+		elif tab<2:
+			_item(rows[index])
+		else:
+			_formula(rows[index])
+	draw_line(Vector2(55,582),Vector2(1225,582),EDGE)
+	for i: int in 4:
+		var label: String = t.empty
+		if i<3 and p.slots[i]!="":
+			label = p.items[p.slots[i]].name
+		if i==3 and p.move>=0:
+			label = p.book.moves[p.move].name
+		_ink(t.slot % [i+1,label],192+294*i,619,21,JADE,true)
+	draw_rect(Rect2(53,638,1170,41),JADE)
+	_ink(notice if notice!="" else (t.locked if v.spar.active else t.hot),638,665,18,GOLD)
+
+
+func _list_rows() -> void:
+	for j: int in mini(PER_PAGE,rows.size()-scroll*PER_PAGE):
+		var i: int = j+scroll*PER_PAGE
+		var title: String
+		if tab<2:
+			var item: Dictionary = p.items[rows[i]]
+			title = p.book.ranks[item.rank]+"  "+item.name
+			if p.bag.has(rows[i]):
+				title += "  · "+str(p.count(rows[i]))
+		elif tab==2:
+			title = p.items[rows[i].out].name
+		else:
+			title = rows[i].name
+		var x: float = 54+(j%2)*248
+		var y: float = 176+floori(j/2.0)*66
+		_button("row"+str(i),Rect2(x,y,238,56),title,index==i)
+	var pages: int = maxi(1,ceili(float(rows.size())/PER_PAGE))
+	_button("prev",Rect2(54,516,142,44),t.prev,false,scroll>0)
+	_ink(_ui.page % [scroll+1,pages],296,546,20)
+	_button("next",Rect2(398,516,142,44),t.next,false,scroll+1<pages)
+
+
+func _item(id: String) -> void:
+	var item: Dictionary = p.items[id]
+	var owned: Dictionary = p.bag.get(id,{"raw":0,"bound":0,"food":0})
+	if art_by_id.has(id):
+		_picture(art_by_id[id],Rect2(575,174,256,150))
+	else:
+		_ink(t.fallback,700,251,26,EDGE,true)
+	var label: String = t.projection if item.get("projection",false) else _ui.sections[item.rank]
+	_ink(label+"  ·  "+item.name,1018,206,25,INK,true)
+	_ink(p.book.types[item.effect],1018,250,20,JADE)
+	var cost: String = t.cost2 % 1 if item.rank>=p.b.immortal else t.cost1 % int(p.b.gu_cost)
+	if item.effect=="wine":
+		cost = t.cost1 % int(v.rules.brew_cost)
+	if item.effect=="relic":
+		cost = t.cost3
+	_ink(cost,1018,293,17,RED)
+	_ink(t.counts % [owned.raw,owned.bound,maxi(0,owned.food)],886,340,19)
+	_ink(t.binding % [p.reserve,p.resistance(id)],886,369,16,JADE)
+	_ink(t.food % item.food,886,395,16,JADE)
+	var tip: String = t.feedtip % int(item.get("days",p.b.grain))
+	if item.get("self_feed",false):
+		tip = t.auto
+	elif owned.food<=0 and p.bag.has(id):
+		tip = t.meal % -int(owned.food)+"  ·  "+t.foodhelp
+	_ink(tip,886,420,16,RED)
+	var actions: Array[String] = ["buy","refine","feed"]
+	for i: int in 3:
+		var key: String = actions[i]
+		var enabled: bool = key=="buy" or (p.bag.has(id) and (key!="feed" or not item.get("self_feed",false)))
+		var price: int = p.price(key,id)
+		var caption: String = t[key] % price if price>0 else t[key].get_slice(" ",0)
+		_button(key,Rect2(584+215*i,445,198,47),caption,false,enabled)
+		_button("slot"+str(i),Rect2(584+215*i,510,198,47),t.equip % (i+1),p.slots[i]==id)
+
+
+func _formula(row: Dictionary) -> void:
+	var combo: bool = tab==3
+	var title: String = row.name+"  ·  "+row.source if combo else p.items[row.out].name
+	_ink(title,888,207,27,INK,true)
+	_ink(t.material,888,238,16,JADE)
+	var i: int = 0
+	var tier: int = 0
+	for id: String in row.parts:
+		tier = maxi(tier,p.items[id].rank)
+		_button("part"+id,Rect2(655,254+i*55,474,44),t.needpart % [p.items[id].name,int(row.parts[id]),p.count(id)],p.count(id)>=row.parts[id])
+		i += 1
+	var desc: String = p.book.types[row.effect] if combo else p.book.types[p.items[row.out].effect]
+	if combo:
+		desc += "   ·   "+(t.cost2 % 2 if tier>=p.b.immortal else t.cost1 % int(p.b.move_cost))+"   "+t.cost4 % int(p.b.mind_cost)
+	elif row.material!="":
+		desc += "   ·   "+t.support % row.material
+	_ink(desc,888,446,18,RED)
+	_ink(t.combo if combo else t.note,888,481,17)
+	_button("combine",Rect2(678,510,420,48),t.select if combo else t.craft % p.price("craft",row.out),true)
+
+
+func _progression() -> void:
+	for i: int in 9:
+		var r: Rect2 = Rect2(56+i*130,189,118,98)
+		draw_rect(r,JADE if i+1==p.rank else Color("ebd6ac"))
+		draw_rect(r,EDGE,false,1)
+		var color: Color = GOLD if i+1==p.rank else INK
+		_ink(_ui.sections[i+1],r.get_center().x,227,25,color,true)
+		_ink(p.book.essence[i+1],r.get_center().x,263,17,color)
+	var steps: int = p.book.stages.size() if p.rank<p.b.immortal else int(p.b.immortal_steps)
+	_ink(p.realm()+"   "+(str(p.stage+1)+" / "+str(steps) if p.rank<p.b.max_rank else t.end),329,337,23,JADE)
+	_ink(t.ess % [p.book.essence[p.rank],p.beads,p.mind],329,378,19)
+	_ink(t.victory % [p.wins,p.total],329,417,18)
+	_ink(t.cost % int(p.b.train),329,461,16,RED)
+	_button("train",Rect2(93,490,225,54),t.train if p.stage<steps-1 else t.pass,true)
+	_button("relic",Rect2(335,490,225,54),t.relic)
+	for i: int in 6:
+		var line: String = [t.intro,t.time2,t.intro2,t.challenge,t.foodhelp,t.warning][i]
+		_ink(line,905,335+i*41,17,INK)

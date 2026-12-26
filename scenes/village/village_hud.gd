@@ -7,6 +7,8 @@ signal blade
 signal action(kind: String)
 signal map_toggle
 signal atlas_toggle
+signal practice_toggle
+signal invoke(slot: int)
 signal scene_requested(scene_path: String)
 
 const SCENE_STORY: String = "res://scenes/qingmao/qingmao.tscn"
@@ -72,6 +74,8 @@ func click(p: Vector2) -> bool:
 		match id:
 			"_map": map_toggle.emit()
 			"_atlas": atlas_toggle.emit()
+			"_practice": practice_toggle.emit()
+			"_cast0","_cast1","_cast2","_cast3": invoke.emit(id.right(1).to_int())
 			"_goal": navigate.emit("yard" if v.goal().is_empty() else v.goal())
 			"_use": use.emit()
 			"_blade": blade.emit()
@@ -114,7 +118,7 @@ func _draw() -> void:
 	_panel(Rect2(20,18,253,85))
 	draw_texture_rect_region(_texture,Rect2(26,21,73,79),Rect2(125,0,122,133))
 	_text(ui.player,Vector2(105,51),24,GOLD,false,true)
-	_text(ui.open if stats else ui.young,Vector2(105,80),16)
+	_text(v.practice.realm() if v.spar.active else (ui.open if stats else ui.young),Vector2(105,80),16)
 	if stats:
 		_panel(Rect2(20,107,253,34))
 		_text(ui.sea % int(v.power+v.middle),Vector2(32,130),15,JADE)
@@ -123,6 +127,7 @@ func _draw() -> void:
 	_text(ui.cave if v.inside else ui.title,Vector2(size.x-130,51),27,GOLD,true,true)
 	_tag("_map",ui.map,Vector2(size.x-130,84),179,IVORY,34)
 	_tag("_atlas",ui.atlas,Vector2(size.x-130,171),179,GOLD,36)
+	_tag("_practice",v.practice.ui.enter,Vector2(size.x-130,214),179,JADE,36)
 	_tag("_go_story",str(ui.get("mode_story","重生剧情")),Vector2(size.x-202.5,131),69,JADE,30,13)
 	_tag("_go_trial",str(ui.get("mode_trial","试炼·图鉴")),Vector2(size.x-129.5,131),69,GOLD,30,13)
 	_tag("_go_world",str(ui.get("mode_world","南疆地图")),Vector2(size.x-56.5,131),69,IVORY,30,13)
@@ -205,7 +210,7 @@ func _markers(goal: String, near: String) -> void:
 			continue
 		if not Rect2(62,65,size.x-124,size.y-185).has_point(s):
 			continue
-		if s.x<300 and s.y<275 or s.x>size.x-300 and s.y<211:
+		if s.x<300 and s.y<275 or s.x>size.x-300 and s.y<241:
 			continue
 		if id==goal:
 			var t: Vector2 = s+Vector2(0,32+3*sin(_frame_time*3))
@@ -264,6 +269,7 @@ func _combat(near: String) -> void:
 	draw_rect(Rect2(32+v.power*width,170,v.middle*width,6),Color("bfe6e4"))
 	var cx: float = size.x*0.5
 	if fight.active:
+		_skills(fight)
 		_tag("_punch",c.punch,Vector2(size.x-113,size.y-147),168,GOLD,44)
 		_tag("_spar",c.stop,Vector2(94,size.y-210),139)
 		var a: Array = v.world.arena.bounds
@@ -278,7 +284,7 @@ func _combat(near: String) -> void:
 		var enemy: Vector2 = _screen(fight.rival)+Vector2(0,-maxf(94,2*size.y/cam.size+15))
 		_panel(Rect2(enemy-Vector2(98,25),Vector2(196,42)))
 		_text(c.rival % [fight.enemy_guard,fight.energy],enemy,16,GOLD,true)
-		draw_rect(Rect2(enemy.x-88,enemy.y+6,176.0*fight.enemy_guard/v.rules.spar.guard,4),GOLD)
+		draw_rect(Rect2(enemy.x-88,enemy.y+6,176.0*fight.enemy_guard/fight.maximum,4),GOLD)
 		if fight.phase=="charge" or fight.phase=="palm":
 			var blade: bool = fight.phase=="charge"
 			var origin: Vector2 = _screen(fight.origin)
@@ -314,3 +320,31 @@ func _combat(near: String) -> void:
 	var x: float = cx+180*v.aim()
 	draw_line(Vector2(x,62),Vector2(x,91),Color("103333"),8)
 	draw_line(Vector2(x,62),Vector2(x,91),JADE,4)
+
+
+func _skills(fight: VillageSpar) -> void:
+	var p: GuPractice = v.practice
+	_panel(Rect2(20,268,253,37))
+	_text(p.ui.bar % [fight.shield,p.mind,p.beads],Vector2(34,293),16,JADE)
+	for i: int in 4:
+		var name_text: String = p.ui.empty
+		if i<3 and p.slots[i]!="":
+			name_text = p.items[p.slots[i]].name
+		if i==3 and p.move>=0:
+			name_text = p.book.moves[p.move].name
+		_tag("_cast"+str(i),p.ui.slot % [i+1,name_text],Vector2(size.x/2+(i-1.5)*161,size.y-86),154,GOLD if i==3 else IVORY,48,16)
+	var point: Vector2 = _screen(v.pos)
+	if fight.shield>0 or fight.armor>0 or fight.invulnerable>0:
+		draw_arc(point-Vector2(0,35),48,0,TAU,56,JADE,3,true)
+	if fight.strength>1:
+		draw_arc(point,26,0,TAU,40,GOLD,4,true)
+	if fight.flash>0:
+		var f: float = 1.0-fight.flash/0.48
+		var color: Color = Color(JADE,1.0-f)
+		var radius: float = 21+f*58
+		if fight.effect=="storm":
+			radius += 66
+			color = Color(0.7,0.91,1,1.0-f)
+		for i: int in 6:
+			var angle: float = TAU*i/6+f*3.0
+			draw_arc(point-Vector2(0,30),radius,angle,angle+0.72,12,color,4,true)
