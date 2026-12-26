@@ -161,7 +161,7 @@ func test_market_from_empty_query_to_live_killer() -> void:
 	scene.call("_invoke",3)
 	assert_eq(v.spar.enemy_guard,22)
 	assert_eq(v.practice.mind,68)
-	assert_eq(v.power,26.0)
+	assert_eq(v.power,6.0) # 炼化 20，杀招 18
 
 
 func test_resistance_cost_and_hungry_move() -> void:
@@ -193,3 +193,60 @@ func test_exact_rations_for_wine_and_moonlight() -> void:
 		p.manage("feed",id)
 		assert_eq(money-p.money,2)
 		assert_eq(p.bag[id].food-prior,4 if name_text=="酒虫" else 5)
+
+
+func test_patrol_uses_mainline_inventory_and_clock() -> void:
+	var scene: Node3D = load("res://scenes/village/guyue.tscn").instantiate()
+	scene.set("persist",false)
+	var v: VillageWalk = scene.get("v")
+	v.step = 9
+	v.strikes = 3
+	v.power = 44
+	v.pos = v.point("patrol")
+	add_child_autofree(scene)
+	scene.call("_interact")
+	assert_true(v.spar.active)
+	assert_true(v.spar.patrol)
+	v.practice.grow_leaf()
+	v.practice.grow_leaf()
+	v.practice.manage("equip",v.practice.book.leaf,0)
+	v.spar.guard = 1
+	v.spar.invoke(v,0)
+	assert_gt(v.spar.guard,1)
+	assert_eq(v.practice.count(v.practice.book.leaf),1)
+	assert_eq(v.spar.invoke(v,0),v.practice.ui.leaf_wait)
+	assert_eq(v.power,34.0)
+	v.spar.active = false
+	v.stones = 7
+	v.practice.reward()
+	var copy: VillageWalk = VillageWalk.new()
+	assert_true(copy.migrate_save(v.snapshot()))
+	assert_eq(copy.stones,7+int(v.practice.b.reward))
+	assert_eq(copy.practice.leaf_until,v.hours+1.0)
+	var food: int = copy.practice.bag[copy.practice.book.blade].food
+	copy.call("_elapse",24.0)
+	assert_eq(copy.practice.bag[copy.practice.book.blade].food,food-1)
+
+
+func test_lifespan_and_seal_have_distinct_consequences() -> void:
+	var v: VillageWalk = VillageWalk.new()
+	v.step = 9
+	v.power = 44
+	v.practice = p
+	p.rank = 4
+	p.money = 3000
+	for title: String in ["十年寿蛊","月影蛊"]:
+		var id: String = p.ids[title]
+		p.manage("buy",id)
+		p.manage("refine",id)
+		p.manage("equip",id,0)
+		if title=="十年寿蛊":
+			v.explore(0)
+			assert_eq(p.count(id),0)
+			assert_eq(p.years,10)
+		else:
+			v.pos = v.point("patrol")
+			v.spar.begin(v.world.patrol,v.rules,v.pos)
+			v.spar.invoke(v,0)
+			assert_eq(v.spar.energy,0)
+			assert_eq(v.spar.phase,"idle")

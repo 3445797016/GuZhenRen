@@ -9,7 +9,9 @@ var pos: Vector2
 var facing: Vector2 = Vector2.DOWN
 var inside: bool = false
 var step: int = 0
-var stones: int = 0
+var stones: int:
+	get: return practice.money
+	set(value): practice.money = value
 var power: float = 0.0
 var strikes: int = 0
 var middle: float = 0.0
@@ -34,6 +36,7 @@ var _cave: Rect2
 
 
 func _init() -> void:
+	practice.money = 0
 	pos = vec(world.spawn)
 	_town = _bounds(world.bounds)
 	_cave = _bounds(world.cavern)
@@ -210,7 +213,7 @@ func advance(dt: float) -> String:
 	if dt<=0 or not is_finite(dt):
 		return ""
 	if step>=world.abilities.aperture:
-		hours += dt/rules.seconds_per_hour
+		_elapse(dt/rules.seconds_per_hour)
 		power = minf(rules.capacity-middle,power+rules.hour_gain*dt/rules.seconds_per_hour)
 	if healing>0:
 		healing = maxf(0,healing-dt)
@@ -231,6 +234,8 @@ func cultivate(action: String) -> String:
 		"brew":
 			if not passed():
 				return ""
+			if practice.stage==practice.book.stages.size()-1 or practice.rank!=1 or practice.count(practice.book.liquor)==0:
+				return "wrong_wine"
 			if power<rules.brew_cost:
 				return "short"
 			power -= rules.brew_cost
@@ -247,7 +252,7 @@ func cultivate(action: String) -> String:
 				stones -= 1
 				spent += 1
 				wait = rules.stone_hours
-			hours += wait
+			_elapse(wait)
 			power = rules.capacity-middle
 			healing = 0
 			cut_target = -1
@@ -279,7 +284,7 @@ func aim() -> float:
 
 ## 中阶足额才动用，否则单独扣初阶。不能把两种品质拼成一刃。
 func spend_blade() -> bool:
-	if step<world.abilities.blade:
+	if step<world.abilities.blade or practice.count(practice.book.blade)==0:
 		return false
 	last_strong = middle>=rules.cast_cost
 	if last_strong:
@@ -333,7 +338,7 @@ func cast(offset: float = 0.0) -> int:
 
 ## 只持久化已经消耗的资源与已结算的奖励，重进场景重新开考或约战。
 func snapshot() -> Dictionary:
-	return {"save_version":2,"practice":practice.snapshot(), "pos":[pos.x,pos.y], "step":step,"seen":seen.duplicate(),
+	return {"save_version":2,"mainline":true,"practice":practice.snapshot(), "pos":[pos.x,pos.y], "step":step,"seen":seen.duplicate(),
 		"power":power,"strikes":strikes if passed() else 0,"inside":inside,
 		"middle":middle,"spent":spent,"paid":paid,"hours":hours}
 
@@ -370,7 +375,7 @@ func migrate_save(value: Variant) -> bool:
 		total += int(world.tasks[i].cost)
 	if extras.paid:
 		total += int(rules.allowance)
-	if extras.spent>total or (extras.spent>0 and value.step<world.abilities.blade):
+	if (not value.get("mainline",false) and extras.spent>total) or (extras.spent>0 and value.step<world.abilities.blade):
 		return false
 	var prior: bool = inside
 	inside = value.inside
@@ -396,7 +401,8 @@ func migrate_save(value: Variant) -> bool:
 	paid = extras.paid
 	hours = extras.hours
 	power = clampf(value.power,0,rules.capacity-middle) if step >= world.abilities.aperture else 0.0
-	stones = total-spent
+	if legacy or not value.get("mainline",false):
+		stones = total-spent
 	spar = VillageSpar.new()
 	cut_target = -1
 	severed = -1
@@ -409,3 +415,41 @@ func migrate_save(value: Variant) -> bool:
 	trail.clear()
 	_build_grid()
 	return true
+
+
+func _elapse(amount: float) -> void:
+	var previous: int = floori(hours/24)
+	hours += amount
+	if step>=world.abilities.blade:
+		for i: int in floori(hours/24)-previous:
+			practice.tick_day(false)
+
+
+## 在地图上催动非攻击蛊，移动复用碰撞检测。
+func explore(slot: int) -> String:
+	if slot<0 or slot>=3 or step<world.abilities.blade:
+		return practice.ui.nobattle
+	var id: String = practice.slots[slot]
+	if practice.count(id)==0:
+		return practice.ui.missing
+	var item: Dictionary = practice.items[id]
+	if not practice.can_provision(item):
+		return practice.ui.missing
+	if not item.has("travel"):
+		return practice.ui.nobattle
+	if power<rules.cast_cost:
+		return practice.ui.power
+	power -= rules.cast_cost
+	var direction: Vector2 = facing
+	match item.travel:
+		"life","wine_food","rice": return practice.provision(id)
+		"side": move(direction.orthogonal(),4)
+		"rush": move(direction,5)
+		"wing": move(direction,8)
+		"listen":
+			for place: String in world.places:
+				if local(place) and pos.distance_to(point(place))<=18 and not seen.has(place):
+					seen.append(place)
+		"leaf": practice.grow_leaf()
+		"lotus": power = minf(rules.capacity-middle,power+30)
+	return practice.ui.cast % item.name

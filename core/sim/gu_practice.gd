@@ -18,6 +18,8 @@ var wins: int = 0
 var total: int = 0
 var beads: int = 0
 var reserve: int
+var years: int = 0
+var leaf_until: float = 0.0
 var mind: int
 var lost: int = 0
 
@@ -230,7 +232,7 @@ func reward() -> String:
 
 ## 只保存永久进度，切磋中的状态不会带入下一场。
 func snapshot() -> Dictionary:
-	return {"version":1,"bag":bag.duplicate(true),"slots":slots.duplicate(),"move":move,
+	return {"version":1,"years":years,"leaf_until":leaf_until,"bag":bag.duplicate(true),"slots":slots.duplicate(),"move":move,
 		"day":day,"money":money,"rank":rank,"stage":stage,"wins":wins,"total":total,
 		"beads":beads,"mind":mind,"reserve":reserve}
 
@@ -252,6 +254,11 @@ func restore(s: Variant) -> bool:
 		return false
 	if not _number(s.get("move"),-1,book.moves.size()-1) or not s.get("slots") is Array or s.slots.size()!=slots.size():
 		return false
+	if not _number(s.get("years",0),0):
+		return false
+	var until: Variant = s.get("leaf_until",0.0)
+	if typeof(until) not in [TYPE_FLOAT,TYPE_INT] or not is_finite(until) or until<0:
+		return false
 	if not _number(s.get("reserve",b.reserve),0,int(b.reserve)):
 		return false
 	var clean: Dictionary = {}
@@ -267,9 +274,39 @@ func restore(s: Variant) -> bool:
 	for id: Variant in s.slots:
 		if id!="" and (not clean.has(id) or clean[id].bound==0 or s.slots.count(id)>1):
 			return false
+	years = int(s.get("years",0))
+	leaf_until = float(until)
 	reserve = int(s.get("reserve",b.reserve))
 	bag = clean
 	slots = s.slots.duplicate()
 	for key: String in ["day","money","rank","stage","wins","total","beads","mind","move"]:
 		set(key,int(s[key]))
 	return true
+
+
+func provision(id: String) -> String:
+	var row: Dictionary = items[id]
+	match row.travel:
+		"life":
+			years += int(row.years)
+			_consume(id,1)
+			return ui.years % years
+		"wine_food":
+			bag[book.liquor].food = int(items[book.liquor].days)
+		"rice":
+			mind = mini(int(b.mind),mind+int(b.drain))
+	return ui.cast % row.name
+
+
+func can_provision(row: Dictionary) -> bool:
+	return row.get("travel","")!="wine_food" or bag.has(book.liquor)
+
+
+## 一小时内重复用叶无效。
+func consume_leaf(now: float) -> void:
+	_consume(book.leaf,1)
+	leaf_until = now+1.0
+
+
+func grow_leaf() -> void:
+	_add(book.leaf,true)

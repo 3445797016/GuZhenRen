@@ -35,11 +35,15 @@ var _cost: int
 
 
 ## 每次切磋使用临时架势。主角真实元海由 VillageWalk 负责。
+var patrol: bool = false
+
+
 func begin(arena: Dictionary, rules: Dictionary, player: Vector2) -> bool:
 	var b: Array = arena.bounds
 	var bounds: Rect2 = Rect2(b[0],b[1],b[2]-b[0],b[3]-b[1])
 	if active or not bounds.has_point(player):
 		return false
+	patrol = arena.field=="patrol"
 	_ring = bounds
 	_rules = rules.spar
 	_range = rules.range
@@ -216,6 +220,10 @@ func invoke(v: VillageWalk, slot: int) -> String:
 			return ui.hungry
 		row = p.items[id]
 		tier = row.rank
+	if not p.can_provision(row):
+		return ui.missing
+	if row.get("single_leaf",false) and v.hours<p.leaf_until:
+		return ui.leaf_wait
 	var kind: String = row.effect
 	var cost: int = int(b.move_cost if killer else b.gu_cost)
 	var refined: bool = false
@@ -253,6 +261,16 @@ func invoke(v: VillageWalk, slot: int) -> String:
 			effect = "miss"
 			return ui.aim % row.name
 		damage = force
+	if row.get("travel","") in ["life","wine_food","rice"]:
+		return p.provision(p.slots[slot])
+	if row.get("seal",false):
+		energy = 0
+		return ui.cast % row.name
+	if row.get("single_leaf",false):
+		p.consume_leaf(v.hours)
+	if row.get("travel","")=="leaf":
+		p.grow_leaf()
+		return ui.cast % row.name
 	match kind:
 		"moon","moonpower","far","arc":
 			damage = int(b.moon)
@@ -273,18 +291,25 @@ func invoke(v: VillageWalk, slot: int) -> String:
 				invulnerable = b.control
 		"strength","inspire","giant":
 			strength = 3 if kind=="giant" else 2
+			if row.get("bitter",false):
+				strength = 1+ceili(3.0*(1.0-float(guard)/_rules.guard))
 			boost_time = b.span*2
 			if kind!="strength":
 				p.mind = mini(int(b.mind),p.mind*strength)
 		"heal","clean","rewind":
-			guard = mini(int(_rules.guard),guard+int(b.heal))
+			guard = mini(int(_rules.guard),guard+int(b.heal)*(strength if row.get("self_help",false) else 1))
 			if kind=="rewind":
 				guard = maxi(guard,last_guard)
 			if kind=="clean":
 				hurt = 0
 				invulnerable = b.control
 		"dash":
-			v.move(delta.normalized(),clampf(delta.length()-1,0,4))
+			if row.get("travel","")=="side":
+				v.move(v.facing.orthogonal(),4)
+			elif row.get("travel","")=="rush":
+				v.move(v.facing,5)
+			else:
+				v.move(delta.normalized(),clampf(delta.length()-1,0,4))
 			if v.pos.distance_to(rival)<=_rules.reach:
 				damage = force
 				phase = "flinch"

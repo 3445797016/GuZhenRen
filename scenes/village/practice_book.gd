@@ -21,6 +21,7 @@ func toggle_practice() -> void:
 	search.release_focus()
 	if mode:
 		p = v.practice
+		p.reserve = floori(v.power)
 		t = p.ui
 		for card: Dictionary in catalog.entries:
 			art_by_id[p.ids[card.title]] = card
@@ -109,11 +110,17 @@ func _activate(key: String) -> void:
 			return
 		toggle_practice()
 		closed.emit()
-		navigate.emit(v.world.arena.field if not v.inside else v.world.exit)
+		navigate.emit(("patrol" if v.passed() else v.world.arena.field) if not v.inside else v.world.exit)
 		return
+	elif v.step<v.world.abilities.blade:
+		notice = t.unlock
+	elif not v.passed() and key in ["combine","train","relic"]:
+		notice = t.blocked
 	elif v.spar.active:
 		notice = t.locked
 	else:
+		var old_day: int = p.day
+		p.reserve = floori(v.power)
 		match key:
 			"day":
 				p.tick_day()
@@ -124,11 +131,20 @@ func _activate(key: String) -> void:
 				notice = p.train(key=="relic")
 				if key=="train" and p.lost>0 and notice==p.realm():
 					notice += "   "+t.died % p.lost
-			"buy","refine","feed": notice = p.manage(key,id)
+			"buy","refine","feed":
+				notice = p.manage(key,id)
+				if key=="refine" and notice==t.ok:
+					v.power = minf(v.rules.capacity-v.middle,p.reserve+fmod(v.power,1.0))
 			"combine": notice = p.combine(index,tab==3)
 			_:
 				if key.begins_with("slot"):
 					notice = p.manage("equip",id,key.substr(4).to_int())
+		if p.day>old_day:
+			v.hours += 24*(p.day-old_day)
+			v.power = v.rules.capacity-v.middle
+			v.healing = 0
+			v.cut_target = -1
+		p.reserve = floori(v.power)
 		changed.emit()
 	queue_redraw()
 
@@ -149,6 +165,8 @@ func _draw() -> void:
 	_button("switch",Rect2(232,34,132,40),t.back)
 	_ink(p.realm(),468,61,20,GOLD)
 	_ink(t.stock % [p.day,p.money],685,61,16,PAPER)
+	if p.years>0:
+		_ink(t.years % p.years,958,61,16,GOLD)
 	_button("close",Rect2(1105,34,124,40),_ui.back,true)
 	for i: int in t.tabs.size():
 		_button("tab"+str(i),Rect2(53+i*140,107,128,44),t.tabs[i],tab==i)
@@ -207,7 +225,7 @@ func _item(id: String) -> void:
 		_ink(t.fallback,700,251,26,EDGE,true)
 	var label: String = t.projection if item.get("projection",false) else _ui.sections[item.rank]
 	_ink(label+"  ·  "+item.name,1018,206,25,INK,true)
-	_ink(p.book.types[item.effect],1018,250,20,JADE)
+	_ink(item.get("description",p.book.types[item.effect]),1018,250,20,JADE)
 	var cost: String = t.cost2 % 1 if item.rank>=p.b.immortal else t.cost1 % int(p.b.gu_cost)
 	if item.effect=="wine":
 		cost = t.cost1 % int(v.rules.brew_cost)
@@ -215,7 +233,7 @@ func _item(id: String) -> void:
 		cost = t.cost3
 	_ink(cost,1018,293,17,RED)
 	_ink(t.counts % [owned.raw,owned.bound,maxi(0,owned.food)],886,340,19)
-	_ink(t.binding % [p.reserve,p.resistance(id)],886,369,16,JADE)
+	_ink(t.binding % [floori(v.power),p.resistance(id)],886,369,16,JADE)
 	_ink(t.food % item.food,886,395,16,JADE)
 	var tip: String = t.feedtip % int(item.get("days",p.b.grain))
 	if item.get("self_feed",false):
