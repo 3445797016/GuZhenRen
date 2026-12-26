@@ -14,6 +14,8 @@ const CAMERA_OFFSET: Vector3 = Vector3(0.0, 9.61, 7.51) # sin(52°)*12.2, cos(52
 ## R2 已完成：试炼之门与图鉴试蛊靶场跳转 3D 透视战斗场景（原 2D 大厅仍走 survivor_battle.tscn）。
 const BATTLE_SCENE_PATH: String = "res://scenes/render3d/battle_3d.tscn"
 const LOBBY_2D_PATH: String = "res://scenes/lobby/survivor_lobby.tscn"
+const VILLAGE_SCENE_PATH: String = "res://scenes/village/guyue.tscn"
+const QINGMAO_SCENE_PATH: String = "res://scenes/qingmao/qingmao.tscn"
 const MAIN_SCENE_PATH: String = "res://ui/main.tscn"
 
 var _tables: DataTables = null
@@ -438,9 +440,10 @@ func _build_hud() -> void:
 
 	var back_btn: Button = Button.new()
 	back_btn.text = "返回"
+	back_btn.tooltip_text = UiTexts.BTN_BACK_VILLAGE
 	back_btn.pressed.connect(func() -> void:
-		if get_tree() != null:
-			get_tree().change_scene_to_file(MAIN_SCENE_PATH)
+		if get_tree() != null and get_tree().current_scene == self:
+			get_tree().change_scene_to_file(VILLAGE_SCENE_PATH)
 	)
 	tr_row.add_child(back_btn)
 
@@ -512,6 +515,14 @@ func _build_hud() -> void:
 	_info_modals.render_mode_switch_requested.connect(func(target_mode: String) -> void:
 		if target_mode == "2d" and get_tree() != null and get_tree().current_scene == self:
 			get_tree().change_scene_to_file(LOBBY_2D_PATH)
+	)
+	_info_modals.village_mode_requested.connect(func() -> void:
+		if get_tree() != null and get_tree().current_scene == self:
+			get_tree().change_scene_to_file(VILLAGE_SCENE_PATH)
+	)
+	_info_modals.story_mode_requested.connect(func() -> void:
+		if get_tree() != null and get_tree().current_scene == self:
+			get_tree().change_scene_to_file(QINGMAO_SCENE_PATH)
 	)
 	_info_modals.legacy_mode_requested.connect(func() -> void:
 		if get_tree() != null and get_tree().current_scene == self:

@@ -350,3 +350,17 @@
 - **依据**　原著第四章交代家主阁居中、五层、阁前广场与向下的石梯，第八章交代蛊室与学堂相邻。后山按竹林、白花、溪流与水帘后的石缝组织。宅院方位与地标间距属关卡设计，比例经压缩。
 - **表现**　使用正交镜头、三维地形、手绘风格图集和水流着色器。建筑从脚底排序，主角在背后时淡出。人物前后方向单独取帧，左右复用侧向镜像。
 - **路径与存档**　手动行走和半米网格寻路共享阻挡区域。场景入口切换时重建网格。存档保存区域、坐标、足迹、进度、真元及命中数，按进度重算元石。探索不推进旧模拟的天数。
+
+---
+
+## 2026-12-26：远端全分支并入 `main` 与四大玩法统一互通
+
+- **问题**：远端 `origin` 并行存在 `feat/guyue-village-25d`、`feat/qingmao-rebirth`、`feat/render3d-character-walk`、`feat/survivors-pivot`、`feat/render-3d-25d`、`feat/quest-route-guide` 等多条功能分支，主干 `main` 落后于各条功能线，且部分新场景仅能通过 F6 单独启动，缺乏统一导航闭环。
+- **决定**：
+  1. **完整保留全部历史与功能**：按 `git fetch origin` 拉齐全部远端分支，顺序合并进 `main`，保留全部 4 套玩法与独立存档（`guyue_walk_v1.json`、`qingmao_v1.json`、`save_meta.json`、`save_run.json`），零删除旧机制。
+  2. **合并冲突统一取舍**：
+     - `data/quests.json` 同时保留 `feat/survivors-pivot` 的地名/蛊名统一（`古月山寨`、`白豕蛊`）与 `feat/quest-route-guide` 的全部 `target_location_id` / `target_landmark_id` / `route_note` 路线指引字段。
+     - 试炼大厅与战场同时保留 `feat/render-3d-25d` 的 7 项 3D 视觉精修与 `feat/render3d-character-walk` 的 `SurvivorHeroMotion` 位移驱动步态（`1122×1402` 高清守蛊人待机/行走条纹），并在 `SurvivorHeroMotion.prepare_3d()` 叠加 `alpha_scissor_threshold = 0.48`；保留 `portrait_fangyuan.png` 与 `hero_fangyuan_walk_0..3.png` 槽位，移除会遮蔽高清守蛊人的冗余低清 `hero_fangyuan.png`（自定义单图覆盖逻辑维持不变）。
+  3. **主入口与四向互通**：保留最新默认主入口 `res://scenes/village/guyue.tscn`，在古月山寨 HUD/舆图、青茅山重生篇 Esc 菜单、2.5D/2D 试炼大厅道心石碑与顶栏、以及南疆大地图标题页全面打通四模式双向跳转，全部文案配置在 `data/guyue.json`、`data/qingmao.json` 与 `ui/ui_texts.gd`。
+- **理由**：玩家只需在 `main` 按一次 F5 即可畅玩全部四个分支成果，各模式存档彼此隔离、零相互破坏，且全部 29 个测试脚本 / 137 项 GUT 测试在锁定引擎 `4.7.2-stable` 下一次通过。
+

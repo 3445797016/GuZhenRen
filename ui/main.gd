@@ -225,6 +225,7 @@ func _build_layout() -> void:
 	_title_overlay.continue_requested.connect(_on_continue_game)
 	_title_overlay.demo_d135_requested.connect(_on_demo_d135)
 	_title_overlay.survivor_trial_requested.connect(_on_survivor_trial)
+	_title_overlay.scene_requested.connect(_on_scene_requested)
 	add_child(_title_overlay)
 
 	# 确保 ErrorPanel 永远在最顶层
@@ -282,7 +283,14 @@ func _on_demo_d135(seed_value: int) -> void:
 
 func _on_survivor_trial() -> void:
 	GameState.survivor_flow.enter_lobby()
-	get_tree().change_scene_to_file("res://scenes/lobby/survivor_lobby.tscn")
+	var mode: String = str(GameState.meta.settings.get("render_mode", "3d"))
+	var target: String = "res://scenes/lobby/survivor_lobby.tscn" if mode == "2d" else "res://scenes/render3d/lobby_3d.tscn"
+	_on_scene_requested(target)
+
+
+func _on_scene_requested(scene_path: String) -> void:
+	if get_tree() != null and get_tree().current_scene == self and ResourceLoader.exists(scene_path):
+		get_tree().change_scene_to_file(scene_path)
 
 
 func _on_continue_game() -> void:

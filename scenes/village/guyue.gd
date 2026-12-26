@@ -37,6 +37,7 @@ func _ready() -> void:
 	hud.use.connect(_interact)
 	hud.blade.connect(_attack)
 	hud.navigate.connect(_go)
+	hud.scene_requested.connect(_switch_scene)
 	layer.add_child(stick)
 	stick.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	stick.offset_left = 18
@@ -187,6 +188,13 @@ func _save() -> void:
 		if ok and DirAccess.rename_absolute(ProjectSettings.globalize_path(SAVE+".tmp"),ProjectSettings.globalize_path(SAVE))==OK:
 			return
 	hud.say(hud.ui.save_failed)
+
+
+func _switch_scene(scene_path: String) -> void:
+	if _dirty:
+		_save()
+	if get_tree() != null and get_tree().current_scene == self and ResourceLoader.exists(scene_path):
+		get_tree().change_scene_to_file(scene_path)
 
 
 func _exit_tree() -> void:

@@ -6,6 +6,8 @@ const COURTYARD_RECT: Rect2 = Rect2(-540, -320, 1080, 640)
 const PLAYER_SPEED: float = 240.0
 const BATTLE_SCENE_PATH: String = "res://scenes/battle/survivor_battle.tscn"
 const LOBBY_3D_PATH: String = "res://scenes/render3d/lobby_3d.tscn"
+const VILLAGE_SCENE_PATH: String = "res://scenes/village/guyue.tscn"
+const QINGMAO_SCENE_PATH: String = "res://scenes/qingmao/qingmao.tscn"
 const MAIN_SCENE_PATH: String = "res://ui/main.tscn"
 
 var _tables: DataTables = null
@@ -235,10 +237,10 @@ func _build_hud() -> void:
 	tb.add_child(set_btn)
 
 	var back_btn: Button = Button.new()
-	back_btn.text = "返回标题"
+	back_btn.text = UiTexts.BTN_BACK_VILLAGE
 	back_btn.pressed.connect(func() -> void:
-		if get_tree() != null:
-			get_tree().change_scene_to_file(MAIN_SCENE_PATH)
+		if get_tree() != null and get_tree().current_scene == self:
+			get_tree().change_scene_to_file(VILLAGE_SCENE_PATH)
 	)
 	tb.add_child(back_btn)
 
@@ -313,6 +315,14 @@ func _build_hud() -> void:
 	_info_modals.render_mode_switch_requested.connect(func(target_mode: String) -> void:
 		if target_mode == "3d" and get_tree() != null and get_tree().current_scene == self:
 			get_tree().change_scene_to_file(LOBBY_3D_PATH)
+	)
+	_info_modals.village_mode_requested.connect(func() -> void:
+		if get_tree() != null and get_tree().current_scene == self:
+			get_tree().change_scene_to_file(VILLAGE_SCENE_PATH)
+	)
+	_info_modals.story_mode_requested.connect(func() -> void:
+		if get_tree() != null and get_tree().current_scene == self:
+			get_tree().change_scene_to_file(QINGMAO_SCENE_PATH)
 	)
 	_info_modals.legacy_mode_requested.connect(func() -> void:
 		if get_tree() != null and get_tree().current_scene == self:

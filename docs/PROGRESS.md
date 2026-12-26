@@ -1,5 +1,19 @@
 # 开发进度（PROGRESS）
 
+## 2026-12-26 全分支合入 `main` 与四大玩法统一互通
+
+- **远端全分支收束**：以 `git fetch origin` 为准拉齐远端全部 7 个分支，将 `feat/guyue-village-25d`（含 `feat/survivors-pivot`、`feat/render3d-character-walk`、`feat/qingmao-rebirth`）、`feat/quest-route-guide` 与 `feat/render-3d-25d` 全部完整并入 `main`（无特性丢失、`data/quests.json` 保留 `古月山寨` / `白豕蛊` 口径与全部路线指引字段、`lobby_3d` 同时保留 7 项视觉精修与 `SurvivorHeroMotion` 高清守蛊人位移步态/`portrait_fangyuan.png`/`hero_fangyuan_walk_0..3.png`）。
+- **四大玩法双向互通**：默认主场景保持 `res://scenes/village/guyue.tscn`，并打通全部入口间的双向切换：
+  - [village_hud.gd](../scenes/village/village_hud.gd) / [guyue.gd](../scenes/village/guyue.gd)：右上角舆图框下方与展开舆图底栏均新增「重生剧情 / 试炼·图鉴 / 南疆地图」快捷切换按钮（文案配置在 [guyue.json](../data/guyue.json)），切场前自动保存进度。
+  - [qingmao.gd](../scenes/qingmao/qingmao.gd) / [qingmao.json](../data/qingmao.json)：Esc 菜单补充「古月山寨 · 2.5D自由探索」「试炼营地 · 78蛊图鉴」「南疆大地图模拟（含任务寻路）」互通按钮并自动存档。
+  - [lobby_info_modals.gd](../scenes/lobby/lobby_info_modals.gd) / [lobby_3d.gd](../scenes/render3d/lobby_3d.gd) / [survivor_lobby.gd](../scenes/lobby/survivor_lobby.gd)：右上返回按钮回到默认入口古月山寨，道心石碑设置弹窗支持一键互切 `2.5D 透视 / 2D 俯视`、古月山寨、青茅山重生篇与南疆大地图模拟。
+  - [title_overlay.gd](../ui/panels/title_overlay.gd) / [main.gd](../ui/main.gd)：标题页新增古月山寨与青茅山重生篇直达按钮，并按 `render_mode` 偏好进入 2.5D/2D 试炼营地。
+- **锁定引擎 4.7.2 全量验证**：
+  - 新增跨分支集成测试 [test_mode_hub_integration.gd](../tests/ui/test_mode_hub_integration.gd)（5/5 通过）。
+  - 在锁定引擎 **Godot 4.7.2-stable** + **GUT v9.7.1** 下运行全量测试：**29 个脚本、137/137 项测试、9793 条断言全部通过，0 失败、0 警告、0 孤儿节点**（23.17s）。
+  - 压测复测：2D 压测（128 敌 + 64 投射物 × 15 帧）耗时 `60.22 ms`；3D 压测（128 敌 + 64 投射物 × 12 帧）耗时 `115.49 ms`（均 `9.62 ms/帧`）。
+  - 全部 6 个核心入口场景（默认 `guyue.tscn`、`qingmao.tscn`、`lobby_3d.tscn`、`battle_3d.tscn`、`survivor_lobby.tscn`、`ui/main.tscn`）无头冒烟检查均 exit 0 通过。
+
 ## 2026-12-26 古月山寨 · 2.5D 自由探索
 
 - F5 启动 [古月山寨](../scenes/village/guyue.tscn)。新增跟随摄像机、四方向步行、建筑遮挡淡出、碰撞、舆图与自动寻路。地面和溶洞共 16 个地标，可自由走访。

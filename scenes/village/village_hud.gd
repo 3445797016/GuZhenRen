@@ -5,7 +5,11 @@ signal navigate(id: String)
 signal use
 signal blade
 signal map_toggle
+signal scene_requested(scene_path: String)
 
+const SCENE_STORY: String = "res://scenes/qingmao/qingmao.tscn"
+const SCENE_TRIAL: String = "res://scenes/render3d/lobby_3d.tscn"
+const SCENE_WORLD: String = "res://ui/main.tscn"
 const GOLD: Color = Color("ffda8e")
 const IVORY: Color = Color("fff6d9")
 const JADE: Color = Color("99e9ce")
@@ -49,11 +53,11 @@ func _text(value: String, p: Vector2, px: int, color: Color = IVORY, center: boo
 	draw_string(f,at,value,HORIZONTAL_ALIGNMENT_LEFT,-1,px,color)
 
 
-func _tag(id: String, value: String, at: Vector2, w: float, color: Color = IVORY, h: float = 36.0) -> void:
+func _tag(id: String, value: String, at: Vector2, w: float, color: Color = IVORY, h: float = 36.0, px: int = 17) -> void:
 	var r: Rect2 = Rect2(at-Vector2(w,h)*0.5,Vector2(w,h))
 	_hot[id] = r
 	_panel(r, Color("254139f5") if r.has_point(get_local_mouse_position()) else BG, color if color==GOLD else EDGE)
-	_text(value,at+Vector2(0,6),17,color,true)
+	_text(value,at+Vector2(0,float(px)*0.35),px,color,true)
 
 
 ## 由主场景在非 GUI 点击时转发，避免透明区域吞掉摇杆或地面点击。
@@ -68,6 +72,9 @@ func click(p: Vector2) -> bool:
 			"_goal": navigate.emit("yard" if v.goal().is_empty() else v.goal())
 			"_use": use.emit()
 			"_blade": blade.emit()
+			"_go_story": scene_requested.emit(SCENE_STORY)
+			"_go_trial": scene_requested.emit(SCENE_TRIAL)
+			"_go_world": scene_requested.emit(SCENE_WORLD)
 			_: navigate.emit(id)
 		return true
 	return expanded
@@ -111,6 +118,9 @@ func _draw() -> void:
 	_panel(Rect2(size.x-237,18,215,92))
 	_text(ui.cave if v.inside else ui.title,Vector2(size.x-130,51),27,GOLD,true,true)
 	_tag("_map",ui.map,Vector2(size.x-130,84),179,IVORY,34)
+	_tag("_go_story",str(ui.get("mode_story","重生剧情")),Vector2(size.x-202.5,131),69,JADE,30,13)
+	_tag("_go_trial",str(ui.get("mode_trial","试炼·图鉴")),Vector2(size.x-129.5,131),69,GOLD,30,13)
+	_tag("_go_world",str(ui.get("mode_world","南疆地图")),Vector2(size.x-56.5,131),69,IVORY,30,13)
 	var target: String = ui.done
 	var detail: String = ui.site % [v.seen.size(),v.world.places.size()]
 	if goal!="":
@@ -179,7 +189,7 @@ func _markers(goal: String, near: String) -> void:
 			continue
 		if not Rect2(62,65,size.x-124,size.y-185).has_point(s):
 			continue
-		if s.x<300 and s.y<245 or s.x>size.x-300 and s.y<136:
+		if s.x<300 and s.y<245 or s.x>size.x-300 and s.y<170:
 			continue
 		if id==goal:
 			var t: Vector2 = s+Vector2(0,32+3*sin(_frame_time*3))
@@ -221,3 +231,6 @@ func _draw_map() -> void:
 	draw_circle(player,10,Color("0b352f"))
 	draw_circle(player,6,JADE)
 	_text(ui.site % [v.seen.size(),v.world.places.size()],left+Vector2(33,624),16,JADE)
+	_tag("_go_story",str(ui.get("mode_story_full","青茅山重生篇")),left+Vector2(676,616),148,JADE,34,15)
+	_tag("_go_trial",str(ui.get("mode_trial_full","2.5D 试炼营地·图鉴")),left+Vector2(852,616),184,GOLD,34,15)
+	_tag("_go_world",str(ui.get("mode_world_full","南疆大地图模拟")),left+Vector2(1036,616),164,IVORY,34,15)
