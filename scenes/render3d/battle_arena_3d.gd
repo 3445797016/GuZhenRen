@@ -94,10 +94,10 @@ func _process(delta: float) -> void:
 
 func _build_ground() -> void:
 	_ground_mat = StandardMaterial3D.new()
-	_ground_mat.albedo_texture = BattleTextureFactory.get_battle_ground_texture()
+	_ground_mat.albedo_texture = SurvivorAssetLoader.get_ground_texture()
 	_ground_mat.uv1_scale = Vector3(UV_REPEAT, UV_REPEAT, 1.0)
-	_ground_mat.roughness = 0.94
-	_ground_mat.metallic = 0.02
+	_ground_mat.roughness = 0.96
+	_ground_mat.metallic = 0.0
 
 	_ground_mi = MeshInstance3D.new()
 	_ground_mi.name = "BattleGroundPlane"

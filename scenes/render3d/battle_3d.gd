@@ -67,6 +67,7 @@ var _shake_power: float = 0.0
 var _shake_duration: float = 0.2
 var _range_ctrl: RangeTarget3DController = RangeTarget3DController.new()
 var _range_dummy_node: BattleEnemy3D = null
+var _opening_pack_pending: bool = false
 
 
 func _ready() -> void:
@@ -139,6 +140,7 @@ func start_battle(chapter_id: String = "ch_qingmao", mode: String = "normal", ma
 	_shake_timer = 0.0
 	_range_ctrl.reset()
 	_range_dummy_node = null
+	_opening_pack_pending = (mode != "range")
 	_dps_tracker.reset()
 	_sync_player_and_camera(0.0)
 	_refresh_spawn_radii()
@@ -176,6 +178,9 @@ func _process(delta: float) -> void:
 		_range_clock += dt
 		_range_ctrl.tick(dt, _enemy_pool, _sdata)
 	else:
+		if _opening_pack_pending:
+			_opening_pack_pending = false
+			_spawn_opening_pack()
 		_spawn_enemies(dt)
 
 	_fire_weapons(dt, aim_dir)
@@ -282,6 +287,27 @@ func _resolve_aim_dir() -> Vector2:
 		if e != null and e.alive:
 			positions.append(e.logic_pos)
 	return SurvivorCombatMath.find_nearest_enemy_dir(_player_logic_pos, positions, 620.0, _last_move_dir)
+
+
+func _spawn_opening_pack() -> void:
+	# 开局立即在透视梯形四边外沿刷出 5 只狼/山猪成群扑入，避免前 10 秒空场
+	var ids: Array[String] = [
+		"enemy_wild_wolf", "enemy_wild_wolf", "enemy_mountain_boar", "enemy_wild_wolf", "enemy_wild_wolf"
+	]
+	for i: int in range(ids.size()):
+		var edef: EnemyDef = _sdata.get_enemy(ids[i])
+		if edef == null:
+			continue
+		var node: BattleEnemy3D = _enemy_pool.acquire() as BattleEnemy3D
+		if node == null:
+			continue
+		var pos: Vector2
+		if _frustum_quad_m.size() == 4:
+			pos = Render3DCoord.sample_trapezoid_outer_pos_logic(_frustum_quad_m, _player_logic_pos, 0.35, 0.90, _rng)
+		else:
+			var ang: float = float(i) * TAU / float(ids.size())
+			pos = _player_logic_pos + Vector2(cos(ang), sin(ang)) * 680.0
+		node.setup(edef, pos, 1.0, 1.0)
 
 
 func _spawn_enemies(dt: float) -> void:
@@ -701,12 +727,14 @@ func _build_player() -> void:
 	_player_root.add_child(_player_aim_marker)
 
 	_player_sprite = Sprite3D.new()
-	_player_sprite.texture = BillboardTextureFactory.get_player_billboard_texture()
-	_player_sprite.pixel_size = 0.0086
+	var htex: Texture2D = SurvivorAssetLoader.get_hero_texture()
+	_player_sprite.texture = htex
+	var hh: float = maxf(1.0, float(htex.get_height())) if htex != null else 160.0
+	_player_sprite.pixel_size = 1.38 / hh
 	_player_sprite.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
 	_player_sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
 	_player_sprite.centered = true
-	_player_sprite.position = Vector3(0.0, 0.66, 0.0)
+	_player_sprite.position = Vector3(0.0, 0.68, 0.0)
 	_player_sprite.shaded = false
 	_player_root.add_child(_player_sprite)
 

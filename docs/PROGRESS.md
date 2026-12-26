@@ -250,21 +250,33 @@
   - 同步更新 [test_phase5_audio_and_stress.gd](../tests/core/survivors/test_phase5_audio_and_stress.gd) 中原 `run/main_scene` 字面断言为 `res://scenes/render3d/lobby_3d.tscn`（仍保留 2D 大厅/战斗与旧版回合制场景实例化校验）。
 - **文档收尾**：同步更新 [README.md](../README.md)、[DECISIONS.md](DECISIONS.md)、[EXPORT_GUIDE.md](EXPORT_GUIDE.md)。
 
+### 视觉急救与外部真实 PNG 素材槽位重构（2026-12-26）
+- **撤除错误透视底图与网格**：[survivor_arena_bg.gd](../scenes/battle/survivor_arena_bg.gd) 彻底移除 `combat_bg.png` 与绿色十字调试网格，改为无地平线/无网格的无缝暗绿俯视草地平铺 + 稀疏碎石/草簇/落叶参照物；3D [battle_arena_3d.gd](../scenes/render3d/battle_arena_3d.gd) 同步接入。
+- **外部 PNG 直插槽位（2D & 2.5D 共用）**：
+  - 新增 [survivor_asset_loader.gd](../scenes/widgets/survivor_asset_loader.gd) 与 [ART_ASSETS_GUIDE.md](ART_ASSETS_GUIDE.md)，创建 `assets/art/survivors/` 目录；自动读取 `ground_grass.png`、`hero_fangyuan.png`、`portrait_fangyuan.png`、`enemy_wolf.png`、`enemy_boar.png`、`enemy_skeleton.png`、`fx_moonblade.png`（兼容编辑器导入与未导入散落 PNG，`fx_moonblade.png` 黑底图自动开启 `Add` 叠加混合）。
+  - 彻底移除 [battle_player_node.gd](../scenes/battle/battle_player_node.gd)、[battle_enemy_node.gd](../scenes/battle/battle_enemy_node.gd) 与 [survivor_hud.gd](../scenes/battle/survivor_hud.gd) 中全部圆圈套汉字（`源`/`狼`/`豕`）占位，未放外部图时统一回退至水墨剪影与半身裁切头像。
+  - [battle_enemy_3d.gd](../scenes/render3d/battle_enemy_3d.gd)、[battle_projectile_3d.gd](../scenes/render3d/battle_projectile_3d.gd)、[battle_3d.gd](../scenes/render3d/battle_3d.gd)、[lobby_3d.gd](../scenes/render3d/lobby_3d.gd) 同步接入 `SurvivorAssetLoader`。
+- **开局割草密度与月光刃强化**：
+  - [waves.json](../data/waves.json)：`wave_qm_n1` 刷怪间隔 `1.35 → 0.85s`、狼 `burst 1 → 2`、`max_alive 28 → 42`。
+  - [survivor_battle.gd](../scenes/battle/survivor_battle.gd) & [battle_3d.gd](../scenes/render3d/battle_3d.gd)：开局首帧立即在屏幕四边外围刷出 **5 只狼/山猪成群扑入**（保持 `start_battle()` 重置池为 0）。
+  - [battle_projectile_node.gd](../scenes/battle/battle_projectile_node.gd) & [battle_projectile_3d.gd](../scenes/render3d/battle_projectile_3d.gd)：加大加亮 `月光蛊` 弯月弧刃与青白拖尾光晕。
+- **HUD 细节修复**：[survivor_hud.gd](../scenes/battle/survivor_hud.gd) 左上/顶中面板底色加深提高对比度，头像改 `TextureRect`，`Lv.X (a / b)` 独立置于 `10px` 细经验条上方彻底消除压边框。
+- **新增测试**：[test_visual_rescue.gd](../tests/core/survivors/test_visual_rescue.gd)（2/2 通过）；同步更新 [test_phase2_survivors_battle.gd](../tests/core/survivors/test_phase2_survivors_battle.gd) 首帧开局狼猪群断言为 `5`。
+
 ---
 
 ## 全量测试与实测结果
 
-- **GUT 测试**：**104/104 通过**（23 个测试脚本，9167 断言，0 失败，0 警告，**0 孤儿节点**，15.18s）。
-- **2D 核心压测**：`128 敌 + 64 投射物 × 15 帧`，命中 `1076` 次，总耗时 **`69.50 ms`**。
-- **3D 实例压测**：`128 敌 + 64 投射物 × 12 帧`（含池分配、碰撞、分离斥力与 2D 投影血条/飘字），0 `NaN`/0 `Inf`/0 孤儿，总耗时 **`124.88 ms`**（均 **`10.41 ms/帧`**）。
-- **全场景冒烟**：默认入口、`lobby_3d.tscn`、`battle_3d.tscn`、`survivor_lobby.tscn`、`res://ui/main.tscn` 全部退出 0 无脚本报错（注：`battle_3d.tscn` 25 帧强退时因首帧正播放 `cast_moon`，仅触发无头音频驱动 `AudioStreamWAV` 退出提示，零节点/纹理泄漏）。
+- **GUT 测试**：**106/106 通过**（24 个测试脚本，9182 断言，0 失败，0 警告，**0 孤儿节点**，15.174s）。
+- **2D 核心压测**：`128 敌 + 64 投射物 × 15 帧`，命中 `1076` 次，总耗时 **`63.27 ms`**。
+- **3D 实例压测**：`128 敌 + 64 投射物 × 12 帧`，0 `NaN`/0 `Inf`/0 孤儿，总耗时 **`122.00 ms`**（均 **`10.17 ms/帧`**）。
+- **无头冒烟**：`survivor_battle.tscn`、`battle_3d.tscn`、`lobby_3d.tscn`、`survivor_lobby.tscn` 全部退出 0 无脚本报错。
 
 ---
 
 ## 已知问题 / 后续阶段建议
 
-1. **待最终试玩拍板合并 `main`**：当前 `feat/render-3d-25d` 已完成 R1–R3 全套实现与自动化验收（未自动合入 `main`），请本地试玩 **真 2.5D（默认）↔ 2D 俯视 ↔ 旧版回合制归档** 三形态后拍板合并。
-2. **后续可扩展方向**：将图鉴中其余精配蛊虫（`灰烬虫`、`骨锥虫`、`驭犬蛊`、`地藏花`、`清热蛊`、`青竹酿虫`）逐步接入 3D/2D 实战池。
+1. **待放入真实 PNG 实机验收**：按 [ART_ASSETS_GUIDE.md](ART_ASSETS_GUIDE.md) 将 `ground_grass.png`、`hero_fangyuan.png`、`enemy_wolf.png`、`enemy_boar.png`（及可选 `portrait_fangyuan.png` / `fx_moonblade.png`）放入 `assets/art/survivors/` 后实机截图验收 2D 与 2.5D 效果，再决定是否合入 `main`。
 
 
 

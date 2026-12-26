@@ -46,6 +46,7 @@ var _shake_power: float = 0.0
 var _shake_duration: float = 0.2
 var _range_ctrl: RangeTargetController = RangeTargetController.new()
 var _range_dummy_node: BattleEnemyNode = null
+var _opening_pack_pending: bool = false
 
 
 func _ready() -> void:
@@ -112,6 +113,7 @@ func start_battle(chapter_id: String = "ch_qingmao", mode: String = "normal", ma
 	_range_clock = 0.0
 	_range_ctrl.reset()
 	_range_dummy_node = null
+	_opening_pack_pending = (mode != "range")
 	_dps_tracker.reset()
 
 	_hud.hide_all_modals()
@@ -146,6 +148,9 @@ func _process(delta: float) -> void:
 		_range_clock += dt
 		_range_ctrl.tick(dt, _enemy_pool, _sdata)
 	else:
+		if _opening_pack_pending:
+			_opening_pack_pending = false
+			_spawn_opening_pack()
 		_spawn_enemies(dt)
 
 	_fire_weapons(dt, aim_dir)
@@ -213,6 +218,27 @@ func _resolve_aim_dir() -> Vector2:
 		if e != null and e.alive:
 			positions.append(e.position)
 	return SurvivorCombatMath.find_nearest_enemy_dir(_player_node.position, positions, 580.0, _last_move_dir)
+
+
+func _spawn_opening_pack() -> void:
+	# 开局立即在屏幕四边外围刷出 5 只狼/山猪成群扑入，避免前 10 秒空场
+	var ids: Array[String] = [
+		"enemy_wild_wolf", "enemy_wild_wolf", "enemy_mountain_boar", "enemy_wild_wolf", "enemy_wild_wolf"
+	]
+	var offsets: Array[Vector2] = [
+		Vector2(-680.0, -140.0),
+		Vector2(680.0, -120.0),
+		Vector2(0.0, -410.0),
+		Vector2(-460.0, 400.0),
+		Vector2(470.0, 390.0),
+	]
+	for i: int in range(ids.size()):
+		var edef: EnemyDef = _sdata.get_enemy(ids[i])
+		if edef == null:
+			continue
+		var node: BattleEnemyNode = _enemy_pool.acquire() as BattleEnemyNode
+		if node != null:
+			node.setup(edef, _player_node.position + offsets[i], 1.0, 1.0)
 
 
 func _spawn_enemies(dt: float) -> void:

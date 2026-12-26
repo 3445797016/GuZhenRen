@@ -163,22 +163,22 @@ func hide_all_modals() -> void:
 func _build_top_left() -> void:
 	var card: PanelContainer = PanelContainer.new()
 	card.position = Vector2(12, 10)
-	card.add_theme_stylebox_override("panel", UiTheme.make_panel_style(UiTheme.BG_PANEL_TRANSLUCENT, UiTheme.BORDER_BRONZE, 10, 8, 1, 6))
+	card.add_theme_stylebox_override("panel", UiTheme.make_panel_style(Color(0.035, 0.075, 0.066, 0.95), UiTheme.BORDER_BRONZE, 10, 8, 1, 6))
 	_root.add_child(card)
 	var hbox: HBoxContainer = HBoxContainer.new()
 	hbox.add_theme_constant_override("separation", 10)
 	card.add_child(hbox)
 	var avatar: PanelContainer = PanelContainer.new()
-	avatar.custom_minimum_size = Vector2(52, 52)
-	avatar.add_theme_stylebox_override("panel", UiTheme.make_panel_style(Color(0.11, 0.25, 0.20, 1.0), UiTheme.BORDER_GOLD, 0, 0, 2, 26))
+	avatar.custom_minimum_size = Vector2(54, 54)
+	avatar.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
+	avatar.add_theme_stylebox_override("panel", UiTheme.make_panel_style(Color(0.07, 0.14, 0.12, 1.0), UiTheme.BORDER_GOLD, 2, 2, 2, 8))
 	hbox.add_child(avatar)
-	var av_lbl: Label = Label.new()
-	av_lbl.text = "源"
-	av_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	av_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	av_lbl.add_theme_font_size_override("font_size", 24)
-	av_lbl.add_theme_color_override("font_color", UiTheme.TEXT_GOLD)
-	avatar.add_child(av_lbl)
+	var portrait: TextureRect = TextureRect.new()
+	portrait.texture = SurvivorAssetLoader.get_hero_portrait_texture()
+	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	portrait.custom_minimum_size = Vector2(48, 48)
+	avatar.add_child(portrait)
 	var vbox: VBoxContainer = VBoxContainer.new()
 	vbox.add_theme_constant_override("separation", 4)
 	hbox.add_child(vbox)
@@ -191,13 +191,13 @@ func _build_top_left() -> void:
 	name_row.add_child(name_lbl)
 	_map_lbl = Label.new()
 	_map_lbl.add_theme_font_size_override("font_size", 12)
-	_map_lbl.add_theme_color_override("font_color", UiTheme.TEXT_MUTED)
+	_map_lbl.add_theme_color_override("font_color", UiTheme.TEXT_IVORY)
 	name_row.add_child(_map_lbl)
-	var hp_parts: Dictionary = UiTheme.make_stat_bar(UiTheme.BAR_HP_FILL, UiTheme.BAR_HP_BG, Vector2(180, 18))
+	var hp_parts: Dictionary = UiTheme.make_stat_bar(UiTheme.BAR_HP_FILL, UiTheme.BAR_HP_BG, Vector2(186, 18))
 	_hp_bar = hp_parts["bar"] as ProgressBar
 	_hp_lbl = hp_parts["label"] as Label
 	vbox.add_child(_hp_bar)
-	var ess_parts: Dictionary = UiTheme.make_stat_bar(UiTheme.BAR_ESS_FILL, UiTheme.BAR_ESS_BG, Vector2(180, 14))
+	var ess_parts: Dictionary = UiTheme.make_stat_bar(UiTheme.BAR_ESS_FILL, UiTheme.BAR_ESS_BG, Vector2(186, 15))
 	_ess_bar = ess_parts["bar"] as ProgressBar
 	_ess_lbl = ess_parts["label"] as Label
 	vbox.add_child(_ess_bar)
@@ -206,22 +206,38 @@ func _build_top_left() -> void:
 func _build_top_center() -> void:
 	var panel: PanelContainer = PanelContainer.new()
 	panel.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	panel.offset_left = -225.0
-	panel.offset_right = 225.0
+	panel.offset_left = -230.0
+	panel.offset_right = 230.0
 	panel.offset_top = 10.0
-	panel.add_theme_stylebox_override("panel", UiTheme.make_panel_style(UiTheme.BG_PANEL_TRANSLUCENT, UiTheme.BORDER_BRONZE_DIM, 14, 7, 1, 6))
+	panel.add_theme_stylebox_override("panel", UiTheme.make_panel_style(Color(0.035, 0.075, 0.066, 0.94), UiTheme.BORDER_BRONZE_DIM, 14, 8, 1, 6))
 	_root.add_child(panel)
 	var vbox: VBoxContainer = VBoxContainer.new()
-	vbox.add_theme_constant_override("separation", 4)
+	vbox.add_theme_constant_override("separation", 3)
 	panel.add_child(vbox)
 	_wave_lbl = Label.new()
 	_wave_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_wave_lbl.add_theme_font_size_override("font_size", 14)
 	_wave_lbl.add_theme_color_override("font_color", UiTheme.TEXT_GOLD)
 	vbox.add_child(_wave_lbl)
-	var xp_parts: Dictionary = UiTheme.make_stat_bar(Color(0.28, 0.72, 0.56, 1.0), Color(0.06, 0.12, 0.10, 1.0), Vector2(390, 14))
-	_xp_bar = xp_parts["bar"] as ProgressBar
-	_xp_lbl = xp_parts["label"] as Label
+	# 将 Lv / 经验文字独立置于细进度条上方，彻底消除压边框问题
+	_xp_lbl = Label.new()
+	_xp_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_xp_lbl.add_theme_font_size_override("font_size", 11)
+	_xp_lbl.add_theme_color_override("font_color", Color(0.76, 0.94, 0.84, 0.96))
+	vbox.add_child(_xp_lbl)
+	_xp_bar = ProgressBar.new()
+	_xp_bar.custom_minimum_size = Vector2(400, 10)
+	_xp_bar.show_percentage = false
+	var xp_bg: StyleBoxFlat = StyleBoxFlat.new()
+	xp_bg.bg_color = Color(0.05, 0.11, 0.09, 1.0)
+	xp_bg.border_color = Color(0.28, 0.44, 0.36, 0.85)
+	xp_bg.set_border_width_all(1)
+	xp_bg.set_corner_radius_all(4)
+	var xp_fill: StyleBoxFlat = StyleBoxFlat.new()
+	xp_fill.bg_color = Color(0.28, 0.78, 0.56, 1.0)
+	xp_fill.set_corner_radius_all(3)
+	_xp_bar.add_theme_stylebox_override("background", xp_bg)
+	_xp_bar.add_theme_stylebox_override("fill", xp_fill)
 	vbox.add_child(_xp_bar)
 	_hint_lbl = Label.new()
 	_hint_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

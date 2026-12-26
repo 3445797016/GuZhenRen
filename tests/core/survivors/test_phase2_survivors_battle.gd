@@ -192,7 +192,7 @@ func test_survivor_battle_scene_loads_pools_and_restarts_cleanly() -> void:
 	add_child_autofree(scene)
 	await get_tree().process_frame
 
-	assert_eq(int(scene._enemy_pool.get_stats()["active"]), 0)
+	assert_eq(int(scene._enemy_pool.get_stats()["active"]), 5, "开局首帧应刷出 5 只狼/山猪成群扑入")
 	assert_gt(int(scene._enemy_pool.get_stats()["idle"]), 0)
 	assert_gt(int(scene._proj_pool.get_stats()["idle"]), 0)
 	assert_gt(int(scene._orb_pool.get_stats()["idle"]), 0)

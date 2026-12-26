@@ -86,8 +86,10 @@ func setup(p_def: EnemyDef, spawn_pos: Vector2, hp_scale: float = 1.0, speed_sca
 
 	var scale_m: float = clampf(radius / 14.0, 0.85, 2.35)
 	if _sprite != null:
-		_sprite.texture = BattleTextureFactory.get_enemy_texture(p_def.id, tier, base_color)
-		_sprite.pixel_size = 0.0086 * scale_m
+		var tex: Texture2D = SurvivorAssetLoader.get_enemy_texture(p_def.id, tier, base_color)
+		_sprite.texture = tex
+		var th: float = maxf(1.0, float(tex.get_height())) if tex != null else 96.0
+		_sprite.pixel_size = (0.82 * scale_m) / th
 		_base_sprite_y = 0.42 * scale_m
 		_sprite.position.y = _base_sprite_y
 		_sprite.modulate = Color.WHITE

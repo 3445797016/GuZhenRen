@@ -56,7 +56,7 @@ func setup(stats: Dictionary, start_pos: Vector2, dir: Vector2) -> void:
 
 	if _mi != null:
 		_mi.material_override = _get_mat(gu_id)
-		var sc: float = 1.15 if gu_id == "crimson_blood_moon" else (0.85 if gu_id == "frost_needle" else 1.0)
+		var sc: float = 1.25 if gu_id == "crimson_blood_moon" else (0.95 if gu_id == "frost_needle" else 1.48)
 		_mi.scale = Vector3(sc, 1.0, sc)
 	position = Render3DCoord.to_world(logic_pos, Render3DCoord.LAYER_PROJECTILE)
 	rotation.y = atan2(direction.x, direction.y)
@@ -84,17 +84,22 @@ func step(dt: float) -> bool:
 
 func get_hit_radius() -> float:
 	if gu_id == "crimson_blood_moon":
-		return 18.0
+		return 20.0
 	if gu_id == "frost_needle":
-		return 10.0
-	return 15.0
+		return 11.0
+	return 20.0
 
 
 static func _get_mat(p_gu_id: String) -> StandardMaterial3D:
 	if _shared_mats.has(p_gu_id):
 		return _shared_mats[p_gu_id] as StandardMaterial3D
 	var mat: StandardMaterial3D = StandardMaterial3D.new()
-	mat.albedo_texture = BattleTextureFactory.get_projectile_texture(p_gu_id)
+	if p_gu_id == "lunar_blade_gu":
+		mat.albedo_texture = SurvivorAssetLoader.get_moonblade_fx_texture()
+		if SurvivorAssetLoader.is_moonblade_additive():
+			mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	else:
+		mat.albedo_texture = BattleTextureFactory.get_projectile_texture(p_gu_id)
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED

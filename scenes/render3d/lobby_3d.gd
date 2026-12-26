@@ -335,10 +335,12 @@ func _build_player() -> void:
 	_player_aim_marker.position = Vector3(0.0, Render3DCoord.LAYER_RUNE, -0.42)
 	_player_root.add_child(_player_aim_marker)
 
-	# 2D 纸片人主角（BILLBOARD_FIXED_Y + ALPHA_CUT_DISCARD）
+	# 2D 纸片人主角（BILLBOARD_FIXED_Y + ALPHA_CUT_DISCARD，优先加载 hero_fangyuan.png）
 	_player_sprite = Sprite3D.new()
-	_player_sprite.texture = BillboardTextureFactory.get_player_billboard_texture()
-	_player_sprite.pixel_size = 0.0098
+	var htex: Texture2D = SurvivorAssetLoader.get_hero_texture()
+	_player_sprite.texture = htex
+	var hh: float = maxf(1.0, float(htex.get_height())) if htex != null else 160.0
+	_player_sprite.pixel_size = 1.56 / hh
 	_player_sprite.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
 	_player_sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
 	_player_sprite.centered = true
