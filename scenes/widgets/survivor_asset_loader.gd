@@ -7,6 +7,9 @@ const ART_DIR: String = "res://assets/art/survivors/"
 
 const FILE_GROUND_GRASS: String = "ground_grass.png"
 const FILE_HERO_FANGYUAN: String = "hero_fangyuan.png"
+const KEEPER_SIZE: Vector2 = Vector2(1122, 1402)
+const FILE_KEEPER_IDLE: String = "hero_keeper_idle.png"
+const FILE_KEEPER_WALK: String = "hero_keeper_walk.png"
 const FILE_PORTRAIT_FANGYUAN: String = "portrait_fangyuan.png"
 const FILE_ENEMY_WOLF: String = "enemy_wolf.png"
 const FILE_ENEMY_BOAR: String = "enemy_boar.png"
@@ -50,7 +53,20 @@ static func get_hero_texture() -> Texture2D:
 	var ext: Texture2D = _try_load_external(FILE_HERO_FANGYUAN)
 	if ext != null:
 		return ext
-	return BillboardTextureFactory.get_player_billboard_texture()
+	var idle: Texture2D = _try_load_external(FILE_KEEPER_IDLE)
+	return idle if idle != null else BillboardTextureFactory.get_player_billboard_texture()
+
+
+## 自定义单图始终优先，避免走动时突然换成另一套人物。
+static func get_hero_walk_texture() -> Texture2D:
+	if has_external_texture(FILE_HERO_FANGYUAN) or not has_external_texture(FILE_KEEPER_IDLE):
+		return null
+	return _try_load_external(FILE_KEEPER_WALK)
+
+
+## 识别内置守蛊人图，外部单图继续使用通用脚底与半身裁切。
+static func is_keeper_idle(tex: Texture2D) -> bool:
+	return tex != null and tex.get_size() == KEEPER_SIZE and tex == _try_load_external(FILE_KEEPER_IDLE)
 
 
 ## 获取左上角 HUD 主角头像（优先 portrait_fangyuan.png，否则裁切方源半身立绘）。
@@ -62,6 +78,12 @@ static func get_hero_portrait_texture() -> Texture2D:
 	if _cache.has(key):
 		return _cache[key] as Texture2D
 	var hero_tex: Texture2D = get_hero_texture()
+	if is_keeper_idle(hero_tex):
+		var portrait: AtlasTexture = AtlasTexture.new()
+		portrait.atlas = hero_tex
+		portrait.region = Rect2(398, 25, 362, 362)
+		_cache[key] = portrait
+		return portrait
 	var img: Image = hero_tex.get_image()
 	if img != null and not img.is_empty():
 		var w: int = img.get_width()

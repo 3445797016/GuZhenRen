@@ -5,6 +5,7 @@ extends Node3D
 
 signal exit_requested()
 
+const HERO_HEIGHT_M: float = 1.38
 const CAMERA_FOV: float = 40.0
 const CAMERA_PITCH_DEG: float = -56.0
 const CAMERA_DIST: float = 10.6
@@ -28,6 +29,7 @@ var _hint_text: String = ""
 var _arena: BattleArena3D = null
 var _player_root: Node3D = null
 var _player_sprite: Sprite3D = null
+var _hero_motion: SurvivorHeroMotion = SurvivorHeroMotion.new()
 var _player_aim_marker: MeshInstance3D = null
 var _player_logic_pos: Vector2 = Vector2.ZERO
 var _camera: Camera3D = null
@@ -135,6 +137,10 @@ func start_battle(chapter_id: String = "ch_qingmao", mode: String = "normal", ma
 	_is_paused = false
 	_is_leveling = false
 	_is_moving = false
+	_walk_clock = 0.0
+	_hero_motion.reset()
+	_hero_motion.apply_3d(_player_sprite, Vector2.ZERO, HERO_HEIGHT_M)
+	_player_sprite.modulate = Color.WHITE
 	_lifesteal_heal_acc = 0.0
 	_range_clock = 0.0
 	_shake_timer = 0.0
@@ -239,9 +245,9 @@ func _update_player_movement(dt: float) -> void:
 	_is_moving = move_vec.length_squared() > 0.001
 	if _is_moving:
 		_last_move_dir = move_vec.normalized()
-		if _player_sprite != null and absf(move_vec.x) > 0.08:
-			_player_sprite.flip_h = move_vec.x < 0.0
-	_player_logic_pos += move_vec * _session.move_speed * dt
+	var travel_px: Vector2 = move_vec * _session.move_speed * dt
+	_player_logic_pos += travel_px
+	_hero_motion.apply_3d(_player_sprite, travel_px, HERO_HEIGHT_M)
 	_sync_player_and_camera(dt)
 
 
@@ -267,8 +273,6 @@ func _sync_player_and_camera(dt: float) -> void:
 func _update_player_visual(aim_dir: Vector2, dt: float) -> void:
 	_walk_clock += dt * (11.0 if _is_moving else 2.6)
 	if _player_sprite != null:
-		var bob: float = absf(sin(_walk_clock)) * 0.06 if _is_moving else sin(_walk_clock) * 0.018
-		_player_sprite.position.y = 0.66 + bob
 		var blink_a: float = 0.42 if (_session.invuln_timer > 0.0 and int(floor(_walk_clock * 2.5)) % 2 == 0) else 1.0
 		_player_sprite.modulate = Color(1.0, 1.0, 1.0, blink_a)
 	if _player_aim_marker != null:
@@ -727,15 +731,7 @@ func _build_player() -> void:
 	_player_root.add_child(_player_aim_marker)
 
 	_player_sprite = Sprite3D.new()
-	var htex: Texture2D = SurvivorAssetLoader.get_hero_texture()
-	_player_sprite.texture = htex
-	var hh: float = maxf(1.0, float(htex.get_height())) if htex != null else 160.0
-	_player_sprite.pixel_size = 1.38 / hh
-	_player_sprite.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
-	_player_sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
-	_player_sprite.centered = true
-	_player_sprite.position = Vector3(0.0, 0.68, 0.0)
-	_player_sprite.shaded = false
+	_hero_motion.prepare_3d(_player_sprite, CAMERA_PITCH_DEG, HERO_HEIGHT_M)
 	_player_root.add_child(_player_sprite)
 
 

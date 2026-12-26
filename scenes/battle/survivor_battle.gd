@@ -104,6 +104,7 @@ func start_battle(chapter_id: String = "ch_qingmao", mode: String = "normal", ma
 	if boar_init > 0:
 		_session.set_range_loadout(actual_main, 1, boar_init)
 	_player_node.position = Vector2.ZERO
+	_player_node.reset_motion()
 	_camera.position = Vector2.ZERO
 	_arena_bg.update_focus(Vector2.ZERO)
 	_last_move_dir = Vector2.RIGHT
@@ -140,9 +141,10 @@ func _process(delta: float) -> void:
 		return
 	var dt: float = minf(delta, 0.05)
 	_session.tick_player_timers(dt)
+	var previous_pos: Vector2 = _player_node.position
 	_update_player_movement(dt)
 	var aim_dir: Vector2 = _resolve_aim_dir()
-	_player_node.update_visual(aim_dir, _session.invuln_timer, dt)
+	_player_node.update_visual(aim_dir, _session.invuln_timer, dt, _player_node.position - previous_pos)
 
 	if _mode == "range":
 		_range_clock += dt
@@ -198,7 +200,6 @@ func _update_player_movement(dt: float) -> void:
 	if moving:
 		_last_move_dir = move_vec.normalized()
 	_player_node.position += move_vec * _session.move_speed * dt
-	_player_node.is_moving = moving
 	var shake_off: Vector2 = Vector2.ZERO
 	if _shake_timer > 0.0:
 		_shake_timer = maxf(0.0, _shake_timer - dt)

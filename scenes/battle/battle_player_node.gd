@@ -1,6 +1,6 @@
 class_name BattlePlayerNode
 extends Node2D
-## 主角「方源」精灵渲染节点：优先加载 assets/art/survivors/hero_fangyuan.png，缺失时回退水墨剪影（绝不用圆圈写字）。
+## 主角精灵渲染节点，动作与技能瞄准独立。
 
 var aim_dir: Vector2 = Vector2.RIGHT
 var invuln_timer: float = 0.0
@@ -8,37 +8,39 @@ var lifesteal_flash: float = 0.0
 var level_up_flash: float = 0.0
 var is_moving: bool = false
 var radius: float = 17.0
-var facing_x: float = 1.0
 var _blink_clock: float = 0.0
-var _hero_tex: Texture2D = null
+var _motion: SurvivorHeroMotion = SurvivorHeroMotion.new()
 var _sprite: Sprite2D = null
 
 
 func _ready() -> void:
-	_hero_tex = SurvivorAssetLoader.get_hero_texture()
 	_sprite = Sprite2D.new()
-	_sprite.texture = _hero_tex
-	_sprite.centered = true
-	_fit_sprite_scale()
+	_sprite.position = Vector2(0.0, 8.0)
+	_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	add_child(_sprite)
+	reset_motion()
 
 
-func update_visual(p_aim_dir: Vector2, p_invuln: float, dt: float, p_moving: bool = false) -> void:
+## 清掉上一局留下的步态和闪烁。
+func reset_motion() -> void:
+	_motion.reset()
+	_blink_clock = 0.0
+	update_visual(Vector2.RIGHT, 0.0, 0.0)
+
+
+## 位移决定步态与左右朝向，瞄准方向只影响地面指示。
+func update_visual(p_aim_dir: Vector2, p_invuln: float, dt: float, travel_px: Vector2 = Vector2.ZERO) -> void:
 	if p_aim_dir.length_squared() > 0.0001:
 		aim_dir = p_aim_dir.normalized()
-		if absf(aim_dir.x) > 0.12:
-			facing_x = 1.0 if aim_dir.x >= 0.0 else -1.0
 	invuln_timer = p_invuln
-	is_moving = p_moving
+	is_moving = not travel_px.is_zero_approx()
 	if lifesteal_flash > 0.0:
 		lifesteal_flash = maxf(0.0, lifesteal_flash - dt)
 	if level_up_flash > 0.0:
 		level_up_flash = maxf(0.0, level_up_flash - dt)
 	_blink_clock += dt
 	if _sprite != null:
-		var bob_y: float = -absf(sin(_blink_clock * 11.0)) * 4.5 if is_moving else sin(_blink_clock * 2.5) * 1.4
-		_sprite.position = Vector2(0.0, -24.0 + bob_y)
-		_sprite.flip_h = facing_x < 0.0
+		_motion.apply_2d(_sprite, travel_px, 68.0)
 		var blink_alpha: float = 0.42 if (invuln_timer > 0.0 and int(floor(_blink_clock * 16.0)) % 2 == 0) else 1.0
 		_sprite.modulate = Color(1.0, 1.0, 1.0, blink_alpha)
 	queue_redraw()
@@ -50,16 +52,6 @@ func trigger_lifesteal_pulse() -> void:
 
 func trigger_level_up_pulse() -> void:
 	level_up_flash = 0.55
-
-
-func _fit_sprite_scale() -> void:
-	if _sprite == null or _hero_tex == null:
-		return
-	var h: float = maxf(1.0, float(_hero_tex.get_height()))
-	var target_h: float = 68.0
-	var s: float = target_h / h
-	_sprite.scale = Vector2(s, s)
-	_sprite.position = Vector2(0.0, -24.0)
 
 
 func _draw() -> void:

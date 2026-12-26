@@ -175,6 +175,7 @@ func _build_top_left() -> void:
 	hbox.add_child(avatar)
 	var portrait: TextureRect = TextureRect.new()
 	portrait.texture = SurvivorAssetLoader.get_hero_portrait_texture()
+	portrait.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	portrait.custom_minimum_size = Vector2(48, 48)

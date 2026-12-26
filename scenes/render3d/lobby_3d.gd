@@ -3,6 +3,7 @@ extends Node3D
 ## 青茅山古月山寨 3D 透视营地大厅（Node3D 倾斜相机 + 抬高石砖庭院 + 2D Billboard 纸片人角色）。
 ## 复用全部既有 UI 面板（ModeSelectPanel / GuCodexPanel / LobbyInfoModals / LobbyMinimap / TouchJoystick）与纯逻辑状态。
 
+const HERO_HEIGHT_M: float = 1.56
 const COURTYARD_RECT: Rect2 = Rect2(-540, -320, 1080, 640)
 const PLAYER_SPEED: float = 240.0
 const CAMERA_FOV: float = 42.0
@@ -20,10 +21,10 @@ var _sdata: SurvivorDataLoader = null
 
 var _player_root: Node3D = null
 var _player_sprite: Sprite3D = null
+var _hero_motion: SurvivorHeroMotion = SurvivorHeroMotion.new()
 var _player_aim_marker: MeshInstance3D = null
 var _player_logic_pos: Vector2 = Vector2(0, 75)
 var _last_dir: Vector2 = Vector2.UP
-var _walk_clock: float = 0.0
 
 var _camera: Camera3D = null
 var _cam_target_logic: Vector2 = Vector2(0, 20)
@@ -102,24 +103,19 @@ func _step_player_movement(dt: float) -> void:
 	if move_vec.length_squared() > 1.0:
 		move_vec = move_vec.normalized()
 
+	var previous_pos: Vector2 = _player_logic_pos
 	var is_moving: bool = move_vec.length_squared() > 0.001
 	if is_moving:
 		_last_dir = move_vec.normalized()
-		_walk_clock += dt * 11.0
 		var p: Vector2 = _player_logic_pos + move_vec * PLAYER_SPEED * dt
 		p.x = clampf(p.x, COURTYARD_RECT.position.x + 32.0, COURTYARD_RECT.end.x - 32.0)
 		p.y = clampf(p.y, COURTYARD_RECT.position.y + 38.0, COURTYARD_RECT.end.y - 28.0)
 		_player_logic_pos = p
-		if _player_sprite != null and absf(move_vec.x) > 0.08:
-			_player_sprite.flip_h = move_vec.x < 0.0
-	else:
-		_walk_clock += dt * 2.5
 
 	if _player_root != null:
 		_player_root.position = Render3DCoord.to_world(_player_logic_pos, 0.0)
 	if _player_sprite != null:
-		var bob: float = absf(sin(_walk_clock)) * 0.055 if is_moving else sin(_walk_clock) * 0.018
-		_player_sprite.position.y = 0.78 + bob
+		_hero_motion.apply_3d(_player_sprite, _player_logic_pos - previous_pos, HERO_HEIGHT_M)
 	if _player_aim_marker != null:
 		var dir_3d: Vector3 = Render3DCoord.dir_to_world(_last_dir)
 		_player_aim_marker.position = dir_3d * 0.42 + Vector3(0.0, Render3DCoord.LAYER_RUNE, 0.0)
@@ -337,15 +333,7 @@ func _build_player() -> void:
 
 	# 2D 纸片人主角（BILLBOARD_FIXED_Y + ALPHA_CUT_DISCARD，优先加载 hero_fangyuan.png）
 	_player_sprite = Sprite3D.new()
-	var htex: Texture2D = SurvivorAssetLoader.get_hero_texture()
-	_player_sprite.texture = htex
-	var hh: float = maxf(1.0, float(htex.get_height())) if htex != null else 160.0
-	_player_sprite.pixel_size = 1.56 / hh
-	_player_sprite.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
-	_player_sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
-	_player_sprite.centered = true
-	_player_sprite.position = Vector3(0.0, 0.78, 0.0)
-	_player_sprite.shaded = false
+	_hero_motion.prepare_3d(_player_sprite, CAMERA_PITCH_DEG, HERO_HEIGHT_M)
 	_player_root.add_child(_player_sprite)
 
 
