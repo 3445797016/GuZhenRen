@@ -5,6 +5,7 @@ signal navigate(id: String)
 signal use
 signal blade
 signal map_toggle
+signal atlas_toggle
 
 const GOLD: Color = Color("ffda8e")
 const IVORY: Color = Color("fff6d9")
@@ -65,6 +66,7 @@ func click(p: Vector2) -> bool:
 			continue
 		match id:
 			"_map": map_toggle.emit()
+			"_atlas": atlas_toggle.emit()
 			"_goal": navigate.emit("yard" if v.goal().is_empty() else v.goal())
 			"_use": use.emit()
 			"_blade": blade.emit()
@@ -111,6 +113,7 @@ func _draw() -> void:
 	_panel(Rect2(size.x-237,18,215,92))
 	_text(ui.cave if v.inside else ui.title,Vector2(size.x-130,51),27,GOLD,true,true)
 	_tag("_map",ui.map,Vector2(size.x-130,84),179,IVORY,34)
+	_tag("_atlas",ui.atlas,Vector2(size.x-130,135),179,GOLD,38)
 	var target: String = ui.done
 	var detail: String = ui.site % [v.seen.size(),v.world.places.size()]
 	if goal!="":
@@ -179,7 +182,7 @@ func _markers(goal: String, near: String) -> void:
 			continue
 		if not Rect2(62,65,size.x-124,size.y-185).has_point(s):
 			continue
-		if s.x<300 and s.y<245 or s.x>size.x-300 and s.y<136:
+		if s.x<300 and s.y<245 or s.x>size.x-300 and s.y<180:
 			continue
 		if id==goal:
 			var t: Vector2 = s+Vector2(0,32+3*sin(_frame_time*3))

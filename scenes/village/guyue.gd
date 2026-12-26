@@ -5,6 +5,7 @@ const SAVE: String = "user://guyue_walk_v1.json"
 var v: VillageWalk = VillageWalk.new()
 var art: VillageArt = VillageArt.new()
 var hud: VillageHud = VillageHud.new()
+var book: VillageGuAtlas = VillageGuAtlas.new()
 var cam: Camera3D = Camera3D.new()
 var stick: TouchJoystick = TouchJoystick.new()
 var _cooldown: float = 0.0
@@ -34,6 +35,7 @@ func _ready() -> void:
 	layer.add_child(hud)
 	hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	hud.map_toggle.connect(_map)
+	hud.atlas_toggle.connect(_atlas)
 	hud.use.connect(_interact)
 	hud.blade.connect(_attack)
 	hud.navigate.connect(_go)
@@ -44,6 +46,11 @@ func _ready() -> void:
 	stick.offset_right = 164
 	stick.offset_bottom = -28
 	stick.visible = DisplayServer.is_touchscreen_available()
+	book.v = v
+	layer.add_child(book)
+	book.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	book.closed.connect(_atlas)
+	book.navigate.connect(_go)
 	art.update_actor(v,Vector2.ZERO,1.0)
 	cam.position = _camera_at()
 
@@ -59,7 +66,7 @@ func _keyboard() -> Vector2:
 
 
 func _process(delta: float) -> void:
-	if hud.expanded:
+	if hud.expanded or book.visible:
 		return
 	var dt: float = minf(delta,0.08)
 	_cooldown = maxf(0,_cooldown-dt)
@@ -85,11 +92,14 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if book.visible:
+		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode==KEY_M or (event.keycode==KEY_ESCAPE and hud.expanded):
 			_map()
 		elif not hud.expanded:
 			match event.keycode:
+				KEY_G: _atlas()
 				KEY_E, KEY_ENTER: _interact()
 				KEY_SPACE: _attack()
 				KEY_ESCAPE: v.trail.clear()
@@ -111,6 +121,15 @@ func _click(pixel: Vector2) -> void:
 		var dest: Vector2 = Vector2(point.x,point.z)
 		if not v.route(dest):
 			hud.say(hud.ui.blocked)
+
+
+func _atlas() -> void:
+	if book.visible:
+		book.hide()
+	else:
+		book.open()
+	stick.reset()
+	stick.visible = DisplayServer.is_touchscreen_available() and not book.visible
 
 
 func _map() -> void:
