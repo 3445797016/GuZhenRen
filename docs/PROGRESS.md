@@ -263,20 +263,30 @@
 - **HUD 细节修复**：[survivor_hud.gd](../scenes/battle/survivor_hud.gd) 左上/顶中面板底色加深提高对比度，头像改 `TextureRect`，`Lv.X (a / b)` 独立置于 `10px` 细经验条上方彻底消除压边框。
 - **新增测试**：[test_visual_rescue.gd](../tests/core/survivors/test_visual_rescue.gd)（2/2 通过）；同步更新 [test_phase2_survivors_battle.gd](../tests/core/survivors/test_phase2_survivors_battle.gd) 首帧开局狼猪群断言为 `5`。
 
+### `lobby_3d.tscn` 实机截图 7 项精修（2026-12-26）
+1. **重绘 `传功长老` 与直插槽位**：[billboard_texture_factory.gd](../scenes/render3d/billboard_texture_factory.gd) 重写为端正站立的白袍长须宿老（右手衔接持青玉木杖，消除斜切梯形与悬空棍）；[survivor_asset_loader.gd](../scenes/widgets/survivor_asset_loader.gd) & [ART_ASSETS_GUIDE.md](ART_ASSETS_GUIDE.md) 新增 `npc_elder.png` 直插槽位。
+2. **拆分顶部 HUD 释放正上方中央**：[lobby_3d.gd](../scenes/render3d/lobby_3d.gd) 移除横贯通栏与 `【源】`，拆为左上紧凑头像卡（`TextureRect` + 方源 + 默认主攻）与右上元石胶囊/小按钮组，摄像机略微拉远至 `CAMERA_DIST = 12.2`，确保 `试炼之门` 牌坊与铭牌完整显露、零遮挡。
+3. **修复 `试炼之门` 灵涡黑角穿帮**：`get_portal_vortex_texture()` 改严格圆形径向 Alpha 淡出遮罩（四角 `alpha = 0`），[lobby_facility_3d.gd](../scenes/render3d/lobby_facility_3d.gd) 增加门内深青暗底并缩小灵涡至柱间 `1.12×1.12`。
+4. **消除阵纹重叠与脚边黄三角**：[lobby_courtyard_3d.gd](../scenes/render3d/lobby_courtyard_3d.gd) 将中央阵纹缩窄至 `1.88×1.88` 并南移至 `z = 0.72`，与门前阵垫（`1.12×1.12`）保持 **`0.56 m`** 净距；[lobby_3d.gd](../scenes/render3d/lobby_3d.gd) 与 [battle_3d.gd](../scenes/render3d/battle_3d.gd) 均将突出黄三角改为贴地柔和月牙朝向指示弧（`get_facing_arc_texture()`）。
+5. **修复左下角虚拟摇杆切边**：[virtual_joystick.gd](../scenes/widgets/virtual_joystick.gd) 钳制外环半径于控件尺寸内；[lobby_3d.gd](../scenes/render3d/lobby_3d.gd)、[survivor_lobby.gd](../scenes/lobby/survivor_lobby.gd)、[survivor_hud.gd](../scenes/battle/survivor_hud.gd) 左下边距统一增至 `28 px`。
+6. **重塑 `炼蛊台` 与外围苍松**：`炼蛊台` 改为方正双层石案 + 三足青铜双耳鼎炉与矮拱炉盖；外围苍松改为 3 种圆润云团状松针树冠变体（无生硬等腰三角形），错落高低/大小/深浅并融入山雾。
+7. **丰富右上角小地图**：[lobby_minimap.gd](../scenes/lobby/lobby_minimap.gd) 绘制石砖庭院矩形台基框、中心十字暗线、中央阵纹圆提示及设施缩写字标（`门`/`鉴`/`心`/`炉`/`老`）。
+- **回归断言**：[test_render3d_r1.gd](../tests/core/survivors/test_render3d_r1.gd) 增补漩涡四角透明、长老槽位、摇杆边距、`试炼之门` 顶部留白投影与阵纹净距校验。
+
 ---
 
 ## 全量测试与实测结果
 
-- **GUT 测试**：**106/106 通过**（24 个测试脚本，9182 断言，0 失败，0 警告，**0 孤儿节点**，15.174s）。
-- **2D 核心压测**：`128 敌 + 64 投射物 × 15 帧`，命中 `1076` 次，总耗时 **`63.27 ms`**。
-- **3D 实例压测**：`128 敌 + 64 投射物 × 12 帧`，0 `NaN`/0 `Inf`/0 孤儿，总耗时 **`122.00 ms`**（均 **`10.17 ms/帧`**）。
-- **无头冒烟**：`survivor_battle.tscn`、`battle_3d.tscn`、`lobby_3d.tscn`、`survivor_lobby.tscn` 全部退出 0 无脚本报错。
+- **GUT 测试**：**106/106 通过**（24 个测试脚本，9193 断言，0 失败，0 警告，**0 孤儿节点**，15.563s）。
+- **2D 核心压测**：`128 敌 + 64 投射物 × 15 帧`，命中 `1076` 次，总耗时 **`60.54 ms`**。
+- **3D 实例压测**：`128 敌 + 64 投射物 × 12 帧`，0 `NaN`/0 `Inf`/0 孤儿，总耗时 **`122.85 ms`**（均 **`10.24 ms/帧`**）。
+- **无头冒烟**：`lobby_3d.tscn`、`battle_3d.tscn`、`survivor_lobby.tscn` 全部退出 0 无报错无泄漏。
 
 ---
 
 ## 已知问题 / 后续阶段建议
 
-1. **待放入真实 PNG 实机验收**：按 [ART_ASSETS_GUIDE.md](ART_ASSETS_GUIDE.md) 将 `ground_grass.png`、`hero_fangyuan.png`、`enemy_wolf.png`、`enemy_boar.png`（及可选 `portrait_fangyuan.png` / `fx_moonblade.png`）放入 `assets/art/survivors/` 后实机截图验收 2D 与 2.5D 效果，再决定是否合入 `main`。
+1. **待实机截图复核 `lobby_3d.tscn` 与放入 AI 精灵图**：按 [ART_ASSETS_GUIDE.md](ART_ASSETS_GUIDE.md) 放入真实 PNG（含 `npc_elder.png`）后复查 `lobby_3d.tscn` 与 `battle_3d.tscn` 实机观感；注：主分支 `main` 尚未合并。
 
 
 

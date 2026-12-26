@@ -274,10 +274,10 @@ func _build_range_panel() -> void:
 func _build_bottom_controls() -> void:
 	joystick = TouchJoystick.new()
 	joystick.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	joystick.offset_left = 20.0
-	joystick.offset_right = 166.0
-	joystick.offset_top = -166.0
-	joystick.offset_bottom = -20.0
+	joystick.offset_left = 28.0
+	joystick.offset_right = 174.0
+	joystick.offset_top = -174.0
+	joystick.offset_bottom = -28.0
 	_root.add_child(joystick)
 	var br_vbox: VBoxContainer = VBoxContainer.new()
 	br_vbox.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)

@@ -266,10 +266,10 @@ func _build_hud() -> void:
 	# 左下摇杆
 	_joystick = TouchJoystick.new()
 	_joystick.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	_joystick.offset_left = 20.0
-	_joystick.offset_right = 166.0
-	_joystick.offset_top = -166.0
-	_joystick.offset_bottom = -20.0
+	_joystick.offset_left = 28.0
+	_joystick.offset_right = 174.0
+	_joystick.offset_top = -174.0
+	_joystick.offset_bottom = -28.0
 	_root.add_child(_joystick)
 
 	# 右下情境交互按钮

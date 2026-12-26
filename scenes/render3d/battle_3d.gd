@@ -272,8 +272,7 @@ func _update_player_visual(aim_dir: Vector2, dt: float) -> void:
 		var blink_a: float = 0.42 if (_session.invuln_timer > 0.0 and int(floor(_walk_clock * 2.5)) % 2 == 0) else 1.0
 		_player_sprite.modulate = Color(1.0, 1.0, 1.0, blink_a)
 	if _player_aim_marker != null:
-		var d3: Vector3 = Render3DCoord.dir_to_world(aim_dir)
-		_player_aim_marker.position = d3 * 0.46 + Vector3(0.0, Render3DCoord.LAYER_RUNE, 0.0)
+		_player_aim_marker.position = Vector3(0.0, Render3DCoord.LAYER_RUNE, 0.0)
 		_player_aim_marker.rotation.y = atan2(aim_dir.x, aim_dir.y)
 
 
@@ -714,16 +713,16 @@ func _build_player() -> void:
 	_player_root.add_child(sh_mi)
 
 	var aim_mat: StandardMaterial3D = StandardMaterial3D.new()
-	aim_mat.albedo_color = Color(0.95, 0.84, 0.48, 0.90)
+	aim_mat.albedo_texture = BillboardTextureFactory.get_facing_arc_texture()
+	aim_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	aim_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	aim_mat.render_priority = 3
 	_player_aim_marker = MeshInstance3D.new()
-	var prism: PrismMesh = PrismMesh.new()
-	prism.size = Vector3(0.18, 0.22, 0.03)
-	_player_aim_marker.mesh = prism
+	var apm: PlaneMesh = PlaneMesh.new()
+	apm.size = Vector2(1.08, 1.08)
+	_player_aim_marker.mesh = apm
 	_player_aim_marker.material_override = aim_mat
-	_player_aim_marker.rotation_degrees = Vector3(90.0, 0.0, 0.0)
-	_player_aim_marker.position = Vector3(0.46, Render3DCoord.LAYER_RUNE, 0.0)
+	_player_aim_marker.position = Vector3(0.0, Render3DCoord.LAYER_RUNE, 0.0)
 	_player_root.add_child(_player_aim_marker)
 
 	_player_sprite = Sprite3D.new()

@@ -11,6 +11,7 @@ const FILE_PORTRAIT_FANGYUAN: String = "portrait_fangyuan.png"
 const FILE_ENEMY_WOLF: String = "enemy_wolf.png"
 const FILE_ENEMY_BOAR: String = "enemy_boar.png"
 const FILE_ENEMY_SKELETON: String = "enemy_skeleton.png"
+const FILE_NPC_ELDER: String = "npc_elder.png"
 const FILE_FX_MOONBLADE: String = "fx_moonblade.png"
 
 static var _cache: Dictionary = {}
@@ -51,6 +52,14 @@ static func get_hero_texture() -> Texture2D:
 	if ext != null:
 		return ext
 	return BillboardTextureFactory.get_player_billboard_texture()
+
+
+## 获取传功长老 NPC 精灵图（优先 npc_elder.png，缺失时回退端正白衣长老水墨剪影）。
+static func get_elder_texture() -> Texture2D:
+	var ext: Texture2D = _try_load_external(FILE_NPC_ELDER)
+	if ext != null:
+		return ext
+	return BillboardTextureFactory.get_elder_billboard_texture()
 
 
 ## 获取左上角 HUD 主角头像（优先 portrait_fangyuan.png，否则裁切方源半身立绘）。
