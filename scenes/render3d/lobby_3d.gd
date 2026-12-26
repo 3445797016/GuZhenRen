@@ -8,8 +8,8 @@ const COURTYARD_RECT: Rect2 = Rect2(-540, -320, 1080, 640)
 const PLAYER_SPEED: float = 240.0
 const CAMERA_FOV: float = 42.0
 const CAMERA_PITCH_DEG: float = -52.0
-const CAMERA_DIST: float = 11.4
-const CAMERA_OFFSET: Vector3 = Vector3(0.0, 8.98, 7.02) # sin(52°)*11.4, cos(52°)*11.4
+const CAMERA_DIST: float = 12.2
+const CAMERA_OFFSET: Vector3 = Vector3(0.0, 9.61, 7.51) # sin(52°)*12.2, cos(52°)*12.2
 
 ## R2 已完成：试炼之门与图鉴试蛊靶场跳转 3D 透视战斗场景（原 2D 大厅仍走 survivor_battle.tscn）。
 const BATTLE_SCENE_PATH: String = "res://scenes/render3d/battle_3d.tscn"
@@ -38,6 +38,7 @@ var _facility_tags: Dictionary = {} # facility_id -> PanelContainer
 var _player_tag: PanelContainer = null
 
 var _stones_lbl: Label = null
+var _default_gu_lbl: Label = null
 var _interact_btn: Button = null
 var _joystick: TouchJoystick = null
 var _minimap: LobbyMinimap = null
@@ -117,17 +118,16 @@ func _step_player_movement(dt: float) -> void:
 	if _player_sprite != null:
 		_hero_motion.apply_3d(_player_sprite, _player_logic_pos - previous_pos, HERO_HEIGHT_M)
 	if _player_aim_marker != null:
-		var dir_3d: Vector3 = Render3DCoord.dir_to_world(_last_dir)
-		_player_aim_marker.position = dir_3d * 0.42 + Vector3(0.0, Render3DCoord.LAYER_RUNE, 0.0)
+		_player_aim_marker.position = Vector3(0.0, Render3DCoord.LAYER_RUNE, 0.0)
 		_player_aim_marker.rotation.y = atan2(_last_dir.x, _last_dir.y)
 
 
 func _update_camera(dt: float) -> void:
 	if _camera == null:
 		return
-	var desired_logic: Vector2 = _player_logic_pos.lerp(Vector2.ZERO, 0.45)
+	var desired_logic: Vector2 = _player_logic_pos.lerp(Vector2(0.0, -35.0), 0.52)
 	_cam_target_logic = _cam_target_logic.lerp(desired_logic, minf(1.0, dt * 6.0))
-	var focus: Vector3 = Render3DCoord.to_world(_cam_target_logic, 0.25)
+	var focus: Vector3 = Render3DCoord.to_world(_cam_target_logic, 0.42)
 	_camera.position = focus + CAMERA_OFFSET
 	_camera.rotation_degrees = Vector3(CAMERA_PITCH_DEG, 0.0, 0.0)
 
@@ -173,7 +173,7 @@ func _update_projected_labels() -> void:
 			var sp: Vector2 = proj["screen_pos"] as Vector2
 			tag.position = sp - Vector2(tag.size.x * 0.5, tag.size.y * 0.5)
 	if _player_tag != null and _player_root != null:
-		var pproj: Dictionary = Render3DCoord.project_to_screen(_camera, _player_root.position + Vector3(0.0, 1.72, 0.0))
+		var pproj: Dictionary = Render3DCoord.project_to_screen(_camera, _player_root.position + Vector3(0.0, 1.78, 0.0))
 		_player_tag.visible = bool(pproj["visible"])
 		if _player_tag.visible:
 			var psp: Vector2 = pproj["screen_pos"] as Vector2
@@ -216,11 +216,13 @@ func _on_launch_mode(chapter_id: String, mode: String, main_gu_id: String) -> vo
 
 
 func _refresh_hud() -> void:
+	var gid: String = GameState.meta.default_main_gu_id
+	var gdef: GuDef = _tables.get_gu(gid) if _tables != null else null
+	var gname: String = gdef.name if gdef != null else gid
 	if _stones_lbl != null:
-		var gid: String = GameState.meta.default_main_gu_id
-		var gdef: GuDef = _tables.get_gu(gid) if _tables != null else null
-		var gname: String = gdef.name if gdef != null else gid
-		_stones_lbl.text = "元石：%d  |  默认主攻：%s" % [GameState.meta.meta_stones, gname]
+		_stones_lbl.text = "元石 %d" % GameState.meta.meta_stones
+	if _default_gu_lbl != null:
+		_default_gu_lbl.text = "古月山寨 · 2.5D  |  主攻：%s" % gname
 
 
 func _update_minimap() -> void:
@@ -291,8 +293,8 @@ func _build_world() -> void:
 	_camera.near = 0.1
 	_camera.far = 80.0
 	_camera.current = true
-	_cam_target_logic = _player_logic_pos.lerp(Vector2.ZERO, 0.45)
-	_camera.position = Render3DCoord.to_world(_cam_target_logic, 0.25) + CAMERA_OFFSET
+	_cam_target_logic = _player_logic_pos.lerp(Vector2(0.0, -35.0), 0.52)
+	_camera.position = Render3DCoord.to_world(_cam_target_logic, 0.42) + CAMERA_OFFSET
 	_camera.rotation_degrees = Vector3(CAMERA_PITCH_DEG, 0.0, 0.0)
 	add_child(_camera)
 
@@ -311,27 +313,27 @@ func _build_player() -> void:
 	sh_mat.render_priority = 1
 	var sh_mi: MeshInstance3D = MeshInstance3D.new()
 	var sh_pm: PlaneMesh = PlaneMesh.new()
-	sh_pm.size = Vector2(0.76, 0.50)
+	sh_pm.size = Vector2(0.74, 0.44)
 	sh_mi.mesh = sh_pm
 	sh_mi.material_override = sh_mat
 	sh_mi.position = Vector3(0.0, Render3DCoord.LAYER_SHADOW, 0.02)
 	_player_root.add_child(sh_mi)
 
-	# 地面朝向金印（y = LAYER_RUNE）
+	# 地面柔和细弧朝向指示（y = LAYER_RUNE，替代突兀黄色尖三角）
 	var aim_mat: StandardMaterial3D = StandardMaterial3D.new()
-	aim_mat.albedo_color = Color(0.95, 0.84, 0.48, 0.90)
+	aim_mat.albedo_texture = BillboardTextureFactory.get_facing_arc_texture()
+	aim_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	aim_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	aim_mat.render_priority = 3
 	_player_aim_marker = MeshInstance3D.new()
-	var prism: PrismMesh = PrismMesh.new()
-	prism.size = Vector3(0.18, 0.20, 0.03)
-	_player_aim_marker.mesh = prism
+	var apm: PlaneMesh = PlaneMesh.new()
+	apm.size = Vector2(1.12, 1.12)
+	_player_aim_marker.mesh = apm
 	_player_aim_marker.material_override = aim_mat
-	_player_aim_marker.rotation_degrees = Vector3(90.0, 0.0, 0.0)
-	_player_aim_marker.position = Vector3(0.0, Render3DCoord.LAYER_RUNE, -0.42)
+	_player_aim_marker.position = Vector3(0.0, Render3DCoord.LAYER_RUNE, 0.0)
 	_player_root.add_child(_player_aim_marker)
 
-	# 2D 纸片人主角（BILLBOARD_FIXED_Y + ALPHA_CUT_DISCARD，优先加载 hero_fangyuan.png）
+	# 2D 纸片人主角（BILLBOARD_FIXED_Y + ALPHA_CUT_DISCARD，内置高清守蛊人待机/四帧行走）
 	_player_sprite = Sprite3D.new()
 	_hero_motion.prepare_3d(_player_sprite, CAMERA_PITCH_DEG, HERO_HEIGHT_M)
 	_player_root.add_child(_player_sprite)
@@ -359,32 +361,67 @@ func _build_hud() -> void:
 	_player_tag = _make_world_tag(GameState.HERO_NAME, UiTheme.TEXT_GOLD)
 	_label_layer.add_child(_player_tag)
 
-	# 顶部栏
-	var top_card: PanelContainer = PanelContainer.new()
-	top_card.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	top_card.offset_left = 12.0
-	top_card.offset_right = -12.0
-	top_card.offset_top = 10.0
-	top_card.offset_bottom = 58.0
-	top_card.add_theme_stylebox_override("panel", UiTheme.make_panel_style(UiTheme.BG_PANEL_TRANSLUCENT, UiTheme.BORDER_BRONZE, 12, 6, 1, 6))
-	_root.add_child(top_card)
-	var tb: HBoxContainer = HBoxContainer.new()
-	tb.add_theme_constant_override("separation", 10)
-	top_card.add_child(tb)
+	# 左上角紧凑角色卡（完全腾出顶部中央给试炼之门牌坊与铭牌）
+	var hero_card: PanelContainer = PanelContainer.new()
+	hero_card.position = Vector2(14.0, 12.0)
+	hero_card.add_theme_stylebox_override("panel", UiTheme.make_panel_style(Color(0.035, 0.075, 0.066, 0.94), UiTheme.BORDER_BRONZE, 10, 7, 1, 8))
+	_root.add_child(hero_card)
+	var hb_left: HBoxContainer = HBoxContainer.new()
+	hb_left.add_theme_constant_override("separation", 10)
+	hero_card.add_child(hb_left)
 
-	var av: Label = Label.new()
-	av.text = "【源】 %s · 青茅山古月山寨 · 2.5D 透视" % GameState.HERO_NAME
-	av.add_theme_font_size_override("font_size", 16)
-	av.add_theme_color_override("font_color", UiTheme.TEXT_GOLD)
-	tb.add_child(av)
+	var avatar_box: PanelContainer = PanelContainer.new()
+	avatar_box.custom_minimum_size = Vector2(46, 46)
+	avatar_box.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
+	avatar_box.add_theme_stylebox_override("panel", UiTheme.make_panel_style(Color(0.07, 0.14, 0.12, 1.0), UiTheme.BORDER_GOLD, 2, 2, 2, 8))
+	hb_left.add_child(avatar_box)
+	var portrait: TextureRect = TextureRect.new()
+	portrait.texture = SurvivorAssetLoader.get_hero_portrait_texture()
+	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	portrait.custom_minimum_size = Vector2(42, 42)
+	avatar_box.add_child(portrait)
 
+	var hv: VBoxContainer = VBoxContainer.new()
+	hv.add_theme_constant_override("separation", 2)
+	hv.alignment = BoxContainer.ALIGNMENT_CENTER
+	hb_left.add_child(hv)
+	var name_lbl: Label = Label.new()
+	name_lbl.text = GameState.HERO_NAME
+	name_lbl.add_theme_font_size_override("font_size", 16)
+	name_lbl.add_theme_color_override("font_color", UiTheme.TEXT_GOLD)
+	hv.add_child(name_lbl)
+	_default_gu_lbl = Label.new()
+	_default_gu_lbl.add_theme_font_size_override("font_size", 12)
+	_default_gu_lbl.add_theme_color_override("font_color", UiTheme.TEXT_IVORY)
+	hv.add_child(_default_gu_lbl)
+
+	# 右上角紧凑状态与按钮栏（元石胶囊 + 小按钮组）
+	var tr_vbox: VBoxContainer = VBoxContainer.new()
+	tr_vbox.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	tr_vbox.offset_right = -14.0
+	tr_vbox.offset_left = -356.0
+	tr_vbox.offset_top = 12.0
+	tr_vbox.offset_bottom = 200.0
+	tr_vbox.add_theme_constant_override("separation", 8)
+	tr_vbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.add_child(tr_vbox)
+
+	var tr_row: HBoxContainer = HBoxContainer.new()
+	tr_row.alignment = BoxContainer.ALIGNMENT_END
+	tr_row.add_theme_constant_override("separation", 6)
+	tr_vbox.add_child(tr_row)
+
+	var stone_pill: PanelContainer = PanelContainer.new()
+	stone_pill.add_theme_stylebox_override("panel", UiTheme.make_panel_style(Color(0.035, 0.075, 0.066, 0.94), UiTheme.BORDER_GOLD, 10, 5, 1, 6))
 	_stones_lbl = Label.new()
-	_stones_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_stones_lbl.add_theme_color_override("font_color", UiTheme.TEXT_IVORY)
-	tb.add_child(_stones_lbl)
+	_stones_lbl.add_theme_font_size_override("font_size", 13)
+	_stones_lbl.add_theme_color_override("font_color", UiTheme.TEXT_GOLD)
+	stone_pill.add_child(_stones_lbl)
+	tr_row.add_child(stone_pill)
 
 	var sw2d_btn: Button = Button.new()
-	sw2d_btn.text = "2D 俯视大厅"
+	sw2d_btn.text = "2D 俯视"
 	sw2d_btn.pressed.connect(func() -> void:
 		AudioManager.play("ui_click")
 		GameState.meta.settings["render_mode"] = "2d"
@@ -392,29 +429,28 @@ func _build_hud() -> void:
 		if get_tree() != null and get_tree().current_scene == self:
 			get_tree().change_scene_to_file(LOBBY_2D_PATH)
 	)
-	tb.add_child(sw2d_btn)
+	tr_row.add_child(sw2d_btn)
 
 	var set_btn: Button = Button.new()
-	set_btn.text = "道心 / 设置"
+	set_btn.text = "道心·设置"
 	set_btn.pressed.connect(func() -> void: _info_modals.show_heart_stele(_sdata.get_sorted_chapters(), _tables.gu.size() if _tables != null else 0, "3d"))
-	tb.add_child(set_btn)
+	tr_row.add_child(set_btn)
 
 	var back_btn: Button = Button.new()
-	back_btn.text = "返回标题"
+	back_btn.text = "返回"
 	back_btn.pressed.connect(func() -> void:
 		if get_tree() != null:
 			get_tree().change_scene_to_file(MAIN_SCENE_PATH)
 	)
-	tb.add_child(back_btn)
+	tr_row.add_child(back_btn)
 
-	# 右上小地图
+	# 右上小地图（右对齐置于按钮栏正下方）
+	var mm_wrap: HBoxContainer = HBoxContainer.new()
+	mm_wrap.alignment = BoxContainer.ALIGNMENT_END
+	mm_wrap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tr_vbox.add_child(mm_wrap)
 	_minimap = LobbyMinimap.new()
-	_minimap.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	_minimap.offset_right = -14.0
-	_minimap.offset_left = -190.0
-	_minimap.offset_top = 68.0
-	_minimap.offset_bottom = 182.0
-	_root.add_child(_minimap)
+	mm_wrap.add_child(_minimap)
 
 	var hint: Label = Label.new()
 	hint.text = "WASD / 方向键 / 摇杆走动 · 靠近设施按 E / 空格 或点右下按钮交互"
@@ -428,12 +464,13 @@ func _build_hud() -> void:
 	hint.add_theme_color_override("font_color", UiTheme.TEXT_MUTED)
 	_root.add_child(hint)
 
+	# 左下摇杆（增加 28px 左下安全边距，防止底部圆环切边）
 	_joystick = TouchJoystick.new()
 	_joystick.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	_joystick.offset_left = 20.0
-	_joystick.offset_right = 166.0
-	_joystick.offset_top = -166.0
-	_joystick.offset_bottom = -20.0
+	_joystick.offset_left = 28.0
+	_joystick.offset_right = 174.0
+	_joystick.offset_top = -174.0
+	_joystick.offset_bottom = -28.0
 	_root.add_child(_joystick)
 
 	_interact_btn = Button.new()

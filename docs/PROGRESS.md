@@ -277,6 +277,25 @@
 - **HUD 细节修复**：[survivor_hud.gd](../scenes/battle/survivor_hud.gd) 左上/顶中面板底色加深提高对比度，头像改 `TextureRect`，`Lv.X (a / b)` 独立置于 `10px` 细经验条上方彻底消除压边框。
 - **新增测试**：[test_visual_rescue.gd](../tests/core/survivors/test_visual_rescue.gd)（2/2 通过）；同步更新 [test_phase2_survivors_battle.gd](../tests/core/survivors/test_phase2_survivors_battle.gd) 首帧开局狼猪群断言为 `5`。
 
+### `lobby_3d.tscn` 实机截图 7 项精修（2026-12-26）
+1. **重绘 `传功长老` 与直插槽位**：[billboard_texture_factory.gd](../scenes/render3d/billboard_texture_factory.gd) 重写为端正站立的白袍长须宿老（右手衔接持青玉木杖，消除斜切梯形与悬空棍）；[survivor_asset_loader.gd](../scenes/widgets/survivor_asset_loader.gd) & [ART_ASSETS_GUIDE.md](ART_ASSETS_GUIDE.md) 新增 `npc_elder.png` 直插槽位。
+2. **拆分顶部 HUD 释放正上方中央**：[lobby_3d.gd](../scenes/render3d/lobby_3d.gd) 移除横贯通栏与 `【源】`，拆为左上紧凑头像卡（`TextureRect` + 方源 + 默认主攻）与右上元石胶囊/小按钮组，摄像机略微拉远至 `CAMERA_DIST = 12.2`，确保 `试炼之门` 牌坊与铭牌完整显露、零遮挡。
+3. **修复 `试炼之门` 灵涡黑角穿帮**：`get_portal_vortex_texture()` 改严格圆形径向 Alpha 淡出遮罩（四角 `alpha = 0`），[lobby_facility_3d.gd](../scenes/render3d/lobby_facility_3d.gd) 增加门内深青暗底并缩小灵涡至柱间 `1.12×1.12`。
+4. **消除阵纹重叠与脚边黄三角**：[lobby_courtyard_3d.gd](../scenes/render3d/lobby_courtyard_3d.gd) 将中央阵纹缩窄至 `1.88×1.88` 并南移至 `z = 0.72`，与门前阵垫（`1.12×1.12`）保持 **`0.56 m`** 净距；[lobby_3d.gd](../scenes/render3d/lobby_3d.gd) 与 [battle_3d.gd](../scenes/render3d/battle_3d.gd) 均将突出黄三角改为贴地柔和月牙朝向指示弧（`get_facing_arc_texture()`）。
+5. **修复左下角虚拟摇杆切边**：[virtual_joystick.gd](../scenes/widgets/virtual_joystick.gd) 钳制外环半径于控件尺寸内；[lobby_3d.gd](../scenes/render3d/lobby_3d.gd)、[survivor_lobby.gd](../scenes/lobby/survivor_lobby.gd)、[survivor_hud.gd](../scenes/battle/survivor_hud.gd) 左下边距统一增至 `28 px`。
+6. **重塑 `炼蛊台` 与外围苍松**：`炼蛊台` 改为方正双层石案 + 三足青铜双耳鼎炉与矮拱炉盖；外围苍松改为 3 种圆润云团状松针树冠变体（无生硬等腰三角形），错落高低/大小/深浅并融入山雾。
+7. **丰富右上角小地图**：[lobby_minimap.gd](../scenes/lobby/lobby_minimap.gd) 绘制石砖庭院矩形台基框、中心十字暗线、中央阵纹圆提示及设施缩写字标（`门`/`鉴`/`心`/`炉`/`老`）。
+- **回归断言**：[test_render3d_r1.gd](../tests/core/survivors/test_render3d_r1.gd) 增补漩涡四角透明、长老槽位、摇杆边距、`试炼之门` 顶部留白投影与阵纹净距校验。
+
+### 主角「方源」4 帧行走序列图去边对齐与 2D/2.5D 动画接入（2026-12-26）
+- **原图切帧与防翻车净化**：对用户提供的 2×2 方源行走图执行边缘连通 flood-fill 清理、孤立 alpha 杂点剔除（每帧剔除 2–3 处微尘）与 1px 去白边净化，保留白披风、内领与脸部高光；确认默认朝向为 **朝右（`+X`）**。
+- **统一对齐与导出（`assets/art/survivors/`）**：全部 4 帧重排为最稳站立/过渡姿起首（`TR → BL → BR → TL`），按统一缩放因子贴入 **`256×256` 透明正方形画布**，头部/躯干中轴严格锁定 `center_x = 128`、脚底基线严格对齐 **`bottom_y = 249`**；同步导出 `hero_fangyuan_walk_0..3.png`、单帧回退 `hero_fangyuan.png` 与半身裁切深墨绿渐变头像 `portrait_fangyuan.png`（已存在则不覆盖）。
+- **加载器与双端动画接入**：
+  - [survivor_asset_loader.gd](../scenes/widgets/survivor_asset_loader.gd)：新增 `HERO_WALK_PREFIX`、`HERO_WALK_FPS (7.5)`、`get_hero_walk_frames()` 与 `has_external_hero_walk()`（无序列帧自动回退 `hero_fangyuan.png`）。
+  - [battle_player_node.gd](../scenes/battle/battle_player_node.gd)、[survivor_lobby.gd](../scenes/lobby/survivor_lobby.gd)、[survivor_battle.gd](../scenes/battle/survivor_battle.gd)：修复 2D 大厅/战斗此前漏传 `p_moving` 参数的问题；移动按 `7.5 fps` 循环切帧并关闭双倍弹跳，待机静止于帧 `0`（配贴地呼吸缩放）。
+  - [lobby_3d.gd](../scenes/render3d/lobby_3d.gd) & [battle_3d.gd](../scenes/render3d/battle_3d.gd)：接入 4 帧 `Sprite3D` 行走切换，统一 `ALPHA_CUT_DISCARD` + `alpha_scissor_threshold = 0.48`，微调角色身高（大厅 `1.64 m` / 战斗 `1.50 m`）、脚底贴地偏移与椭圆阴影尺寸，名牌高度抬至 `1.78 m`。
+- **文档与测试**：更新 [ART_ASSETS_GUIDE.md](ART_ASSETS_GUIDE.md) 序列帧切图规范（后续野狼/山猪直接复用）；[test_visual_rescue.gd](../tests/core/survivors/test_visual_rescue.gd) 新增 `test_hero_walk_frames_alignment_and_animation()`（校验四角透明、脚底基线对齐、`flip_h`、待机回帧 `0` 与 `alpha_scissor_threshold ∈ [0.45, 0.50]`）。
+
 ---
 
 ### 任务追踪与逐段赶路（2026-12-26）
@@ -292,12 +311,9 @@
 
 ## 全量测试与实测结果
 
-- 在独立副本使用 Godot 4.8 stable 和 GUT 9.7.1 运行。25 个脚本，**112/112 通过**，9227 条断言。
-- 2D 核心压测 128 敌 + 64 投射物 × 15 帧，命中 1076 次，共 25.94 ms。
-- 3D 实例压测 128 敌 + 64 投射物 × 12 帧，共 64.10 ms，平均 5.34 ms/帧。
-- 以 1280×720 运行 2D 和 2.5D 的营地与战场，分别截图检查待机、向左和向右行走。
+- 待合并后在 Godot `4.7.2-stable` 运行全量 GUT 复测更新。
 
 ## 已知问题 / 后续阶段建议
 
-1. 尚无独立正面和背面行走图。项目锁定的 Godot 4.7.2 尚待复测，本次未修改引擎版本配置。
-2. 草地和敌人仍可按 [美术指南](ART_ASSETS_GUIDE.md) 替换。若要保留内置行走动作，请留空 `hero_fangyuan.png` 槽位。
+1. 尚无独立正面和背面行走图（古月山寨 `village` 模式除外）。
+2. 草地和敌人仍可按 [美术指南](ART_ASSETS_GUIDE.md) 替换；若要保留内置高清守蛊人待机与四帧行走，请留空 `hero_fangyuan.png` 槽位。

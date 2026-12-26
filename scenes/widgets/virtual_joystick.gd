@@ -82,7 +82,8 @@ func _update_knob(raw_offset: Vector2) -> void:
 
 func _draw() -> void:
 	var c: Vector2 = size * 0.5
-	var base_r: float = max_radius + 16.0
+	var max_fit: float = maxf(24.0, minf(size.x, size.y) * 0.5 - 4.0)
+	var base_r: float = minf(max_radius + 14.0, max_fit)
 	# 外底盘（暗绿半透明 + 铜金细边）
 	draw_circle(c, base_r, Color(0.04, 0.09, 0.08, 0.58))
 	draw_arc(c, base_r, 0.0, TAU, 48, Color(0.54, 0.50, 0.31, 0.72), 2.0, true)

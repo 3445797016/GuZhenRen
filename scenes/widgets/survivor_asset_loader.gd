@@ -10,10 +10,14 @@ const FILE_HERO_FANGYUAN: String = "hero_fangyuan.png"
 const KEEPER_SIZE: Vector2 = Vector2(1122, 1402)
 const FILE_KEEPER_IDLE: String = "hero_keeper_idle.png"
 const FILE_KEEPER_WALK: String = "hero_keeper_walk.png"
+const HERO_WALK_PREFIX: String = "hero_fangyuan_walk_"
+const HERO_WALK_MAX_FRAMES: int = 8
+const HERO_WALK_FPS: float = 7.5
 const FILE_PORTRAIT_FANGYUAN: String = "portrait_fangyuan.png"
 const FILE_ENEMY_WOLF: String = "enemy_wolf.png"
 const FILE_ENEMY_BOAR: String = "enemy_boar.png"
 const FILE_ENEMY_SKELETON: String = "enemy_skeleton.png"
+const FILE_NPC_ELDER: String = "npc_elder.png"
 const FILE_FX_MOONBLADE: String = "fx_moonblade.png"
 
 static var _cache: Dictionary = {}
@@ -67,6 +71,37 @@ static func get_hero_walk_texture() -> Texture2D:
 ## 识别内置守蛊人图，外部单图继续使用通用脚底与半身裁切。
 static func is_keeper_idle(tex: Texture2D) -> bool:
 	return tex != null and tex.get_size() == KEEPER_SIZE and tex == _try_load_external(FILE_KEEPER_IDLE)
+
+
+## 获取主角「方源」行走序列帧（优先加载连续的 hero_fangyuan_walk_0..N.png，缺失时自动回退单帧 hero_fangyuan.png）。
+static func get_hero_walk_frames() -> Array[Texture2D]:
+	var key: String = "__hero_walk_frames"
+	if _cache.has(key):
+		var cached: Array[Texture2D] = _cache[key] as Array[Texture2D]
+		return cached.duplicate()
+	var frames: Array[Texture2D] = []
+	for i: int in range(HERO_WALK_MAX_FRAMES):
+		var ext: Texture2D = _try_load_external("%s%d.png" % [HERO_WALK_PREFIX, i])
+		if ext == null:
+			break
+		frames.append(ext)
+	if frames.is_empty():
+		frames.append(get_hero_texture())
+	_cache[key] = frames
+	return frames.duplicate()
+
+
+## 判断主角是否已放入多帧行走序列图。
+static func has_external_hero_walk() -> bool:
+	return get_hero_walk_frames().size() > 1
+
+
+## 获取传功长老 NPC 精灵图（优先 npc_elder.png，缺失时回退端正白衣长老水墨剪影）。
+static func get_elder_texture() -> Texture2D:
+	var ext: Texture2D = _try_load_external(FILE_NPC_ELDER)
+	if ext != null:
+		return ext
+	return BillboardTextureFactory.get_elder_billboard_texture()
 
 
 ## 获取左上角 HUD 主角头像（优先 portrait_fangyuan.png，否则裁切方源半身立绘）。
