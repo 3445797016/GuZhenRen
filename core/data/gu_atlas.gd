@@ -29,13 +29,14 @@ func build(places: Dictionary) -> bool:
 						"title":cell[0],"rank":int(plate.rank),"source":plate.source,
 						"region":rect,"plate":i+1,"row":y+1,"column":x+1})
 				titles[cell[0]] = true
-	var extra: Dictionary = data.supplement.duplicate()
-	if ids.has(extra.id) or not ResourceLoader.exists(extra.source) or int(extra.rank) not in range(data.ui.sections.size()):
-		return _invalid("supplement")
-	extra.rank = int(extra.rank)
-	extra.plate = 0
-	entries.append(extra)
-	titles[extra.title] = true
+	if data.has("supplement") and data.supplement is Dictionary and not data.supplement.is_empty():
+		var extra: Dictionary = data.supplement.duplicate()
+		if ids.has(extra.id) or not ResourceLoader.exists(extra.source) or int(extra.rank) not in range(data.ui.sections.size()):
+			return _invalid("supplement")
+		extra.rank = int(extra.rank)
+		extra.plate = 0
+		entries.append(extra)
+		titles[extra.title] = true
 	for title: String in data.notes:
 		if not titles.has(title):
 			return _invalid("notes."+title)

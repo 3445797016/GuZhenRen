@@ -11,8 +11,8 @@ func before_each() -> void:
 
 
 func test_all_plates_and_ranks() -> void:
-	assert_eq(book.entries.size(),276)
-	var counts: Array[int] = [42,37,30,42,36,49,1,11,7,19,2]
+	assert_eq(book.entries.size(),313)
+	var counts: Array[int] = [42,37,30,42,36,49,38,11,7,19,2]
 	for rank: int in counts.size():
 		assert_eq(book.lookup(rank).size(),counts[rank])
 	var ids: Dictionary = {}
@@ -33,7 +33,7 @@ func test_all_plates_and_ranks() -> void:
 			if prior.intersects(card.region):
 				fail_test(card.id)
 		regions[card.source].append(card.region)
-	assert_eq(images.size(),13)
+	assert_eq(images.size(),14)
 
 
 func test_cross_rank_lookup_retains_duplicate_pictures() -> void:
@@ -42,6 +42,13 @@ func test_cross_rank_lookup_retains_duplicate_pictures() -> void:
 	assert_eq(matches[0].rank,9)
 	assert_eq(matches[1].rank,10)
 	assert_ne(matches[0].source,matches[1].source)
+	var rank6: Array[Dictionary] = book.lookup(6)
+	assert_eq(rank6[0].title,"春秋蝉")
+	assert_eq(rank6[3].title,"定仙游")
+	assert_eq(rank6[37].title,"冰心")
+	assert_eq(book.lookup(1,"春秋蝉").size(),1)
+	assert_eq(book.lookup(1,"天元宝皇莲").size(),2)
+	assert_eq(book.lookup(1,"第二空窍蛊").size(),2)
 	assert_eq(book.lookup(1,"酒虫").size(),4)
 	assert_true(book.lookup(1,"不存在的蛊").is_empty())
 	assert_eq(book.lookup(7," ")[9].title,"小")
