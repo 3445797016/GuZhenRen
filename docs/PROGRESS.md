@@ -150,7 +150,16 @@
 
 ---
 
-## 全量测试与实测结果
+### 任务追踪与逐段赶路（2026-12-26）
+
+- 新增 [TravelRoute](../core/sim/travel_route.gd)。29 条任务中 27 条定位到地图，其中 24 条预选地标。开局任意地点任务与地图外的三叉山任务单独提示。
+- 总览显示方向箭头、下一站和剩余总天数。任务中心与右侧追踪栏可定位目标，远端详图每次只行进一段，抵达后重新计算。
+- 验收示例：新局完成启灵，在任务中心接取活动「商队赌石季」，点击「定位目标」查看碎石墟紫金赌石摊。从石芦寨先走 1 天到废窑坡，再走 2 天到碎石墟。到达后显示「无需赶路」。
+- 验证：Godot 4.8.stable 隔离副本运行 GUT，16 个脚本、75 项测试、1384 次断言全部通过。已检查 1280×720 总览、任务中心及目标详图。提交前本地连接中断，按变更记录恢复分支，恢复后未复跑 GUT。未在锁定的 4.7.2 上复测，未修改项目版本。暂不支持图外导航或多站自动赶路。
+
+---
+
+## 本次改动前的全量测试与实测结果
 
 - **GUT 测试**：**69/69 通过**（15 个测试脚本，1299 断言，0 警告，0 孤儿节点，7.432s），含 [test_local_map_switch.gd](../tests/ui/test_local_map_switch.gd)（2/2）、[test_quest_service.gd](../tests/core/sim/test_quest_service.gd)（3/3）、[test_data_loader.gd](../tests/core/data/test_data_loader.gd)（7/7）与 [test_end_to_end_flow.gd](../tests/ui/test_end_to_end_flow.gd)（1/1）。
 - **资源导入与冒烟**：`godot --headless --path . --import` 与 `--quit-after 5` 正常退出无报错。

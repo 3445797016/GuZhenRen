@@ -14,6 +14,8 @@ const ALL_FILES: Array[String] = [
 	"npcs.json",
 	"events.json",
 	"balance.json",
+	"quests.json",
+	"location_details.json",
 ]
 
 
@@ -193,6 +195,18 @@ func test_invalid_json_syntax_reported_without_crash() -> void:
 	var result: DataLoader.LoadResult = DataLoader.new().load_from_dir(TEMP_DIR)
 	assert_false(result.ok)
 	assert_true(_has_error_matching(result.errors, "[paths.json] <json>"), "应报告 JSON 语法错误")
+
+
+func test_quest_route_references_report_location_and_landmark_paths() -> void:
+	_copy_valid_data_to_temp()
+	_write_json(TEMP_DIR + "/quests.json", [
+		{"id": "bad_loc", "target_location_id": "missing"},
+		{"id": "bad_pin", "target_location_id": "stone_reed_village", "target_landmark_id": "waterfall"},
+	])
+	var result: DataLoader.LoadResult = DataLoader.new().load_from_dir(TEMP_DIR)
+	assert_false(result.ok)
+	assert_true(_has_error_matching(result.errors, "[quests.json] bad_loc.target_location_id"))
+	assert_true(_has_error_matching(result.errors, "[quests.json] bad_pin.target_landmark_id"))
 
 
 func _copy_valid_data_to_temp() -> void:

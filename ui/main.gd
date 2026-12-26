@@ -24,6 +24,8 @@ var _alchemy_panel: AlchemyPanel = null
 var _intel_panel: IntelPanel = null
 var _quest_panel: QuestPanel = null
 var _tracker_label: Label = null
+var _target_button: Button = null
+var _quest_buttons: HBoxContainer = null
 var _event_dialog: EventDialog = null
 var _combat_panel: CombatPanel = null
 var _rebirth_panel: RebirthPanel = null
@@ -132,6 +134,16 @@ func _build_layout() -> void:
 	_tracker_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_tracker_label.add_theme_color_override("font_color", UiTheme.TEXT_GOLD)
 	right_vbox.add_child(_tracker_label)
+	_quest_buttons = HBoxContainer.new()
+	right_vbox.add_child(_quest_buttons)
+	var show_quest: Button = Button.new()
+	show_quest.text = UiTexts.BTN_TRACKED_QUEST
+	show_quest.pressed.connect(func() -> void: _toggle_panel(_quest_panel))
+	_quest_buttons.add_child(show_quest)
+	_target_button = Button.new()
+	_target_button.text = UiTexts.BTN_SHOW_TARGET
+	_target_button.pressed.connect(_show_quest_target)
+	_quest_buttons.add_child(_target_button)
 
 	var act_hdr: Label = Label.new()
 	act_hdr.text = "── %s ──" % UiTexts.LABEL_ACTIONS
@@ -191,6 +203,7 @@ func _build_layout() -> void:
 
 	_quest_panel = QuestPanel.new()
 	_quest_panel.closed.connect(_hide_sub_panels)
+	_quest_panel.target_requested.connect(_show_quest_target)
 	_quest_panel.action_performed.connect(_on_sub_action)
 	_modal_center.add_child(_quest_panel)
 
@@ -381,10 +394,21 @@ func _on_combat_finished(outcome: String) -> void:
 	_refresh_all()
 
 
+func _show_quest_target() -> void:
+	var w: WorldState = GameState.world
+	if w == null:
+		return
+	var tracked: Dictionary = QuestService.get_tracked_summary(w)
+	if _map_view.open_local_map(str(tracked.get("target_location_id", ""))):
+		_hide_sub_panels()
+
+
 func _toggle_panel(target: Control) -> void:
 	var was_vis: bool = target.visible
 	_hide_sub_panels()
 	if not was_vis and GameState.world != null:
+		if target == _quest_panel:
+			_quest_panel.focus_tracked(GameState.world)
 		target.visible = true
 		_refresh_sub_panels()
 
@@ -420,13 +444,19 @@ func _refresh_all() -> void:
 	_essence_bar.value = p.essence
 	_essence_label.text = "%d / %d" % [p.essence, max_ess]
 
-	_map_view.refresh(w)
-	_loc_label.text = "%s（危%d）\n%s" % [loc.name if loc != null else "", loc.danger_level if loc != null else 0, loc.description if loc != null else ""]
 	var trk: Dictionary = QuestService.get_tracked_summary(w)
+	var route: TravelRoute = TravelRoute.plan(w, str(trk.get("target_location_id", "")))
+	_map_view.refresh(w, route, str(trk.get("target_landmark_id", "")))
+	_loc_label.text = "%s（危%d）\n%s" % [loc.name if loc != null else "", loc.danger_level if loc != null else 0, loc.description if loc != null else ""]
+	_quest_buttons.visible = not trk.is_empty()
+	_target_button.visible = not route.stops.is_empty()
 	if not trk.is_empty():
-		_tracker_label.text = "★ 当前追踪：%s（%s）" % [str(trk["name"]), str(trk["location_hint"])]
+		var guidance: String = UiTexts.format_route(route, t, str(trk["route_note"]))
+		_tracker_label.text = UiTexts.TRACKER_TITLE % [trk["name"], guidance]
+		_tracker_label.tooltip_text = str(trk["location_hint"]) + "\n" + UiTexts.ROUTE_OPTIONAL
 	else:
-		_tracker_label.text = "★ 任务中心：可自由探索"
+		_tracker_label.text = UiTexts.TRACKER_EMPTY
+		_tracker_label.tooltip_text = ""
 	_rebuild_actions(w, loc)
 	_rebuild_market(w, loc)
 	_refresh_sub_panels()

@@ -23,6 +23,7 @@ var _pin_labels: Dictionary = {}
 var _back_btn: Button = null
 var _title_label: Label = null
 var _travel_btn: Button = null
+var _next_stop: String = ""
 var _card_panel: PanelContainer = null
 var _card_seal: Label = null
 var _card_title: Label = null
@@ -58,6 +59,7 @@ func _build_chrome() -> void:
 
 	_title_label = Label.new()
 	_title_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_title_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_title_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_title_label.add_theme_font_size_override("font_size", 14)
 	_title_label.add_theme_color_override("font_color", UiTheme.MAP_NODE_CUR_TEXT)
@@ -66,8 +68,8 @@ func _build_chrome() -> void:
 
 	_travel_btn = Button.new()
 	_travel_btn.pressed.connect(func() -> void:
-		if not _location_id.is_empty():
-			travel_requested.emit(_location_id)
+		if not _next_stop.is_empty() and not _travel_btn.disabled:
+			travel_requested.emit(_next_stop)
 	)
 	top_hbox.add_child(_travel_btn)
 
@@ -141,7 +143,7 @@ func load_details(force_reload: bool = false) -> Dictionary:
 ## 打开指定地点的局部详细地图。
 func open_location(world: WorldState, loc_id: String) -> bool:
 	load_details()
-	if world == null or not _details_cache.has(loc_id):
+	if world == null or not world.is_location_discovered(loc_id) or not _details_cache.has(loc_id):
 		return false
 	_world = world
 	_location_id = loc_id
@@ -195,27 +197,25 @@ func select_landmark_by_id(landmark_id: String) -> bool:
 func _update_travel_button() -> void:
 	if _world == null or _location_id.is_empty():
 		return
-	var cur_id: String = _world.player.location_id
-	if _location_id == cur_id:
-		_travel_btn.text = "◆ 当前所在"
-		_travel_btn.disabled = true
-		_travel_btn.add_theme_color_override("font_disabled_color", UiTheme.MAP_NODE_CUR_TEXT)
-		return
-	var cur_loc: LocationDef = _world.ctx.tables.get_location(cur_id)
-	var travel_days: int = -1
-	if cur_loc != null:
-		for e: LocationDef.EdgeDef in cur_loc.neighbors:
-			if e.location_id == _location_id:
-				travel_days = e.days
-				break
-	if travel_days > 0:
-		_travel_btn.text = "启程前往（%d天）" % travel_days
-		_travel_btn.disabled = false
-		_travel_btn.add_theme_color_override("font_color", UiTheme.TEXT_GOLD)
-	else:
-		_travel_btn.text = "需经相邻地点"
-		_travel_btn.disabled = true
+	var route: TravelRoute = TravelRoute.plan(_world, _location_id)
+	_next_stop = ""
+	_travel_btn.disabled = true
+	_travel_btn.tooltip_text = UiTexts.format_route(route, _world.ctx.tables)
+	if route.stops.is_empty():
+		_travel_btn.text = UiTexts.ROUTE_NONE
 		_travel_btn.add_theme_color_override("font_disabled_color", UiTheme.TEXT_MUTED)
+	elif route.stops.size() == 1:
+		_travel_btn.text = "◆ 当前所在"
+		_travel_btn.add_theme_color_override("font_disabled_color", UiTheme.MAP_NODE_CUR_TEXT)
+	else:
+		_next_stop = route.stops[1]
+		if _next_stop == _location_id:
+			_travel_btn.text = UiTexts.BTN_DIRECT % route.next_days
+		else:
+			var name_next: String = _world.ctx.tables.get_location(_next_stop).name
+			_travel_btn.text = UiTexts.BTN_FIRST_LEG % [name_next, route.next_days, route.total_days]
+		_travel_btn.disabled = not _world.player.alive or _world.active_combat != null or not _world.pending_events.is_empty() or _world.victory_reached
+		_travel_btn.add_theme_color_override("font_color", UiTheme.TEXT_GOLD)
 
 
 func _rebuild_landmarks(raw_list: Array) -> void:
