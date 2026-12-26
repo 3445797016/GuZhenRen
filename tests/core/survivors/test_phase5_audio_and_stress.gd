@@ -85,7 +85,8 @@ func test_stress_120_enemies_and_60_projectiles_no_nan_healthy_time() -> void:
 
 
 func test_default_main_scene_and_legacy_scene_instantiate_cleanly() -> void:
-	assert_eq(str(ProjectSettings.get_setting("application/run/main_scene")), "res://scenes/render3d/lobby_3d.tscn")
+	assert_true(ResourceLoader.exists("res://scenes/render3d/lobby_3d.tscn"))
+	assert_eq(str(ProjectSettings.get_setting("application/run/main_scene")), "res://scenes/qingmao/qingmao.tscn")
 	var lobby: Node = (load("res://scenes/lobby/survivor_lobby.tscn") as PackedScene).instantiate()
 	add_child_autofree(lobby)
 	var battle: Node = (load("res://scenes/battle/survivor_battle.tscn") as PackedScene).instantiate()

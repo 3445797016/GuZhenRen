@@ -1,4 +1,30 @@
 {
+  "qingmao": {
+    "sea": 44,
+    "target": 20,
+    "brew_cost": 20,
+    "exam": {
+      "page": "exam",
+      "neck": 0.286,
+      "amplitude": 0.174,
+      "speed": 2.7,
+      "radius": 0.043,
+      "heal": 1.48,
+      "cost": 10,
+      "count": 3,
+      "allowance": 3,
+      "prize": 10,
+      "endings": [
+        "canon",
+        "win",
+        "loss"
+      ]
+    },
+    "caps": {
+      "petals": 20,
+      "wine": 4
+    }
+  },
   "starting_stones": 40,
   "starting_reputation": 10,
   "starting_comprehension": 10,
