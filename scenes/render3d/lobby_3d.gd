@@ -24,6 +24,10 @@ var _player_aim_marker: MeshInstance3D = null
 var _player_logic_pos: Vector2 = Vector2(0, 75)
 var _last_dir: Vector2 = Vector2.UP
 var _walk_clock: float = 0.0
+var _player_frames: Array[Texture2D] = []
+var _player_frame_idx: int = 0
+var _player_anim_t: float = 0.0
+var _player_foot_half_h: float = 0.78
 
 var _camera: Camera3D = null
 var _cam_target_logic: Vector2 = Vector2(0, 20)
@@ -106,21 +110,38 @@ func _step_player_movement(dt: float) -> void:
 	var is_moving: bool = move_vec.length_squared() > 0.001
 	if is_moving:
 		_last_dir = move_vec.normalized()
-		_walk_clock += dt * 11.0
 		var p: Vector2 = _player_logic_pos + move_vec * PLAYER_SPEED * dt
 		p.x = clampf(p.x, COURTYARD_RECT.position.x + 32.0, COURTYARD_RECT.end.x - 32.0)
 		p.y = clampf(p.y, COURTYARD_RECT.position.y + 38.0, COURTYARD_RECT.end.y - 28.0)
 		_player_logic_pos = p
 		if _player_sprite != null and absf(move_vec.x) > 0.08:
 			_player_sprite.flip_h = move_vec.x < 0.0
-	else:
-		_walk_clock += dt * 2.5
 
 	if _player_root != null:
 		_player_root.position = Render3DCoord.to_world(_player_logic_pos, 0.0)
-	if _player_sprite != null:
-		var bob: float = absf(sin(_walk_clock)) * 0.055 if is_moving else sin(_walk_clock) * 0.018
-		_player_sprite.position.y = 0.78 + bob
+	if _player_sprite != null and not _player_frames.is_empty():
+		var has_walk: bool = _player_frames.size() > 1
+		if is_moving and has_walk:
+			_player_anim_t += dt * SurvivorAssetLoader.HERO_WALK_FPS
+			var next_idx: int = int(floor(_player_anim_t)) % _player_frames.size()
+			if next_idx != _player_frame_idx:
+				_player_frame_idx = next_idx
+				_player_sprite.texture = _player_frames[_player_frame_idx]
+			_player_sprite.scale = Vector3.ONE
+			_player_sprite.position.y = _player_foot_half_h
+		elif is_moving:
+			_walk_clock += dt * 10.0
+			_player_sprite.scale = Vector3.ONE
+			_player_sprite.position.y = _player_foot_half_h + absf(sin(_walk_clock)) * 0.04
+		else:
+			_player_anim_t = 0.0
+			if _player_frame_idx != 0:
+				_player_frame_idx = 0
+				_player_sprite.texture = _player_frames[0]
+			_walk_clock += dt * 2.4
+			var breath: float = 1.0 + sin(_walk_clock) * 0.015
+			_player_sprite.scale = Vector3(1.0, breath, 1.0)
+			_player_sprite.position.y = _player_foot_half_h * breath
 	if _player_aim_marker != null:
 		_player_aim_marker.position = Vector3(0.0, Render3DCoord.LAYER_RUNE, 0.0)
 		_player_aim_marker.rotation.y = atan2(_last_dir.x, _last_dir.y)
@@ -177,7 +198,7 @@ func _update_projected_labels() -> void:
 			var sp: Vector2 = proj["screen_pos"] as Vector2
 			tag.position = sp - Vector2(tag.size.x * 0.5, tag.size.y * 0.5)
 	if _player_tag != null and _player_root != null:
-		var pproj: Dictionary = Render3DCoord.project_to_screen(_camera, _player_root.position + Vector3(0.0, 1.72, 0.0))
+		var pproj: Dictionary = Render3DCoord.project_to_screen(_camera, _player_root.position + Vector3(0.0, 1.78, 0.0))
 		_player_tag.visible = bool(pproj["visible"])
 		if _player_tag.visible:
 			var psp: Vector2 = pproj["screen_pos"] as Vector2
@@ -317,7 +338,7 @@ func _build_player() -> void:
 	sh_mat.render_priority = 1
 	var sh_mi: MeshInstance3D = MeshInstance3D.new()
 	var sh_pm: PlaneMesh = PlaneMesh.new()
-	sh_pm.size = Vector2(0.76, 0.50)
+	sh_pm.size = Vector2(0.74, 0.44)
 	sh_mi.mesh = sh_pm
 	sh_mi.material_override = sh_mat
 	sh_mi.position = Vector3(0.0, Render3DCoord.LAYER_SHADOW, 0.02)
@@ -337,16 +358,23 @@ func _build_player() -> void:
 	_player_aim_marker.position = Vector3(0.0, Render3DCoord.LAYER_RUNE, 0.0)
 	_player_root.add_child(_player_aim_marker)
 
-	# 2D 纸片人主角（BILLBOARD_FIXED_Y + ALPHA_CUT_DISCARD，优先加载 hero_fangyuan.png）
+	# 2D 纸片人主角（BILLBOARD_FIXED_Y + ALPHA_CUT_DISCARD，优先加载 4 帧行走序列）
+	_player_frames = SurvivorAssetLoader.get_hero_walk_frames()
+	_player_frame_idx = 0
 	_player_sprite = Sprite3D.new()
-	var htex: Texture2D = SurvivorAssetLoader.get_hero_texture()
+	var htex: Texture2D = _player_frames[0]
 	_player_sprite.texture = htex
 	var hh: float = maxf(1.0, float(htex.get_height())) if htex != null else 160.0
-	_player_sprite.pixel_size = 1.56 / hh
+	var target_h_m: float = 1.64 if _player_frames.size() > 1 else 1.56
+	var px_size: float = target_h_m / hh
+	var foot_margin_px: float = (hh * (6.0 / 256.0)) if SurvivorAssetLoader.has_external_texture(SurvivorAssetLoader.FILE_HERO_FANGYUAN) else 0.0
+	_player_foot_half_h = (hh * 0.5 - foot_margin_px) * px_size
+	_player_sprite.pixel_size = px_size
 	_player_sprite.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
 	_player_sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	_player_sprite.alpha_scissor_threshold = 0.48
 	_player_sprite.centered = true
-	_player_sprite.position = Vector3(0.0, 0.78, 0.0)
+	_player_sprite.position = Vector3(0.0, _player_foot_half_h, 0.0)
 	_player_sprite.shaded = false
 	_player_root.add_child(_player_sprite)
 

@@ -50,3 +50,74 @@ func test_opening_pack_and_hud_layout_fixes() -> void:
 	assert_eq(int(b3._enemy_pool.get_stats()["active"]), 0)
 	b3._process(0.016)
 	assert_gte(int(b3._enemy_pool.get_stats()["active"]), 5)
+
+
+func test_hero_walk_frames_alignment_and_animation() -> void:
+	SurvivorAssetLoader.clear_cache()
+	assert_true(SurvivorAssetLoader.has_external_texture(SurvivorAssetLoader.FILE_HERO_FANGYUAN))
+	assert_true(SurvivorAssetLoader.has_external_texture(SurvivorAssetLoader.FILE_PORTRAIT_FANGYUAN))
+	assert_true(SurvivorAssetLoader.has_external_hero_walk())
+
+	var frames: Array[Texture2D] = SurvivorAssetLoader.get_hero_walk_frames()
+	assert_eq(frames.size(), 4, "应加载全部 4 帧方源行走图")
+
+	var first_bottom: int = -1
+	for i: int in range(frames.size()):
+		var img: Image = frames[i].get_image()
+		assert_not_null(img)
+		assert_eq(img.get_width(), 256)
+		assert_eq(img.get_height(), 256)
+		assert_almost_eq(img.get_pixel(0, 0).a, 0.0, 0.01, "四角必须完全透明")
+		assert_almost_eq(img.get_pixel(255, 0).a, 0.0, 0.01)
+		assert_almost_eq(img.get_pixel(0, 255).a, 0.0, 0.01)
+		assert_almost_eq(img.get_pixel(255, 255).a, 0.0, 0.01)
+		var bot_y: int = -1
+		for y: int in range(img.get_height() - 1, -1, -1):
+			var found: bool = false
+			for x: int in range(img.get_width()):
+				if img.get_pixel(x, y).a >= 0.48:
+					bot_y = y
+					found = true
+					break
+			if found:
+				break
+		assert_gt(bot_y, 200, "第 %d 帧脚底位置合理" % i)
+		if first_bottom < 0:
+			first_bottom = bot_y
+		else:
+			assert_almost_eq(float(bot_y), float(first_bottom), 1.0, "四帧脚底基线应严格对齐")
+
+	# 验证 2D BattlePlayerNode 行走切帧、回待机帧 0 与朝向翻转
+	var p2: BattlePlayerNode = BattlePlayerNode.new()
+	add_child_autofree(p2)
+	await get_tree().process_frame
+	assert_eq(p2._hero_frames.size(), 4)
+	p2.update_visual(Vector2.RIGHT, 0.0, 0.14, true) # ~1.05 frames @ 7.5fps
+	assert_eq(p2._frame_idx, 1)
+	assert_false(p2._sprite.flip_h)
+	p2.update_visual(Vector2.LEFT, 0.0, 0.14, true) # ~2.1 frames
+	assert_eq(p2._frame_idx, 2)
+	assert_true(p2._sprite.flip_h)
+	p2.update_visual(Vector2.LEFT, 0.0, 0.05, false)
+	assert_eq(p2._frame_idx, 0, "停下待机应回到帧 0")
+
+	# 验证 3D Lobby3D & Battle3D Sprite3D 切帧与 alpha_cut 阈值
+	var l3: Lobby3D = (load("res://scenes/render3d/lobby_3d.tscn") as PackedScene).instantiate() as Lobby3D
+	add_child_autofree(l3)
+	await get_tree().process_frame
+	assert_eq(l3._player_frames.size(), 4)
+	assert_eq(l3._player_sprite.alpha_cut, SpriteBase3D.ALPHA_CUT_DISCARD)
+	assert_between(l3._player_sprite.alpha_scissor_threshold, 0.45, 0.50)
+
+	var b3: Battle3D = (load("res://scenes/render3d/battle_3d.tscn") as PackedScene).instantiate() as Battle3D
+	add_child_autofree(b3)
+	await get_tree().process_frame
+	assert_eq(b3._player_frames.size(), 4)
+	assert_eq(b3._player_sprite.alpha_cut, SpriteBase3D.ALPHA_CUT_DISCARD)
+	assert_between(b3._player_sprite.alpha_scissor_threshold, 0.45, 0.50)
+	b3._is_moving = true
+	b3._update_player_visual(Vector2.RIGHT, 0.15)
+	assert_eq(b3._player_frame_idx, 1)
+	b3._is_moving = false
+	b3._update_player_visual(Vector2.RIGHT, 0.05)
+	assert_eq(b3._player_frame_idx, 0)

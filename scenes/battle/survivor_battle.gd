@@ -142,7 +142,7 @@ func _process(delta: float) -> void:
 	_session.tick_player_timers(dt)
 	_update_player_movement(dt)
 	var aim_dir: Vector2 = _resolve_aim_dir()
-	_player_node.update_visual(aim_dir, _session.invuln_timer, dt)
+	_player_node.update_visual(aim_dir, _session.invuln_timer, dt, _player_node.is_moving)
 
 	if _mode == "range":
 		_range_clock += dt

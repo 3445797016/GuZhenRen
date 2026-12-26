@@ -59,6 +59,10 @@ var _is_leveling: bool = false
 var _is_moving: bool = false
 var _last_move_dir: Vector2 = Vector2.RIGHT
 var _walk_clock: float = 0.0
+var _player_frames: Array[Texture2D] = []
+var _player_frame_idx: int = 0
+var _player_anim_t: float = 0.0
+var _player_foot_half_h: float = 0.68
 var _hud_refresh_acc: float = 0.0
 var _lifesteal_heal_acc: float = 0.0
 var _range_clock: float = 0.0
@@ -265,11 +269,29 @@ func _sync_player_and_camera(dt: float) -> void:
 
 
 func _update_player_visual(aim_dir: Vector2, dt: float) -> void:
-	_walk_clock += dt * (11.0 if _is_moving else 2.6)
-	if _player_sprite != null:
-		var bob: float = absf(sin(_walk_clock)) * 0.06 if _is_moving else sin(_walk_clock) * 0.018
-		_player_sprite.position.y = 0.66 + bob
-		var blink_a: float = 0.42 if (_session.invuln_timer > 0.0 and int(floor(_walk_clock * 2.5)) % 2 == 0) else 1.0
+	_walk_clock += dt
+	if _player_sprite != null and not _player_frames.is_empty():
+		var has_walk: bool = _player_frames.size() > 1
+		if _is_moving and has_walk:
+			_player_anim_t += dt * SurvivorAssetLoader.HERO_WALK_FPS
+			var next_idx: int = int(floor(_player_anim_t)) % _player_frames.size()
+			if next_idx != _player_frame_idx:
+				_player_frame_idx = next_idx
+				_player_sprite.texture = _player_frames[_player_frame_idx]
+			_player_sprite.scale = Vector3.ONE
+			_player_sprite.position.y = _player_foot_half_h
+		elif _is_moving:
+			_player_sprite.scale = Vector3.ONE
+			_player_sprite.position.y = _player_foot_half_h + absf(sin(_walk_clock * 10.0)) * 0.04
+		else:
+			_player_anim_t = 0.0
+			if _player_frame_idx != 0:
+				_player_frame_idx = 0
+				_player_sprite.texture = _player_frames[0]
+			var breath: float = 1.0 + sin(_walk_clock * 2.4) * 0.015
+			_player_sprite.scale = Vector3(1.0, breath, 1.0)
+			_player_sprite.position.y = _player_foot_half_h * breath
+		var blink_a: float = 0.42 if (_session.invuln_timer > 0.0 and int(floor(_walk_clock * 16.0)) % 2 == 0) else 1.0
 		_player_sprite.modulate = Color(1.0, 1.0, 1.0, blink_a)
 	if _player_aim_marker != null:
 		_player_aim_marker.position = Vector3(0.0, Render3DCoord.LAYER_RUNE, 0.0)
@@ -706,7 +728,7 @@ func _build_player() -> void:
 	sh_mat.render_priority = 1
 	var sh_mi: MeshInstance3D = MeshInstance3D.new()
 	var sh_pm: PlaneMesh = PlaneMesh.new()
-	sh_pm.size = Vector2(0.72, 0.46)
+	sh_pm.size = Vector2(0.70, 0.42)
 	sh_mi.mesh = sh_pm
 	sh_mi.material_override = sh_mat
 	sh_mi.position = Vector3(0.0, Render3DCoord.LAYER_SHADOW, 0.02)
@@ -725,15 +747,22 @@ func _build_player() -> void:
 	_player_aim_marker.position = Vector3(0.0, Render3DCoord.LAYER_RUNE, 0.0)
 	_player_root.add_child(_player_aim_marker)
 
+	_player_frames = SurvivorAssetLoader.get_hero_walk_frames()
+	_player_frame_idx = 0
 	_player_sprite = Sprite3D.new()
-	var htex: Texture2D = SurvivorAssetLoader.get_hero_texture()
+	var htex: Texture2D = _player_frames[0]
 	_player_sprite.texture = htex
 	var hh: float = maxf(1.0, float(htex.get_height())) if htex != null else 160.0
-	_player_sprite.pixel_size = 1.38 / hh
+	var target_h_m: float = 1.50 if _player_frames.size() > 1 else 1.38
+	var px_size: float = target_h_m / hh
+	var foot_margin_px: float = (hh * (6.0 / 256.0)) if SurvivorAssetLoader.has_external_texture(SurvivorAssetLoader.FILE_HERO_FANGYUAN) else 0.0
+	_player_foot_half_h = (hh * 0.5 - foot_margin_px) * px_size
+	_player_sprite.pixel_size = px_size
 	_player_sprite.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
 	_player_sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	_player_sprite.alpha_scissor_threshold = 0.48
 	_player_sprite.centered = true
-	_player_sprite.position = Vector3(0.0, 0.68, 0.0)
+	_player_sprite.position = Vector3(0.0, _player_foot_half_h, 0.0)
 	_player_sprite.shaded = false
 	_player_root.add_child(_player_sprite)
 

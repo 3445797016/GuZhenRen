@@ -273,20 +273,29 @@
 7. **丰富右上角小地图**：[lobby_minimap.gd](../scenes/lobby/lobby_minimap.gd) 绘制石砖庭院矩形台基框、中心十字暗线、中央阵纹圆提示及设施缩写字标（`门`/`鉴`/`心`/`炉`/`老`）。
 - **回归断言**：[test_render3d_r1.gd](../tests/core/survivors/test_render3d_r1.gd) 增补漩涡四角透明、长老槽位、摇杆边距、`试炼之门` 顶部留白投影与阵纹净距校验。
 
+### 主角「方源」4 帧行走序列图去边对齐与 2D/2.5D 动画接入（2026-12-26）
+- **原图切帧与防翻车净化**：对用户提供的 2×2 方源行走图执行边缘连通 flood-fill 清理、孤立 alpha 杂点剔除（每帧剔除 2–3 处微尘）与 1px 去白边净化，保留白披风、内领与脸部高光；确认默认朝向为 **朝右（`+X`）**。
+- **统一对齐与导出（`assets/art/survivors/`）**：全部 4 帧重排为最稳站立/过渡姿起首（`TR → BL → BR → TL`），按统一缩放因子贴入 **`256×256` 透明正方形画布**，头部/躯干中轴严格锁定 `center_x = 128`、脚底基线严格对齐 **`bottom_y = 249`**；同步导出 `hero_fangyuan_walk_0..3.png`、单帧回退 `hero_fangyuan.png` 与半身裁切深墨绿渐变头像 `portrait_fangyuan.png`（已存在则不覆盖）。
+- **加载器与双端动画接入**：
+  - [survivor_asset_loader.gd](../scenes/widgets/survivor_asset_loader.gd)：新增 `HERO_WALK_PREFIX`、`HERO_WALK_FPS (7.5)`、`get_hero_walk_frames()` 与 `has_external_hero_walk()`（无序列帧自动回退 `hero_fangyuan.png`）。
+  - [battle_player_node.gd](../scenes/battle/battle_player_node.gd)、[survivor_lobby.gd](../scenes/lobby/survivor_lobby.gd)、[survivor_battle.gd](../scenes/battle/survivor_battle.gd)：修复 2D 大厅/战斗此前漏传 `p_moving` 参数的问题；移动按 `7.5 fps` 循环切帧并关闭双倍弹跳，待机静止于帧 `0`（配贴地呼吸缩放）。
+  - [lobby_3d.gd](../scenes/render3d/lobby_3d.gd) & [battle_3d.gd](../scenes/render3d/battle_3d.gd)：接入 4 帧 `Sprite3D` 行走切换，统一 `ALPHA_CUT_DISCARD` + `alpha_scissor_threshold = 0.48`，微调角色身高（大厅 `1.64 m` / 战斗 `1.50 m`）、脚底贴地偏移与椭圆阴影尺寸，名牌高度抬至 `1.78 m`。
+- **文档与测试**：更新 [ART_ASSETS_GUIDE.md](ART_ASSETS_GUIDE.md) 序列帧切图规范（后续野狼/山猪直接复用）；[test_visual_rescue.gd](../tests/core/survivors/test_visual_rescue.gd) 新增 `test_hero_walk_frames_alignment_and_animation()`（校验四角透明、脚底基线对齐、`flip_h`、待机回帧 `0` 与 `alpha_scissor_threshold ∈ [0.45, 0.50]`）。
+
 ---
 
 ## 全量测试与实测结果
 
-- **GUT 测试**：**106/106 通过**（24 个测试脚本，9193 断言，0 失败，0 警告，**0 孤儿节点**，15.563s）。
-- **2D 核心压测**：`128 敌 + 64 投射物 × 15 帧`，命中 `1076` 次，总耗时 **`60.54 ms`**。
-- **3D 实例压测**：`128 敌 + 64 投射物 × 12 帧`，0 `NaN`/0 `Inf`/0 孤儿，总耗时 **`122.85 ms`**（均 **`10.24 ms/帧`**）。
-- **无头冒烟**：`lobby_3d.tscn`、`battle_3d.tscn`、`survivor_lobby.tscn` 全部退出 0 无报错无泄漏。
+- **GUT 测试**：**107/107 通过**（24 个测试脚本，9246 断言，0 失败，0 警告，**0 孤儿节点**，15.886s）。
+- **2D 核心压测**：`128 敌 + 64 投射物 × 15 帧`，命中 `1076` 次，总耗时 **`60.93 ms`**。
+- **3D 实例压测**：`128 敌 + 64 投射物 × 12 帧`，0 `NaN`/0 `Inf`/0 孤儿，总耗时 **`116.60 ms`**（均 **`9.72 ms/帧`**）。
+- **无头冒烟**：`lobby_3d.tscn`、`battle_3d.tscn`、`survivor_battle.tscn`、`survivor_lobby.tscn` 全部退出 `0`。
 
 ---
 
 ## 已知问题 / 后续阶段建议
 
-1. **待实机截图复核 `lobby_3d.tscn` 与放入 AI 精灵图**：按 [ART_ASSETS_GUIDE.md](ART_ASSETS_GUIDE.md) 放入真实 PNG（含 `npc_elder.png`）后复查 `lobby_3d.tscn` 与 `battle_3d.tscn` 实机观感；注：主分支 `main` 尚未合并。
+1. **待实机截图复核方源 4 帧行走动画与补充怪物/草地 PNG**：按 [ART_ASSETS_GUIDE.md](ART_ASSETS_GUIDE.md) 放入野狼、山猪、长老、草地与刀光 PNG 后进一步提升观感；主分支 `main` 尚未合并。
 
 
 

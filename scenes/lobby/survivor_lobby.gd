@@ -73,7 +73,7 @@ func _process(delta: float) -> void:
 	p.x = clampf(p.x, COURTYARD_RECT.position.x + 28.0, COURTYARD_RECT.end.x - 28.0)
 	p.y = clampf(p.y, COURTYARD_RECT.position.y + 32.0, COURTYARD_RECT.end.y - 24.0)
 	_player.position = p
-	_player.update_visual(_last_dir, 0.0, dt)
+	_player.update_visual(_last_dir, 0.0, dt, move_vec.length_squared() > 0.001)
 	_camera.position = p.lerp(Vector2.ZERO, 0.45)
 
 	_update_nearest_facility()

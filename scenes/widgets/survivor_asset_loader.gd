@@ -7,6 +7,9 @@ const ART_DIR: String = "res://assets/art/survivors/"
 
 const FILE_GROUND_GRASS: String = "ground_grass.png"
 const FILE_HERO_FANGYUAN: String = "hero_fangyuan.png"
+const HERO_WALK_PREFIX: String = "hero_fangyuan_walk_"
+const HERO_WALK_MAX_FRAMES: int = 8
+const HERO_WALK_FPS: float = 7.5
 const FILE_PORTRAIT_FANGYUAN: String = "portrait_fangyuan.png"
 const FILE_ENEMY_WOLF: String = "enemy_wolf.png"
 const FILE_ENEMY_BOAR: String = "enemy_boar.png"
@@ -52,6 +55,29 @@ static func get_hero_texture() -> Texture2D:
 	if ext != null:
 		return ext
 	return BillboardTextureFactory.get_player_billboard_texture()
+
+
+## 获取主角「方源」行走序列帧（优先加载连续的 hero_fangyuan_walk_0..N.png，缺失时自动回退单帧 hero_fangyuan.png）。
+static func get_hero_walk_frames() -> Array[Texture2D]:
+	var key: String = "__hero_walk_frames"
+	if _cache.has(key):
+		var cached: Array[Texture2D] = _cache[key] as Array[Texture2D]
+		return cached.duplicate()
+	var frames: Array[Texture2D] = []
+	for i: int in range(HERO_WALK_MAX_FRAMES):
+		var ext: Texture2D = _try_load_external("%s%d.png" % [HERO_WALK_PREFIX, i])
+		if ext == null:
+			break
+		frames.append(ext)
+	if frames.is_empty():
+		frames.append(get_hero_texture())
+	_cache[key] = frames
+	return frames.duplicate()
+
+
+## 判断主角是否已放入多帧行走序列图。
+static func has_external_hero_walk() -> bool:
+	return get_hero_walk_frames().size() > 1
 
 
 ## 获取传功长老 NPC 精灵图（优先 npc_elder.png，缺失时回退端正白衣长老水墨剪影）。
