@@ -38,6 +38,7 @@ func _ready() -> void:
 	hud.atlas_toggle.connect(_atlas)
 	hud.use.connect(_interact)
 	hud.blade.connect(_attack)
+	hud.action.connect(_action)
 	hud.navigate.connect(_go)
 	hud.scene_requested.connect(_switch_scene)
 	layer.add_child(stick)
@@ -78,8 +79,15 @@ func _process(delta: float) -> void:
 	if not shift.is_zero_approx():
 		_dirty = true
 	art.update_actor(v,shift,dt)
-	if v.step>=v.world.abilities.aperture and v.power<v.rules.capacity:
-		v.power = minf(v.rules.capacity,v.power+v.rules.regen*dt)
+	var before: float = v.power
+	var shots: int = v.spar.blades
+	var result: String = v.advance(dt)
+	if shots!=v.spar.blades:
+		_blade(v.spar.origin,v.spar.end,false)
+	art.sync_spar(v)
+	if not result.is_empty():
+		hud.say(v.world.combat[result])
+	if not is_equal_approx(before,v.power):
 		_dirty = true
 	cam.size = lerpf(cam.size,_zoom,1-exp(-9.5*dt))
 	cam.position = cam.position.lerp(_camera_at(),1-exp(-12.0*dt))
@@ -103,13 +111,22 @@ func _unhandled_input(event: InputEvent) -> void:
 				KEY_G: _atlas()
 				KEY_E, KEY_ENTER: _interact()
 				KEY_SPACE: _attack()
+				KEY_Q: _action("brew")
+				KEY_R: _action("stone")
+				KEY_T: _action("rest")
+				KEY_F: _action("spar")
+				KEY_J: _action("punch")
 				KEY_ESCAPE: v.trail.clear()
 				_: return
 		get_viewport().set_input_as_handled()
 	elif event is InputEventMouseButton and event.pressed:
 		match event.button_index:
 			MOUSE_BUTTON_LEFT: _click(event.position)
-			MOUSE_BUTTON_RIGHT: v.trail.clear()
+			MOUSE_BUTTON_RIGHT:
+				if v.spar.active and not hud.expanded and _cooldown<=0:
+					_duel(false,_aim_direction(event.position))
+				else:
+					v.trail.clear()
 			MOUSE_BUTTON_WHEEL_UP: _zoom = maxf(11.5,_zoom-1.4)
 			MOUSE_BUTTON_WHEEL_DOWN: _zoom = minf(24.0,_zoom+1.4)
 
@@ -147,7 +164,7 @@ func _go(id: String) -> void:
 
 
 func _interact() -> void:
-	if hud.expanded or _entrance_time>0:
+	if hud.expanded or _entrance_time>0 or v.spar.active:
 		return
 	var prior: bool = v.inside
 	var msg: String = v.interact()
@@ -161,36 +178,104 @@ func _interact() -> void:
 	_save()
 
 
-func _attack() -> void:
-	if hud.expanded or _cooldown>0 or v.step<v.world.abilities.blade:
+func _action(kind: String) -> void:
+	if hud.expanded or book.visible or v.step<v.world.abilities.blade:
 		return
-	var prior: int = v.strikes
-	var index: int = v.cast()
-	if index<0:
-		hud.say(hud.ui.empty if v.power<v.rules.cast_cost else hud.ui.miss)
+	var labels: Dictionary = v.world.combat
+	if kind=="spar":
+		if v.spar.active:
+			v.spar.active = false
+			hud.say(labels.leave)
+		elif v.passed() and v.nearest()==v.world.arena.field and v.spar.begin(v.world.arena,v.rules,v.pos):
+			v.trail.clear()
+			hud.say(labels.ready)
+		art.sync_spar(v)
 		return
-	_cooldown = 0.30
+	if kind=="punch":
+		if v.spar.active and _cooldown<=0:
+			_duel(true)
+		return
+	var start: float = v.hours
+	var result: String = v.cultivate(kind)
+	if result!="":
+		if result=="rested":
+			hud.say(labels.rested % (v.hours-start))
+		else:
+			hud.say(labels[result])
+		if v.hours!=start or result=="brewed":
+			v.trail.clear()
+			_save()
+
+
+func _aim_direction(pixel: Vector2) -> Vector2:
+	var normal: Vector3 = Vector3(0,1,VillageArt.SLOPE).normalized()
+	var plane: Plane = Plane(normal,VillageArt.at(v.pos,1.0))
+	var at: Variant = plane.intersects_ray(cam.project_ray_origin(pixel),cam.project_ray_normal(pixel))
+	if at==null:
+		return v.facing
+	return v.pos.direction_to(Vector2(at.x,at.z))
+
+
+func _duel(melee: bool, direction: Vector2 = Vector2.ZERO) -> void:
+	var other: Vector2 = v.spar.rival
+	if not melee and not v.spend_blade():
+		hud.say(v.world.combat.no_power)
+		return
+	if melee:
+		direction = v.pos.direction_to(other)
+	if not direction.is_zero_approx():
+		v.facing = direction
 	v.trail.clear()
-	var target: Sprite3D = art.targets[index]
+	_cooldown = v.rules.spar.punch_delay if melee else v.rules.blade_delay
+	var result: String = v.spar.strike(v.pos,true) if melee else v.spar.fire(v.pos,v.facing,v.last_strong)
+	if melee:
+		art.punch(v.facing)
+	else:
+		var length: float = v.rules.range if result=="wide" else v.pos.distance_to(other)
+		_blade(v.pos,v.pos+v.facing*length,v.last_strong)
+		_save()
+	if result!="":
+		hud.say(v.world.combat[result])
+	art.sync_spar(v)
+
+
+func _attack() -> void:
+	if book.visible or hud.expanded or _cooldown>0 or v.step<v.world.abilities.blade:
+		return
+	if v.spar.active:
+		_duel(false,v.facing)
+		return
+	var offset: float = v.aim()
+	var index: int = v.cast(offset)
+	if index<0:
+		hud.say(hud.ui.empty if maxf(v.power,v.middle)<v.rules.cast_cost else hud.ui.miss)
+		return
+	_cooldown = v.rules.blade_delay
+	v.trail.clear()
+	var to: Vector2 = VillageWalk.vec(v.world.targets[index])
+	var wide: bool = absf(offset)>v.rules.miss_band or index==v.severed and v.outcome=="wide"
+	_blade(v.pos,to if not wide else v.pos+v.facing*v.rules.range,v.last_strong,absf(offset) if wide else -absf(offset))
+	if not wide:
+		art.hit_target(index,v.outcome in ["cut","severed","perfect","finish"])
+	hud.say(v.world.combat[v.outcome])
+	_save()
+
+
+func _blade(start: Vector2, end: Vector2, strong: bool, offset: float = 0.0) -> void:
 	var blade: Sprite3D = Sprite3D.new()
 	blade.texture = SurvivorAssetLoader.get_moonblade_fx_texture()
-	blade.position = art.hero.position+Vector3.UP
+	blade.position = VillageArt.at(start,1.05)
+	var dest: Vector3 = VillageArt.at(end,1.55) + cam.basis.y*offset
 	blade.rotation_degrees.x = VillageArt.ANGLE
-	blade.pixel_size = 1.25/float(blade.texture.get_height())
+	blade.pixel_size = (1.64 if strong else 1.15)/float(blade.texture.get_height())
+	blade.modulate = Color("b9ffee") if strong else Color.WHITE
 	blade.render_priority = 124
 	add_child(blade)
-	var turn: Vector2 = cam.unproject_position(target.position)-cam.unproject_position(art.hero.position)
+	var turn: Vector2 = cam.unproject_position(dest)-cam.unproject_position(blade.position)
 	blade.rotate_object_local(Vector3.BACK,-turn.angle())
 	var tw: Tween = create_tween()
-	tw.tween_property(blade,"position",target.position+Vector3.UP,0.18)
+	tw.tween_property(blade,"position",dest,0.16)
 	tw.tween_callback(blade.queue_free)
-	tw.tween_property(target,"modulate",Color(2.0,1.8,1.2),0.05)
-	tw.tween_property(target,"modulate",Color.WHITE,0.18)
-	if prior<v.rules.hits and v.strikes==int(v.rules.hits):
-		hud.say(hud.ui.finish)
-	else:
-		hud.say(hud.ui.hit)
-	_save()
 
 
 func _save() -> void:

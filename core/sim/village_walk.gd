@@ -12,6 +12,18 @@ var step: int = 0
 var stones: int = 0
 var power: float = 0.0
 var strikes: int = 0
+var middle: float = 0.0
+var spent: int = 0
+var paid: bool = false
+var hours: float = 0.0
+var spar: VillageSpar = VillageSpar.new()
+var outcome: String = ""
+var last_strong: bool = false
+var severed: int = -1
+var cut_target: int = -1
+var healing: float = 0.0
+var aim_time: float = 0.0
+var _missed: bool = false
 var seen: Array[String] = []
 var trail: PackedVector2Array = []
 var blocks: Array[Rect2] = []
@@ -162,11 +174,19 @@ func interact() -> String:
 		seen.append(id)
 	var place: Dictionary = world.places[id]
 	var message: String = place.desc
+	if passed() and id==world.arena.school and not paid:
+		paid = true
+		stones += int(rules.allowance)
+		return world.combat.paid
 	if step < world.tasks.size() and world.tasks[step].id == id:
 		var task: Dictionary = world.tasks[step]
 		stones += int(task.cost)
 		message = task.note
 		step += 1
+		if step == world.abilities.trial:
+			cut_target = -1
+			healing = 0.0
+			aim_time = 0.0
 		if step == world.abilities.aperture:
 			power = rules.capacity
 	if place.get("entrance",false):
@@ -179,35 +199,147 @@ func interact() -> String:
 	return message
 
 
-## 月刃自动寻找演武场射程内最近的草人。
-func cast() -> int:
-	if step < world.abilities.blade or power < rules.cast_cost:
+## 达到本轮出刃数并已完成断颈，奖励只结算一次。
+func passed() -> bool:
+	return step>=world.abilities.trial and strikes==int(rules.hits)
+
+
+## 按游戏时间恢复初阶真元，双层元海共享容量。开图时由场景暂停。
+func advance(dt: float) -> String:
+	if dt<=0 or not is_finite(dt):
+		return ""
+	if step>=world.abilities.aperture:
+		hours += dt/rules.seconds_per_hour
+		power = minf(rules.capacity-middle,power+rules.hour_gain*dt/rules.seconds_per_hour)
+	if healing>0:
+		healing = maxf(0,healing-dt)
+		if healing==0:
+			cut_target = -1
+	if step>=world.abilities.blade and target_index()>=0:
+		aim_time += dt
+	return spar.advance(dt,pos)
+
+
+## 炼化后再按学堂考核、客栈修行的先后顺序开启精炼。
+func cultivate(action: String) -> String:
+	if spar.active:
+		return "locked"
+	if step<world.abilities.blade:
+		return ""
+	match action:
+		"brew":
+			if not passed():
+				return ""
+			if power<rules.brew_cost:
+				return "short"
+			power -= rules.brew_cost
+			middle += rules.brew_yield
+			return "brewed"
+		"rest","stone":
+			var missing: float = rules.capacity-middle-power
+			if missing<=0.0001:
+				return "full"
+			var wait: float = missing/rules.hour_gain
+			if action=="stone":
+				if stones<=0:
+					return "broke"
+				stones -= 1
+				spent += 1
+				wait = rules.stone_hours
+			hours += wait
+			power = rules.capacity-middle
+			healing = 0
+			cut_target = -1
+			return "absorbed" if action=="stone" else "rested"
+	return ""
+
+
+## 十米内选择最近的完整草人，避免穿过房屋从背后计分。
+func target_index() -> int:
+	if inside or spar.active or step<world.abilities.blade:
 		return -1
 	var best: int = -1
-	var d: float = rules.range
+	var distance: float = rules.range+0.0001
 	for i: int in world.targets.size():
-		var dist: float = pos.distance_to(vec(world.targets[i]))
-		if dist < d:
-			d = dist
+		var target: Vector2 = vec(world.targets[i])
+		var d: float = pos.distance_to(target)
+		if i!=severed and pos.y>target.y and d<distance:
+			distance = d
 			best = i
-	if best != -1:
-		power -= rules.cast_cost
-		facing = pos.direction_to(vec(world.targets[best]))
-		if step == world.abilities.trial and strikes < rules.hits:
-			strikes += 1
-			if strikes == int(rules.hits):
-				stones += int(rules.prize)
+	if best<0 and severed>=0 and pos.distance_to(vec(world.targets[severed]))<=rules.range:
+		return severed
 	return best
 
 
+## 负值向上。光标经过中线时正对草人颈部。
+func aim() -> float:
+	return sin(aim_time*rules.aim_speed)
+
+
+## 中阶足额才动用，否则单独扣初阶。不能把两种品质拼成一刃。
+func spend_blade() -> bool:
+	if step<world.abilities.blade:
+		return false
+	last_strong = middle>=rules.cast_cost
+	if last_strong:
+		middle -= rules.cast_cost
+	elif power>=rules.cast_cost:
+		power -= rules.cast_cost
+	else:
+		return false
+	return true
+
+
+## 每轮三次出手，脱靶也消耗真元。切断后保留断靶至本轮结束。
+func cast(offset: float = 0.0) -> int:
+	var index: int = target_index()
+	if index<0 or not is_finite(offset) or not spend_blade():
+		return -1
+	facing = pos.direction_to(vec(world.targets[index]))
+	outcome = "wide" if absf(offset)>rules.miss_band else "body"
+	var exam: bool = step==world.abilities.trial and not passed()
+	if exam and strikes==0:
+		_missed = outcome=="wide"
+	if index==severed:
+		outcome = "wide"
+	elif absf(offset)<=rules.neck_band:
+		if (cut_target==index and healing>0) or last_strong:
+			severed = index
+			healing = 0.0
+			cut_target = -1
+			outcome = "cut"
+		else:
+			cut_target = index
+			healing = rules.heal
+			outcome = "neck"
+	if exam:
+		strikes += 1
+		if strikes==int(rules.hits):
+			if severed>=0:
+				stones += int(rules.prize)
+				outcome = "perfect" if _missed else "finish"
+			else:
+				strikes = 0
+				outcome = "again"
+			cut_target = -1
+			severed = -1
+			healing = 0.0
+	elif severed>=0:
+		severed = -1
+		outcome = "severed"
+	return index
+
+
+## 只持久化已经消耗的资源与已结算的奖励，重进场景重新开考或约战。
 func snapshot() -> Dictionary:
-	return {"save_version":1, "pos":[pos.x,pos.y], "step":step,"seen":seen.duplicate(),
-		"power":power,"strikes":strikes,"inside":inside}
+	return {"save_version":2, "pos":[pos.x,pos.y], "step":step,"seen":seen.duplicate(),
+		"power":power,"strikes":strikes if passed() else 0,"inside":inside,
+		"middle":middle,"spent":spent,"paid":paid,"hours":hours}
 
 
 ## 从进度重算元石，拒绝非法区域及障碍物内的坐标。
 func migrate_save(value: Variant) -> bool:
-	if not value is Dictionary or value.get("save_version") != 1:
+	if not value is Dictionary or (value.get("save_version")!=1 and value.get("save_version")!=2):
 		return false
 	var pair: Variant = value.get("pos")
 	if not pair is Array or pair.size()!=2 or not value.get("seen") is Array or not value.get("inside") is bool:
@@ -219,18 +351,51 @@ func migrate_save(value: Variant) -> bool:
 		return false
 	if value.strikes < 0 or value.strikes > rules.hits or int(value.strikes)!=value.strikes or (value.strikes>0 and value.step<world.abilities.trial):
 		return false
+	var legacy: bool = value.save_version==1
+	var extras: Dictionary = {"middle":0.0,"spent":0,"hours":0.0,"paid":false} if legacy else value
+	for field: String in ["middle","spent","hours"]:
+		var n: Variant = extras.get(field)
+		if typeof(n) not in [TYPE_INT,TYPE_FLOAT] or not is_finite(n) or n<0:
+			return false
+	var completed: bool = value.strikes==rules.hits
+	if not extras.get("paid") is bool or extras.spent!=int(extras.spent):
+		return false
+	if not completed and (extras.paid or extras.middle>0):
+		return false
+	if extras.middle>rules.capacity or (not legacy and (value.power<0 or value.power+extras.middle>rules.capacity+0.001)):
+		return false
+	var total: int = int(rules.prize) if completed else 0
+	for i: int in int(value.step):
+		total += int(world.tasks[i].cost)
+	if extras.paid:
+		total += int(rules.allowance)
+	if extras.spent>total or (extras.spent>0 and value.step<world.abilities.blade):
+		return false
 	var prior: bool = inside
 	inside = value.inside
-	if not walkable(vec(pair)):
+	var restored: Vector2 = vec(pair)
+	if legacy and not inside and not walkable(restored):
+		for target: Array in world.targets:
+			if restored.distance_to(vec(target))<0.60:
+				restored = vec(target)+Vector2.DOWN
+				break
+	if not walkable(restored):
 		inside = prior
 		return false
-	pos = vec(pair)
+	pos = restored
 	step = int(value.step)
-	strikes = int(value.strikes)
-	power = clampf(value.power,0,rules.capacity) if step >= world.abilities.aperture else 0.0
-	stones = int(rules.prize) if strikes == int(rules.hits) else 0
-	for i: int in step:
-		stones += int(world.tasks[i].cost)
+	strikes = int(rules.hits) if completed else 0
+	middle = extras.middle
+	spent = int(extras.spent)
+	paid = extras.paid
+	hours = extras.hours
+	power = clampf(value.power,0,rules.capacity-middle) if step >= world.abilities.aperture else 0.0
+	stones = total-spent
+	spar = VillageSpar.new()
+	cut_target = -1
+	severed = -1
+	healing = 0
+	aim_time = 0
 	seen.clear()
 	for id: Variant in value.seen:
 		if id is String and world.places.has(id) and not seen.has(id):

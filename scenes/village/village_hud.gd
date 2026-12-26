@@ -4,6 +4,7 @@ extends Control
 signal navigate(id: String)
 signal use
 signal blade
+signal action(kind: String)
 signal map_toggle
 signal atlas_toggle
 signal scene_requested(scene_path: String)
@@ -74,6 +75,7 @@ func click(p: Vector2) -> bool:
 			"_goal": navigate.emit("yard" if v.goal().is_empty() else v.goal())
 			"_use": use.emit()
 			"_blade": blade.emit()
+			"_spar","_punch","_stone","_rest","_brew": action.emit(id.substr(1))
 			"_go_story": scene_requested.emit(SCENE_STORY)
 			"_go_trial": scene_requested.emit(SCENE_TRIAL)
 			"_go_world": scene_requested.emit(SCENE_WORLD)
@@ -115,7 +117,7 @@ func _draw() -> void:
 	_text(ui.open if stats else ui.young,Vector2(105,80),16)
 	if stats:
 		_panel(Rect2(20,107,253,34))
-		_text(ui.sea % int(v.power),Vector2(32,130),15,JADE)
+		_text(ui.sea % int(v.power+v.middle),Vector2(32,130),15,JADE)
 		_text(ui.money % v.stones,Vector2(177,130),15)
 	_panel(Rect2(size.x-237,18,215,92))
 	_text(ui.cave if v.inside else ui.title,Vector2(size.x-130,51),27,GOLD,true,true)
@@ -134,7 +136,15 @@ func _draw() -> void:
 		target = ui.exam % v.strikes
 		goal = "yard"
 		detail = ui.field
-	var objective: Rect2 = Rect2(20,155 if stats else 115,224,69)
+	if v.spar.active:
+		target = v.world.combat.guard % v.spar.guard
+		detail = v.world.combat[v.spar.phase]
+		goal = ""
+	elif v.passed() and not v.inside:
+		target = v.world.combat.practice
+		detail = v.world.combat.guide if not v.paid else v.world.combat.order
+		goal = v.world.arena.school if not v.paid else v.world.arena.field
+	var objective: Rect2 = Rect2(20,192 if v.step>=v.world.abilities.blade else (155 if stats else 115),253,69)
 	_panel(objective,Color("111e1bdd"))
 	draw_rect(Rect2(objective.position,Vector2(4,69)),GOLD)
 	_text(target,objective.position+Vector2(16,27),18,GOLD)
@@ -142,20 +152,23 @@ func _draw() -> void:
 	if goal!="":
 		_hot["_goal"]=objective
 	var cx: float = size.x/2
-	if near!="":
+	if near!="" and not v.spar.active and not (near==v.world.arena.field and v.passed()):
 		var verb: String = ui.action + " · " + str(v.world.places[near].name)
 		if v.step<v.world.tasks.size() and v.world.tasks[v.step].id==near:
 			verb = v.world.tasks[v.step].verb
+		elif near==v.world.arena.school and v.passed() and not v.paid:
+			verb = v.world.combat.allow
 		elif v.world.places[near].get("entrance",false):
 			verb = ui.leave if v.inside else ui.enter
 		_tag("_use","E     "+verb,Vector2(cx,size.y-88),296,GOLD,50)
 	if v.step >= v.world.abilities.blade:
+		_combat(near)
 		_tag("_blade",ui.attack,Vector2(size.x-113,size.y-90),168,JADE,48)
-	if timer>0:
+	if timer>0 and not (v.spar.active and timer<2.7):
 		var width: float = minf(size.x-50,_font.get_string_size(toast,HORIZONTAL_ALIGNMENT_LEFT,-1,18).x+54)
 		_panel(Rect2(cx-width/2,size.y-182,width,46))
 		_text(toast,Vector2(cx,size.y-152),18,IVORY,true)
-	_text(ui.arrows,Vector2(cx,size.y-20),16,IVORY,true)
+	_text(v.world.combat.tactics if v.spar.active else ui.arrows,Vector2(cx,size.y-20),16,IVORY,true)
 
 
 func _draw_route() -> void:
@@ -188,11 +201,11 @@ func _markers(goal: String, near: String) -> void:
 			continue
 		var p: Vector2 = v.point(id)
 		var s: Vector2 = _screen(p)+Vector2(0,-72)
-		if id==near or (absf(s.x-size.x*0.5)<54 and absf(s.y-_screen(v.pos).y+45)<68):
+		if (id==v.world.arena.field and v.spar.active) or id==near or (absf(s.x-size.x*0.5)<54 and absf(s.y-_screen(v.pos).y+45)<68):
 			continue
 		if not Rect2(62,65,size.x-124,size.y-185).has_point(s):
 			continue
-		if s.x<300 and s.y<245 or s.x>size.x-300 and s.y<211:
+		if s.x<300 and s.y<275 or s.x>size.x-300 and s.y<211:
 			continue
 		if id==goal:
 			var t: Vector2 = s+Vector2(0,32+3*sin(_frame_time*3))
@@ -237,3 +250,67 @@ func _draw_map() -> void:
 	_tag("_go_story",str(ui.get("mode_story_full","青茅山重生篇")),left+Vector2(676,616),148,JADE,34,15)
 	_tag("_go_trial",str(ui.get("mode_trial_full","2.5D 试炼营地·图鉴")),left+Vector2(852,616),184,GOLD,34,15)
 	_tag("_go_world",str(ui.get("mode_world_full","南疆大地图模拟")),left+Vector2(1036,616),164,IVORY,34,15)
+
+
+## 当前元海、出刃时机与切磋预警都从本帧的战斗状态读取。
+func _combat(near: String) -> void:
+	var c: Dictionary = v.world.combat
+	var fight: VillageSpar = v.spar
+	_panel(Rect2(20,143,253,40))
+	_text(c.stock % [v.power,v.middle],Vector2(32,164),16)
+	var width: float = 229.0/v.rules.capacity
+	draw_rect(Rect2(32,170,229,6),Color("343c36"))
+	draw_rect(Rect2(32,170,v.power*width,6),Color("58bf8d"))
+	draw_rect(Rect2(32+v.power*width,170,v.middle*width,6),Color("bfe6e4"))
+	var cx: float = size.x*0.5
+	if fight.active:
+		_tag("_punch",c.punch,Vector2(size.x-113,size.y-147),168,GOLD,44)
+		_tag("_spar",c.stop,Vector2(94,size.y-210),139)
+		var a: Array = v.world.arena.bounds
+		var corners: PackedVector2Array = []
+		for p: Vector2 in [Vector2(a[0],a[1]),Vector2(a[2],a[1]),Vector2(a[2],a[3]),Vector2(a[0],a[3]),Vector2(a[0],a[1])]:
+			corners.append(_screen(p))
+		draw_polyline(corners,Color("ffd792b0"),2,true)
+		var eye: Vector2 = _screen(v.pos)
+		var front: Vector2 = _screen(v.pos+v.facing.normalized()*1.6)
+		draw_line(eye,front,GOLD,2,true)
+		draw_circle(front,3,GOLD)
+		var enemy: Vector2 = _screen(fight.rival)+Vector2(0,-maxf(94,2*size.y/cam.size+15))
+		_panel(Rect2(enemy-Vector2(98,25),Vector2(196,42)))
+		_text(c.rival % [fight.enemy_guard,fight.energy],enemy,16,GOLD,true)
+		draw_rect(Rect2(enemy.x-88,enemy.y+6,176.0*fight.enemy_guard/v.rules.spar.guard,4),GOLD)
+		if fight.phase=="charge" or fight.phase=="palm":
+			var blade: bool = fight.phase=="charge"
+			var origin: Vector2 = _screen(fight.origin)
+			var end: Vector2 = _screen(fight.end)
+			var color: Color = Color("89dafe") if blade else Color("f48055")
+			var duration: float = v.rules.spar.windup if blade else v.rules.spar.jab
+			draw_line(origin,end,Color(color,0.28),20,true)
+			draw_line(origin,origin.lerp(end,1.0-fight.timer/duration),color,4,true)
+		return
+	_tag("_rest",c.rest,Vector2(size.x-113,size.y-145),168)
+	_tag("_stone",c.stone,Vector2(size.x-113,size.y-189),168)
+	if v.passed():
+		_tag("_brew",c.brew,Vector2(size.x-113,size.y-233),168,GOLD)
+		if near==v.world.arena.field:
+			_tag("_spar",c.start,Vector2(cx,size.y-88),245,GOLD,46)
+	var index: int = v.target_index()
+	if index<0:
+		return
+	var point: Vector2 = VillageWalk.vec(v.world.targets[index])
+	var neck: Vector2 = _screen(point)-Vector2(0,1.33*size.y/cam.size)
+	draw_arc(neck,12,0,TAU,32,GOLD,2,true)
+	draw_line(neck-Vector2(22,0),neck+Vector2(22,0),GOLD,1,true)
+	if v.cut_target>=0:
+		var wound: Vector2 = _screen(VillageWalk.vec(v.world.targets[v.cut_target]))-Vector2(0,1.85*size.y/cam.size+10)
+		wound.y = maxf(130,wound.y)
+		_text(c.combo % v.healing,wound,17,GOLD,true)
+	_panel(Rect2(cx-209,20,418,88))
+	_text(c.aim,Vector2(cx-69,51),19,GOLD,true)
+	_text(c.aim_range % v.pos.distance_to(point),Vector2(cx+124,51),16,IVORY,true)
+	var band: float = 180*v.rules.neck_band
+	draw_rect(Rect2(cx-180,71,360,10),Color("6c6c64"))
+	draw_rect(Rect2(cx-band,68,band*2,16),GOLD)
+	var x: float = cx+180*v.aim()
+	draw_line(Vector2(x,62),Vector2(x,91),Color("103333"),8)
+	draw_line(Vector2(x,62),Vector2(x,91),JADE,4)

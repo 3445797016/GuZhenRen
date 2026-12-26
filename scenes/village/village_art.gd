@@ -10,6 +10,8 @@ const ANGLE: float = -39.0
 const ROWS: Array[int] = [2,312,575,855,1251]
 const TOWN_ROWS: Array[int] = [0,420,831,1252]
 var hero: Sprite3D
+var rival: Sprite3D
+var rival_shadow: Sprite3D
 var targets: Array[Sprite3D] = []
 var occluders: Array[Sprite3D] = []
 var _shadows: Texture2D
@@ -215,6 +217,10 @@ func build(w: Dictionary) -> void:
 	add_child(curtain)
 	hero = _billboard(HERO,Vector2.ZERO,1.82)
 	hero.name = "FangYuan"
+	rival = _prop(int(w.arena.figure),0,0,1.86,false)
+	rival_shadow = _shadow(Vector2.ZERO,1.2)
+	rival.hide()
+	rival_shadow.hide()
 	hero.hframes = 4
 	hero.vframes = 3
 	hero.pixel_size = 2.05/(HERO.get_height()/3.0)
@@ -227,7 +233,7 @@ func build(w: Dictionary) -> void:
 ## 根据实际移动量计步，角色进入建筑背面后降低遮挡物的不透明度。
 func update_actor(v: VillageWalk, shift: Vector2, dt: float) -> void:
 	hero.position = at(v.pos,0.045)
-	hero.render_priority = _order(v.pos.y) + 1
+	hero.render_priority = 110 if v.spar.active or v.target_index()>=0 else _order(v.pos.y) + 1
 	$Footfall.position = at(v.pos,0.034)
 	_row = (2 if v.facing.y < 0 else 0) if absf(v.facing.y)>absf(v.facing.x) else 1
 	_left = _row == 1 and v.facing.x < 0
@@ -247,3 +253,43 @@ func _process(_delta: float) -> void:
 	for s: Sprite3D in _foliage:
 		if s.position.distance_squared_to(hero.position) < 240:
 			s.rotation.z = 0.012*sin(1.6*time+s.position.x)
+
+
+## 切磋双方保留真实地面坐标，蓄势和受击用不同色调提示。
+func sync_spar(v: VillageWalk) -> void:
+	var fight: VillageSpar = v.spar
+	rival.visible = fight.active
+	rival_shadow.visible = fight.active
+	hero.modulate = Color(1.23,1.21,1.15)
+	if not fight.active:
+		return
+	rival.position = at(fight.rival,0.04)
+	rival_shadow.position = rival.position
+	rival.render_priority = 111 if fight.rival.y>v.pos.y else 109
+	rival.flip_h = fight.rival.x<v.pos.x
+	rival.modulate = Color("ff9376") if fight.recoil>0 else Color.WHITE
+	if fight.phase=="charge":
+		rival.modulate = Color(1.0,1.45,1.9)
+	if fight.hurt>0:
+		hero.modulate = Color("ff947e")
+
+
+## 近战出拳时前倾，落脚点仍由移动逻辑负责。
+func punch(direction: Vector2) -> void:
+	var base: Vector2 = Vector2(0,HERO.get_height()/6.0-8)
+	var tween: Tween = create_tween()
+	tween.tween_property(hero,"offset",base+Vector2(direction.x,-direction.y)*38,0.08)
+	tween.tween_property(hero,"offset",base,0.13)
+
+
+## 击中后草茎闪动，断颈时靶子倒下，随后换上新靶。
+func hit_target(index: int, broken: bool) -> void:
+	var target: Sprite3D = targets[index]
+	var tween: Tween = create_tween()
+	tween.tween_interval(0.15)
+	tween.tween_property(target,"modulate",Color(1.8,1.6,1.1),0.05)
+	tween.tween_property(target,"modulate",Color.WHITE,0.14)
+	if broken:
+		tween.tween_property(target,"rotation:z",-1.3,0.20)
+		tween.tween_interval(0.45)
+		tween.tween_property(target,"rotation:z",0.0,0.16)

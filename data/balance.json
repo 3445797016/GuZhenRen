@@ -1,7 +1,16 @@
 {
   "village": {
     "speed": 5.2, "sprint": 1.65, "reach": 2.1, "capacity": 44,
-    "cast_cost": 10, "range": 8, "regen": 1.2, "hits": 3, "prize": 10
+    "cast_cost": 10, "range": 10, "hour_gain": 4, "seconds_per_hour": 60,
+    "hits": 3, "prize": 10, "allowance": 3, "brew_cost": 20, "brew_yield": 5,
+    "blade_delay": 0.30, "heal": 1.48, "aim_speed": 2.7, "neck_band": 0.25,
+    "miss_band": 0.82, "stone_hours": 0.5,
+    "spar": {
+      "power": 40, "guard": 100, "strafe": 1.48, "pace": 2.65, "reach": 1.85,
+      "punch": 17, "blade": 26, "strong": 52, "radius": 0.58,
+      "windup": 0.84, "jab": 0.46, "recover": 0.93, "stun": 0.32,
+      "punch_delay": 0.45, "break_time": 0.65, "approach": 2.9
+    }
   },
   "qingmao": {
     "sea": 44,
