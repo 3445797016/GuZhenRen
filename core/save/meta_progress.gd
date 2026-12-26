@@ -15,6 +15,7 @@ const DEFAULT_SETTINGS: Dictionary = {
 	"auto_aim": true,
 	"touch_controls": true,
 	"show_damage_numbers": true,
+	"render_mode": "3d",
 }
 
 var rebirth_count: int = 0

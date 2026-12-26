@@ -46,9 +46,13 @@ var _orb_pool: ObjectPool = ObjectPool.new()
 var _text_pool: ObjectPool = ObjectPool.new()
 var _text_anchors: Dictionary = {} # instance_id -> {world: Vector3, rise_px: float}
 
+const SPAWN_EXPAND_MIN_M: float = 1.0
+const SPAWN_EXPAND_MAX_M: float = 1.75
+
 var _spawn_radius_min: float = SurvivorRules.SPAWN_RADIUS_MIN
 var _spawn_radius_max: float = SurvivorRules.SPAWN_RADIUS_MAX
 var _frustum_radius_m: float = 0.0
+var _frustum_quad_m: PackedVector2Array = PackedVector2Array()
 
 var _is_paused: bool = false
 var _is_leveling: bool = false
@@ -204,6 +208,7 @@ func _set_range_moving_mobs(enabled: bool) -> void:
 func _refresh_spawn_radii() -> void:
 	var vp_size: Vector2 = get_viewport().get_visible_rect().size if get_viewport() != null else Vector2(1280.0, 720.0)
 	var aspect: float = vp_size.x / maxf(1.0, vp_size.y)
+	_frustum_quad_m = Render3DCoord.compute_frustum_ground_quad(CAMERA_OFFSET, CAMERA_PITCH_DEG, CAMERA_FOV, aspect, 0.0)
 	var math_r: float = Render3DCoord.compute_frustum_max_ground_radius(CAMERA_OFFSET, CAMERA_PITCH_DEG, CAMERA_FOV, aspect, 0.0)
 	var cam_r: float = Render3DCoord.compute_camera_ground_radius(_camera, vp_size, _player_root.position if _player_root != null else Vector3.ZERO, 0.0)
 	_frustum_radius_m = maxf(math_r, cam_r)
@@ -290,7 +295,10 @@ func _spawn_enemies(dt: float) -> void:
 			continue
 		var node: BattleEnemy3D = _enemy_pool.acquire() as BattleEnemy3D
 		if node != null:
-			node.setup(edef, req["pos"] as Vector2, float(req["hp_scale"]), float(req["speed_scale"]))
+			var spawn_pos: Vector2 = req["pos"] as Vector2
+			if _frustum_quad_m.size() == 4:
+				spawn_pos = Render3DCoord.sample_trapezoid_outer_pos_logic(_frustum_quad_m, _player_logic_pos, SPAWN_EXPAND_MIN_M, SPAWN_EXPAND_MAX_M, _rng)
+			node.setup(edef, spawn_pos, float(req["hp_scale"]), float(req["speed_scale"]))
 			if bool(req.get("is_guaranteed", false)):
 				_hint_text = "警兆：%s 逼近！" % edef.name
 

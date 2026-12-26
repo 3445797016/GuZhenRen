@@ -170,6 +170,94 @@ static func compute_safe_spawn_radii_px(
 	return Vector2(min_px, max_px)
 
 
+## 计算倾斜透视相机四角射线与 y = plane_y 的地面四边形（米，相对于焦点：[远左, 远右, 近右, 近左]）。
+static func compute_frustum_ground_quad(
+	cam_offset: Vector3,
+	pitch_deg: float,
+	fov_y_deg: float,
+	aspect: float,
+	plane_y: float = 0.0
+) -> PackedVector2Array:
+	var safe_fov: float = clampf(fov_y_deg, 10.0, 120.0)
+	var safe_aspect: float = clampf(aspect, 0.2, 6.0)
+	var half_v: float = tan(deg_to_rad(safe_fov * 0.5))
+	var half_h: float = half_v * safe_aspect
+	var basis: Basis = Basis.from_euler(Vector3(deg_to_rad(pitch_deg), 0.0, 0.0))
+	var corners: Array[Vector2] = [
+		Vector2(-half_h, half_v),
+		Vector2(half_h, half_v),
+		Vector2(half_h, -half_v),
+		Vector2(-half_h, -half_v),
+	]
+	var quad: PackedVector2Array = PackedVector2Array()
+	for c: Vector2 in corners:
+		var local_dir: Vector3 = Vector3(c.x, c.y, -1.0).normalized()
+		var world_dir: Vector3 = basis * local_dir
+		var res: Dictionary = ray_to_ground_logic(cam_offset, world_dir, Vector2.RIGHT, Vector2.ZERO, plane_y)
+		if bool(res["ok"]):
+			var hp: Vector3 = res["world_pos"] as Vector3
+			quad.append(Vector2(hp.x, hp.z))
+	return quad
+
+
+## 判定某地面点（米，相对于焦点）是否严格位于凸四边形视锥外侧。
+static func is_outside_quad_m(point_m: Vector2, quad_m: PackedVector2Array) -> bool:
+	if quad_m.size() != 4:
+		return true
+	var has_pos: bool = false
+	var has_neg: bool = false
+	for i: int in range(4):
+		var a: Vector2 = quad_m[i]
+		var b: Vector2 = quad_m[(i + 1) % 4]
+		var cross: float = (b - a).cross(point_m - a)
+		if cross > 0.0001:
+			has_pos = true
+		elif cross < -0.0001:
+			has_neg = true
+		if has_pos and has_neg:
+			return true
+	return false
+
+
+## 沿地面透视梯形四边外扩 [expand_min_m, expand_max_m] 均匀采样刷怪逻辑坐标（四边零穿帮且入场均衡）。
+static func sample_trapezoid_outer_pos_logic(
+	quad_m: PackedVector2Array,
+	focus_logic: Vector2,
+	expand_min_m: float,
+	expand_max_m: float,
+	rng: RngService,
+	stream: String = "render3d_spawn"
+) -> Vector2:
+	if quad_m.size() != 4 or rng == null:
+		return focus_logic + Vector2(950.0, 0.0)
+	var center: Vector2 = (quad_m[0] + quad_m[1] + quad_m[2] + quad_m[3]) * 0.25
+	var lengths: Array[float] = []
+	var total_len: float = 0.0
+	for i: int in range(4):
+		var l: float = maxf(0.1, quad_m[i].distance_to(quad_m[(i + 1) % 4]))
+		lengths.append(l)
+		total_len += l
+	var pick: float = rng.randf(stream) * total_len
+	var edge_idx: int = 0
+	var acc: float = 0.0
+	for i: int in range(4):
+		acc += lengths[i]
+		if pick <= acc:
+			edge_idx = i
+			break
+	var a: Vector2 = quad_m[edge_idx]
+	var b: Vector2 = quad_m[(edge_idx + 1) % 4]
+	var t: float = rng.randf(stream)
+	var base_pt: Vector2 = a.lerp(b, t)
+	var edge_dir: Vector2 = (b - a).normalized()
+	var outward: Vector2 = Vector2(-edge_dir.y, edge_dir.x)
+	if outward.dot(base_pt - center) < 0.0:
+		outward = -outward
+	var dist_m: float = lerpf(maxf(0.2, expand_min_m), maxf(expand_min_m + 0.1, expand_max_m), rng.randf(stream))
+	var out_m: Vector2 = base_pt + outward * dist_m
+	return focus_logic + out_m * M_TO_PX
+
+
 ## 安全投影 3D 世界坐标至 2D 屏幕坐标，背面目标返回 visible = false。
 static func project_to_screen(cam: Camera3D, world_pos: Vector3) -> Dictionary:
 	if cam == null or cam.is_position_behind(world_pos):

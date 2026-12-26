@@ -237,21 +237,34 @@
 - **3D 闭环接线**：[lobby_3d.gd](../scenes/render3d/lobby_3d.gd) 试炼之门与图鉴靶场入口已切换至 `battle_3d.tscn`；原 2D `survivor_lobby.tscn ↔ survivor_battle.tscn` 链路完全不受影响。
 - **新增测试**：[test_render3d_r2.gd](../tests/core/survivors/test_render3d_r2.gd)（4/4 通过，覆盖透视视锥求交/安全外环、纹理缓存、`Battle3D` 四模式与池回收、背面投影保护及 3D 接线）。
 
+### 3D 透视渲染升级分支（`feat/render-3d-25d`）Render Step R3（2026-12-25）
+- **默认入口与 2D↔3D 互切**：
+  - `project.godot`：`run/main_scene` 切换至 `res://scenes/render3d/lobby_3d.tscn`。
+  - [meta_progress.gd](../core/save/meta_progress.gd)：`DEFAULT_SETTINGS` 新增向后兼容键 `"render_mode": "3d"`（旧 `v4` 存档自动合并默认值）。
+  - [lobby_info_modals.gd](../scenes/lobby/lobby_info_modals.gd) / [lobby_3d.gd](../scenes/render3d/lobby_3d.gd) / [survivor_lobby.gd](../scenes/lobby/survivor_lobby.gd)：顶部栏与「道心石碑 → 设置」均提供 `2.5D 透视 ↔ 2D 俯视` 一键切换，并完整保留 `旧版回合制模式（归档）`。
+- **梯形视锥四边外扩刷怪**：
+  - [render_3d_coord.gd](../scenes/render3d/render_3d_coord.gd)：新增 `compute_frustum_ground_quad()`、`is_outside_quad_m()` 与 `sample_trapezoid_outer_pos_logic()`，支持 `1920×1080`、`2400×1080` 与异常比例钳制防护。
+  - [battle_3d.gd](../scenes/render3d/battle_3d.gd)：沿透视梯形四边外扩 `1.00 ~ 1.75 m` 均匀生成敌人，四边零穿帮且显著缩短近镜端（`+Z`）入场等待；原 2D `WaveSpawner` 默认常量（`750 / 860 px`）保持不变。
+- **3D 压测与测试更新**：
+  - 新增 [test_render3d_r3.gd](../tests/core/survivors/test_render3d_r3.gd)（3/3 通过，含 `128 敌 + 64 投射物 × 12 帧` 3D 压测与宽屏/存档兼容性校验）。
+  - 同步更新 [test_phase5_audio_and_stress.gd](../tests/core/survivors/test_phase5_audio_and_stress.gd) 中原 `run/main_scene` 字面断言为 `res://scenes/render3d/lobby_3d.tscn`（仍保留 2D 大厅/战斗与旧版回合制场景实例化校验）。
+- **文档收尾**：同步更新 [README.md](../README.md)、[DECISIONS.md](DECISIONS.md)、[EXPORT_GUIDE.md](EXPORT_GUIDE.md)。
+
 ---
 
 ## 全量测试与实测结果
 
-- **GUT 测试**：**101/101 通过**（22 个测试脚本，8051 断言，0 失败，0 警告，**0 孤儿节点**，13.815s）。
-- **性能压测**：`128 敌 + 64 投射物 × 15 帧`（含分离斥力与碰撞命中计算），命中 `1076` 次，0 `NaN`/0 `Inf`，总耗时 **`62.51 ms`**（约 `4.17 ms/帧`）。
-- **无头冒烟**：`lobby_3d.tscn`、`battle_3d.tscn`、`survivor_lobby.tscn` 全部正常退出无报错。
-- **代码卫生检查**：`core/` 0 节点/场景树/autoload 引用、0 `TODO`/`FIXME`/`print(`；`project.godot` 未改动。
+- **GUT 测试**：**104/104 通过**（23 个测试脚本，9167 断言，0 失败，0 警告，**0 孤儿节点**，15.18s）。
+- **2D 核心压测**：`128 敌 + 64 投射物 × 15 帧`，命中 `1076` 次，总耗时 **`69.50 ms`**。
+- **3D 实例压测**：`128 敌 + 64 投射物 × 12 帧`（含池分配、碰撞、分离斥力与 2D 投影血条/飘字），0 `NaN`/0 `Inf`/0 孤儿，总耗时 **`124.88 ms`**（均 **`10.41 ms/帧`**）。
+- **全场景冒烟**：默认入口、`lobby_3d.tscn`、`battle_3d.tscn`、`survivor_lobby.tscn`、`res://ui/main.tscn` 全部退出 0 无脚本报错（注：`battle_3d.tscn` 25 帧强退时因首帧正播放 `cast_moon`，仅触发无头音频驱动 `AudioStreamWAV` 退出提示，零节点/纹理泄漏）。
 
 ---
 
 ## 已知问题 / 后续阶段建议
 
-1. **待 R2 实机视觉验收**：请在本地拉取 `feat/render-3d-25d` 运行 `godot --path . res://scenes/render3d/lobby_3d.tscn`，经试炼之门进入 3D 战场与试蛊靶场走查手感、视角、飘字与刷怪节奏。
-2. **R3 规划**：验收通过后决定是否切换 `project.godot` 默认入口为 `lobby_3d.tscn`（保留 2D/旧回合制切换入口）、补做 3D 实例压测并更新导出文档。
+1. **待最终试玩拍板合并 `main`**：当前 `feat/render-3d-25d` 已完成 R1–R3 全套实现与自动化验收（未自动合入 `main`），请本地试玩 **真 2.5D（默认）↔ 2D 俯视 ↔ 旧版回合制归档** 三形态后拍板合并。
+2. **后续可扩展方向**：将图鉴中其余精配蛊虫（`灰烬虫`、`骨锥虫`、`驭犬蛊`、`地藏花`、`清热蛊`、`青竹酿虫`）逐步接入 3D/2D 实战池。
 
 
 

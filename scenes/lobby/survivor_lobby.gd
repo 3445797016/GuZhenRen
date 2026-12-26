@@ -5,6 +5,7 @@ extends Node2D
 const COURTYARD_RECT: Rect2 = Rect2(-540, -320, 1080, 640)
 const PLAYER_SPEED: float = 240.0
 const BATTLE_SCENE_PATH: String = "res://scenes/battle/survivor_battle.tscn"
+const LOBBY_3D_PATH: String = "res://scenes/render3d/lobby_3d.tscn"
 const MAIN_SCENE_PATH: String = "res://ui/main.tscn"
 
 var _tables: DataTables = null
@@ -108,7 +109,7 @@ func _interact_with(fac: LobbyFacilityNode) -> void:
 			GameState.survivor_flow.open_codex()
 			_codex_panel.open(_tables, _sdata)
 		"heart":
-			_info_modals.show_heart_stele(_sdata.get_sorted_chapters(), _tables.gu.size() if _tables != null else 0)
+			_info_modals.show_heart_stele(_sdata.get_sorted_chapters(), _tables.gu.size() if _tables != null else 0, "2d")
 		"alchemy":
 			_info_modals.show_simple(
 				"炼蛊台（功能预留）",
@@ -216,9 +217,20 @@ func _build_hud() -> void:
 	_stones_lbl.add_theme_color_override("font_color", UiTheme.TEXT_IVORY)
 	tb.add_child(_stones_lbl)
 
+	var sw3d_btn: Button = Button.new()
+	sw3d_btn.text = "2.5D 透视大厅"
+	sw3d_btn.pressed.connect(func() -> void:
+		AudioManager.play("ui_click")
+		GameState.meta.settings["render_mode"] = "3d"
+		SaveManager.save_meta(GameState.meta)
+		if get_tree() != null and get_tree().current_scene == self:
+			get_tree().change_scene_to_file(LOBBY_3D_PATH)
+	)
+	tb.add_child(sw3d_btn)
+
 	var set_btn: Button = Button.new()
 	set_btn.text = "道心 / 设置"
-	set_btn.pressed.connect(func() -> void: _info_modals.show_heart_stele(_sdata.get_sorted_chapters(), _tables.gu.size() if _tables != null else 0))
+	set_btn.pressed.connect(func() -> void: _info_modals.show_heart_stele(_sdata.get_sorted_chapters(), _tables.gu.size() if _tables != null else 0, "2d"))
 	tb.add_child(set_btn)
 
 	var back_btn: Button = Button.new()
@@ -296,6 +308,10 @@ func _build_hud() -> void:
 		_refresh_hud()
 		if _joystick != null:
 			_joystick.visible = bool(GameState.meta.settings.get("touch_controls", true))
+	)
+	_info_modals.render_mode_switch_requested.connect(func(target_mode: String) -> void:
+		if target_mode == "3d" and get_tree() != null and get_tree().current_scene == self:
+			get_tree().change_scene_to_file(LOBBY_3D_PATH)
 	)
 	_info_modals.legacy_mode_requested.connect(func() -> void:
 		if get_tree() != null and get_tree().current_scene == self:

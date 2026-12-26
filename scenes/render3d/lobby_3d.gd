@@ -197,7 +197,7 @@ func _interact_with(fac: LobbyFacility3D) -> void:
 			GameState.survivor_flow.open_codex()
 			_codex_panel.open(_tables, _sdata)
 		"heart":
-			_info_modals.show_heart_stele(_sdata.get_sorted_chapters(), _tables.gu.size() if _tables != null else 0)
+			_info_modals.show_heart_stele(_sdata.get_sorted_chapters(), _tables.gu.size() if _tables != null else 0, "3d")
 		"alchemy":
 			_info_modals.show_simple(
 				"炼蛊台（功能预留）",
@@ -383,7 +383,7 @@ func _build_hud() -> void:
 	top_card.add_child(tb)
 
 	var av: Label = Label.new()
-	av.text = "【源】 %s · 青茅山古月山寨 · 3D 透视" % GameState.HERO_NAME
+	av.text = "【源】 %s · 青茅山古月山寨 · 2.5D 透视" % GameState.HERO_NAME
 	av.add_theme_font_size_override("font_size", 16)
 	av.add_theme_color_override("font_color", UiTheme.TEXT_GOLD)
 	tb.add_child(av)
@@ -394,16 +394,19 @@ func _build_hud() -> void:
 	tb.add_child(_stones_lbl)
 
 	var sw2d_btn: Button = Button.new()
-	sw2d_btn.text = "2D 大厅"
+	sw2d_btn.text = "2D 俯视大厅"
 	sw2d_btn.pressed.connect(func() -> void:
-		if get_tree() != null:
+		AudioManager.play("ui_click")
+		GameState.meta.settings["render_mode"] = "2d"
+		SaveManager.save_meta(GameState.meta)
+		if get_tree() != null and get_tree().current_scene == self:
 			get_tree().change_scene_to_file(LOBBY_2D_PATH)
 	)
 	tb.add_child(sw2d_btn)
 
 	var set_btn: Button = Button.new()
 	set_btn.text = "道心 / 设置"
-	set_btn.pressed.connect(func() -> void: _info_modals.show_heart_stele(_sdata.get_sorted_chapters(), _tables.gu.size() if _tables != null else 0))
+	set_btn.pressed.connect(func() -> void: _info_modals.show_heart_stele(_sdata.get_sorted_chapters(), _tables.gu.size() if _tables != null else 0, "3d"))
 	tb.add_child(set_btn)
 
 	var back_btn: Button = Button.new()
@@ -424,7 +427,7 @@ func _build_hud() -> void:
 	_root.add_child(_minimap)
 
 	var hint: Label = Label.new()
-	hint.text = "WASD / 方向键 / 摇杆走动 · 靠近设施按 E / 空格 或点右下按钮交互（R1 预览）"
+	hint.text = "WASD / 方向键 / 摇杆走动 · 靠近设施按 E / 空格 或点右下按钮交互"
 	hint.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	hint.offset_left = -280.0
 	hint.offset_right = 280.0
@@ -478,6 +481,10 @@ func _build_hud() -> void:
 		_refresh_hud()
 		if _joystick != null:
 			_joystick.visible = bool(GameState.meta.settings.get("touch_controls", true))
+	)
+	_info_modals.render_mode_switch_requested.connect(func(target_mode: String) -> void:
+		if target_mode == "2d" and get_tree() != null and get_tree().current_scene == self:
+			get_tree().change_scene_to_file(LOBBY_2D_PATH)
 	)
 	_info_modals.legacy_mode_requested.connect(func() -> void:
 		if get_tree() != null and get_tree().current_scene == self:

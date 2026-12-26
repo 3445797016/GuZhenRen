@@ -303,3 +303,15 @@
   3. **主入口切换与旧版归档**：将 `project.godot` 的 `run/main_scene` 切换为 `res://scenes/lobby/survivor_lobby.tscn`、`window/stretch/aspect` 设为 `expand`（自适应手机宽屏），注册 `AudioManager` autoload；在大厅「道心石碑」设置中保留 `旧版回合制模式（归档）` 跳转回 `res://ui/main.tscn`。
   4. **触控默认值与导出指引**：`DEFAULT_SETTINGS.touch_controls` 默认 `true` 并支持暂停菜单/道心石碑随时开关；编写 [EXPORT_GUIDE.md](EXPORT_GUIDE.md)，不预提交未经本地模板验证的 `export_presets.cfg`。
 - **理由**：形成完整可发布、可回归、双端友好且零外部音频版权风险的成品基线，随时可供实机验收与后续合并 `main`。
+
+---
+
+## 2026-12-25：真 2.5D 透视渲染升级（`feat/render-3d-25d`：R1 / R2 / R3）
+
+- **问题**：用户希望在独立渲染分支上将营地大厅与战斗场景的视觉层升级为 Godot `Node3D` 倾斜透视摄像机 + 3D 地面/立体石台/石碑 + 2D Billboard 纸片人角色，同时 100% 复用 `core/survivors/` 与现有 2D UI 面板，并避开 `gl_compatibility` / WebGL2 性能坑与透视远端刷怪穿帮问题。
+- **决定**：
+  1. **轴向与分层防闪烁**：[render_3d_coord.gd](../scenes/render3d/render_3d_coord.gd) 采用 `PX_TO_M = 0.01`（`XY → XZ` 零翻转），贴地元素严格错开高度并配递进 `render_priority`（`GROUND 0.0` / `SHADOW 0.012` / `PATH 0.016` / `LAMP_GLOW 0.018` / `RUNE 0.020` / `INTERACT 0.028` / `PORTAL_PAD 0.036` / `ORB 0.24` / `PROJECTILE 0.42`）。
+  2. **低成本 2.5D 美术与投影方案**：关闭全部实时阴影，使用贴地椭圆接触阴影、`ALPHA_CUT_DISCARD` 纸片人 Billboard 与共享程序化纹理缓存（`BillboardTextureFactory` / `BattleTextureFactory`）；敌方血条用单 pass 2D `BattleHpOverlay2D` 绘制，伤害飘字复用 `BattleDamageTextNode` 对象池并通过 `project_to_screen()`（含 `is_position_behind()` 保护）投射至屏幕，规避 `Label3D` 在 WebGL2/手机端的字库重建开销。
+  3. **视锥梯形四边外扩刷怪**：`1280×720` 下 `FOV 40° / pitch -56°` 远端角点半径达 `10.99 m`（近镜 `+Z` 仅 `3.74 m`），R3 在 `Render3DCoord` 新增 `compute_frustum_ground_quad()` 与 `sample_trapezoid_outer_pos_logic()`，在 3D 战场沿梯形四边外扩 `1.00 ~ 1.75 m` 均匀刷怪，既保证四边零穿帮又消除近镜端长距离空走；原 2D `WaveSpawner` 与 `750 / 860 px` 常量保持不变。
+  4. **默认入口与双渲染模式互切**：R3 将 `project.godot` 的 `run/main_scene` 切为 `res://scenes/render3d/lobby_3d.tscn`；在 `MetaProgress.DEFAULT_SETTINGS` 新增向后兼容键 `render_mode`（默认 `"3d"`），在两个大厅顶部栏与「道心石碑 → 设置」均提供 `2.5D 透视 ↔ 2D 俯视` 一键切换，并完整保留 `旧版回合制模式（归档）`。
+- **理由**：完整实现「真 2.5D 透视（默认）+ 2D 俯视轻量 + 旧版回合制归档」三形态共存，全部纯逻辑零改动复用，自动化测试与 3D `128 敌 + 64 投射物` 压测均健康通过。

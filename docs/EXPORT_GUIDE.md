@@ -15,7 +15,7 @@
    godot --headless --path . --import
    godot --headless --path . -s res://addons/gut/gut_cmdln.gd -gdir=res://tests -ginclude_subdirs -gexit
    ```
-4. 确认 `project.godot` 主场景为 `res://scenes/lobby/survivor_lobby.tscn`。
+4. 确认 `project.godot` 主场景为 `res://scenes/render3d/lobby_3d.tscn`（真 2.5D 透视大厅；玩家进入后亦可一键切换至 `2D 俯视大厅` 或 `旧版回合制模式（归档）`）。
 
 ---
 
@@ -40,21 +40,22 @@
    - **Architectures**：勾选 `arm64-v8a`（如需兼容老旧设备再加 `armeabi-v7a`）。
    - **Include Filters**：`*.json`。
    - **Exclude Filters**：`tests/*,tools/*,addons/gut/*,docs/*`。
-4. 触控适配说明：
+4. 触控与性能适配说明：
    - 默认开启 **`touch_controls = true`**，左下角 `TouchJoystick` 支持多点触控。
    - 右下角 `交互 · xxx` / `瞄准：自动/手动` 按钮已预留舒适点击热区。
-   - 玩家可在大厅「道心石碑」或战斗暂停界面切换显示/隐藏虚拟摇杆。
+   - 真 2.5D 模式已针对移动 GPU 优化：关闭全部实时阴影、使用 `ALPHA_CUT_DISCARD` 纸片人 Billboard、共享程序化纹理缓存、单 pass 2D 投影血条（零 `Label3D` 开销）。如在极低端机型仍想进一步省电，可在大厅「道心石碑 → 渲染模式」切至 `2D 俯视`。
 
 ---
 
-## 四、Web 浏览器版（HTML5）
+## 四、Web 浏览器版（HTML5 / WebGL 2.0）
 
 1. `项目 → 导出 → 添加...` → 选择 **Web**。
 2. 推荐设置：
-   - **Rendering**：项目已锁定 `gl_compatibility`（WebGL 2.0 兼容性最佳）。
+   - **Rendering**：项目已锁定 `gl_compatibility`（WebGL 2.0 兼容性最佳，`Node3D` 倾斜透视、`FOG_MODE_DEPTH`、无阴影 `OmniLight3D` 与 Billboard 均已按 GLES3/WebGL2 约束设计）。
    - **Thread Support**：若托管站点未开启 COOP/COEP 响应头（如 GitHub Pages），请**关闭 Thread Support**（Single-threaded 导出）。
    - **Include Filters**：`*.json`。
    - **Exclude Filters**：`tests/*,tools/*,addons/gut/*,docs/*`。
 3. 注意事项：
    - 浏览器限制自动播放音频，玩家首次点击按钮/触摸摇杆后程序化音效会自动正常发声。
+   - 宽屏/超宽屏（如 `1920×1080`、`2400×1080`）下 `Battle3D` 会自动重算透视梯形视锥四边刷怪范围，无需额外适配。
    - 本地预览请通过 HTTP 服务器打开（如 `python3 -m http.server 8000`），勿直接双击 `index.html`。

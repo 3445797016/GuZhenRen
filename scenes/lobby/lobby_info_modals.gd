@@ -4,6 +4,7 @@ extends Control
 
 signal closed()
 signal settings_changed()
+signal render_mode_switch_requested(target_mode: String)
 signal legacy_mode_requested()
 
 var _backdrop: ColorRect = null
@@ -14,6 +15,8 @@ var _vol_slider: HSlider = null
 var _aim_chk: CheckBox = null
 var _dmg_chk: CheckBox = null
 var _touch_chk: CheckBox = null
+var _render_btn: Button = null
+var _current_render_mode: String = "3d"
 
 
 func _ready() -> void:
@@ -29,8 +32,12 @@ func show_simple(title_text: String, body_text: String) -> void:
 	_backdrop.visible = true
 
 
-func show_heart_stele(chapters: Array[ChapterDef], total_gu_count: int) -> void:
+func show_heart_stele(chapters: Array[ChapterDef], total_gu_count: int, current_render_mode: String = "") -> void:
 	var meta: MetaProgress = GameState.meta
+	if not current_render_mode.is_empty():
+		_current_render_mode = current_render_mode
+	else:
+		_current_render_mode = str(meta.settings.get("render_mode", "3d"))
 	var cleared_normal: int = 0
 	var cleared_elite: int = 0
 	var best_endless: int = 0
@@ -54,6 +61,8 @@ func show_heart_stele(chapters: Array[ChapterDef], total_gu_count: int) -> void:
 	_aim_chk.set_pressed_no_signal(bool(meta.settings.get("auto_aim", true)))
 	_dmg_chk.set_pressed_no_signal(bool(meta.settings.get("show_damage_numbers", true)))
 	_touch_chk.set_pressed_no_signal(bool(meta.settings.get("touch_controls", true)))
+	if _render_btn != null:
+		_render_btn.text = "渲染模式：2.5D 透视（点击切换 2D 俯视）" if _current_render_mode == "3d" else "渲染模式：2D 俯视（点击切换 2.5D 透视）"
 	_settings_box.visible = true
 	_backdrop.visible = true
 
@@ -140,6 +149,19 @@ func _build_ui() -> void:
 		settings_changed.emit()
 	)
 	_settings_box.add_child(_touch_chk)
+
+	_render_btn = Button.new()
+	_render_btn.text = "渲染模式：2.5D 透视（点击切换 2D 俯视）"
+	_render_btn.add_theme_font_size_override("font_size", 13)
+	_render_btn.pressed.connect(func() -> void:
+		AudioManager.play("ui_click")
+		var target_mode: String = "2d" if _current_render_mode == "3d" else "3d"
+		GameState.meta.settings["render_mode"] = target_mode
+		SaveManager.save_meta(GameState.meta)
+		_backdrop.visible = false
+		render_mode_switch_requested.emit(target_mode)
+	)
+	_settings_box.add_child(_render_btn)
 
 	var legacy_btn: Button = Button.new()
 	legacy_btn.text = "旧版回合制模式（归档）"
