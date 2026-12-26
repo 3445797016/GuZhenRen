@@ -4,7 +4,7 @@ extends RefCounted
 
 const DEFAULT_RUN_PATH: String = "user://save_run.json"
 const DEFAULT_META_PATH: String = "user://save_meta.json"
-const CURRENT_SAVE_VERSION: int = 3
+const CURRENT_SAVE_VERSION: int = 4
 
 
 ## 保存局内世界存档至指定路径（战斗进行中禁存以保留战前检查点）。
@@ -66,7 +66,7 @@ static func has_run_save(path: String = DEFAULT_RUN_PATH) -> bool:
 	return FileAccess.file_exists(path)
 
 
-## 局内存档版本迁移框架（支持 v1 -> v2 -> v3）。
+## 局内存档版本迁移框架（支持 v1 -> v2 -> v3 -> v4）。
 static func migrate_run_data(data: Dictionary) -> Dictionary:
 	var ver: int = int(data.get("save_version", 0))
 	if ver <= 0:
@@ -110,12 +110,18 @@ static func migrate_run_data(data: Dictionary) -> Dictionary:
 				cur["prev_life_boss_gu_ids"] = []
 			ver = 3
 			cur["save_version"] = 3
+		elif ver == 3:
+			# v3 -> v4: 割草模式转型兼容，旧回合制 run 存档结构保持不变仅升版本号并预留模式字段。
+			if not cur.has("survivor_mode"):
+				cur["survivor_mode"] = ""
+			ver = 4
+			cur["save_version"] = 4
 		else:
 			return {"ok": false, "error": "不支持从版本 %d 迁移" % ver}
 	return {"ok": true, "data": cur, "error": "", "from_version": from_ver}
 
 
-## 局外进度版本迁移框架（支持 v1 -> v2 -> v3）。
+## 局外进度版本迁移框架（支持 v1 -> v2 -> v3 -> v4）。
 static func migrate_meta_data(data: Dictionary) -> Dictionary:
 	var ver: int = int(data.get("save_version", 0))
 	if ver <= 0:
@@ -143,6 +149,20 @@ static func migrate_meta_data(data: Dictionary) -> Dictionary:
 				cur["last_talent_id"] = ""
 			ver = 3
 			cur["save_version"] = 3
+		elif ver == 3:
+			# v3 -> v4: 补齐割草模式永久解锁蛊、默认主攻蛊、永久元石、章节进度与设置。
+			if not cur.has("unlocked_gu_ids"):
+				cur["unlocked_gu_ids"] = MetaProgress.DEFAULT_UNLOCKED_GU_IDS.duplicate()
+			if not cur.has("default_main_gu_id") or str(cur["default_main_gu_id"]).is_empty():
+				cur["default_main_gu_id"] = MetaProgress.DEFAULT_MAIN_GU_ID
+			if not cur.has("meta_stones"):
+				cur["meta_stones"] = 0
+			if not cur.has("chapter_progress"):
+				cur["chapter_progress"] = {}
+			if not cur.has("settings") or not (cur["settings"] is Dictionary):
+				cur["settings"] = MetaProgress.DEFAULT_SETTINGS.duplicate(true)
+			ver = 4
+			cur["save_version"] = 4
 		else:
 			return {"ok": false, "error": "不支持从版本 %d 迁移" % ver}
 	return {"ok": true, "data": cur, "error": "", "from_version": from_ver}

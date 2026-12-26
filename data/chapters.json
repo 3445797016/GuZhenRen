@@ -1,0 +1,50 @@
+[
+  {
+    "id": "ch_qingmao",
+    "order": 1,
+    "name": "第1章·青茅山",
+    "subtitle": "古月山寨 · 竹海狼潮",
+    "description": "青茅山古月山寨周边竹林兽潮蠢动，山猪与野狼自雾中涌来。守住阵脚，磨砺初炼的本命蛊虫。",
+    "bg_path": "res://assets/art/combat_bg.png",
+    "recommended_rank": 1,
+    "unlock_chapter_id": "",
+    "normal_wave_ids": ["wave_qm_n1", "wave_qm_n2", "wave_qm_n3", "wave_qm_n4", "wave_qm_n5"],
+    "elite_wave_ids": ["wave_qm_e1", "wave_qm_e2", "wave_qm_e3"],
+    "endless_wave_ids": ["wave_endless_loop_1", "wave_endless_loop_2"],
+    "reward_stones_normal": 80,
+    "reward_stones_elite": 180,
+    "unlock_gu_on_clear": ["edict_brew_grub", "earth_hoard_flower"]
+  },
+  {
+    "id": "ch_baigu",
+    "order": 2,
+    "name": "第2章·白骨山",
+    "subtitle": "螺旋骨刺 · 毒雾傀儡",
+    "description": "白骨传承所在的惨白险峰，骨傀与毒雾蛛层出不穷，考验群攻与持续输出搭配。",
+    "bg_path": "res://assets/art/local_maps/fog_tomb.png",
+    "recommended_rank": 2,
+    "unlock_chapter_id": "ch_qingmao",
+    "normal_wave_ids": ["wave_bg_n1", "wave_bg_n2"],
+    "elite_wave_ids": ["wave_qm_e2", "wave_qm_e3"],
+    "endless_wave_ids": ["wave_endless_loop_1", "wave_endless_loop_2"],
+    "reward_stones_normal": 140,
+    "reward_stones_elite": 280,
+    "unlock_gu_on_clear": ["bone_spear_gu", "moss_clear_heat"]
+  },
+  {
+    "id": "ch_sanwang",
+    "order": 3,
+    "name": "第3章·三王山",
+    "subtitle": "三叉山 · 三王传承兽潮",
+    "description": "三峰并立、群兽环伺（原著山名：三叉山，犬王/信王/爆王三王传承之地），唯极致道韵与流派协同可破围而出。",
+    "bg_path": "res://assets/art/local_maps/sunken_well.png",
+    "recommended_rank": 3,
+    "unlock_chapter_id": "ch_baigu",
+    "normal_wave_ids": ["wave_sw_n1", "wave_sw_n2"],
+    "elite_wave_ids": ["wave_qm_e3", "wave_sw_n2"],
+    "endless_wave_ids": ["wave_endless_loop_2", "wave_endless_loop_1"],
+    "reward_stones_normal": 220,
+    "reward_stones_elite": 420,
+    "unlock_gu_on_clear": ["enslave_hound_tame", "ember_spark"]
+  }
+]

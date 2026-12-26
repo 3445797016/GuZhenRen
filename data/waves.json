@@ -1,0 +1,219 @@
+[
+  {
+    "id": "wave_qm_n1",
+    "name": "青茅初潮 · 狼迹",
+    "duration_sec": 30.0,
+    "spawn_interval_sec": 0.85,
+    "max_alive": 42,
+    "spawns": [
+      { "enemy_id": "enemy_wild_wolf", "weight": 3.0, "burst": 2 },
+      { "enemy_id": "enemy_mountain_boar", "weight": 1.4, "burst": 1 }
+    ],
+    "guaranteed_enemy_ids": [],
+    "hp_scale": 1.0,
+    "speed_scale": 1.0
+  },
+  {
+    "id": "wave_qm_n2",
+    "name": "竹林合围 · 猪狼混潮",
+    "duration_sec": 35.0,
+    "spawn_interval_sec": 1.1,
+    "max_alive": 38,
+    "spawns": [
+      { "enemy_id": "enemy_wild_wolf", "weight": 2.5, "burst": 2 },
+      { "enemy_id": "enemy_mountain_boar", "weight": 1.8, "burst": 1 }
+    ],
+    "guaranteed_enemy_ids": [],
+    "hp_scale": 1.15,
+    "speed_scale": 1.04
+  },
+  {
+    "id": "wave_qm_n3",
+    "name": "夜雾血翼 · 蝠群夜袭",
+    "duration_sec": 40.0,
+    "spawn_interval_sec": 0.95,
+    "max_alive": 48,
+    "spawns": [
+      { "enemy_id": "enemy_wild_wolf", "weight": 2.0, "burst": 2 },
+      { "enemy_id": "enemy_blood_bat", "weight": 2.2, "burst": 2 },
+      { "enemy_id": "enemy_mountain_boar", "weight": 1.2, "burst": 1 }
+    ],
+    "guaranteed_enemy_ids": ["enemy_frost_wolf_elite"],
+    "hp_scale": 1.3,
+    "speed_scale": 1.08
+  },
+  {
+    "id": "wave_qm_n4",
+    "name": "毒雾潜行 · 精英压境",
+    "duration_sec": 45.0,
+    "spawn_interval_sec": 0.85,
+    "max_alive": 56,
+    "spawns": [
+      { "enemy_id": "enemy_wild_wolf", "weight": 2.0, "burst": 2 },
+      { "enemy_id": "enemy_venom_spider", "weight": 1.8, "burst": 1 },
+      { "enemy_id": "enemy_blood_bat", "weight": 1.6, "burst": 2 }
+    ],
+    "guaranteed_enemy_ids": ["enemy_frost_wolf_elite"],
+    "hp_scale": 1.45,
+    "speed_scale": 1.1
+  },
+  {
+    "id": "wave_qm_n5",
+    "name": "狼潮巅峰 · 豪电狼王",
+    "duration_sec": 55.0,
+    "spawn_interval_sec": 1.0,
+    "max_alive": 60,
+    "spawns": [
+      { "enemy_id": "enemy_wild_wolf", "weight": 2.5, "burst": 2 },
+      { "enemy_id": "enemy_mountain_boar", "weight": 1.5, "burst": 1 },
+      { "enemy_id": "enemy_blood_bat", "weight": 1.2, "burst": 2 }
+    ],
+    "guaranteed_enemy_ids": ["enemy_wolf_king_boss"],
+    "hp_scale": 1.6,
+    "speed_scale": 1.12
+  },
+  {
+    "id": "wave_qm_e1",
+    "name": "精英试炼 · 群狼嗜血",
+    "duration_sec": 35.0,
+    "spawn_interval_sec": 0.9,
+    "max_alive": 46,
+    "spawns": [
+      { "enemy_id": "enemy_wild_wolf", "weight": 2.4, "burst": 2 },
+      { "enemy_id": "enemy_blood_bat", "weight": 1.6, "burst": 2 },
+      { "enemy_id": "enemy_mountain_boar", "weight": 1.4, "burst": 1 }
+    ],
+    "guaranteed_enemy_ids": ["enemy_frost_wolf_elite"],
+    "hp_scale": 1.6,
+    "speed_scale": 1.14
+  },
+  {
+    "id": "wave_qm_e2",
+    "name": "精英试炼 · 双煞合围",
+    "duration_sec": 45.0,
+    "spawn_interval_sec": 0.78,
+    "max_alive": 62,
+    "spawns": [
+      { "enemy_id": "enemy_mountain_boar", "weight": 2.0, "burst": 2 },
+      { "enemy_id": "enemy_venom_spider", "weight": 1.8, "burst": 2 },
+      { "enemy_id": "enemy_blood_bat", "weight": 1.8, "burst": 2 }
+    ],
+    "guaranteed_enemy_ids": ["enemy_frost_wolf_elite", "enemy_bone_puppet_elite"],
+    "hp_scale": 1.9,
+    "speed_scale": 1.16
+  },
+  {
+    "id": "wave_qm_e3",
+    "name": "精英试炼 · 狼王降临",
+    "duration_sec": 60.0,
+    "spawn_interval_sec": 0.85,
+    "max_alive": 70,
+    "spawns": [
+      { "enemy_id": "enemy_wild_wolf", "weight": 2.5, "burst": 3 },
+      { "enemy_id": "enemy_venom_spider", "weight": 1.5, "burst": 1 }
+    ],
+    "guaranteed_enemy_ids": ["enemy_wolf_king_boss", "enemy_frost_wolf_elite"],
+    "hp_scale": 2.2,
+    "speed_scale": 1.2
+  },
+  {
+    "id": "wave_bg_n1",
+    "name": "白骨山道 · 骨傀拦路",
+    "duration_sec": 40.0,
+    "spawn_interval_sec": 1.0,
+    "max_alive": 50,
+    "spawns": [
+      { "enemy_id": "enemy_venom_spider", "weight": 2.0, "burst": 2 },
+      { "enemy_id": "enemy_mountain_boar", "weight": 1.6, "burst": 1 }
+    ],
+    "guaranteed_enemy_ids": ["enemy_bone_puppet_elite"],
+    "hp_scale": 1.75,
+    "speed_scale": 1.08
+  },
+  {
+    "id": "wave_bg_n2",
+    "name": "螺旋骨刺 · 幽血狂潮",
+    "duration_sec": 50.0,
+    "spawn_interval_sec": 0.8,
+    "max_alive": 65,
+    "spawns": [
+      { "enemy_id": "enemy_blood_bat", "weight": 2.4, "burst": 2 },
+      { "enemy_id": "enemy_venom_spider", "weight": 2.0, "burst": 2 }
+    ],
+    "guaranteed_enemy_ids": ["enemy_bone_puppet_elite", "enemy_frost_wolf_elite"],
+    "hp_scale": 2.1,
+    "speed_scale": 1.15
+  },
+  {
+    "id": "wave_sw_n1",
+    "name": "三王山麓 · 群兽奔袭",
+    "duration_sec": 45.0,
+    "spawn_interval_sec": 0.85,
+    "max_alive": 65,
+    "spawns": [
+      { "enemy_id": "enemy_wild_wolf", "weight": 3.0, "burst": 3 },
+      { "enemy_id": "enemy_mountain_boar", "weight": 2.0, "burst": 2 }
+    ],
+    "guaranteed_enemy_ids": ["enemy_frost_wolf_elite", "enemy_bone_puppet_elite"],
+    "hp_scale": 2.25,
+    "speed_scale": 1.18
+  },
+  {
+    "id": "wave_sw_n2",
+    "name": "三王绝阵 · 百兽王临",
+    "duration_sec": 60.0,
+    "spawn_interval_sec": 0.72,
+    "max_alive": 80,
+    "spawns": [
+      { "enemy_id": "enemy_wild_wolf", "weight": 2.5, "burst": 3 },
+      { "enemy_id": "enemy_blood_bat", "weight": 2.0, "burst": 2 },
+      { "enemy_id": "enemy_venom_spider", "weight": 1.8, "burst": 2 }
+    ],
+    "guaranteed_enemy_ids": ["enemy_wolf_king_boss", "enemy_bone_puppet_elite"],
+    "hp_scale": 2.6,
+    "speed_scale": 1.22
+  },
+  {
+    "id": "wave_endless_loop_1",
+    "name": "无尽轮回 · 兽潮",
+    "duration_sec": 45.0,
+    "spawn_interval_sec": 0.85,
+    "max_alive": 70,
+    "spawns": [
+      { "enemy_id": "enemy_wild_wolf", "weight": 2.5, "burst": 2 },
+      { "enemy_id": "enemy_mountain_boar", "weight": 1.6, "burst": 1 },
+      { "enemy_id": "enemy_blood_bat", "weight": 1.4, "burst": 2 }
+    ],
+    "guaranteed_enemy_ids": ["enemy_frost_wolf_elite"],
+    "hp_scale": 1.25,
+    "speed_scale": 1.06,
+    "is_endless_loop": true
+  },
+  {
+    "id": "wave_endless_loop_2",
+    "name": "无尽轮回 · 血骨煞潮",
+    "duration_sec": 45.0,
+    "spawn_interval_sec": 0.7,
+    "max_alive": 85,
+    "spawns": [
+      { "enemy_id": "enemy_venom_spider", "weight": 2.0, "burst": 2 },
+      { "enemy_id": "enemy_blood_bat", "weight": 2.0, "burst": 2 },
+      { "enemy_id": "enemy_wild_wolf", "weight": 2.0, "burst": 3 }
+    ],
+    "guaranteed_enemy_ids": ["enemy_wolf_king_boss"],
+    "hp_scale": 1.65,
+    "speed_scale": 1.12,
+    "is_endless_loop": true
+  },
+  {
+    "id": "wave_range_dummy",
+    "name": "试蛊靶场 · 木桩阵列",
+    "duration_sec": 9999.0,
+    "spawn_interval_sec": 9999.0,
+    "max_alive": 5,
+    "spawns": [],
+    "guaranteed_enemy_ids": ["enemy_target_dummy", "enemy_target_dummy", "enemy_target_dummy"],
+    "hp_scale": 1.0,
+    "speed_scale": 0.0
+  }
+]

@@ -1,154 +1,125 @@
-# 《蛊途》
+# 《蛊途》古月山寨 · 2.5D 自由探索
 
-基于 **Godot 4.7.2** 开发的 2D 蛊修题材 Roguelite 模拟游戏（MVP）。
+本分支是《蛊真人》同人游戏。用 Godot 打开项目，按 **F5** 直接站在家主阁前的广场上。可以先去逛集市，也可以从阁内石梯下到灵泉。移动时无剧情翻页，靠近地点后再按键交互。
 
-玩家扮演一名刚开灵窍、身染寒毒的低阶蛊师，在偏僻山寨「石芦寨」及周边险地中求生修炼：养蛊喂食以防饿毙，钻研道纹与流派冲突，搭配合击与推演炼方，周旋于各怀鬼胎的同寨之人之间。每次战死或寿尽后，世界按**相同种子**重演，玩家仅保留**前世情报**（炼方、秘地、NPC 底细、关键事件日程），凭先知优势步步破局。
+![古月山寨广场实机画面](docs/village/plaza.jpg)
 
-> **原创声明**：本项目灵感来自蛊修题材，所有世界观、人名、地名、蛊名、炼方与事件名均为原创。
+## 怎样逛山寨
 
----
+| 操作 | 效果 |
+| --- | --- |
+| WASD、方向键或触屏摇杆 | 自由行走，按住 Shift 疾跑 |
+| 左键点击地面或地名 | 自动绕行至落点或门前，手动移动、右键或 Esc 可取消 |
+| M 或右上角舆图 | 选择目的地，金色表示当前目标 |
+| E、回车或点击交互按钮 | 在近处交谈、办事或进出溶洞 |
+| 滚轮 | 调整远近 |
+| 空格 | 炼蛊后在演武场发出月刃，自动瞄准最近的草人 |
 
-## 核心特色
+![山寨舆图](docs/village/map.jpg)
 
-- **活物养蛊与博弈**：蛊与配置定义分离，有独立饱食度、炼化进度与存活状态；需要消耗本元炼化、定期投喂主/替代食料，饥饿超限会死亡并化作残壳。
-- **道纹与流派冲突**：围绕「烬 / 霜 / 苔」三道建立构筑张力——烬道与霜道互斥削弱，苔道中立互补；专修获高倍率道纹增益，双修也可借前期低道纹跨道合击搏取爆发。
-- **回溯合击与回合制战斗**：多槽位合击支持按具体蛊 ID 或流派/标签/转数匹配（杜绝单只蛊重复占槽）；战斗采用可扩展的效果处理器注册表，完整支持伤害、治疗、护盾、Buff/持续效果、吸元/回元与驱散。
-- **炼方合炼与自由推演**：未知炼方不可直接合炼；在推演界面自由放入材料与蛊组合，不损毁投入物，精确命中未知炼方时可按悟性概率领悟并永久记入情报。
-- **NPC 效用 AI 与背叛**：每位 NPC 均为完整的 `GuMaster`，拥有贪婪/谨慎/忠诚/野心性格与关系表，每日按效用得分自主行动；背叛收益超过忠诚阈值时会告密或伏击，玩家不在场的节点冲突走战力平方胜率简化结算。
-- **绝地短命与同种子轮回**：开局剩余寿元 450 天，资质按权重随机抽取（丁–甲），突破二/三转可续命；死亡或寿尽后仅保留情报重开，同种子世界日程与 NPC 走势完全可复现。
-- **纯数据驱动与确定性架构**：全部内容配置于 `data/*.json`，内置跨表校验与全量错误收集；全部随机经过分流 `RngService`，存读档与战斗日志严格可复现。
+## 开窍与寻蛊
 
----
+1. 在广场向上走，进家主阁，下石梯。穿过灵泉，到月兰花海开窍，再回南边的石梯。
+2. 去学堂旁的蛊室领月光蛊，在舅父家取元石，到客栈买青竹酒。
+3. 在后山竹林洒酒，循白光沿山溪走到瀑后石缝。回客栈炼蛊，再去演武场与学员互动，试练月刃。
 
-## MVP 内容概览
+![地下溶洞](docs/village/spring.jpg)
 
-| 类别 | 数量 | 说明 |
-|---|---:|---|
-| 流派（道） | 3 | `ember` 烬道、`frost` 霜道（互斥）、`moss` 苔道（中立） |
-| 资质 | 4 | 丁（30%）/ 丙（40%）/ 乙（24%）/ 甲（6%）随机抽取 |
-| 蛊 | 12 | 一至三转，每道 4 只，各有独立食料、饥饿速率与战斗效果 |
-| 物品 | 15 | 12 种食料/炼材、2 种辅材（醒元散、续命线香）、死蛊残壳 |
-| 合击 | 5 | 含单道主力、跨道「烬霜裂隙」与三蛊终局「炉渊青生」 |
-| 炼方 | 4 | 1 个默认已知新手炼方 + 3 个可解锁/推演炼方 |
-| 地点 | 9 | 石芦寨 + 8 个周边对称连通节点（含隐藏秘地「无名雾冢」） |
-| NPC | 8 | 含寨主、嫡传、药庐管事、游商、巡山、散修、同届弟子与盗首 |
-| 事件 | 17 | 11 个固定日期主线/周期事件 + 6 个条件随机事件 |
-| 通关路线 | 2 | **破局执寨**（三转击败邵独眼）/ **远遁秘境**（探索无名雾冢取遗诏） |
+![后山溪流与瀑布](docs/village/grotto.jpg)
 
----
+## 地图与存档
 
-## 技术栈
+- [村落配置](data/guyue.json) 包含 16 个地标与 32 处建筑和摊位。五层家主阁、阁前广场、地下溶洞、学堂与蛊室相邻、吊脚竹楼等取材于原著。未交代的方位、距离与道路按游戏通行需求设计。大多数房屋在门前交互，能进入地下溶洞。
+- 地图采用三维坡地、正交跟随镜头和分层绘制的角色及建筑。山寨内可自由行走。开窍、炼蛊、领取奖励等环节经过简化，任务顺序不限制街道通行。
+- 探索进度自动保存在 `user://guyue_walk_v1.json`，独立于旧版进度。旧版剧情场景为 `res://scenes/qingmao/qingmao.tscn`，旧版战斗入口为 `res://scenes/render3d/lobby_3d.tscn`，均可用 F6 单独运行。
 
-- **引擎**：Godot `4.7.2-stable`（已锁定，渲染器 `gl_compatibility`，基准分辨率 `1280x720`）
-- **语言**：GDScript（强制静态类型：变量、参数、返回值）
-- **测试框架**：[GUT](https://github.com/bitwes/Gut) `v9.7.1`（已内置于 `addons/gut/`）
-- **配置格式**：JSON（`data/` 目录）
-- **美术现状**：MVP 阶段使用纯占位 UI（`ColorRect` / `Label` / `ProgressBar` / 标准控件）
+## 旧版战斗
+
+基于 **Godot 4.7.2-stable** 开发的国风蛊修题材 **真 2.5D 透视肉鸽割草 + 营地大厅交互** 游戏（同时保留 **2D 俯视轻量模式** 与 **旧版回合制归档模式**，可自由切换）。
+
+玩家扮演**方源**，自**青茅山古月山寨**悬崖石砖庭院出发，在立体牌坊试炼之门挑战兽潮、收集玉珠升级三选一、解锁新蛊与章节，并在图鉴石碑查阅全部 **78 只蛊虫** 的三维筛选与 **1~4 转动态效果演示**。
 
 ---
 
-## 快速开始
+### 战斗与归档模式
 
-### 环境要求
-- 安装 **Godot 4.7.2-stable**（建议将可执行文件加入 `PATH` 为 `godot`）。
+1. **真 2.5D 透视模式（旧版战斗入口）**：`res://scenes/render3d/lobby_3d.tscn` ↔ `res://scenes/render3d/battle_3d.tscn`
+   - `Node3D` 倾斜透视摄像机 + 抬高石砖庭院（立面厚度/四角暖灯/远山雾气/漂浮雾带）+ 2D Billboard 纸片人角色（`ALPHA_CUT_DISCARD`、贴地椭圆阴影、无实时阴影适配 WebGL2/手机端）。
+   - 单 pass 2D `BattleHpOverlay2D` 投影血条与 `BattleDamageTextNode` 屏幕投影飘字（带 `is_position_behind()` 保护）。
+   - 地面透视梯形四边外扩刷怪（`+1.00 ~ 1.75 m`），四边零穿帮且入场节奏均衡。
+2. **2D 俯视轻量模式**：`res://scenes/lobby/survivor_lobby.tscn` ↔ `res://scenes/battle/survivor_battle.tscn`
+   - 可在顶部栏 `2D 俯视大厅` / `2.5D 透视大厅` 按钮，或「道心石碑 → 设置 → 渲染模式」随时一键互切（偏好写入 `MetaProgress.settings.render_mode`）。
+3. **旧版回合制模式（归档）**：`res://ui/main.tscn`
+   - 在大厅「道心石碑 → 设置 → 旧版回合制模式（归档）」进入，完整保留初版模拟玩法。
 
-### 常用命令
+---
+
+## 核心玩法与特色
+
+- **营地大厅（5 大交互设施）**：支持 `WASD`/方向键 + 双端 `TouchJoystick` 自由移动与小地图导航；靠近按 `E` / `空格` / `Enter` 或点击右下 `交互 · xxx`：**试炼之门**、**图鉴石碑**、**道心石碑（进度/音量/触控/渲染模式/旧版入口）**、**炼蛊台**、**传功长老**。
+- **四种战斗模式**：
+  - **普通试炼 / 精英试炼**：3 章配置（`第1章·青茅山`、`第2章·白骨山`、`第3章·三王山` / 三叉山），对象池复用、软性分离斥力、通关解锁新蛊并落盘存档。
+  - **无尽生存**：开局自选已解锁主攻蛊，波次循环递增血量与速度缩放。
+  - **试蛊靶场**：固定高血量木桩 + 移动练习怪开关 + 实时切蛊/1~4 转/白豕蛊被动 + **近 5 秒滚动 DPS 统计**。
+- **完整「蛊虫图鉴」（78 只蛊）**：支持 **类型 + 标签 + 21 个实际有蛊流派** 三维叠加筛选与关键词搜索；右侧 `_draw()` **1~4 转动态演示画布**，一键设默认主攻或前往靶场测试。
+- **零外部依赖程序化音效（`AudioManager`）**：纯内存合成 11 种 16-bit PCM `AudioStreamWAV`，带节流防爆音与音量/静音联动。
+
+---
+
+## 技术栈与常用命令
+
+- **引擎**：Godot `4.7.2-stable`（锁定版本，`gl_compatibility`，基准 `1280×720`，`canvas_items` + `expand`）
+- **语言**：GDScript（强制静态类型）
+- **测试**：GUT `v9.7.1`（`addons/gut/`）
 
 ```bash
-# 1. 首次打开或命令行导入资源（生成 .uid 与全局类缓存）
+# 1. 首次导入资源
 godot --headless --path . --import
 
-# 2. 运行游戏（本地图形环境）
+# 2. 启动游戏（默认进入古月山寨）
 godot --path .
 
-# 3. 运行全部 GUT 无头单元测试
+# 3. 直达特定场景
+godot --path . res://scenes/render3d/battle_3d.tscn
+godot --path . res://scenes/lobby/survivor_lobby.tscn   # 2D 俯视轻量版
+godot --path . res://scenes/battle/survivor_battle.tscn
+godot --path . res://ui/main.tscn                       # 旧版回合制归档模式
+
+# 4. 运行全部 GUT 单元测试
 godot --headless --path . -s res://addons/gut/gut_cmdln.gd -gdir=res://tests -ginclude_subdirs -gexit
-
-# 4. 运行命令行平衡模拟工具（结果导出至 tools/output/）
-godot --headless --path . -s res://tools/balance_sim.gd -- --runs=200 --seed=1000 --strategy=balanced
 ```
-
-`tools/balance_sim.gd` 支持的参数：
-- `--runs=<N>`：模拟局数（默认 `200`）
-- `--seed=<S>`：起始种子（默认 `1000`，第 `i` 局使用 `seed + i`）
-- `--strategy=<name>`：自动策略，可选 `balanced` / `aggressive` / `cultivator`（默认 `balanced`）
-
-输出文件（已加入 `.gitignore`）：
-- `tools/output/balance_runs.csv`：每局存活天数、最高境界、死因/结局、灵石变化曲线、战斗胜负与使用次数。
-- `tools/output/content_usage.csv`：各蛊与合击使用次数及胜率统计。
 
 ---
 
-## 项目结构
+## 目录结构（精简）
 
 ```text
 res://
-├─ core/                  # 纯逻辑层（继承 RefCounted，零 Node / SceneTree / autoload 依赖）
-│  ├─ data/               # JSON 加载器、全量跨表校验器与类型化定义（defs/）
-│  ├─ sim/                # 日历、SimContext、GuMaster、GuInstance、修炼、炼方、事件、世界状态、RngService
-│  ├─ modifiers/          # Modifier、StatBlock（固定顺序与缓存失效）、BuffManager、DaoMarkCalculator
-│  ├─ combat/             # ComboMatcher、CombatantState、EffectRegistry、CombatAI、CombatSession
-│  ├─ ai/                 # NpcState、NpcUtilityAI、OffscreenCombat、WorldAiSystem
-│  └─ save/               # MetaProgress、SaveManager（v1->v2 迁移）、RebirthService
-├─ data/                  # 10 个 JSON 配置文件（全部游戏内容与数值系数）
-├─ autoload/              # 全局单例：EventBus、Rng、DataDB、GameState
-├─ ui/                    # 占位界面（只负责展示、输入与监听 EventBus）
-│  ├─ widgets/            # NodeMapView 节点地图组件
-│  └─ panels/             # 标题、灵窍、角色、战斗、事件、炼方、情报、轮回结算面板
-├─ tests/                 # GUT 单元测试与端到端冒烟测试（9 个测试脚本）
-├─ tools/                 # 命令行平衡模拟工具 balance_sim.gd
-├─ addons/gut/            # GUT v9.7.1 测试框架
-├─ assets/                # 资源占位目录
-└─ docs/                  # 设计、规范、决策与进度文档
-```
-
----
-
-## 架构设计要点
-
-1. **逻辑与表现分离**：`core/` 不引用 `Node`、场景树、`EventBus`、`DataDB` 或 `GameState`；由 [core/sim/sim_context.gd](core/sim/sim_context.gd) 发射解耦信号，[autoload/game_state.gd](autoload/game_state.gd) 统一桥接到 `EventBus`。
-2. **数据驱动与校验**：所有系数集中于 `data/balance.json`，启动时 `DataDB` 一次性收集全部配置错误（格式：`[文件名] 条目id.字段路径: 问题描述`），校验失败时在顶层红色 `ErrorPanel` 清晰展示而不崩溃。
-3. **确定性随机**：禁止直接调用 `randi()` / `randf()` / `shuffle()`，所有随机均经由按用途分流的 [core/sim/rng_service.gd](core/sim/rng_service.gd)（UTF-8 FNV-1a 派生流种子，64 位状态转字符串避免 JSON 精度丢失）。
-4. **固定每日推进顺序（`tick_day`）**：
-   1. 日历递增与寿元扣减
-   2. 按天 Buff 与修正值到期
-   3. 本元自然恢复
-   4. 蛊虫饥饿与饿死结算
-   5. NPC 效用 AI、背叛判定与屏幕外冲突
-   6. 世界与地点事件检查
-   7. 生死与终局检查
-5. **双存档与迁移**：局内（`user://save_run.json`）与局外永久情报（`user://save_meta.json`）分离存储，当前 `SAVE_VERSION = 2`，提供 `v1 -> v2` 迁移与损坏文件安全提示。
-6. **属性修正公式**：若存在 `override` 则取最高优先级覆盖值；否则为
-   `(Base + ΣFlat) × (1 + ΣPercentAdd) × ΠMultiply`，最后按属性上下限 clamp。
-
----
-
-## 新增内容（仅改数据）
-
-项目已支持在不修改代码的情况下新增内容。参照 [docs/data_schema.md](docs/data_schema.md) 编辑 `data/*.json`（注意 ID 全局唯一且为小写 `snake_case`），随后运行测试即可完成全量引用校验：
-
-```bash
-godot --headless --path . -s res://addons/gut/gut_cmdln.gd -gdir=res://tests -ginclude_subdirs -gexit
+├─ core/
+│  ├─ survivors/        # 纯逻辑：敌人/波次/章节加载、状态机、刷怪器、数学、升级、规则、DPS、图鉴筛选
+│  ├─ data/             # 主数据加载器与 78 蛊/48 流派/炼方/任务定义
+│  ├─ sim/              # 确定性 RngService 与旧回合制世界模拟
+│  ├─ combat/ / ai/ / modifiers/  # 旧版回合制纯逻辑（保留归档）
+│  └─ save/             # MetaProgress（SAVE_VERSION = 4）与 SaveManager（v1->v4 迁移）
+├─ data/                # JSON 配置（gu/paths/enemies/waves/chapters/recipes/quests 等）
+├─ autoload/            # EventBus、Rng、DataDB、GameState、AudioManager
+├─ scenes/
+│  ├─ render3d/         # 真 2.5D 透视层（坐标/视锥梯形工具、程序化纹理缓存、大厅3D、战场3D、Billboard 实体、2D 投影血条）
+│  ├─ lobby/            # 2D 俯视大厅、共用的小地图/试炼之门/道心设置弹窗/图鉴面板与 1~4 转演示
+│  ├─ battle/           # 2D 俯视战斗、通用对象池 ObjectPool、共用 HUD/弹窗/飘字与 VFX
+│  └─ widgets/          # 双端虚拟摇杆 TouchJoystick
+├─ ui/                  # 旧版回合制界面（归档保留）
+├─ assets/art/          # 18 张无水印手绘水墨底图与蛊虫徽章
+├─ tests/               # GUT 全量测试（含 2D / 3D 压测）
+└─ docs/                # GDD / PROGRESS / DECISIONS / EXPORT_GUIDE / gu_catalog
 ```
 
 ---
 
 ## 文档索引
 
-- [AGENTS.md](AGENTS.md) — 项目规则、术语表、编码规范与工作流
-- [docs/GDD.md](docs/GDD.md) — MVP 游戏设计文档（已定稿）
-- [docs/data_schema.md](docs/data_schema.md) — 10 个 JSON 配置文件字段与引用规范
-- [docs/DECISIONS.md](docs/DECISIONS.md) — 关键设计与架构决策记录
-- [docs/PROGRESS.md](docs/PROGRESS.md) — 分阶段开发进度、测试结果与已知问题
-- [docs/manual_test_checklist.md](docs/manual_test_checklist.md) — 本地实机手动验收清单
-
----
-
-## 当前状态与已知事项
-
-- **完成度**：MVP 全部 10 个阶段均已完成并推送至 `main`。
-- **自动化测试**：GUT **44/44 通过**（9 个测试脚本，415 断言，0 警告）。
-- **待优化项**：
-  1. `evt_final_crisis`（D340）当前未设宽限窗口且限定地点，部分对局可能绕开终局战，后续可通过调整 `data/events.json` 放宽触发。
-  2. `tools/balance_sim.gd` 的自动玩家尚未主动前往高危地点/秘地或推演炼方，后续可增强策略以评估二、三转蛊及终局合击平衡性。
-  3. 界面当前为占位控件且仅在无头 Linux 容器内完成冒烟验证，请按 [docs/manual_test_checklist.md](docs/manual_test_checklist.md) 在本地图形环境走查。
+- [docs/EXPORT_GUIDE.md](docs/EXPORT_GUIDE.md) — Windows `.exe` / Android `.apk` / Web HTML5 导出指引
+- [docs/PROGRESS.md](docs/PROGRESS.md) — 分阶段进度、测试结果与压测数据
+- [docs/DECISIONS.md](docs/DECISIONS.md) — 关键架构与设计决策记录
+- [docs/gu_catalog.md](docs/gu_catalog.md) — 流派与蛊虫总表
+- [AGENTS.md](AGENTS.md) — 项目工程规范

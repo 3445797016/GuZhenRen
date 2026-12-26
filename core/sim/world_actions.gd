@@ -32,12 +32,12 @@ static func travel(world: WorldState, target_loc_id: String) -> Dictionary:
 	return {"ok": true, "days": days, "reason": ""}
 
 
-## 向杭阿丑取证（石芦寨，花 1 天获得本世口供证物，不影响前世记忆）。
+## 向杭阿丑取证（古月山寨，花 1 天获得本世口供证物，不影响前世记忆）。
 static func ask_hang_testimony(world: WorldState) -> Dictionary:
 	if not world.player.alive:
 		return {"ok": false, "reason": "角色已死亡"}
 	if world.player.location_id != "stone_reed_village":
-		return {"ok": false, "reason": "需在石芦寨与杭阿丑当面核实"}
+		return {"ok": false, "reason": "需在古月山寨与杭阿丑当面核实"}
 	var hang: NpcState = world.get_npc("npc_hang_achou")
 	if hang == null or not hang.master.alive:
 		return {"ok": false, "reason": "杭阿丑已不在寨中"}
@@ -46,7 +46,7 @@ static func ask_hang_testimony(world: WorldState) -> Dictionary:
 	if int(hang.get_relation("player")["trust"]) < 25:
 		return {"ok": false, "reason": "杭阿丑信任不足（需 25）"}
 	DayRunner.tick_day(world.player, world.ctx)
-	world.add_evidence("ev_hang_testimony", "杭阿丑口供", "石芦寨夜谈", "证实药庐深夜换签与空罐回窑编号异常。")
+	world.add_evidence("ev_hang_testimony", "杭阿丑口供", "古月山寨夜谈", "证实药庐深夜换签与空罐回窑编号异常。")
 	world.add_causal_entry(world.ctx.calendar.total_days, "D%d 从杭阿丑处取得本世口供。" % world.ctx.calendar.total_days, "evidence")
 	return {"ok": true, "reason": ""}
 

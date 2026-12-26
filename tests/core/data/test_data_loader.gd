@@ -76,7 +76,7 @@ func test_location_graph_is_symmetric_and_connected() -> void:
 					break
 			assert_true(found_reverse, "地点图应为无向对称图，缺少 %s -> %s" % [other.id, loc.id])
 
-	# BFS 检查全部 9 个节点均从石芦寨可达。
+	# BFS 检查全部 9 个节点均从古月山寨可达。
 	var visited: Dictionary = {}
 	var queue: Array[String] = [t.get_balance().starting_location_id]
 	visited[queue[0]] = true

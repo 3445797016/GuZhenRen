@@ -242,3 +242,96 @@
   3. 保持 `location_selected` 信号向后兼容，返回总览支持左上按钮与 `Esc`。
 - **理由**：彻底解决「点击无法切换详图」问题，既保留原有赶路与任务逻辑，又让玩家能自由预览任意已发现地点的局部风貌与地标情报。
 
+---
+
+## 2026-12-25：2D 俯视角肉鸽割草转型（Phase 1：数据层、存档 v4 与地名口径）
+
+- **问题**：项目决定在独立分支 `feat/survivors-pivot` 上转型为 2D 俯视角「类《吸血鬼幸存者》肉鸽割草 + 营地大厅交互」游戏，同时保留 `main`、现有旧回合制逻辑与 18 张无水印美术资源。
+- **决定**：
+  1. **分支与渐进迁移**：新建 `feat/survivors-pivot`；旧 `core/combat/`、`core/ai/` 等保持原路径不删，`project.godot` 入口暂不切换（留待 Phase 2 MVP 可玩后再切换）。
+  2. **独立配置表与状态机**：新增 `core/survivors/`（`EnemyDef`、`WaveDef`、`ChapterDef`、`SurvivorDataLoader`、`SurvivorFlow`）与 `data/enemies.json`（8 敌）、`data/waves.json`（15 波）、`data/chapters.json`（3 章），不改动旧 `DataLoader` 10 表测试契约。
+  3. **向后兼容的 `GuDef` 扩展**：新增可选字段 `gu_role`、`gallery_tags`、`tier_stats`（1~4 转参数）及安全回退方法（`get_effective_role()`、`get_effective_gallery_tags()`、`get_tier_stat()`）；首批精配 **11 只**代表蛊，其余 67 只可正常加载进图鉴并给出默认值。
+  4. **地名与蛊名统一**：`stone_reed_village` 保留英文 ID 不变，显示名统一改为 **`古月山寨`**（描述/副标题/日志完整使用 **`青茅山古月山寨`**）；第 3 章标题为 **`第3章·三王山`**（说明中标注 `原著山名：三叉山`）；`lunar_blade_gu` 显示名由 `孤月刃` 校准为 **`月光蛊`**（保留原 ID）；`crimson_blood_moon`（`血月残刃`）、`might_white_boar`（`白豕力`）、`edict_brew_grub`（`青竹酿虫`）暂保留原表命名。
+  5. **主角与默认解锁**：`GameState.HERO_NAME = "方源"`；存档升级至 **`SAVE_VERSION = 4`**（保留 `v1 -> v2 -> v3 -> v4` 链式迁移），`MetaProgress` 新增 `unlocked_gu_ids`（默认 `lunar_blade_gu`、`frost_needle`、`crimson_blood_moon`、`might_white_boar`）、`default_main_gu_id`（`lunar_blade_gu`）、`meta_stones`、`chapter_progress`、`settings`。`chronicle_dormant_cicada` 标为 `gu_role: "special"`（展示与重生彩蛋，不作常规初始主攻蛊）。
+  6. **主题微调**：[ui_theme.gd](../ui/ui_theme.gd) 调整为国风暗绿/石板金边色调；不使用带水印参考图，音频与 `export_presets.cfg` 留到 Phase 5。
+- **理由**：在不破坏现有基线与 69 条存量测试的前提下，先筑牢数据驱动、存档迁移与场景流转底座，便于 Phase 2 专注搭建对象池与最小可玩战斗闭环。
+
+---
+
+## 2026-12-25：2D 俯视角肉鸽割草转型（Phase 2：可玩最小战斗闭环 MVP）
+
+- **问题**：需要在不切换 `project.godot` 默认入口的前提下，在 `feat/survivors-pivot` 上交付可直接运行试玩的 `survivor_battle.tscn`，并完成命名微调（`血月蛊`、`白豕蛊`）与核心战斗闭环。
+- **决定**：
+  1. **显示名微调**：保留英文 ID 不变，将 `crimson_blood_moon` 显示名统一改为 **`血月蛊`**、`might_white_boar` 显示名统一改为 **`白豕蛊`**（同步更新配方/任务/先知记录/图鉴文档与旧测试注释）。
+  2. **摇杆类名避让**：Godot `4.7.2` 原生已存在 `VirtualJoystick` 类，因此 [virtual_joystick.gd](../scenes/widgets/virtual_joystick.gd) 保留原文件路径，脚本 `class_name` 命名为 `TouchJoystick`（同时支持移动端多点触控与 PC 鼠标拖拽）。
+  3. **纯逻辑下沉与对象池**：新增 `WaveSpawner`、`SurvivorCombatMath`、`SurvivorProgression`、`SurvivorSession` 四个纯逻辑类（全部 `RefCounted`、确定性 `RngService`）；场景层用 `ObjectPool` 复用敌人/投射物/经验珠/伤害飘字四类节点，重开时 `release_all()`、退出时 `dispose_all()`。
+  4. **入口策略**：`TitleOverlay` 新增金边「试玩割草模式（青茅山 MVP）」快捷按钮切换至 `res://scenes/battle/survivor_battle.tscn`，既支持直接运行独立场景，也不破坏原回合制玩法；正式默认主场景待 Phase 3 营地大厅完成后切换。
+- **理由**：兼顾了最小可玩体验、双端输入复用与零回归风险，所有关键战斗数值均具备单测覆盖。
+
+---
+
+## 2026-12-25：2D/2.5D 肉鸽割草转型（Phase 3：营地大厅、试炼之门、无尽选蛊与试蛊靶场）
+
+- **问题**：需要在 Phase 2 基础上修复 1280×720 刷怪穿帮、拆分战斗弹窗，并交付营地大厅、试炼之门（普通/精英/无尽/靶场）、实时 5s 滚动 DPS 靶场与完整导航闭环；同时用户提出「为什么还是 2D，不是要 2.5D 吗」的视角反馈。
+- **决定**：
+  1. **视野外环刷怪**：[survivor_rules.gd](../core/survivors/survivor_rules.gd) 将刷怪半径固定为 **`750 ~ 860 px`**（大于 1280×720 半对角线 `734.3 px`），确保怪物严格从屏幕外自然走入。
+  2. **代码拆分**：将暂停/升级 3 选 1/结算弹窗拆出至 [survivor_modals.gd](../scenes/battle/survivor_modals.gd)，靶场面板拆出至 [survivor_range_panel.gd](../scenes/battle/survivor_range_panel.gd)，`survivor_hud.gd` 降至 269 行。
+  3. **2.5D 斜俯视过渡**：营地大厅采用 **`y_sort_enabled = true` + 立体台基/立面/投影/飞檐** 做出伪 2.5D 纵深遮挡；同时向用户明确对比「2D 斜俯视伪 2.5D」与「Godot `Node3D` 真正 2.5D 俯角摄像机」，待用户拍板是否在后续阶段迁移至 `Node3D`。
+  4. **导航闭环与通关解锁**：标题页按钮升级为 `进入营地大厅（割草模式）`（`project.godot` 仍保持暂不改默认主场景）；通关普通/精英试炼后按 `chapters.json` 的 `unlock_gu_on_clear` 解锁对应蛊虫并写入 `MetaProgress` 落盘。
+- **理由**：完整打通 `标题页 ↔ 营地大厅 ↔ 试炼之门（普通/精英/无尽/靶场） ↔ 暂停/结算 ↔ 营地大厅` 闭环，且全部新增规则均具备独立纯逻辑单测。
+
+---
+
+## 2026-12-25：2D/2.5D 肉鸽割草转型（Phase 4：完整「蛊虫图鉴」面板与 1~4 转动态演示）
+
+- **问题**：用户确认先维持现有 2D 斜俯视伪 2.5D（是否迁 `Node3D` 留待 Phase 5 结合实机观感决定），要求立即完成图鉴石碑对应的完整「蛊虫图鉴」面板，覆盖全部 78 只蛊、三维组合筛选及 1~4 转动态效果演示，并顺手瘦身 `survivor_battle.gd`。
+- **决定**：
+  1. **纯逻辑筛选与原型推断**：新增 [gu_codex_filter.gd](../core/survivors/gu_codex_filter.gd)，支持 `类型 + 标签 + 流派` 三维叠加筛选与关键词搜索；流派芯片由 `collect_path_counts()` 动态汇总（仅显示有蛊虫的 **21 个流派**并带数量角标），避免满屏空流派。
+  2. **1~4 转动态演示**：新增 [gu_tier_preview.gd](../scenes/lobby/gu_tier_preview.gd) 使用纯 `_draw()` 循环演示 `projectile`（扇形弹道/穿透/爆环）、`summon`（灵犬扑咬）、`shield` / `heal` / `passive`（光环脉动）及 `special`（春秋蝉光阴涟漪），并在界面显式区分 `精配实装` 与 `图鉴预览`。
+  3. **面板拆分与靶场联动**：图鉴拆分为 [gu_codex_panel.gd](../scenes/lobby/gu_codex_panel.gd)（316 行）与 [gu_codex_detail.gd](../scenes/lobby/gu_codex_detail.gd)（232 行），列表清理时先 `remove_child` 再 `queue_free` 消除同帧闪烁；支持已解锁主攻蛊设为默认开局主攻（持久化 `MetaProgress`）及一键 `前往试蛊靶场测试`。
+  4. **战斗脚本瘦身**：抽离 [range_target_controller.gd](../scenes/battle/range_target_controller.gd)（81 行），`survivor_battle.gd` 由 530 行降至 484 行。
+- **理由**：完整覆盖全部 78 只蛊的浏览与 1~4 转可视化，且无新依赖、无破坏现有玩法或 `project.godot`。
+
+---
+
+## 2026-12-25：2D/2.5D 肉鸽割草转型（Phase 5：视觉精修、程序化音效、默认入口切换与导出文档）
+
+- **问题**：需完成最终视觉与打击感精修、零外部依赖音效、默认入口切换至营地大厅（同时保留旧版回合制归档入口）、双端触控适配、性能压测与导出指引。
+- **决定**：
+  1. **渲染视角**：维持 2D 斜俯视伪 2.5D（不迁 `Node3D`），通过飘动水墨山雾微尘、椭圆脚底投影、行走起伏、朝向微点、暴击弹性飘字、屏幕微震、升级金色涟漪、经验珠磁吸拖尾与低血量（`< 30%`）边缘红脉警示全面提升层次与打击感。
+  2. **零依赖程序化音效**：新增 [audio_manager.gd](../autoload/audio_manager.gd)（内存合成 11 种 16-bit PCM `AudioStreamWAV`），带最小间隔节流与微弱随机音高，联动 `MetaProgress.settings.master_volume`（支持静音 `0.0` 与实时试听）。
+  3. **主入口切换与旧版归档**：将 `project.godot` 的 `run/main_scene` 切换为 `res://scenes/lobby/survivor_lobby.tscn`、`window/stretch/aspect` 设为 `expand`（自适应手机宽屏），注册 `AudioManager` autoload；在大厅「道心石碑」设置中保留 `旧版回合制模式（归档）` 跳转回 `res://ui/main.tscn`。
+  4. **触控默认值与导出指引**：`DEFAULT_SETTINGS.touch_controls` 默认 `true` 并支持暂停菜单/道心石碑随时开关；编写 [EXPORT_GUIDE.md](EXPORT_GUIDE.md)，不预提交未经本地模板验证的 `export_presets.cfg`。
+- **理由**：形成完整可发布、可回归、双端友好且零外部音频版权风险的成品基线，随时可供实机验收与后续合并 `main`。
+
+---
+
+## 2026-12-25：真 2.5D 透视渲染升级（`feat/render-3d-25d`：R1 / R2 / R3）
+
+- **问题**：用户希望在独立渲染分支上将营地大厅与战斗场景的视觉层升级为 Godot `Node3D` 倾斜透视摄像机 + 3D 地面/立体石台/石碑 + 2D Billboard 纸片人角色，同时 100% 复用 `core/survivors/` 与现有 2D UI 面板，并避开 `gl_compatibility` / WebGL2 性能坑与透视远端刷怪穿帮问题。
+- **决定**：
+  1. **轴向与分层防闪烁**：[render_3d_coord.gd](../scenes/render3d/render_3d_coord.gd) 采用 `PX_TO_M = 0.01`（`XY → XZ` 零翻转），贴地元素严格错开高度并配递进 `render_priority`（`GROUND 0.0` / `SHADOW 0.012` / `PATH 0.016` / `LAMP_GLOW 0.018` / `RUNE 0.020` / `INTERACT 0.028` / `PORTAL_PAD 0.036` / `ORB 0.24` / `PROJECTILE 0.42`）。
+  2. **低成本 2.5D 美术与投影方案**：关闭全部实时阴影，使用贴地椭圆接触阴影、`ALPHA_CUT_DISCARD` 纸片人 Billboard 与共享程序化纹理缓存（`BillboardTextureFactory` / `BattleTextureFactory`）；敌方血条用单 pass 2D `BattleHpOverlay2D` 绘制，伤害飘字复用 `BattleDamageTextNode` 对象池并通过 `project_to_screen()`（含 `is_position_behind()` 保护）投射至屏幕，规避 `Label3D` 在 WebGL2/手机端的字库重建开销。
+  3. **视锥梯形四边外扩刷怪**：`1280×720` 下 `FOV 40° / pitch -56°` 远端角点半径达 `10.99 m`（近镜 `+Z` 仅 `3.74 m`），R3 在 `Render3DCoord` 新增 `compute_frustum_ground_quad()` 与 `sample_trapezoid_outer_pos_logic()`，在 3D 战场沿梯形四边外扩 `1.00 ~ 1.75 m` 均匀刷怪，既保证四边零穿帮又消除近镜端长距离空走；原 2D `WaveSpawner` 与 `750 / 860 px` 常量保持不变。
+  4. **默认入口与双渲染模式互切**：R3 将 `project.godot` 的 `run/main_scene` 切为 `res://scenes/render3d/lobby_3d.tscn`；在 `MetaProgress.DEFAULT_SETTINGS` 新增向后兼容键 `render_mode`（默认 `"3d"`），在两个大厅顶部栏与「道心石碑 → 设置」均提供 `2.5D 透视 ↔ 2D 俯视` 一键切换，并完整保留 `旧版回合制模式（归档）`。
+- **理由**：完整实现「真 2.5D 透视（默认）+ 2D 俯视轻量 + 旧版回合制归档」三形态共存，全部纯逻辑零改动复用，自动化测试与 3D `128 敌 + 64 投射物` 压测均健康通过。
+
+## 2026-12-26 守蛊人动作与瞄准分离
+
+- **问题**　2D 战斗刷新瞄准时会清掉移动状态。仅靠输入切换步态还会让人物在营地边界原地踏步。
+- **决定**　2D 与 2.5D 共用 [SurvivorHeroMotion](../scenes/widgets/survivor_hero_motion.gd)，按每帧实际位移累计步长。向左时镜像，纯纵向保留朝向，停步使用静态立绘。按每格脚底校准偏移，内置立绘根据镜头俯角修正显示比例。自定义主角单图优先，头像可独立替换。
+- **理由**　两种渲染模式都可复用同一组原画，步速能跟随移速变化。动作只读位移，技能目标、碰撞和存档保持原有逻辑。
+
+## 2026-12-26 青茅山卷独立入口
+
+- **问题**　营地兽潮以击杀和升级为主，无法表现丙等资质、前世情报和家族资源分配如何左右方源的判断。
+- **决定**　新入口用 [场景与选项](../data/qingmao.json) 驱动 [独立进度](../core/sim/qingmao_run.gd)，平衡参数在 [balance.json](../data/balance.json) 的 `qingmao` 小节。界面只呈现状态和转交输入。原有存档、营地和战斗保留，两个入口测试跟随启动配置调整，旧场景的实例化和切换测试保留。
+- **改编界限**　主线取材于第一卷开篇至第二十六章，压缩了赶路、时间和收支。原文在初炼酒虫与随后盘账处的耗石记述有出入，游戏采用六块的回顾值，保留买酒后两块、获遗藏后十七块、考核前二十块三个节点。画面、对白为改编，岔路和四夜挑战是推演。月刃的瞄准速度、自愈窗口和试修借石成本是游戏参数。
+- **存档**　独立文件记录版本和选择序列，不存原著文本。读档重演合法选项，考核只在三次出手完毕后落盘，重试先退还整轮消耗与奖励。每晚选择一次，先校验粮食与真元，再一并结算喂食、修行和夜数。没有改变旧模式的时间流。后续修改既有选项顺序须同时迁移存档。
+
+## 2026-12-26 古月山寨的空间与交互
+
+- **入口**　启动即进入可步行的三维坡地。地点事件需要靠近后手动触发，日常探索无需先完成剧情。两项默认入口测试随之更新，保留原有玩法测试。
+- **依据**　原著第四章交代家主阁居中、五层、阁前广场与向下的石梯，第八章交代蛊室与学堂相邻。后山按竹林、白花、溪流与水帘后的石缝组织。宅院方位与地标间距属关卡设计，比例经压缩。
+- **表现**　使用正交镜头、三维地形、手绘风格图集和水流着色器。建筑从脚底排序，主角在背后时淡出。人物前后方向单独取帧，左右复用侧向镜像。
+- **路径与存档**　手动行走和半米网格寻路共享阻挡区域。场景入口切换时重建网格。存档保存区域、坐标、足迹、进度、真元及命中数，按进度重算元石。探索不推进旧模拟的天数。

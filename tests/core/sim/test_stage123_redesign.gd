@@ -149,7 +149,7 @@ func test_d175_escort_vs_redirect_diverges_by_d205() -> void:
 	assert_false(left.supply_ledger.is_route_redirected(SupplyLedger.ROUTE_KILN_RETURN))
 	assert_true(right.supply_ledger.is_route_redirected(SupplyLedger.ROUTE_KILN_RETURN))
 	var right_village_coal: int = int((right.shop_stock["stone_reed_village"] as Dictionary).get("item_red_coal_heart", 0))
-	assert_gt(right_village_coal, 0, "改签线石芦寨仓应实际收到截获的赤炭髓批次")
+	assert_gt(right_village_coal, 0, "改签线青茅山古月山寨仓应实际收到截获的赤炭髓批次")
 	assert_true(left_has_cicada != right_has_cicada or right.supply_ledger.count_shortages(boss_id, "item_red_coal_heart") > 0, "两条路线 D205 供给结果必须可追溯且不同")
 	var diff_txt: String = right.build_boss_diff_banner(boss_id)
 	assert_false(diff_txt.is_empty())
@@ -182,19 +182,22 @@ func test_memory_cannot_replace_evidence_and_combat_blocks_save_and_v2_migration
 	assert_true(next_w.run_evidence.is_empty(), "轮回后必须清空本世证物")
 	assert_true(next_w.run_promises.is_empty(), "轮回后必须清空本世承诺")
 
-	# 4. v2 -> v3 迁移补齐新字段
+	# 4. v2 -> v3 -> v4 迁移补齐新字段
 	var v2_run: Dictionary = {"save_version": 2, "world_seed": "1", "ctx": {}, "player": {}}
 	var mig: Dictionary = SaveManager.migrate_run_data(v2_run)
 	assert_true(bool(mig["ok"]))
-	assert_eq(int((mig["data"] as Dictionary)["save_version"]), 3)
+	assert_eq(int((mig["data"] as Dictionary)["save_version"]), SaveManager.CURRENT_SAVE_VERSION)
 	assert_true((mig["data"] as Dictionary).has("supply_ledger"))
 	assert_true((mig["data"] as Dictionary).has("run_evidence"))
+	assert_true((mig["data"] as Dictionary).has("survivor_mode"))
 
 	var v2_meta: Dictionary = {"save_version": 2, "rebirth_count": 1, "known_recipes": ["rec_flare_wasp"], "discovered_locations": ["fog_tomb"], "npc_intel": {}, "known_events": {}}
 	var mig_m: Dictionary = SaveManager.migrate_meta_data(v2_meta)
 	assert_true(bool(mig_m["ok"]))
-	assert_eq(int((mig_m["data"] as Dictionary)["save_version"]), 3)
+	assert_eq(int((mig_m["data"] as Dictionary)["save_version"]), SaveManager.CURRENT_SAVE_VERSION)
 	assert_true((mig_m["data"] as Dictionary).has("memory_cards"))
+	assert_true((mig_m["data"] as Dictionary).has("unlocked_gu_ids"))
+	assert_eq(str((mig_m["data"] as Dictionary)["default_main_gu_id"]), "lunar_blade_gu")
 
 
 func test_hunger_forecast_and_transit_travel_timing() -> void:

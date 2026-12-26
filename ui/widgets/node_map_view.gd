@@ -71,7 +71,7 @@ func open_local_map(loc_id: String) -> bool:
 	return true
 
 
-## 返回南疆/石芦寨总览舆图。
+## 返回南疆/古月山寨总览舆图。
 func close_local_map() -> void:
 	if _local_map != null:
 		_local_map.visible = false

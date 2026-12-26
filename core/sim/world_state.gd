@@ -2,7 +2,7 @@ class_name WorldState
 extends RefCounted
 ## 世界运行态总容器（纯逻辑，可完整 JSON 序列化与确定性重演）。
 
-const SAVE_VERSION: int = 3
+const SAVE_VERSION: int = 4
 
 var world_seed: int = 0
 var ctx: SimContext = null

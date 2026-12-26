@@ -2,7 +2,7 @@
   {
     "id": "npc_cen_shoushan",
     "name": "岑守山",
-    "title": "石芦寨寨主",
+    "title": "古月山寨寨主",
     "rank": 3,
     "sub_stage": 0,
     "talent_id": "talent_b",
@@ -26,7 +26,7 @@
       }
     ],
     "initial_player_relation": { "affinity": 10, "trust": 25, "grudge": 0 },
-    "description": "执掌石芦寨二十余年的老修，面色冷硬，深谋远虑。"
+    "description": "执掌古月山寨二十余年的老修，面色冷硬，深谋远虑。"
   },
   {
     "id": "npc_cen_yanqiu",
@@ -222,11 +222,11 @@
     "secrets": [
       {
         "id": "sec_shao_mole",
-        "text": "曾与石芦寨内奸暗通消息，约期伏击商墟并觊觎炉心秘方。",
+        "text": "曾与古月山寨内奸暗通消息，约期伏击商墟并觊觎炉心秘方。",
         "unlocks_recipe_id": "rec_furnace_core"
       }
     ],
     "initial_player_relation": { "affinity": -60, "trust": 0, "grudge": 40 },
-    "description": "盘踞赤炭坑的凶悍盗首，嗜利如命，是石芦寨的心腹大患。"
+    "description": "盘踞赤炭坑的凶悍盗首，嗜利如命，是古月山寨的心腹大患。"
   }
 ]

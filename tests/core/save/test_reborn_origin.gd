@@ -43,8 +43,8 @@ func test_apply_to_run_populates_foreknowledge_without_evidence_or_power_creep()
 	assert_eq(meta.best_rank, 6)
 	assert_eq(meta.origin_title, "前世六转血道蛊仙（五百年记忆）")
 
-	# 先知知识齐备：大量蛊方（含血道血月残刃）、秘地、NPC 底细、主线日程、记忆卡。
-	assert_true(w.ctx.is_recipe_known("rec_blood_moon"), "应掌握血道血月残刃蛊方")
+	# 先知知识齐备：大量蛊方（含血道血月蛊）、秘地、NPC 底细、主线日程、记忆卡。
+	assert_true(w.ctx.is_recipe_known("rec_blood_moon"), "应掌握血道血月蛊蛊方")
 	assert_true(w.ctx.is_recipe_known("rec_four_brew"), "应掌握四味酿虫蛊方")
 	assert_true(w.ctx.is_recipe_known("rec_heart_parting"), "应掌握离愁剧毒蛊方")
 	assert_eq(meta.get_known_recipes().size(), 19)

@@ -1,47 +1,47 @@
 class_name UiTheme
 extends RefCounted
-## 深墨金边统一界面主题与通用样式工厂（不含任何游戏规则）。
+## 国风暗绿石板金边统一界面主题与通用样式工厂（不含任何游戏规则）。
 
-const BG_DEEP: Color = Color(0.06, 0.07, 0.09, 1.0)
-const BG_INK: Color = Color(0.08, 0.10, 0.12, 1.0)
-const BG_PANEL: Color = Color(0.11, 0.13, 0.15, 0.98)
-const BG_PANEL_TRANSLUCENT: Color = Color(0.08, 0.10, 0.13, 0.86)
-const BG_BTN_NORMAL: Color = Color(0.14, 0.17, 0.20, 1.0)
-const BG_BTN_HOVER: Color = Color(0.20, 0.24, 0.29, 1.0)
-const BG_BTN_PRESSED: Color = Color(0.10, 0.12, 0.15, 1.0)
-const BG_BTN_DISABLED: Color = Color(0.11, 0.13, 0.15, 1.0)
-const BG_INPUT: Color = Color(0.09, 0.11, 0.13, 1.0)
+const BG_DEEP: Color = Color(0.04, 0.08, 0.07, 1.0)
+const BG_INK: Color = Color(0.06, 0.11, 0.10, 1.0)
+const BG_PANEL: Color = Color(0.08, 0.14, 0.12, 0.98)
+const BG_PANEL_TRANSLUCENT: Color = Color(0.06, 0.11, 0.10, 0.88)
+const BG_BTN_NORMAL: Color = Color(0.11, 0.19, 0.16, 1.0)
+const BG_BTN_HOVER: Color = Color(0.16, 0.27, 0.22, 1.0)
+const BG_BTN_PRESSED: Color = Color(0.08, 0.14, 0.12, 1.0)
+const BG_BTN_DISABLED: Color = Color(0.09, 0.13, 0.12, 1.0)
+const BG_INPUT: Color = Color(0.06, 0.11, 0.09, 1.0)
 
-const BORDER_BRONZE: Color = Color(0.56, 0.46, 0.28, 1.0)
-const BORDER_BRONZE_DIM: Color = Color(0.42, 0.36, 0.24, 1.0)
+const BORDER_BRONZE: Color = Color(0.54, 0.50, 0.31, 1.0)
+const BORDER_BRONZE_DIM: Color = Color(0.32, 0.42, 0.35, 1.0)
 const BORDER_GOLD: Color = Color(0.89, 0.74, 0.42, 1.0)
-const BORDER_DISABLED: Color = Color(0.29, 0.27, 0.24, 1.0)
+const BORDER_DISABLED: Color = Color(0.24, 0.28, 0.25, 1.0)
 
-const TEXT_IVORY: Color = Color(0.92, 0.88, 0.81, 1.0)
-const TEXT_GOLD: Color = Color(0.93, 0.83, 0.54, 1.0)
-const TEXT_MUTED: Color = Color(0.67, 0.63, 0.55, 1.0)
-const TEXT_DISABLED: Color = Color(0.52, 0.49, 0.44, 1.0)
+const TEXT_IVORY: Color = Color(0.92, 0.90, 0.83, 1.0)
+const TEXT_GOLD: Color = Color(0.94, 0.83, 0.52, 1.0)
+const TEXT_MUTED: Color = Color(0.62, 0.70, 0.65, 1.0)
+const TEXT_DISABLED: Color = Color(0.46, 0.51, 0.48, 1.0)
 
-const BAR_HP_FILL: Color = Color(0.66, 0.20, 0.20, 1.0)
-const BAR_HP_BG: Color = Color(0.15, 0.09, 0.09, 1.0)
-const BAR_ESS_FILL: Color = Color(0.23, 0.56, 0.65, 1.0)
-const BAR_ESS_BG: Color = Color(0.08, 0.14, 0.16, 1.0)
+const BAR_HP_FILL: Color = Color(0.75, 0.22, 0.19, 1.0)
+const BAR_HP_BG: Color = Color(0.16, 0.08, 0.08, 1.0)
+const BAR_ESS_FILL: Color = Color(0.24, 0.62, 0.54, 1.0)
+const BAR_ESS_BG: Color = Color(0.07, 0.15, 0.13, 1.0)
 
-const MAP_NODE_CUR_BG: Color = Color(0.18, 0.14, 0.09, 1.0)
+const MAP_NODE_CUR_BG: Color = Color(0.17, 0.15, 0.09, 1.0)
 const MAP_NODE_CUR_BORDER: Color = Color(0.89, 0.74, 0.42, 1.0)
 const MAP_NODE_CUR_TEXT: Color = Color(1.0, 0.94, 0.77, 1.0)
 
-const MAP_NODE_ADJ_BG: Color = Color(0.11, 0.17, 0.20, 1.0)
-const MAP_NODE_ADJ_HOVER: Color = Color(0.16, 0.24, 0.29, 1.0)
-const MAP_NODE_ADJ_BORDER: Color = Color(0.44, 0.71, 0.80, 1.0)
-const MAP_NODE_ADJ_TEXT: Color = Color(0.92, 0.97, 0.99, 1.0)
+const MAP_NODE_ADJ_BG: Color = Color(0.09, 0.19, 0.16, 1.0)
+const MAP_NODE_ADJ_HOVER: Color = Color(0.14, 0.28, 0.23, 1.0)
+const MAP_NODE_ADJ_BORDER: Color = Color(0.40, 0.72, 0.58, 1.0)
+const MAP_NODE_ADJ_TEXT: Color = Color(0.91, 0.98, 0.94, 1.0)
 
-const MAP_NODE_FAR_BG: Color = Color(0.10, 0.12, 0.14, 1.0)
-const MAP_NODE_FAR_BORDER: Color = Color(0.32, 0.30, 0.26, 1.0)
-const MAP_NODE_FAR_TEXT: Color = Color(0.65, 0.62, 0.57, 1.0)
+const MAP_NODE_FAR_BG: Color = Color(0.08, 0.12, 0.11, 1.0)
+const MAP_NODE_FAR_BORDER: Color = Color(0.27, 0.33, 0.29, 1.0)
+const MAP_NODE_FAR_TEXT: Color = Color(0.60, 0.65, 0.61, 1.0)
 
 
-## 构建全局深墨金边 Theme。
+## 构建全局国风暗绿金边 Theme。
 static func build_theme() -> Theme:
 	var t: Theme = Theme.new()
 	t.default_font_size = 14

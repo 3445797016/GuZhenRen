@@ -1,6 +1,20 @@
 # 开发进度（PROGRESS）
 
-## 当前阶段
+## 2026-12-26 古月山寨 · 2.5D 自由探索
+
+- F5 启动 [古月山寨](../scenes/village/guyue.tscn)。新增跟随摄像机、四方向步行、建筑遮挡淡出、碰撞、舆图与自动寻路。地面和溶洞共 16 个地标，可自由走访。
+- 开窍、取蛊、购酒、寻虫、炼蛊、草人练习通过地点交互串联。主角位置、已发现地点与任务单独保存。旧版剧情与战斗保留为独立场景。
+- Godot 4.8 stable、GUT 9.7.1 运行 27 个脚本，125 项测试、9614 条断言通过。另验证键盘移动、M 打开舆图、点选家主阁、E 入洞及场景重载。测试均在隔离副本完成，项目锁定版本 4.7.2 和触屏真机尚待复测。
+- 限制包括住宅和商铺以门外交互为主、角色与建筑为平面立绘、未开放寨外其他山寨及完整后续剧情。
+
+## 2026-12-26 青茅山卷 · 可玩开篇
+
+- 默认主场景改为 [青茅山卷](../scenes/qingmao/qingmao.tscn)。覆盖重生、开窍、争产、寻酒虫、花酒遗藏、春秋蝉苏醒、炼蛊头名和月刃考核。保留原有战斗与旧档。
+- 以原作开篇为依据改写。分家、捕虫时机等有六个可撤回的岔路。考核后有单独的四夜养蛊与酒虫凝练挑战。
+- 在 Windows 的 Godot 4.8 stable 中运行 GUT，全量 26 个脚本，120 项测试、9478 条断言通过。验证 1280×720 实机画面，另以独立用户目录验证重进秘洞恢复 17 块元石。未变更项目引擎设置，4.7.2 仍待复测。
+- 当前采用场景插画和选项推进，未包含自由行走的山寨及月刃考核之后的连续主线。
+
+## 原有模式进度
 
 - **全部 MVP 阶段（阶段 1–10）已完成！**
 - 后续可根据平衡模拟报告与手动走查反馈，通过调整 `data/balance.json` 与 `data/*.json` 迭代体验，或替换占位美术。
@@ -148,24 +162,137 @@
   - 更新 [main.gd](../ui/main.gd)：点击印记先切换详图、点击详图内「启程前往」执行赶路，并支持地标快捷跳转任务/炼方/空窍/情报或直接执行采集/探索/闭关/休整/打探/复验窑签；开新局/读档/轮回/返回标题时自动收起详图。
 - **测试**：新增 [test_local_map_switch.gd](../tests/ui/test_local_map_switch.gd)（2/2 通过，校验 9 张详图完整性与当前/相邻/远端印记点击切换及返回）。
 
+### 2D 俯视角肉鸽割草转型 Phase 1：数据层、存档 v4、状态机与地名统一（2026-12-25）
+- **分支**：`feat/survivors-pivot`（基于 `c4b4ad9`，`main` 未改动，`project.godot` 未改动）。
+- **新增纯逻辑与配置**：
+  - `core/survivors/`：`enemy_def.gd`、`wave_def.gd`、`chapter_def.gd`、`survivor_data_loader.gd`（跨表引用校验）、`survivor_flow.gd`（10 态场景流转状态机）。
+  - `data/enemies.json`（8 种敌人，含普通/精英/首领/靶场木桩）、`data/waves.json`（15 个波次）、`data/chapters.json`（3 章：`第1章·青茅山`、`第2章·白骨山`、`第3章·三王山`）。
+- **蛊虫扩展与首批精配**：
+  - [gu_def.gd](../core/data/defs/gu_def.gd) 与 [data_table_parsers.gd](../core/data/data_table_parsers.gd) 增加可选字段 `gu_role`、`gallery_tags`、`tier_stats`（1~4 转）及向后兼容回退方法。
+  - [gu.json](../data/gu.json) 首批精配 **11 只**蛊（`main` 6 / `support` 2 / `passive` 2 / `special` 1）；`lunar_blade_gu` 显示名由 `孤月刃` 校准为 `月光蛊`（保留 ID）。
+- **存档 v4 与全局预留**：
+  - [meta_progress.gd](../core/save/meta_progress.gd)、[save_manager.gd](../core/save/save_manager.gd) 与 [world_state.gd](../core/sim/world_state.gd) 升至 `SAVE_VERSION = 4`，支持 `v1 -> v2 -> v3 -> v4` 链式迁移，新增 `unlocked_gu_ids`、`default_main_gu_id`、`meta_stones`、`chapter_progress`、`settings` 及辅助方法。
+  - [game_state.gd](../autoload/game_state.gd) 新增 `HERO_NAME = "方源"`、`survivor_flow` 与 `survivor_data`。
+- **地名与主题**：
+  - 运行时配置、脚本与测试中 `石芦寨` 全部更名为 `古月山寨` / `青茅山古月山寨`（保留 `stone_reed_village` ID）；`data/` 与 `tests/` 中 `孤月刃` 统一更新为 `月光蛊`。
+  - [ui_theme.gd](../ui/ui_theme.gd) 调整为国风暗绿/石板金边色调。
+- **新增测试**：[test_phase1_survivors_data.gd](../tests/core/survivors/test_phase1_survivors_data.gd)（5/5 通过）。
+
+### 2D 俯视角肉鸽割草转型 Phase 2：可玩最小战斗闭环 MVP（2026-12-25）
+- **命名微调**：`crimson_blood_moon` 显示名改为 **`血月蛊`**，`might_white_boar` 显示名改为 **`白豕蛊`**（保留英文 ID，同步更新 `data/`、`docs/gu_catalog.md` 与旧测试注释）。
+- **核心纯逻辑（`core/survivors/`）**：
+  - [wave_spawner.gd](../core/survivors/wave_spawner.gd)：外环刷怪、`max_alive` 上限控制、波次保底精英、无尽模式循环与血速递增缩放。
+  - [survivor_combat_math.gd](../core/survivors/survivor_combat_math.gd)：软性分离斥力、最近目标自动索敌、抗击退缩放、扇形弹道、4 只蛊 1~4 转参数与被动加成汇总。
+  - [survivor_progression.gd](../core/survivors/survivor_progression.gd)：经验曲线、升级 **3 选 1** 强化池（`月光蛊` / `霜针虫` / `血月蛊` / `白豕蛊` 1~4 转与满转回血/元石兜底）。
+  - [survivor_session.gd](../core/survivors/survivor_session.gd)：气血/真元/无敌帧（0.65s）、击杀与元石统计、武器冷却调度及 `MetaProgress` 结算落盘。
+- **场景、对象池与双端 HUD（`scenes/`）**：
+  - [object_pool.gd](../scenes/battle/object_pool.gd)：通用节点对象池，预热并复用敌人、投射物、经验珠、白色伤害飘字四类节点。
+  - [virtual_joystick.gd](../scenes/widgets/virtual_joystick.gd)（`class_name TouchJoystick`，避让 Godot 4.7 原生 `VirtualJoystick`）：触控/鼠标双端摇杆，兼容 Phase 3 大厅复用。
+  - 独立可运行场景 [survivor_battle.tscn](../scenes/battle/survivor_battle.tscn) + [survivor_battle.gd](../scenes/battle/survivor_battle.gd) + [survivor_arena_bg.gd](../scenes/battle/survivor_arena_bg.gd) + [survivor_hud.gd](../scenes/battle/survivor_hud.gd) + 5 个 `_draw()` 实体/特效节点（月刃穿透轨迹、霜针冰缓蓝环、血月旋转月轮/嗜血脉冲/血雾波纹、受击闪白与红血条）。
+  - 标题页入口：[title_overlay.gd](../ui/panels/title_overlay.gd) 与 [main.gd](../ui/main.gd) 新增不破坏原模式的「试玩割草模式（青茅山 MVP）」快捷按钮。
+- **新增测试**：[test_phase2_survivors_battle.gd](../tests/core/survivors/test_phase2_survivors_battle.gd)（6/6 通过）。
+
+### 2D/2.5D 肉鸽割草转型 Phase 3：营地大厅、试炼之门与试蛊靶场（2026-12-25）
+- **Phase 2 优化**：
+  - 刷怪外环调整为 **`750 ~ 860 px`**（大于 `1280x720` 半对角线 `734.3 px`），彻底杜绝屏幕内刷怪穿帮。
+  - 将暂停/升级 3 选 1/结算弹窗拆分为 [survivor_modals.gd](../scenes/battle/survivor_modals.gd)，靶场面板拆分为 [survivor_range_panel.gd](../scenes/battle/survivor_range_panel.gd)，[survivor_hud.gd](../scenes/battle/survivor_hud.gd) 精简至 269 行。
+- **纯逻辑新增（`core/survivors/`）**：
+  - [survivor_rules.gd](../core/survivors/survivor_rules.gd)：章节解锁判定、精英倍率缩放（不污染原 `WaveDef`）、无尽开局选蛊校验、通关解锁写入 `MetaProgress` 与视野矩形外检测。
+  - [range_dps_tracker.gd](../core/survivors/range_dps_tracker.gd)：近 5 秒滚动 DPS、累计伤害、命中次数与单次最高统计。
+- **营地大厅与多模式场景（`scenes/`）**：
+  - [survivor_lobby.tscn](../scenes/lobby/survivor_lobby.tscn) + [survivor_lobby.gd](../scenes/lobby/survivor_lobby.gd)：2.5D `y_sort_enabled` 斜俯视石板庭院、立面建筑与投影（[lobby_courtyard_bg.gd](../scenes/lobby/lobby_courtyard_bg.gd)、[lobby_facility_node.gd](../scenes/lobby/lobby_facility_node.gd)）、小地图（[lobby_minimap.gd](../scenes/lobby/lobby_minimap.gd)）、`TouchJoystick` + `WASD`/`E`/`空格`/`Enter` 交互、5 大设施（试炼之门、图鉴石碑占位、道心石碑进度/设置、炼蛊台占位、传功长老复用 `npcs.json`）。
+  - [mode_select_panel.gd](../scenes/lobby/mode_select_panel.gd)：3 章页签、普通/精英试炼、无尽生存（先弹开局主攻蛊选择）、试蛊靶场入口。
+  - [survivor_battle.gd](../scenes/battle/survivor_battle.gd)：接通 `normal` / `elite` / `endless` / `range` 四模式、靶场固定高血量木桩 + 移动练习怪开关 + 实时切蛊/转数/白豕蛊/重置统计、通关解锁蛊虫与结算返回大厅。
+  - 标题页快捷按钮升级为 **`进入营地大厅（割草模式）`**（`project.godot` 仍未修改默认入口）。
+- **新增测试**：[test_phase3_lobby_and_modes.gd](../tests/core/survivors/test_phase3_lobby_and_modes.gd)（5/5 通过）。
+
+### 2D/2.5D 肉鸽割草转型 Phase 4：完整「蛊虫图鉴」面板与 1~4 转动态演示（2026-12-25）
+- **纯逻辑新增**：[gu_codex_filter.gd](../core/survivors/gu_codex_filter.gd)（186 行）支持全部 **78 只蛊**（11 精配 + 67 图鉴预览估算）三维叠加筛选（类型 / 标签 / 21 个实际有蛊流派含数量角标）+ 关键词搜索 + 解锁条件文案 + 默认主攻装配校验 + 演示原型推断。
+- **动态演示与图鉴界面**：
+  - [gu_tier_preview.gd](../scenes/lobby/gu_tier_preview.gd)（210 行）：纯 `_draw()` 循环演示 `projectile`（扇形弹道/穿透/爆环/伤害数字）、`summon`（灵犬扑咬）、`shield` / `heal` / `passive`（光环脉动）及 `special`（春秋蝉光阴涟漪）。
+  - [gu_codex_detail.gd](../scenes/lobby/gu_codex_detail.gd)（232 行）：图标/徽章兜底、流派/定位/精配或预览标识、1~4 转切换与四档速览、`设为默认开局主攻`（持久化 `MetaProgress`）、`前往试蛊靶场测试` 快捷入口。
+  - [gu_codex_panel.gd](../scenes/lobby/gu_codex_panel.gd)（316 行）：顶部汇总栏、三维 `HFlowContainer` 筛选芯片、搜索/一键重置、滚动列表（区分 `已装配`/`已解锁`/`锁` 及空状态提示），已接入 [survivor_lobby.gd](../scenes/lobby/survivor_lobby.gd)（`图鉴石碑` 触发）。
+- **战斗脚本瘦身**：抽离 [range_target_controller.gd](../scenes/battle/range_target_controller.gd)（81 行），`survivor_battle.gd` 由 530 行降至 484 行，并支持从图鉴快捷携 `白豕蛊` 进入靶场。
+- **新增测试**：[test_phase4_codex.gd](../tests/core/survivors/test_phase4_codex.gd)（4/4 通过）。
+
+### 2D/2.5D 肉鸽割草转型 Phase 5：视觉精修、程序化音效、默认入口切换与压测（2026-12-25）
+- **零外部依赖程序化音效**：新增 [audio_manager.gd](../autoload/audio_manager.gd)（内存合成 11 种 16-bit PCM `AudioStreamWAV`：`ui_click`、`cast_moon`、`cast_ice`、`cast_blood`、`hit`、`crit_hit`、`pickup_xp`、`level_up`、`player_hurt`、`victory`、`defeat`），支持节流防爆音、随机微调音高、静音 `0.0` 与滑块实时试听。
+- **视觉与打击感精修**：
+  - [survivor_arena_bg.gd](../scenes/battle/survivor_arena_bg.gd)：飘动水墨山雾与微尘层，适配 `expand` 宽屏背景铺满。
+  - [battle_player_node.gd](../scenes/battle/battle_player_node.gd) / [battle_enemy_node.gd](../scenes/battle/battle_enemy_node.gd)：椭圆脚底接触投影、行走起伏、敌人朝向微点、强化首领/精英光环与常驻血条、升级金色涟漪。
+  - [battle_damage_text_node.gd](../scenes/battle/battle_damage_text_node.gd) / [battle_xp_orb_node.gd](../scenes/battle/battle_xp_orb_node.gd) / [low_hp_vignette.gd](../scenes/battle/low_hp_vignette.gd)：暴击弹出弹性缩放与金黄着色、经验珠磁吸拖尾、低血量（`< 30%`）边缘红脉警示。
+  - [survivor_battle.gd](../scenes/battle/survivor_battle.gd)：受击/首领/精英击杀屏幕微震、音效触发与触控摇杆显隐开关。
+- **入口切换、触控开关与导出文档**：
+  - `project.godot`：`run/main_scene` 切换至 `res://scenes/lobby/survivor_lobby.tscn`，注册 `AudioManager` autoload，`window/stretch/aspect="expand"`。
+  - [lobby_info_modals.gd](../scenes/lobby/lobby_info_modals.gd) & [survivor_lobby.gd](../scenes/lobby/survivor_lobby.gd)：道心石碑新增 `显示触控虚拟摇杆` 开关（默认 `true`）及低干扰归档入口 `旧版回合制模式（归档）`（跳回 `res://ui/main.tscn`）。
+  - 更新 [README.md](../README.md) 并新增 [EXPORT_GUIDE.md](EXPORT_GUIDE.md)（Windows `.exe` / Android `.apk` / Web HTML5 导出指引，未预提交 `export_presets.cfg`）。
+- **新增测试**：[test_phase5_audio_and_stress.gd](../tests/core/survivors/test_phase5_audio_and_stress.gd)（4/4 通过）。
+
+### 3D 透视渲染升级分支（`feat/render-3d-25d`）Render Step R1（2026-12-25）
+- **独立分支**：自 `feat/survivors-pivot`（`3965dd6`）切出 `feat/render-3d-25d`，**未改动 `project.godot`**，保留原 2D 大厅与旧回合制入口完好。
+- **坐标映射与纹理缓存**：
+  - [render_3d_coord.gd](../scenes/render3d/render_3d_coord.gd)：`PX_TO_M = 0.01`（`XY → XZ` 零翻转）、防 Z-fighting 高度分层（`LAYER_SHADOW = 0.012` / `LAYER_PATH = 0.016` / `LAYER_LAMP_GLOW = 0.018` / `LAYER_RUNE = 0.020` / `LAYER_INTERACT = 0.028` / `LAYER_PORTAL_PAD = 0.036`）、纯数学 `ray_to_ground_logic()`（含平行/背向/零向量回退）及带 `is_position_behind()` 保护的 `project_to_screen()`。
+  - [billboard_texture_factory.gd](../scenes/render3d/billboard_texture_factory.gd)：全局缓存程序化 `ImageTexture`（青石地砖、悬崖立面、椭圆阴影、暖灯地面光晕、青铜八角阵纹、交互金环、试炼灵涡、石碑符文、方源与传功长老纸片人 Billboard、松柏与远山剪影）。
+- **3D 透视营地大厅**：
+  - [lobby_courtyard_3d.gd](../scenes/render3d/lobby_courtyard_3d.gd)：带厚度立面（`y: -0.95..0`）与深层基岩的抬高石台、金铜压边、南北引道、中央八角阵纹、石栏、四角暖灯（无阴影低半径 `OmniLight3D`）、外围远山峰峦剪影、松柏纸片（`ALPHA_CUT_DISCARD`）与漂浮雾带。
+  - [lobby_facility_3d.gd](../scenes/render3d/lobby_facility_3d.gd)：立体牌坊试炼之门（双层飞檐 + 旋转幽青灵涡）、图鉴/道心石碑、八角青铜炼蛊台与余烬、传功长老纸片人 Billboard。
+  - [lobby_3d.gd](../scenes/render3d/lobby_3d.gd) & [lobby_3d.tscn](../scenes/render3d/lobby_3d.tscn)：`Perspective FOV 42°` + 俯角 `-52°` + `FOG_MODE_DEPTH` 墨绿山雾 + 零实时阴影；复用全部现有 UI 面板（`ModeSelectPanel` / `GuCodexPanel` / `LobbyInfoModals` / `LobbyMinimap` / `TouchJoystick` / `AudioManager`），名牌改用 2D `CanvasLayer` 屏幕投影避免 `Label3D` 开销；试炼之门暂跳现有 `survivor_battle.tscn`（R2 切换至 `battle_3d.tscn`）。
+- **新增测试**：[test_render3d_r1.gd](../tests/core/survivors/test_render3d_r1.gd)（4/4 通过，覆盖坐标往返、分层递增、射线求交回退、纹理缓存与 `Lobby3D` 冒烟/交互/无阴影/雾效）。
+
+### 3D 透视渲染升级分支（`feat/render-3d-25d`）Render Step R2（2026-12-25）
+- **视锥外环与工具扩展**：
+  - [render_3d_coord.gd](../scenes/render3d/render_3d_coord.gd)：新增 `LAYER_ORB (0.24)`、`LAYER_PROJECTILE (0.42)`、`compute_frustum_max_ground_radius()`、`compute_camera_ground_radius()` 与 `compute_safe_spawn_radii_px()`。`1280×720` 下 `FOV 40° / pitch -56° / offset (0, 8.79, 5.93)` 实测远端 `-Z` 角点为 `(±9.09, -6.17) m`（最大半径 **`10.99 m`**），动态外扩刷怪外环至 **`[1178.5, 1288.5] px`（`[11.79, 12.89] m`）**，不修改原 2D `750 / 860 px` 常量。
+  - [object_pool.gd](../scenes/battle/object_pool.gd)：兼容 `Node3D` 节点的激活/回收显隐切换。
+- **3D 透视战场与对象池实体**：
+  - [battle_texture_factory.gd](../scenes/render3d/battle_texture_factory.gd)：缓存暗绿无缝石板地面、7 类敌人/木桩纸片剪影、3 种浮空投射物（月刃/冰针/血月）、精英/首领光环、AoE 波纹环与碎石/草簇剪影。
+  - [battle_arena_3d.gd](../scenes/render3d/battle_arena_3d.gd)：UV 随玩家 `XZ` 平滑滚动地面 + 20 个循环回绕参照物剪影 + 地面波纹/升级涟漪特效（`LAYER_INTERACT`）。
+  - [battle_enemy_3d.gd](../scenes/render3d/battle_enemy_3d.gd) / [battle_projectile_3d.gd](../scenes/render3d/battle_projectile_3d.gd) / [battle_xp_orb_3d.gd](../scenes/render3d/battle_xp_orb_3d.gd) / [battle_hp_overlay_2d.gd](../scenes/render3d/battle_hp_overlay_2d.gd) / [range_target_3d_controller.gd](../scenes/render3d/range_target_3d_controller.gd)。
+  - [battle_3d.gd](../scenes/render3d/battle_3d.gd) & [battle_3d.tscn](../scenes/render3d/battle_3d.tscn)：100% 复用 `core/survivors/*`、`SurvivorHud`、`BattleDamageTextNode`（2D `CanvasLayer` 屏幕投影 + `is_position_behind()` 保护）、`AudioManager`、`h_offset/v_offset` 微震与全 4 模式（`normal`/`elite`/`endless`/`range`）；手动瞄准走 `ray_to_ground_logic()`；返回大厅跳回 `lobby_3d.tscn`。
+- **3D 闭环接线**：[lobby_3d.gd](../scenes/render3d/lobby_3d.gd) 试炼之门与图鉴靶场入口已切换至 `battle_3d.tscn`；原 2D `survivor_lobby.tscn ↔ survivor_battle.tscn` 链路完全不受影响。
+- **新增测试**：[test_render3d_r2.gd](../tests/core/survivors/test_render3d_r2.gd)（4/4 通过，覆盖透视视锥求交/安全外环、纹理缓存、`Battle3D` 四模式与池回收、背面投影保护及 3D 接线）。
+
+### 3D 透视渲染升级分支（`feat/render-3d-25d`）Render Step R3（2026-12-25）
+- **默认入口与 2D↔3D 互切**：
+  - `project.godot`：`run/main_scene` 切换至 `res://scenes/render3d/lobby_3d.tscn`。
+  - [meta_progress.gd](../core/save/meta_progress.gd)：`DEFAULT_SETTINGS` 新增向后兼容键 `"render_mode": "3d"`（旧 `v4` 存档自动合并默认值）。
+  - [lobby_info_modals.gd](../scenes/lobby/lobby_info_modals.gd) / [lobby_3d.gd](../scenes/render3d/lobby_3d.gd) / [survivor_lobby.gd](../scenes/lobby/survivor_lobby.gd)：顶部栏与「道心石碑 → 设置」均提供 `2.5D 透视 ↔ 2D 俯视` 一键切换，并完整保留 `旧版回合制模式（归档）`。
+- **梯形视锥四边外扩刷怪**：
+  - [render_3d_coord.gd](../scenes/render3d/render_3d_coord.gd)：新增 `compute_frustum_ground_quad()`、`is_outside_quad_m()` 与 `sample_trapezoid_outer_pos_logic()`，支持 `1920×1080`、`2400×1080` 与异常比例钳制防护。
+  - [battle_3d.gd](../scenes/render3d/battle_3d.gd)：沿透视梯形四边外扩 `1.00 ~ 1.75 m` 均匀生成敌人，四边零穿帮且显著缩短近镜端（`+Z`）入场等待；原 2D `WaveSpawner` 默认常量（`750 / 860 px`）保持不变。
+- **3D 压测与测试更新**：
+  - 新增 [test_render3d_r3.gd](../tests/core/survivors/test_render3d_r3.gd)（3/3 通过，含 `128 敌 + 64 投射物 × 12 帧` 3D 压测与宽屏/存档兼容性校验）。
+  - 同步更新 [test_phase5_audio_and_stress.gd](../tests/core/survivors/test_phase5_audio_and_stress.gd) 中原 `run/main_scene` 字面断言为 `res://scenes/render3d/lobby_3d.tscn`（仍保留 2D 大厅/战斗与旧版回合制场景实例化校验）。
+- **文档收尾**：同步更新 [README.md](../README.md)、[DECISIONS.md](DECISIONS.md)、[EXPORT_GUIDE.md](EXPORT_GUIDE.md)。
+
+### 视觉急救与外部真实 PNG 素材槽位重构（2026-12-26）
+- **撤除错误透视底图与网格**：[survivor_arena_bg.gd](../scenes/battle/survivor_arena_bg.gd) 彻底移除 `combat_bg.png` 与绿色十字调试网格，改为无地平线/无网格的无缝暗绿俯视草地平铺 + 稀疏碎石/草簇/落叶参照物；3D [battle_arena_3d.gd](../scenes/render3d/battle_arena_3d.gd) 同步接入。
+- **外部 PNG 直插槽位（2D & 2.5D 共用）**：
+  - 新增 [survivor_asset_loader.gd](../scenes/widgets/survivor_asset_loader.gd) 与 [ART_ASSETS_GUIDE.md](ART_ASSETS_GUIDE.md)，创建 `assets/art/survivors/` 目录；自动读取 `ground_grass.png`、`hero_fangyuan.png`、`portrait_fangyuan.png`、`enemy_wolf.png`、`enemy_boar.png`、`enemy_skeleton.png`、`fx_moonblade.png`（兼容编辑器导入与未导入散落 PNG，`fx_moonblade.png` 黑底图自动开启 `Add` 叠加混合）。
+  - 彻底移除 [battle_player_node.gd](../scenes/battle/battle_player_node.gd)、[battle_enemy_node.gd](../scenes/battle/battle_enemy_node.gd) 与 [survivor_hud.gd](../scenes/battle/survivor_hud.gd) 中全部圆圈套汉字（`源`/`狼`/`豕`）占位，未放外部图时统一回退至水墨剪影与半身裁切头像。
+  - [battle_enemy_3d.gd](../scenes/render3d/battle_enemy_3d.gd)、[battle_projectile_3d.gd](../scenes/render3d/battle_projectile_3d.gd)、[battle_3d.gd](../scenes/render3d/battle_3d.gd)、[lobby_3d.gd](../scenes/render3d/lobby_3d.gd) 同步接入 `SurvivorAssetLoader`。
+- **开局割草密度与月光刃强化**：
+  - [waves.json](../data/waves.json)：`wave_qm_n1` 刷怪间隔 `1.35 → 0.85s`、狼 `burst 1 → 2`、`max_alive 28 → 42`。
+  - [survivor_battle.gd](../scenes/battle/survivor_battle.gd) & [battle_3d.gd](../scenes/render3d/battle_3d.gd)：开局首帧立即在屏幕四边外围刷出 **5 只狼/山猪成群扑入**（保持 `start_battle()` 重置池为 0）。
+  - [battle_projectile_node.gd](../scenes/battle/battle_projectile_node.gd) & [battle_projectile_3d.gd](../scenes/render3d/battle_projectile_3d.gd)：加大加亮 `月光蛊` 弯月弧刃与青白拖尾光晕。
+- **HUD 细节修复**：[survivor_hud.gd](../scenes/battle/survivor_hud.gd) 左上/顶中面板底色加深提高对比度，头像改 `TextureRect`，`Lv.X (a / b)` 独立置于 `10px` 细经验条上方彻底消除压边框。
+- **新增测试**：[test_visual_rescue.gd](../tests/core/survivors/test_visual_rescue.gd)（2/2 通过）；同步更新 [test_phase2_survivors_battle.gd](../tests/core/survivors/test_phase2_survivors_battle.gd) 首帧开局狼猪群断言为 `5`。
+
 ---
+
+## 2026-12-26 守蛊人待机与行走
+
+- 2D 与 2.5D 营地、战斗和靶场已接入原创守蛊人。行走采用四帧循环、左右镜像，停步恢复静态立绘。HUD 默认从待机图裁出面部。
+- 修复 2D 战斗刷新瞄准后丢失移动状态的问题。保留自定义单图和独立头像的优先级。
+- [新增 6 项动作测试](../tests/core/survivors/test_hero_motion.gd)，覆盖步态、转向、边界、暂停、重开、受击闪烁、缺图与自定义单图。
 
 ## 全量测试与实测结果
 
-- **GUT 测试**：**69/69 通过**（15 个测试脚本，1299 断言，0 警告，0 孤儿节点，7.432s），含 [test_local_map_switch.gd](../tests/ui/test_local_map_switch.gd)（2/2）、[test_quest_service.gd](../tests/core/sim/test_quest_service.gd)（3/3）、[test_data_loader.gd](../tests/core/data/test_data_loader.gd)（7/7）与 [test_end_to_end_flow.gd](../tests/ui/test_end_to_end_flow.gd)（1/1）。
-- **资源导入与冒烟**：`godot --headless --path . --import` 与 `--quit-after 5` 正常退出无报错。
-- **代码卫生检查**：`core/` 0 节点/场景树/autoload 引用、0 `TODO`/`FIXME`/`print(`；运行时与测试目录 0 旧自创流派名残留。
-- **阶段 ② 100 种子 D340 实测（seed 1000–1099）**：在世首领 `100/100`，至少 2 可用招式 **`100/100`**，炉心蝉存活 `100/100`，属性越界人数 **`0`**（邵独眼本元 `259/259`），平均全体 NPC 活蛊 **`22.0`**（原版为 `0.0`）。
-- **阶段 ③ D175→D205 同种子（20261223）对照**：
-  - 左 · 救药车（`escort_cart`）：碎石墟焰浆膏库存 `17`，石芦寨赤炭髓库存 `0`，杭口供 `true`，邵独眼四蛊完好。
-  - 右 · 改签截粮（`redirect_crates`）：碎石墟焰浆膏库存 `10`（邵缺髓急购耗去存膏），石芦寨赤炭髓库存 `12`（截获 6 批×2），账本可完整追溯。
-- **平衡回归**：`balance_sim.gd --runs=20 --seed=1000 --strategy=aggressive` 正常跑通（NPC 修复活蛊与属性封顶后 20/20 为 `combat_defeat`，后续需调优自动策略与战斗数值节奏）。
-
----
+- 在独立副本使用 Godot 4.8 stable 和 GUT 9.7.1 运行。25 个脚本，**112/112 通过**，9227 条断言。
+- 2D 核心压测 128 敌 + 64 投射物 × 15 帧，命中 1076 次，共 25.94 ms。
+- 3D 实例压测 128 敌 + 64 投射物 × 12 帧，共 64.10 ms，平均 5.34 ms/帧。
+- 以 1280×720 运行 2D 和 2.5D 的营地与战场，分别截图检查待机、向左和向右行走。
 
 ## 已知问题 / 后续阶段建议
 
-1. **双线断粮联动**：当前 `redirect_crates` 会截断 `kiln_return` 并让邵独眼转购消耗碎石墟焰浆膏（17→10），因黑竹岭定期供膏仍在补充，邵独眼仍靠替代食保住了炉心蝉；后续阶段 ④/⑤ 可开放同时拦截 `ridge_nectar` 或提高 `ember_nectar` 竞争度，使断粮更具致命分化。
-2. **平衡参数与自动策略**：NPC 恢复活蛊后简易 `aggressive` 策略 20/20 战败，且尚未触达二三转炼方与取证流程，后续需升级 `balance_sim.gd` 为「护车 / 截粮 / 远遁」三条策略并微调数值。
-3. **文件行数**：`data_validation_helpers.gd`（447 行）、`gu_master.gd`（454 行）、`world_state.gd`（426 行）、`event_service.gd`（403 行）与 `main.gd`（528 行）后续重构可按职责继续拆分。
-4. **图形验收与正式美术**：当前容器为无头 Linux 环境，请拉取更新后在本地 Godot 打开并点击标题页 `试玩：D135 药庐线` 目视走查（注意勿提交 Godot 4.8 自动升级后的 `project.godot`）。
+1. 尚无独立正面和背面行走图。项目锁定的 Godot 4.7.2 尚待复测，本次未修改引擎版本配置。
+2. 草地和敌人仍可按 [美术指南](ART_ASSETS_GUIDE.md) 替换。若要保留内置行走动作，请留空 `hero_fangyuan.png` 槽位。

@@ -2,7 +2,21 @@ class_name MetaProgress
 extends RefCounted
 ## 局外永久进度与情报库（跨世保留，独立于局内存档存储）。
 
-const SAVE_VERSION: int = 3
+const SAVE_VERSION: int = 4
+const DEFAULT_UNLOCKED_GU_IDS: Array[String] = [
+	"lunar_blade_gu",
+	"frost_needle",
+	"crimson_blood_moon",
+	"might_white_boar",
+]
+const DEFAULT_MAIN_GU_ID: String = "lunar_blade_gu"
+const DEFAULT_SETTINGS: Dictionary = {
+	"master_volume": 0.8,
+	"auto_aim": true,
+	"touch_controls": true,
+	"show_damage_numbers": true,
+	"render_mode": "3d",
+}
 
 var rebirth_count: int = 0
 var known_recipes: Dictionary = {}
@@ -19,6 +33,18 @@ var origin_summary: String = ""
 var prev_life_rank: int = 0
 var prev_life_path: String = ""
 var knowledge_archive: Array[Dictionary] = []
+
+## 割草模式永久进度（v4 新增）。
+var unlocked_gu_ids: Array[String] = []
+var default_main_gu_id: String = DEFAULT_MAIN_GU_ID
+var meta_stones: int = 0
+var chapter_progress: Dictionary = {}
+var settings: Dictionary = {}
+
+
+func _init() -> void:
+	unlocked_gu_ids = DEFAULT_UNLOCKED_GU_IDS.duplicate()
+	settings = DEFAULT_SETTINGS.duplicate(true)
 
 
 ## 从本世 WorldState 合并新情报与前世记忆，返回本世新增情报摘要列表。
@@ -116,6 +142,58 @@ func get_discovered_locations() -> Array[String]:
 	return out
 
 
+## 判断某只蛊是否已在割草模式图鉴中永久解锁。
+func is_gu_unlocked(gu_id: String) -> bool:
+	return unlocked_gu_ids.has(gu_id)
+
+
+## 解锁一只蛊虫（幂等），返回本次是否为新解锁。
+func unlock_gu(gu_id: String) -> bool:
+	var gid: String = gu_id.strip_edges()
+	if gid.is_empty() or unlocked_gu_ids.has(gid):
+		return false
+	unlocked_gu_ids.append(gid)
+	return true
+
+
+## 设置默认开局主攻蛊（仅允许已解锁蛊）。
+func set_default_main_gu(gu_id: String) -> bool:
+	if not is_gu_unlocked(gu_id):
+		return false
+	default_main_gu_id = gu_id
+	return true
+
+
+## 增减永久元石货币（最低为 0），返回变更后余额。
+func add_meta_stones(delta: int) -> int:
+	meta_stones = maxi(0, meta_stones + delta)
+	return meta_stones
+
+
+## 读取指定章节进度记录（若无则返回默认空结构）。
+func get_chapter_progress(chapter_id: String) -> Dictionary:
+	var existing: Variant = chapter_progress.get(chapter_id, null)
+	if existing is Dictionary:
+		return (existing as Dictionary).duplicate(true)
+	return {
+		"normal_cleared": false,
+		"elite_cleared": false,
+		"best_endless_sec": 0,
+	}
+
+
+## 记录章节通关或无尽最佳存活秒数。
+func record_chapter_clear(chapter_id: String, mode: String, endless_sec: int = 0) -> void:
+	var rec: Dictionary = get_chapter_progress(chapter_id)
+	if mode == "normal":
+		rec["normal_cleared"] = true
+	elif mode == "elite":
+		rec["elite_cleared"] = true
+	elif mode == "endless":
+		rec["best_endless_sec"] = maxi(int(rec.get("best_endless_sec", 0)), endless_sec)
+	chapter_progress[chapter_id] = rec
+
+
 ## 序列化局外永久进度。
 func to_dict() -> Dictionary:
 	return {
@@ -135,6 +213,11 @@ func to_dict() -> Dictionary:
 		"prev_life_rank": prev_life_rank,
 		"prev_life_path": prev_life_path,
 		"knowledge_archive": knowledge_archive.duplicate(true),
+		"unlocked_gu_ids": unlocked_gu_ids.duplicate(),
+		"default_main_gu_id": default_main_gu_id,
+		"meta_stones": meta_stones,
+		"chapter_progress": chapter_progress.duplicate(true),
+		"settings": settings.duplicate(true),
 	}
 
 
@@ -180,6 +263,27 @@ static func from_dict(data: Dictionary) -> MetaProgress:
 		for sec: Variant in (raw_ka as Array):
 			if sec is Dictionary:
 				m.knowledge_archive.append((sec as Dictionary).duplicate(true))
+	var raw_unlocked: Variant = data.get("unlocked_gu_ids", null)
+	if raw_unlocked is Array and not (raw_unlocked as Array).is_empty():
+		m.unlocked_gu_ids = []
+		for gid_v: Variant in (raw_unlocked as Array):
+			var gid: String = str(gid_v).strip_edges()
+			if not gid.is_empty() and not m.unlocked_gu_ids.has(gid):
+				m.unlocked_gu_ids.append(gid)
+	else:
+		m.unlocked_gu_ids = DEFAULT_UNLOCKED_GU_IDS.duplicate()
+	var def_main: String = str(data.get("default_main_gu_id", "")).strip_edges()
+	m.default_main_gu_id = def_main if not def_main.is_empty() else DEFAULT_MAIN_GU_ID
+	m.meta_stones = maxi(0, int(data.get("meta_stones", 0)))
+	var raw_cp: Variant = data.get("chapter_progress", {})
+	if raw_cp is Dictionary:
+		m.chapter_progress = (raw_cp as Dictionary).duplicate(true)
+	var merged_settings: Dictionary = DEFAULT_SETTINGS.duplicate(true)
+	var raw_set: Variant = data.get("settings", {})
+	if raw_set is Dictionary:
+		for k: Variant in (raw_set as Dictionary).keys():
+			merged_settings[k] = (raw_set as Dictionary)[k]
+	m.settings = merged_settings
 	return m
 
 
