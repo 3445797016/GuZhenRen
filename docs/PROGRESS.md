@@ -1,5 +1,11 @@
 # 开发进度（PROGRESS）
 
+## 2026-12-26 新分支合入 `main` 与 Godot 4.7.2-stable 全量复测
+
+- 快进合入远端新增的 4 条功能分支（`feat/guyue-gu-atlas`、`feat/guyue-combat`、`feat/guyue-gu-path`、`feat/guyue-mainline-gu`，至 `a3bf25c`）到 `main`，远端全部 11 个分支均已收束进主干。
+- 在锁定引擎 **Godot `4.7.2-stable`** + **GUT `v9.7.1`** 下完成资源导入与全量复测：**32 个脚本、156/156 项测试、12413 条断言全部通过，0 失败、0 警告、0 孤儿节点**（耗时 `29.44s`；2D 压测 `64.36 ms`，3D 压测 `123.39 ms` / `10.28 ms/帧`）。
+- 全部 6 个核心入口场景（默认 `guyue.tscn`、`qingmao.tscn`、`lobby_3d.tscn`、`battle_3d.tscn`、`survivor_lobby.tscn`、`ui/main.tscn`）无头冒烟均 exit 0 通过；移动端真机与导出包仍待后续验证。
+
 ## 2026-12-26 养炼与杀招接入山寨演武
 
 - 新增 H 管理界面和切磋技能栏，覆盖 276 幅图、274 个图鉴品种与 8 种补充蛊。提供 11 份蛊方、11 个组合及一至九转演武进度。详细推演范围见 DECISIONS。
