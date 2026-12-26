@@ -121,7 +121,7 @@ func test_village_atlas_button_and_modal_input() -> void:
 	assert_false(atlas.visible)
 	assert_true(hud.click(button.get_center()))
 	assert_true(atlas.visible)
-	assert_eq(atlas.cards.size(),37)
+	assert_eq(atlas.cards.size(),39)
 	var event: InputEventKey = InputEventKey.new()
 	event.pressed = true
 	event.keycode = KEY_M

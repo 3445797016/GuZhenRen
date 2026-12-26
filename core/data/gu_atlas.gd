@@ -15,18 +15,21 @@ func build(places: Dictionary) -> bool:
 		var plate: Dictionary = data.plates[i]
 		if ids.has(plate.id) or not ResourceLoader.exists(plate.source):
 			return _invalid("plates[%d].id/source" % i)
+		var size_pair: Array = plate.get("size", [1344, 756])
+		var bounds: Rect2 = Rect2(0, 0, float(size_pair[0]), float(size_pair[1]))
 		ids[plate.id] = true
 		for y: int in plate.rows.size():
 			var row: Array = plate.rows[y]
 			for x: int in row.size():
 				var cell: Array = row[x]
-				if cell.size()!=5 or str(cell[0]).is_empty() or int(plate.rank) not in range(data.ui.sections.size()):
+				var cell_rank: int = int(cell[5]) if cell.size() == 6 else int(plate.rank)
+				if cell.size() not in [5, 6] or str(cell[0]).is_empty() or cell_rank not in range(data.ui.sections.size()):
 					return _invalid("plates[%d].rows[%d][%d]" % [i,y,x])
 				var rect: Rect2 = Rect2(cell[1],cell[2],cell[3],cell[4])
-				if not rect.has_area() or not Rect2(0,0,1344,756).encloses(rect):
+				if not rect.has_area() or not bounds.encloses(rect):
 					return _invalid("plates[%d].rows[%d][%d].region" % [i,y,x])
 				entries.append({"id":"%s_%02d_%02d" % [plate.id,y+1,x+1],
-						"title":cell[0],"rank":int(plate.rank),"source":plate.source,
+						"title":cell[0],"rank":cell_rank,"source":plate.source,
 						"region":rect,"plate":i+1,"row":y+1,"column":x+1})
 				titles[cell[0]] = true
 	if data.has("supplement") and data.supplement is Dictionary and not data.supplement.is_empty():
