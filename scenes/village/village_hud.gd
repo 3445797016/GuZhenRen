@@ -1,0 +1,223 @@
+class_name VillageHud
+extends Control
+## 只把世界坐标投影为路标与舆图。点击发信号，移动和任务仍由场景负责。
+signal navigate(id: String)
+signal use
+signal blade
+signal map_toggle
+
+const GOLD: Color = Color("ffda8e")
+const IVORY: Color = Color("fff6d9")
+const JADE: Color = Color("99e9ce")
+const BG: Color = Color("101c1bed")
+const EDGE: Color = Color("ab9163c9")
+var v: VillageWalk
+var ui: Dictionary
+var cam: Camera3D
+var expanded: bool = false
+var toast: String
+var timer: float = 0.0
+var _hot: Dictionary = {}
+var _brush: SystemFont = SystemFont.new()
+var _font: Font
+var _texture: Texture2D = preload("res://assets/art/village/fang.png")
+var _frame_time: float = 0.0
+
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_brush.font_names = PackedStringArray(["KaiTi","STKaiti","Kaiti SC","FangSong","SimSun"])
+	_font = ThemeDB.fallback_font
+	ui = v.world.ui
+
+
+func _panel(r: Rect2, color: Color = BG, edge: Color = EDGE) -> void:
+	var box: StyleBoxFlat = StyleBoxFlat.new()
+	box.bg_color = color
+	box.set_corner_radius_all(5)
+	box.set_border_width_all(1)
+	box.border_color = edge
+	draw_style_box(box,r)
+
+
+func _text(value: String, p: Vector2, px: int, color: Color = IVORY, center: bool = false, brush: bool = false) -> void:
+	var f: Font = _brush if brush else _font
+	var at: Vector2 = p
+	if center:
+		at.x -= f.get_string_size(value,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x/2
+	draw_string_outline(f,at,value,HORIZONTAL_ALIGNMENT_LEFT,-1,px,4,Color("05100dbf"))
+	draw_string(f,at,value,HORIZONTAL_ALIGNMENT_LEFT,-1,px,color)
+
+
+func _tag(id: String, value: String, at: Vector2, w: float, color: Color = IVORY, h: float = 36.0) -> void:
+	var r: Rect2 = Rect2(at-Vector2(w,h)*0.5,Vector2(w,h))
+	_hot[id] = r
+	_panel(r, Color("254139f5") if r.has_point(get_local_mouse_position()) else BG, color if color==GOLD else EDGE)
+	_text(value,at+Vector2(0,6),17,color,true)
+
+
+## 由主场景在非 GUI 点击时转发，避免透明区域吞掉摇杆或地面点击。
+func click(p: Vector2) -> bool:
+	var ids: Array = _hot.keys()
+	ids.reverse()
+	for id: String in ids:
+		if not _hot[id].has_point(p):
+			continue
+		match id:
+			"_map": map_toggle.emit()
+			"_goal": navigate.emit("yard" if v.goal().is_empty() else v.goal())
+			"_use": use.emit()
+			"_blade": blade.emit()
+			_: navigate.emit(id)
+		return true
+	return expanded
+
+
+func say(msg: String) -> void:
+	toast = msg
+	timer = 4.2
+
+
+func _process(dt: float) -> void:
+	timer -= dt
+	_frame_time += dt
+	queue_redraw()
+
+
+func _screen(p: Vector2, height: float = 0.0) -> Vector2:
+	return cam.unproject_position(VillageArt.at(p,height))
+
+
+func _draw() -> void:
+	if not is_instance_valid(cam) or not cam.is_inside_tree():
+		return
+	_hot.clear()
+	if expanded:
+		_draw_map()
+		return
+	var goal: String = v.goal()
+	var near: String = v.nearest()
+	var stats: bool = v.step >= v.world.abilities.aperture
+	_draw_route()
+	_markers(goal,near)
+	_panel(Rect2(20,18,253,85))
+	draw_texture_rect_region(_texture,Rect2(26,21,73,79),Rect2(125,0,122,133))
+	_text(ui.player,Vector2(105,51),24,GOLD,false,true)
+	_text(ui.open if stats else ui.young,Vector2(105,80),16)
+	if stats:
+		_panel(Rect2(20,107,253,34))
+		_text(ui.sea % int(v.power),Vector2(32,130),15,JADE)
+		_text(ui.money % v.stones,Vector2(177,130),15)
+	_panel(Rect2(size.x-237,18,215,92))
+	_text(ui.cave if v.inside else ui.title,Vector2(size.x-130,51),27,GOLD,true,true)
+	_tag("_map",ui.map,Vector2(size.x-130,84),179,IVORY,34)
+	var target: String = ui.done
+	var detail: String = ui.site % [v.seen.size(),v.world.places.size()]
+	if goal!="":
+		var current: bool = v.step<v.world.tasks.size() and v.world.tasks[v.step].id==goal
+		target = v.world.tasks[v.step].title if current else ui.returning
+		detail = v.world.places[goal].name+"    "+ui.distance % ceili(v.pos.distance_to(v.point(goal)))
+	elif v.step == v.world.abilities.trial and v.strikes<v.rules.hits:
+		target = ui.exam % v.strikes
+		goal = "yard"
+		detail = ui.field
+	var objective: Rect2 = Rect2(20,155 if stats else 115,224,69)
+	_panel(objective,Color("111e1bdd"))
+	draw_rect(Rect2(objective.position,Vector2(4,69)),GOLD)
+	_text(target,objective.position+Vector2(16,27),18,GOLD)
+	_text(detail,objective.position+Vector2(16,53),16)
+	if goal!="":
+		_hot["_goal"]=objective
+	var cx: float = size.x/2
+	if near!="":
+		var verb: String = ui.action + " · " + str(v.world.places[near].name)
+		if v.step<v.world.tasks.size() and v.world.tasks[v.step].id==near:
+			verb = v.world.tasks[v.step].verb
+		elif v.world.places[near].get("entrance",false):
+			verb = ui.leave if v.inside else ui.enter
+		_tag("_use","E     "+verb,Vector2(cx,size.y-88),296,GOLD,50)
+	if v.step >= v.world.abilities.blade:
+		_tag("_blade",ui.attack,Vector2(size.x-113,size.y-90),168,JADE,48)
+	if timer>0:
+		var width: float = minf(size.x-50,_font.get_string_size(toast,HORIZONTAL_ALIGNMENT_LEFT,-1,18).x+54)
+		_panel(Rect2(cx-width/2,size.y-182,width,46))
+		_text(toast,Vector2(cx,size.y-152),18,IVORY,true)
+	_text(ui.arrows,Vector2(cx,size.y-20),16,IVORY,true)
+
+
+func _draw_route() -> void:
+	var foot: Vector2 = _screen(v.pos)
+	draw_set_transform(foot,0.0,Vector2(1,0.37))
+	draw_arc(Vector2.ZERO,22.0*18.6/cam.size,0.0,PI,32,Color("f8d381de"),2.3,true)
+	draw_set_transform(Vector2.ZERO,0,Vector2.ONE)
+	for i: int in range(0,v.trail.size(),2):
+		var s: Vector2 = _screen(v.trail[i],0.07)
+		draw_circle(s,3.1,Color("f9e29bd9"))
+	if not v.trail.is_empty():
+		draw_arc(_screen(v.trail[-1]),12,0,TAU,20,GOLD,2,true)
+	if v.step==v.world.abilities.trail and not v.inside:
+		var u: float = fmod(_frame_time*0.48, float(v.world.trail.size()-1))
+		var p: Vector2 = VillageWalk.vec(v.world.trail[int(u)]).lerp(VillageWalk.vec(v.world.trail[int(u)+1]),fmod(u,1.0))
+		var s: Vector2 = _screen(p,1.1+0.18*sin(5*_frame_time))
+		draw_circle(s,12,Color("c7f7ff42"))
+		draw_circle(s,5,Color.WHITE)
+	if v.inside:
+		for i: int in 47:
+			var p: Vector2 = Vector2(7.9*sin(17*i+_frame_time*.1),73.5+sin(1.82*i)*3.6)
+			var s: Vector2 = _screen(p,1+0.7*sin(2*i+_frame_time))
+			draw_circle(s,6,Color("ffd97040"))
+			draw_circle(s,2.1,GOLD)
+
+
+func _markers(goal: String, near: String) -> void:
+	for id: String in v.world.places:
+		if not v.local(id):
+			continue
+		var p: Vector2 = v.point(id)
+		var s: Vector2 = _screen(p)+Vector2(0,-72)
+		if id==near or (absf(s.x-size.x*0.5)<54 and absf(s.y-_screen(v.pos).y+45)<68):
+			continue
+		if not Rect2(62,65,size.x-124,size.y-185).has_point(s):
+			continue
+		if s.x<300 and s.y<245 or s.x>size.x-300 and s.y<136:
+			continue
+		if id==goal:
+			var t: Vector2 = s+Vector2(0,32+3*sin(_frame_time*3))
+			draw_colored_polygon(PackedVector2Array([t+Vector2(-7,0),t+Vector2(7,0),t+Vector2(0,9)]),GOLD)
+		var text: String = v.world.places[id].name
+		_tag(id,text,s,26+text.length()*19,GOLD if goal==id else IVORY,32)
+
+
+func _map_pos(p: Vector2) -> Vector2:
+	var scale_xy: Vector2 = Vector2(13.3,8.6) if not v.inside else Vector2(32,24)
+	var center: Vector2 = Vector2(2,1) if not v.inside else Vector2(0,79.5)
+	return (p-center)*scale_xy+size*.5+Vector2(0,15)
+
+
+func _draw_map() -> void:
+	draw_rect(Rect2(Vector2.ZERO,size), Color("061513bb"))
+	var left: Vector2 = size*0.5-Vector2(574,325)
+	_panel(Rect2(left,Vector2(1148,650)),Color("10241ffa"))
+	_text(ui.cave_name if v.inside else ui.map_title,left+Vector2(37,49),28,GOLD,false,true)
+	_text(ui.tips,left+Vector2(369,47),16,JADE)
+	_tag("_map",ui.back,left+Vector2(1048,40),128)
+	for a: Array in v.world.paths:
+		if (a[1]>50) == v.inside:
+			draw_line(_map_pos(Vector2(a[0],a[1])),_map_pos(Vector2(a[2],a[3])),Color("82765980"),a[4]*3,true)
+	if not v.inside:
+		var points: PackedVector2Array = []
+		for a: Array in v.world.stream:
+			points.append(_map_pos(VillageWalk.vec(a)))
+		draw_polyline(points,Color("426f6c"),9,true)
+		for a: Array in v.world.houses:
+			var origin: Vector2 = _map_pos(Vector2(a[1],a[2]))
+			draw_rect(Rect2(origin-Vector2(a[3]*6,20),Vector2(a[3]*12,23)),Color("695839b4"))
+	for id: String in v.world.places:
+		if v.local(id):
+			var at: Vector2 = _map_pos(v.point(id))
+			var name_text: String = v.world.places[id].name
+			_tag(id,name_text,at,name_text.length()*18+18,GOLD if id==v.goal() else (JADE if v.seen.has(id) else IVORY))
+	var player: Vector2 = _map_pos(v.pos)
+	draw_circle(player,10,Color("0b352f"))
+	draw_circle(player,6,JADE)
+	_text(ui.site % [v.seen.size(),v.world.places.size()],left+Vector2(33,624),16,JADE)

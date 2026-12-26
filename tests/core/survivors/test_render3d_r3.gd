@@ -49,8 +49,8 @@ func test_render_mode_setting_legacy_v4_compat_and_lobby_toggle() -> void:
 	var roundtrip: MetaProgress = MetaProgress.from_dict(loaded.to_dict())
 	assert_eq(str(roundtrip.settings.get("render_mode", "")), "2d")
 
-	# 验证默认进入青茅山卷，原 3D 大厅仍可独立进入
-	assert_eq(str(ProjectSettings.get_setting("application/run/main_scene")), "res://scenes/qingmao/qingmao.tscn")
+	# 验证默认进入古月山寨，原 3D 大厅仍可独立进入
+	assert_eq(str(ProjectSettings.get_setting("application/run/main_scene")), "res://scenes/village/guyue.tscn")
 
 	# 验证 3D/2D 两个大厅都能打开道心石碑并切换模式按钮文案
 	var l3_packed: PackedScene = load("res://scenes/render3d/lobby_3d.tscn") as PackedScene

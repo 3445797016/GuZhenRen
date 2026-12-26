@@ -1,4 +1,8 @@
 {
+  "village": {
+    "speed": 5.2, "sprint": 1.65, "reach": 2.1, "capacity": 44,
+    "cast_cost": 10, "range": 8, "regen": 1.2, "hits": 3, "prize": 10
+  },
   "qingmao": {
     "sea": 44,
     "target": 20,

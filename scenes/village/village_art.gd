@@ -1,0 +1,249 @@
+class_name VillageArt
+extends Node3D
+## 相机保持固定俯角。所有纸片的底边中心落在山坡上，遮挡按场景深度计算。
+const BUILDINGS: Texture2D = preload("res://assets/art/village/town.png")
+const DECOR: Texture2D = preload("res://assets/art/village/props.png")
+const HERO: Texture2D = preload("res://assets/art/village/fang.png")
+const GROUND: Shader = preload("res://scenes/village/ground.gdshader")
+const SLOPE: float = 0.085
+const ANGLE: float = -39.0
+const ROWS: Array[int] = [2,312,575,855,1251]
+const TOWN_ROWS: Array[int] = [0,420,831,1252]
+var hero: Sprite3D
+var targets: Array[Sprite3D] = []
+var occluders: Array[Sprite3D] = []
+var _shadows: Texture2D
+var _frame: int = 0
+var _row: int = 0
+var _left: bool = false
+var _phase: float = 0.0
+var _foliage: Array[Sprite3D] = []
+var _panes: Dictionary = {}
+
+
+static func at(p: Vector2, up: float = 0.0) -> Vector3:
+	return Vector3(p.x,-SLOPE*p.y+up,p.y)
+
+
+func _floor_mesh(w: Dictionary) -> void:
+	var floor_node: MeshInstance3D = MeshInstance3D.new()
+	var plane: PlaneMesh = PlaneMesh.new()
+	plane.size = Vector2(132,170)
+	plane.subdivide_width = 330
+	plane.subdivide_depth = 425
+	floor_node.position.z = 30.0
+	floor_node.mesh = plane
+	var mat: ShaderMaterial = ShaderMaterial.new()
+	mat.shader = GROUND
+	mat.set_shader_parameter("tiles",preload("res://assets/art/village/terrain.png"))
+	var roads: PackedVector4Array = []
+	var widths: PackedFloat32Array = []
+	for a: Array in w.paths:
+		roads.append(Vector4(a[0],a[1],a[2],a[3]))
+		widths.append(a[4])
+	roads.resize(24)
+	widths.resize(24)
+	var stream: PackedVector2Array = []
+	for a: Array in w.stream:
+		stream.append(VillageWalk.vec(a))
+	mat.set_shader_parameter("roads",roads)
+	mat.set_shader_parameter("widths",widths)
+	mat.set_shader_parameter("stream",stream)
+	floor_node.material_override = mat
+	floor_node.extra_cull_margin = 14.0
+	add_child(floor_node)
+
+
+func _shadow(p: Vector2, width: float, alpha: float = 0.74) -> Sprite3D:
+	var sprite: Sprite3D = Sprite3D.new()
+	sprite.texture = _shadows
+	sprite.position = at(p,0.045)
+	sprite.rotation.x = -PI/2.0 + atan(SLOPE)
+	sprite.pixel_size = width / 96.0
+	sprite.scale.y = 0.46
+	sprite.modulate = Color(0.012,0.022,0.026,alpha)
+	sprite.render_priority = -125
+	add_child(sprite)
+	return sprite
+
+
+func _order(z: float) -> int:
+	return clampi(roundi((z-79.0 if z>50 else z)*3.0),-120,120)
+
+
+func _billboard(tex: Texture2D, p: Vector2, width: float) -> Sprite3D:
+	var s: Sprite3D = Sprite3D.new()
+	s.position = at(p,0.025)
+	s.texture = tex
+	s.render_priority = _order(p.y)
+	s.sorting_use_aabb_center = false
+	s.pixel_size = width / tex.get_width()
+	s.offset.y = tex.get_height() * 0.48
+	s.rotation_degrees.x = ANGLE
+	s.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	add_child(s)
+	return s
+
+
+func _piece(id: int, town: bool) -> Texture2D:
+	var key: int = id + (20 if town else 0)
+	if not _panes.has(key):
+		var atlas: AtlasTexture = AtlasTexture.new()
+		atlas.atlas = BUILDINGS if town else DECOR
+		var cols: int = 3 if town else 4
+		var rows: Array[int] = TOWN_ROWS if town else ROWS
+		var w: float = atlas.atlas.get_width() / float(cols)
+		var row: int = floori(float(id)/cols)
+		atlas.region = Rect2(w*(id%cols)+3,rows[row]+2,w-6,rows[row+1]-rows[row]-4)
+		atlas.filter_clip = true
+		_panes[key] = atlas
+	return _panes[key]
+
+
+func _prop(id: int, x: float, z: float, height: float, shade: bool = true) -> Sprite3D:
+	var p: Vector2 = Vector2(x,z)
+	var img: Texture2D = _piece(id,false)
+	var s: Sprite3D = _billboard(img,p,height * img.get_width()/img.get_height())
+	if id < 7:
+		s.flip_h = sin(x*14.3+z*2.1)>0.0
+		s.modulate = Color.WHITE.darkened(0.07+0.07*cos(x*3.25+z))
+	if z>50 and id==3:
+		s.modulate = Color(0.31,0.51,0.55)
+		s.scale *= 1.13+0.29*sin(x*8.0+z*2.3)
+	if id >= 12:
+		s.offset.y = img.get_height()*0.49
+	if height > 2.5:
+		occluders.append(s)
+	if shade:
+		_shadow(p,height*(0.64 if id>=12 else 1.12))
+	if id in [0,1,2,4,5,6]:
+		_foliage.append(s)
+	return s
+
+
+func _wilds() -> void:
+	for i: int in 100:
+		var x: float = -49 + (i%34)*3.0
+		var z: float = -28 - floorf(i/34.0)*4.1 + sin(i)*1.25
+		_prop(3 if i%3==0 else i%2,x,z,6.2+1.2*sin(i*4),false)
+	for i: int in 48:
+		for side: float in [-1.0,1.0]:
+			_prop(0 if i%3 else 3,side*(37.8+2*sin(i)) + 1.8,-31.0+i*1.6,6.2+sin(i*4),false)
+	for i: int in 30:
+		_prop(1 if i%2 else 0,-43.0+i*3,34.5+sin(i)*2,6.5,false)
+	for i: int in 49:
+		var x: float = -34 + fmod(i*7.13,68.0)
+		var z: float = -23.0 - sin(i*2.54)*3.3
+		if x < 27 and absf(x-18)>2.5:
+			_prop(0,x,z,4.4+sin(i),false)
+	for i: int in 30:
+		var x: float = 12.5+fmod(i*3.71,13.0)
+		var z: float = -22+sin(i*3.17)*4.1
+		_prop(5,x,z,0.55+0.3*sin(i*1.1),false)
+	for i: int in 97:
+		var x: float = -8.0+fmod(6.3*i,16.0)
+		_prop(6,x,74+2.45*sin(i*2.22),0.81+0.4*sin(i),false)
+	for i: int in 14:
+		_prop(3,i*2.7-17,68+1.6*sin(2.5*i),7.6,false)
+		for side: float in [-1.0,1.0]:
+			_prop(3,side*(10.8+sin(i)),69+2*i,4.9,false)
+	for i: int in 12:
+		_prop(3,-14+i*2.6,94+sin(i),4.2,false)
+
+
+func _wall(w: Dictionary) -> void:
+	for row: Array in w.blocks:
+		var length: float = row[2]
+		for i: int in ceili(length/0.42):
+			var x: float = row[0]+i*0.42
+			var post: MeshInstance3D = MeshInstance3D.new()
+			var beam: CylinderMesh = CylinderMesh.new()
+			beam.radial_segments = 7
+			beam.top_radius = 0.19
+			beam.bottom_radius = 0.24
+			beam.height = 2.2+0.18*sin(i*1.3)
+			var mat: StandardMaterial3D = StandardMaterial3D.new()
+			mat.albedo_color = Color("644534").lightened(0.05*sin(i))
+			beam.material = mat
+			post.mesh = beam
+			post.position = at(Vector2(x,row[1]+0.7),beam.height*0.5)
+			add_child(post)
+			if i%6==0:
+				_prop(4,x,row[1]+1.65,1.25,false)
+
+
+## 地表、建筑、山林、居民与主角。
+func build(w: Dictionary) -> void:
+	var light: DirectionalLight3D = DirectionalLight3D.new()
+	light.rotation_degrees = Vector3(-48,32,0)
+	light.light_energy = 1.15
+	add_child(light)
+	var glow: GradientTexture2D = GradientTexture2D.new()
+	glow.width = 96
+	glow.height = 96
+	glow.fill = GradientTexture2D.FILL_RADIAL
+	glow.fill_from = Vector2(0.5,0.5)
+	glow.fill_to = Vector2(0.99,0.5)
+	glow.gradient = Gradient.new()
+	glow.gradient.colors = PackedColorArray([Color.WHITE,Color(1,1,1,0)])
+	_shadows = glow
+	_floor_mesh(w)
+	_wilds()
+	_wall(w)
+	for a: Array in w.houses:
+		var p: Vector2 = Vector2(a[1],a[2])
+		var s: Sprite3D = _billboard(_piece(int(a[0]),true),p,a[3])
+		occluders.append(s)
+		_shadow(p,a[3]*1.3)
+		for side: float in [-1.0,1.0]:
+			for j: int in 3:
+				_prop(5 if j == 1 else 4,p.x+side*(a[3]*0.48+j*0.35),p.y+0.07+j*0.24,0.63+0.2*sin(p.x+j),false)
+	for a: Array in w.props:
+		_prop(int(a[0]),a[1],a[2],a[3])
+	for a: Array in w.targets:
+		targets.append(_prop(10,a[0],a[1],1.85))
+	var curtain: MeshInstance3D = MeshInstance3D.new()
+	var img: QuadMesh = QuadMesh.new()
+	img.size = Vector2(3.4,7.7)
+	var water: ShaderMaterial = ShaderMaterial.new()
+	water.shader = preload("res://scenes/village/waterfall.gdshader")
+	water.render_priority = -74
+	img.material = water
+	curtain.mesh = img
+	curtain.rotation_degrees.x = ANGLE
+	curtain.position = at(VillageWalk.vec(w.waterfall))+curtain.basis.y*3.62
+	add_child(curtain)
+	hero = _billboard(HERO,Vector2.ZERO,1.82)
+	hero.name = "FangYuan"
+	hero.hframes = 4
+	hero.vframes = 3
+	hero.pixel_size = 2.05/(HERO.get_height()/3.0)
+	hero.offset.y = HERO.get_height()/6.0-8
+	hero.modulate = Color(1.23,1.21,1.15)
+	var shadow: Sprite3D = _shadow(Vector2.ZERO,1.54)
+	shadow.name = "Footfall"
+
+
+## 根据实际移动量计步，角色进入建筑背面后降低遮挡物的不透明度。
+func update_actor(v: VillageWalk, shift: Vector2, dt: float) -> void:
+	hero.position = at(v.pos,0.045)
+	hero.render_priority = _order(v.pos.y) + 1
+	$Footfall.position = at(v.pos,0.034)
+	_row = (2 if v.facing.y < 0 else 0) if absf(v.facing.y)>absf(v.facing.x) else 1
+	_left = _row == 1 and v.facing.x < 0
+	_phase = fmod(_phase+shift.length()/0.37,4.0) if shift.length()>0.00005 else 0.0
+	_frame = int(_phase)
+	hero.frame = _row*4+_frame
+	hero.flip_h = _left
+	for s: Sprite3D in occluders:
+		var diff: Vector3 = s.position-hero.position
+		var width: float = s.pixel_size*s.texture.get_width()
+		var hides: bool = diff.z>0 and diff.z*0.7 < s.pixel_size*s.texture.get_height()+0.6 and absf(diff.x)<width*0.49
+		s.modulate.a = move_toward(s.modulate.a,0.22 if hides else 1.0,dt*5.0)
+
+
+func _process(_delta: float) -> void:
+	var time: float = Time.get_ticks_msec()*0.001
+	for s: Sprite3D in _foliage:
+		if s.position.distance_squared_to(hero.position) < 240:
+			s.rotation.z = 0.012*sin(1.6*time+s.position.x)

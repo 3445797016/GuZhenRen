@@ -1,0 +1,66 @@
+shader_type spatial;
+render_mode unshaded, cull_disabled;
+uniform sampler2D tiles : source_color, filter_linear_mipmap;
+uniform vec4 roads[24];
+uniform float widths[24];
+uniform vec2 stream[7];
+varying vec2 ground;
+varying vec3 weights;
+float strip(vec2 p, vec2 a, vec2 b){
+	vec2 ab=b-a;
+	return length(p-a-ab*clamp(dot(p-a,ab)/dot(ab,ab),0.,1.));
+}
+void vertex(){
+	ground=(MODEL_MATRIX*vec4(VERTEX,1.)).xz;
+	vec2 p=ground;
+	float paving=9.;
+	float earth=9.;
+	for(int i=0; i<24; i++){
+		if(widths[i]<=0.) break;
+		float d=strip(p,roads[i].xy,roads[i].zw)-widths[i]*.5;
+		if(i==4 || i==6 || i==9 || i==10 || i==11 || i==13 || i==15) earth=min(earth,d);
+		else paving=min(paving,d);
+	}
+	float water=9.;
+	for(int i=0;i<6;i++){
+		water=min(water,strip(p,stream[i],stream[i+1]));
+	}
+	if(p.y>50.){
+		water=abs(p.y-79.0+sin(p.x*.36)*.75);
+		paving=max(paving,1.8-water);
+	}
+	weights=vec3(clamp(paving,-2.,2.),clamp(earth,-2.,2.),min(water,4.));
+	VERTEX.y=-0.085*p.y;
+}
+vec3 tile(vec2 p,vec2 off){
+	vec2 uv=p/4.8;
+	return textureGrad(tiles,off+0.007+fract(uv)*.486,dFdx(uv)*.486,dFdy(uv)*.486).rgb;
+}
+void fragment(){
+	vec2 p=ground;
+	vec3 grass=tile(p,vec2(0))*vec3(.69,.9,.92);
+	vec3 stone=tile(p,vec2(.5,.0));
+	vec3 earth=tile(p,vec2(0,.5));
+	vec3 rock=tile(p,vec2(.5,.5));
+	float noise=grass.g-.29;
+	float cave=step(50.,p.y);
+	vec3 base=mix(grass,rock,cave);
+	base=mix(base,earth,1.-smoothstep(-.42,.6,weights.y+noise*1.7));
+	base=mix(base,stone,1.-smoothstep(-.16,.29,weights.x+noise*1.3));
+	float wet=weights.z+noise*.8;
+	base=mix(base,rock,1.-smoothstep(1.05,1.65,wet));
+	float wave=sin(p.y*19.-TIME*4.+sin(4.*p.x+TIME)+noise*7.)*sin(4.3*p.x+TIME+sin(p.y*6.));
+	vec3 river=mix(rock*vec3(.45,.91,1.2),vec3(.06,.46,.48),.52)+wave*.045;
+	river+=vec3(.18,.23,.19)*smoothstep(.72,1.,wave+noise);
+	base=mix(base,river,1.-smoothstep(.85,1.15,wet));
+	float light=.93+.06*sin(.93*p.x+p.y*.6)+.06*sin(p.y*1.6-.8*p.x);
+	base*=mix(vec3(.94,1.,1.02)*light,vec3(.43,.77,.88),cave);
+	float radius=length(p-vec2(0,3.35));
+	float rings=1.-smoothstep(.0,.035,min(abs(radius-2.98),abs(radius-3.14)));
+	float moon=max(length(p-vec2(0.,3.35))-1.62,1.67-length(p-vec2(.52,2.95)));
+	base=mix(base,vec3(.93,.77,.45),.48*max(rings,1.-smoothstep(-.01,.02,moon)));
+	if(p.y>50.){
+		base*=1.-.78*smoothstep(.69,1.3,length((p-vec2(0.,79.))/vec2(11.,13.)));
+	}
+	ALBEDO=base;
+}
