@@ -14,7 +14,24 @@ const BTN_CHARACTER: String = "角色"
 const BTN_ALCHEMY: String = "炼方"
 const BTN_INTEL: String = "情报"
 const BTN_QUESTS: String = "任务"
+const BTN_TRACKED_QUEST: String = "查看任务"
+const BTN_SHOW_TARGET: String = "定位目标"
+const BTN_FIRST_LEG: String = "先到%s（%d天） · 共%d天"
+const BTN_DIRECT: String = "启程前往（%d天）"
+const ROUTE_NONE: String = "暂无已发现的路线"
+const MAP_HINT: String = "点击任意地点印记，切换局部详图"
+const TRACKER_TITLE: String = "★ %s\n%s"
+const TRACKER_EMPTY: String = "★ 任务中心：可自由探索"
+const ROUTE_NEXT: String = "下一站 %s · %d天"
+const ROUTE_TOTAL: String = "%s（共%d天）"
+const ROUTE_HERE: String = "已在%s · 无需赶路"
+const ROUTE_OPTIONAL: String = "路线仅供参考，可直接在任务中心做出选择。"
 const BTN_TITLE: String = "返回标题"
+const BTN_MODE_VILLAGE: String = "古月山寨（2.5D探索）"
+const BTN_MODE_STORY: String = "青茅山重生篇"
+const BTN_MODE_TRIAL: String = "试炼营地 · 78蛊图鉴"
+const BTN_MODE_WORLD: String = "南疆大地图模拟（任务寻路 / 炼蛊 / 轮回）"
+const BTN_BACK_VILLAGE: String = "返回古月山寨"
 const BTN_REBIRTH: String = "带着记忆轮回（同种子）"
 const BTN_DEFEND: String = "凝神防御"
 const BTN_FLEE: String = "尝试逃跑"
@@ -70,3 +87,18 @@ static func format_cause(cause: String) -> String:
 			if cause.begins_with("event:"):
 				return "事件遇险身亡"
 			return cause if not cause.is_empty() else "本世终结"
+
+
+## 路线仅累计赶路时间，不包含剧情选择、休整等额外用时。
+static func format_route(route: TravelRoute, tables: DataTables, note: String = "") -> String:
+	if route.stops.is_empty():
+		return note if not note.is_empty() else ROUTE_NONE
+	if route.stops.size() == 1:
+		return ROUTE_HERE % tables.get_location(route.stops[0]).name
+	var names: Array[String] = []
+	for id: String in route.stops:
+		names.append(tables.get_location(id).name)
+	var total: String = ROUTE_TOTAL % [" → ".join(names), route.total_days]
+	if route.stops.size() == 2:
+		return total
+	return (ROUTE_NEXT % [names[1], route.next_days]) + "\n" + total

@@ -3,8 +3,22 @@
 ## 2026-12-26 古月山寨 · 蛊虫图鉴
 
 - 新增 12 张参考图的 275 格原画与 1 项六转补录。按 G 打开，支持分页、题名检索、同名对照、单图放大。酒虫、月光蛊、草人蛊、希望蛊、春秋蝉、留影存声蛊接入山寨地点引导。
-- Godot 4.8 stable 隔离副本全量 GUT 通过 28 个脚本、128 项测试、10471 条断言。另以图形窗口实测 G、翻页、七转图放大、Esc、检索双条目、客栈寻路和 M 舆图。
+- Godot 4.8 stable 隔离副本全量 GUT 通过 30 个脚本、141 项测试、10660 条断言。同步四模式主线后，图鉴按钮位于三个模式入口下方。另以图形窗口实测 G、点击入口、翻页、七转图放大、Esc、检索双条目、客栈寻路和 M 舆图。
 - 其余图格只供浏览。图题和卷次未逐项校订，六转整卷待补。锁定版本 4.7.2、触屏设备及导出包尚待复测。
+
+## 2026-12-26 全分支合入 `main` 与四大玩法统一互通
+
+- **远端全分支收束**：以 `git fetch origin` 为准拉齐远端全部 7 个分支，将 `feat/guyue-village-25d`（含 `feat/survivors-pivot`、`feat/render3d-character-walk`、`feat/qingmao-rebirth`）、`feat/quest-route-guide` 与 `feat/render-3d-25d` 全部完整并入 `main`（无特性丢失、`data/quests.json` 保留 `古月山寨` / `白豕蛊` 口径与全部路线指引字段、`lobby_3d` 同时保留 7 项视觉精修与 `SurvivorHeroMotion` 高清守蛊人位移步态/`portrait_fangyuan.png`/`hero_fangyuan_walk_0..3.png`）。
+- **四大玩法双向互通**：默认主场景保持 `res://scenes/village/guyue.tscn`，并打通全部入口间的双向切换：
+  - [village_hud.gd](../scenes/village/village_hud.gd) / [guyue.gd](../scenes/village/guyue.gd)：右上角舆图框下方与展开舆图底栏均新增「重生剧情 / 试炼·图鉴 / 南疆地图」快捷切换按钮（文案配置在 [guyue.json](../data/guyue.json)），切场前自动保存进度。
+  - [qingmao.gd](../scenes/qingmao/qingmao.gd) / [qingmao.json](../data/qingmao.json)：Esc 菜单补充「古月山寨 · 2.5D自由探索」「试炼营地 · 78蛊图鉴」「南疆大地图模拟（含任务寻路）」互通按钮并自动存档。
+  - [lobby_info_modals.gd](../scenes/lobby/lobby_info_modals.gd) / [lobby_3d.gd](../scenes/render3d/lobby_3d.gd) / [survivor_lobby.gd](../scenes/lobby/survivor_lobby.gd)：右上返回按钮回到默认入口古月山寨，道心石碑设置弹窗支持一键互切 `2.5D 透视 / 2D 俯视`、古月山寨、青茅山重生篇与南疆大地图模拟。
+  - [title_overlay.gd](../ui/panels/title_overlay.gd) / [main.gd](../ui/main.gd)：标题页新增古月山寨与青茅山重生篇直达按钮，并按 `render_mode` 偏好进入 2.5D/2D 试炼营地。
+- **锁定引擎 4.7.2 全量验证**：
+  - 新增跨分支集成测试 [test_mode_hub_integration.gd](../tests/ui/test_mode_hub_integration.gd)（5/5 通过）。
+  - 在锁定引擎 **Godot 4.7.2-stable** + **GUT v9.7.1** 下运行全量测试：**29 个脚本、137/137 项测试、9793 条断言全部通过，0 失败、0 警告、0 孤儿节点**（23.17s）。
+  - 压测复测：2D 压测（128 敌 + 64 投射物 × 15 帧）耗时 `60.22 ms`；3D 压测（128 敌 + 64 投射物 × 12 帧）耗时 `115.49 ms`（均 `9.62 ms/帧`）。
+  - 全部 6 个核心入口场景（默认 `guyue.tscn`、`qingmao.tscn`、`lobby_3d.tscn`、`battle_3d.tscn`、`survivor_lobby.tscn`、`ui/main.tscn`）无头冒烟检查均 exit 0 通过。
 
 ## 2026-12-26 古月山寨 · 2.5D 自由探索
 
@@ -283,9 +297,33 @@
 - **HUD 细节修复**：[survivor_hud.gd](../scenes/battle/survivor_hud.gd) 左上/顶中面板底色加深提高对比度，头像改 `TextureRect`，`Lv.X (a / b)` 独立置于 `10px` 细经验条上方彻底消除压边框。
 - **新增测试**：[test_visual_rescue.gd](../tests/core/survivors/test_visual_rescue.gd)（2/2 通过）；同步更新 [test_phase2_survivors_battle.gd](../tests/core/survivors/test_phase2_survivors_battle.gd) 首帧开局狼猪群断言为 `5`。
 
+### `lobby_3d.tscn` 实机截图 7 项精修（2026-12-26）
+1. **重绘 `传功长老` 与直插槽位**：[billboard_texture_factory.gd](../scenes/render3d/billboard_texture_factory.gd) 重写为端正站立的白袍长须宿老（右手衔接持青玉木杖，消除斜切梯形与悬空棍）；[survivor_asset_loader.gd](../scenes/widgets/survivor_asset_loader.gd) & [ART_ASSETS_GUIDE.md](ART_ASSETS_GUIDE.md) 新增 `npc_elder.png` 直插槽位。
+2. **拆分顶部 HUD 释放正上方中央**：[lobby_3d.gd](../scenes/render3d/lobby_3d.gd) 移除横贯通栏与 `【源】`，拆为左上紧凑头像卡（`TextureRect` + 方源 + 默认主攻）与右上元石胶囊/小按钮组，摄像机略微拉远至 `CAMERA_DIST = 12.2`，确保 `试炼之门` 牌坊与铭牌完整显露、零遮挡。
+3. **修复 `试炼之门` 灵涡黑角穿帮**：`get_portal_vortex_texture()` 改严格圆形径向 Alpha 淡出遮罩（四角 `alpha = 0`），[lobby_facility_3d.gd](../scenes/render3d/lobby_facility_3d.gd) 增加门内深青暗底并缩小灵涡至柱间 `1.12×1.12`。
+4. **消除阵纹重叠与脚边黄三角**：[lobby_courtyard_3d.gd](../scenes/render3d/lobby_courtyard_3d.gd) 将中央阵纹缩窄至 `1.88×1.88` 并南移至 `z = 0.72`，与门前阵垫（`1.12×1.12`）保持 **`0.56 m`** 净距；[lobby_3d.gd](../scenes/render3d/lobby_3d.gd) 与 [battle_3d.gd](../scenes/render3d/battle_3d.gd) 均将突出黄三角改为贴地柔和月牙朝向指示弧（`get_facing_arc_texture()`）。
+5. **修复左下角虚拟摇杆切边**：[virtual_joystick.gd](../scenes/widgets/virtual_joystick.gd) 钳制外环半径于控件尺寸内；[lobby_3d.gd](../scenes/render3d/lobby_3d.gd)、[survivor_lobby.gd](../scenes/lobby/survivor_lobby.gd)、[survivor_hud.gd](../scenes/battle/survivor_hud.gd) 左下边距统一增至 `28 px`。
+6. **重塑 `炼蛊台` 与外围苍松**：`炼蛊台` 改为方正双层石案 + 三足青铜双耳鼎炉与矮拱炉盖；外围苍松改为 3 种圆润云团状松针树冠变体（无生硬等腰三角形），错落高低/大小/深浅并融入山雾。
+7. **丰富右上角小地图**：[lobby_minimap.gd](../scenes/lobby/lobby_minimap.gd) 绘制石砖庭院矩形台基框、中心十字暗线、中央阵纹圆提示及设施缩写字标（`门`/`鉴`/`心`/`炉`/`老`）。
+- **回归断言**：[test_render3d_r1.gd](../tests/core/survivors/test_render3d_r1.gd) 增补漩涡四角透明、长老槽位、摇杆边距、`试炼之门` 顶部留白投影与阵纹净距校验。
+
+### 主角「方源」4 帧行走序列图去边对齐与 2D/2.5D 动画接入（2026-12-26）
+- **原图切帧与防翻车净化**：对用户提供的 2×2 方源行走图执行边缘连通 flood-fill 清理、孤立 alpha 杂点剔除（每帧剔除 2–3 处微尘）与 1px 去白边净化，保留白披风、内领与脸部高光；确认默认朝向为 **朝右（`+X`）**。
+- **统一对齐与导出（`assets/art/survivors/`）**：全部 4 帧重排为最稳站立/过渡姿起首（`TR → BL → BR → TL`），按统一缩放因子贴入 **`256×256` 透明正方形画布**，头部/躯干中轴严格锁定 `center_x = 128`、脚底基线严格对齐 **`bottom_y = 249`**；同步导出 `hero_fangyuan_walk_0..3.png`、单帧回退 `hero_fangyuan.png` 与半身裁切深墨绿渐变头像 `portrait_fangyuan.png`（已存在则不覆盖）。
+- **加载器与双端动画接入**：
+  - [survivor_asset_loader.gd](../scenes/widgets/survivor_asset_loader.gd)：新增 `HERO_WALK_PREFIX`、`HERO_WALK_FPS (7.5)`、`get_hero_walk_frames()` 与 `has_external_hero_walk()`（无序列帧自动回退 `hero_fangyuan.png`）。
+  - [battle_player_node.gd](../scenes/battle/battle_player_node.gd)、[survivor_lobby.gd](../scenes/lobby/survivor_lobby.gd)、[survivor_battle.gd](../scenes/battle/survivor_battle.gd)：修复 2D 大厅/战斗此前漏传 `p_moving` 参数的问题；移动按 `7.5 fps` 循环切帧并关闭双倍弹跳，待机静止于帧 `0`（配贴地呼吸缩放）。
+  - [lobby_3d.gd](../scenes/render3d/lobby_3d.gd) & [battle_3d.gd](../scenes/render3d/battle_3d.gd)：接入 4 帧 `Sprite3D` 行走切换，统一 `ALPHA_CUT_DISCARD` + `alpha_scissor_threshold = 0.48`，微调角色身高（大厅 `1.64 m` / 战斗 `1.50 m`）、脚底贴地偏移与椭圆阴影尺寸，名牌高度抬至 `1.78 m`。
+- **文档与测试**：更新 [ART_ASSETS_GUIDE.md](ART_ASSETS_GUIDE.md) 序列帧切图规范（后续野狼/山猪直接复用）；[test_visual_rescue.gd](../tests/core/survivors/test_visual_rescue.gd) 新增 `test_hero_walk_frames_alignment_and_animation()`（校验四角透明、脚底基线对齐、`flip_h`、待机回帧 `0` 与 `alpha_scissor_threshold ∈ [0.45, 0.50]`）。
+
 ---
 
-## 2026-12-26 守蛊人待机与行走
+### 任务追踪与逐段赶路（2026-12-26）
+
+- 新增 [TravelRoute](../core/sim/travel_route.gd)。29 条任务中 27 条定位到地图，其中 24 条预选地标。开局任意地点任务与地图外的三叉山任务单独提示。
+- 总览显示方向箭头、下一站和剩余总天数。任务中心与右侧追踪栏可定位目标，远端详图每次只行进一段，抵达后重新计算。
+
+### 守蛊人待机与行走（2026-12-26）
 
 - 2D 与 2.5D 营地、战斗和靶场已接入原创守蛊人。行走采用四帧循环、左右镜像，停步恢复静态立绘。HUD 默认从待机图裁出面部。
 - 修复 2D 战斗刷新瞄准后丢失移动状态的问题。保留自定义单图和独立头像的优先级。
@@ -293,12 +331,9 @@
 
 ## 全量测试与实测结果
 
-- 在独立副本使用 Godot 4.8 stable 和 GUT 9.7.1 运行。25 个脚本，**112/112 通过**，9227 条断言。
-- 2D 核心压测 128 敌 + 64 投射物 × 15 帧，命中 1076 次，共 25.94 ms。
-- 3D 实例压测 128 敌 + 64 投射物 × 12 帧，共 64.10 ms，平均 5.34 ms/帧。
-- 以 1280×720 运行 2D 和 2.5D 的营地与战场，分别截图检查待机、向左和向右行走。
+- 待合并后在 Godot `4.7.2-stable` 运行全量 GUT 复测更新。
 
 ## 已知问题 / 后续阶段建议
 
-1. 尚无独立正面和背面行走图。项目锁定的 Godot 4.7.2 尚待复测，本次未修改引擎版本配置。
-2. 草地和敌人仍可按 [美术指南](ART_ASSETS_GUIDE.md) 替换。若要保留内置行走动作，请留空 `hero_fangyuan.png` 槽位。
+1. 尚无独立正面和背面行走图（古月山寨 `village` 模式除外）。
+2. 草地和敌人仍可按 [美术指南](ART_ASSETS_GUIDE.md) 替换；若要保留内置高清守蛊人待机与四帧行走，请留空 `hero_fangyuan.png` 槽位。

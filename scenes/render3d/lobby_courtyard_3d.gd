@@ -111,19 +111,20 @@ func _build_ground_decals() -> void:
 	path_mi.position = Vector3(0.0, Render3DCoord.LAYER_PATH, -0.55)
 	add_child(path_mi)
 
-	# 中央青铜八角阵纹（y = LAYER_RUNE）
+	# 中央青铜八角阵纹（缩窄并南移至 z = 0.72，与试炼之门阵垫保持 0.6m 净距，零重叠）
 	var rune_mat: StandardMaterial3D = StandardMaterial3D.new()
 	rune_mat.albedo_texture = BillboardTextureFactory.get_rune_ring_texture()
+	rune_mat.albedo_color = Color(0.92, 0.90, 0.80, 0.62)
 	rune_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	rune_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	rune_mat.render_priority = 3
 	var rune_mi: MeshInstance3D = MeshInstance3D.new()
 	rune_mi.name = "CentralRune"
 	var rm: PlaneMesh = PlaneMesh.new()
-	rm.size = Vector2(2.65, 2.65)
+	rm.size = Vector2(1.88, 1.88)
 	rune_mi.mesh = rm
 	rune_mi.material_override = rune_mat
-	rune_mi.position = Vector3(0.0, Render3DCoord.LAYER_RUNE, -0.10)
+	rune_mi.position = Vector3(0.0, Render3DCoord.LAYER_RUNE, 0.72)
 	add_child(rune_mi)
 
 
@@ -226,26 +227,31 @@ func _build_surrounding_scenery() -> void:
 		sp.double_sided = true
 		add_child(sp)
 
-	# 悬崖外围简化国风松柏纸片（ALPHA_CUT_DISCARD 避免排序穿帮）
+	# 悬崖外围多层圆润苍松剪影（3 种变体 + 错落高低/大小/深浅色调，垂直站立融入山雾）
 	var pine_positions: Array[Array] = [
-		[Vector3(-6.8, -0.35, -4.4), 0, 1.25],
-		[Vector3(-7.6, -0.75, -1.2), 1, 1.05],
-		[Vector3(-6.5, -0.90, 2.2), 0, 0.95],
-		[Vector3(6.8, -0.35, -4.4), 1, 1.28],
-		[Vector3(7.6, -0.75, -1.0), 0, 1.08],
-		[Vector3(6.6, -0.90, 2.1), 1, 0.94],
-		[Vector3(-4.8, -0.95, -5.8), 1, 1.35],
-		[Vector3(4.8, -0.95, -5.8), 0, 1.32],
+		[Vector3(-6.9, -0.95, -4.6), 0, 1.38, Color(0.84, 0.94, 0.88, 1.0)],
+		[Vector3(-7.9, -1.25, -1.6), 1, 1.12, Color(0.70, 0.84, 0.78, 1.0)],
+		[Vector3(-6.7, -1.35, 1.8), 2, 0.96, Color(0.62, 0.78, 0.72, 1.0)],
+		[Vector3(6.9, -0.95, -4.6), 2, 1.42, Color(0.84, 0.94, 0.88, 1.0)],
+		[Vector3(8.0, -1.20, -1.4), 0, 1.15, Color(0.72, 0.86, 0.80, 1.0)],
+		[Vector3(6.8, -1.35, 1.9), 1, 0.92, Color(0.60, 0.76, 0.70, 1.0)],
+		[Vector3(-4.9, -1.30, -6.1), 1, 1.52, Color(0.76, 0.88, 0.84, 1.0)],
+		[Vector3(5.0, -1.30, -6.0), 0, 1.46, Color(0.74, 0.86, 0.82, 1.0)],
+		[Vector3(-3.0, -1.55, -7.2), 2, 1.28, Color(0.58, 0.74, 0.68, 1.0)],
+		[Vector3(3.1, -1.55, -7.1), 1, 1.24, Color(0.58, 0.74, 0.68, 1.0)],
 	]
 	for p: Array in pine_positions:
 		var pine: Sprite3D = Sprite3D.new()
-		pine.texture = BillboardTextureFactory.get_pine_silhouette_texture(int(p[1]))
-		pine.pixel_size = 0.0155 * float(p[2])
+		var ptex: ImageTexture = BillboardTextureFactory.get_pine_silhouette_texture(int(p[1]))
+		var sc: float = float(p[2])
+		pine.texture = ptex
+		pine.pixel_size = (2.85 * sc) / float(ptex.get_height())
 		pine.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
 		pine.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
 		pine.centered = true
-		pine.position = (p[0] as Vector3) + Vector3(0.0, 1.35 * float(p[2]), 0.0)
-		pine.shaded = true
+		pine.modulate = p[3] as Color
+		pine.position = (p[0] as Vector3) + Vector3(0.0, 1.42 * sc, 0.0)
+		pine.shaded = false
 		add_child(pine)
 
 	# 悬崖下方缓慢漂浮的暗绿山雾带

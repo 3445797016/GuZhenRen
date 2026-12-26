@@ -5,6 +5,8 @@ extends Control
 signal closed()
 signal settings_changed()
 signal render_mode_switch_requested(target_mode: String)
+signal village_mode_requested()
+signal story_mode_requested()
 signal legacy_mode_requested()
 
 var _backdrop: ColorRect = null
@@ -163,8 +165,34 @@ func _build_ui() -> void:
 	)
 	_settings_box.add_child(_render_btn)
 
+	var mode_row: HBoxContainer = HBoxContainer.new()
+	mode_row.add_theme_constant_override("separation", 8)
+	_settings_box.add_child(mode_row)
+
+	var village_btn: Button = Button.new()
+	village_btn.text = UiTexts.BTN_MODE_VILLAGE
+	village_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	village_btn.add_theme_font_size_override("font_size", 13)
+	village_btn.pressed.connect(func() -> void:
+		AudioManager.play("ui_click")
+		_backdrop.visible = false
+		village_mode_requested.emit()
+	)
+	mode_row.add_child(village_btn)
+
+	var story_btn: Button = Button.new()
+	story_btn.text = UiTexts.BTN_MODE_STORY
+	story_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	story_btn.add_theme_font_size_override("font_size", 13)
+	story_btn.pressed.connect(func() -> void:
+		AudioManager.play("ui_click")
+		_backdrop.visible = false
+		story_mode_requested.emit()
+	)
+	mode_row.add_child(story_btn)
+
 	var legacy_btn: Button = Button.new()
-	legacy_btn.text = "旧版回合制模式（归档）"
+	legacy_btn.text = UiTexts.BTN_MODE_WORLD
 	legacy_btn.add_theme_font_size_override("font_size", 12)
 	legacy_btn.add_theme_color_override("font_color", UiTheme.TEXT_MUTED)
 	legacy_btn.pressed.connect(func() -> void:

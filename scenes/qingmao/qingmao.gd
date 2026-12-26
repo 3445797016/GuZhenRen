@@ -2,7 +2,9 @@ extends Control
 ## 青茅山卷独立入口。旧战场与模拟模式的存档均由各自入口管理。
 
 const SAVE: String = "user://qingmao_v1.json"
+const VILLAGE: String = "res://scenes/village/guyue.tscn"
 const OLD: String = "res://scenes/render3d/lobby_3d.tscn"
+const WORLD: String = "res://ui/main.tscn"
 const INK: Color = Color("0c171b")
 const PAPER: Color = Color("f8f2df")
 const LIGHT: Color = Color("d7d8ca")
@@ -267,16 +269,19 @@ func _overlay() -> void:
 	shade.color = Color("040b10bd")
 	shade.size = stage.size
 	_layer.add_child(shade)
+	var is_main_menu: bool = _menu == "menu"
 	var panel: Panel = Panel.new()
-	panel.position = Vector2(365,175)
-	panel.size = Vector2(550,370)
+	panel.position = Vector2(365, 118 if is_main_menu else 175)
+	panel.size = Vector2(550, 484 if is_main_menu else 370)
 	panel.add_theme_stylebox_override("panel", _box(INK, Color("a48c61")))
 	_layer.add_child(panel)
-	if _menu == "menu":
-		_label(words.volume,418,205,438,65,34,GOLD,true)
-		_button(words.close,419,284,442,53,_open.bind(""),true)
-		_button(words.reset,419,352,442,53,_open.bind("reset"))
-		_button(words.old,419,420,442,53,_old)
+	if is_main_menu:
+		_label(words.volume, 418, 138, 438, 56, 34, GOLD, true)
+		_button(words.close, 419, 206, 442, 50, _open.bind(""), true)
+		_button(str(words.get("village", "古月山寨 · 2.5D自由探索")), 419, 270, 442, 50, _go_scene.bind(VILLAGE))
+		_button(words.old, 419, 334, 442, 50, _old)
+		_button(str(words.get("world", "南疆大地图模拟（含任务寻路）")), 419, 398, 442, 50, _go_scene.bind(WORLD))
+		_button(words.reset, 419, 462, 442, 50, _open.bind("reset"))
 		return
 	var reset: bool = _menu == "reset"
 	_label(words.restart_prompt if reset else words.memory,418,210,440,70,36,GOLD,true)
@@ -287,8 +292,14 @@ func _overlay() -> void:
 		_button(words.confirm,645,444,213,53,_reset)
 
 
+func _go_scene(path: String) -> void:
+	_save()
+	if get_tree() != null and get_tree().current_scene == self and ResourceLoader.exists(path):
+		get_tree().change_scene_to_file(path)
+
+
 func _old() -> void:
-	get_tree().change_scene_to_file(OLD)
+	_go_scene(OLD)
 
 
 func _unhandled_key_input(event: InputEvent) -> void:

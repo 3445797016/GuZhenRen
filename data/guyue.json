@@ -299,8 +299,8 @@
   "leave": "回到广场",
   "enter": "沿石梯下行",
   "done": "自由探索",
-  "map": "山寨舆图    M",
   "atlas": "蛊虫图鉴    G",
+  "map": "山寨舆图    M",
   "back": "关闭    M",
   "map_hint": "点击地标，自动寻路至门前",
   "money": "元石  %s",
@@ -325,7 +325,13 @@
   "no": "无法到达",
   "field": "按空格发出月刃",
   "tips": "点击地名即可自动走到门前    ·    金色为当前目标",
-  "map_title": "古月山寨  ·  舆图"
+  "map_title": "古月山寨  ·  舆图",
+  "mode_story": "重生剧情",
+  "mode_trial": "试炼·图鉴",
+  "mode_world": "南疆地图",
+  "mode_story_full": "青茅山重生篇",
+  "mode_trial_full": "2.5D 试炼营地·图鉴",
+  "mode_world_full": "南疆大地图模拟"
  },
  "targets": [
   [16.6,7.55],

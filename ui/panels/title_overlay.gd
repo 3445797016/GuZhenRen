@@ -6,8 +6,11 @@ signal new_game_requested(seed_value: int)
 signal continue_requested()
 signal demo_d135_requested(seed_value: int)
 signal survivor_trial_requested()
+signal scene_requested(scene_path: String)
 
 const TITLE_BG_PATH: String = "res://assets/art/title_bg.png"
+const VILLAGE_SCENE_PATH: String = "res://scenes/village/guyue.tscn"
+const STORY_SCENE_PATH: String = "res://scenes/qingmao/qingmao.tscn"
 
 var _seed_input: LineEdit = null
 var _continue_btn: Button = null
@@ -107,7 +110,7 @@ func _init() -> void:
 	box.add_child(demo_btn)
 
 	var surv_btn: Button = Button.new()
-	surv_btn.text = "进入营地大厅（割草模式）"
+	surv_btn.text = UiTexts.BTN_MODE_TRIAL
 	surv_btn.custom_minimum_size = Vector2(0, 38)
 	surv_btn.add_theme_stylebox_override(
 		"normal",
@@ -116,6 +119,22 @@ func _init() -> void:
 	surv_btn.add_theme_color_override("font_color", UiTheme.TEXT_GOLD)
 	surv_btn.pressed.connect(func() -> void: survivor_trial_requested.emit())
 	box.add_child(surv_btn)
+
+	var mode_row: HBoxContainer = HBoxContainer.new()
+	mode_row.add_theme_constant_override("separation", 8)
+	box.add_child(mode_row)
+	var village_btn: Button = Button.new()
+	village_btn.text = UiTexts.BTN_MODE_VILLAGE
+	village_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	village_btn.custom_minimum_size = Vector2(0, 34)
+	village_btn.pressed.connect(func() -> void: scene_requested.emit(VILLAGE_SCENE_PATH))
+	mode_row.add_child(village_btn)
+	var story_btn: Button = Button.new()
+	story_btn.text = UiTexts.BTN_MODE_STORY
+	story_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	story_btn.custom_minimum_size = Vector2(0, 34)
+	story_btn.pressed.connect(func() -> void: scene_requested.emit(STORY_SCENE_PATH))
+	mode_row.add_child(story_btn)
 
 	var set_btn: Button = Button.new()
 	set_btn.text = UiTexts.BTN_SETTINGS

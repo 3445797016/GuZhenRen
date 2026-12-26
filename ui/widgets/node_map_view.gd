@@ -17,6 +17,8 @@ var _world: WorldState = null
 var _bg_tex: Texture2D = null
 var _local_map: LocalMapView = null
 var _hint_label: Label = null
+var _route: TravelRoute = TravelRoute.new()
+var _target_pin: String = ""
 
 
 func _ready() -> void:
@@ -30,7 +32,7 @@ func _ready() -> void:
 func _ensure_overlays() -> void:
 	if _hint_label == null:
 		_hint_label = Label.new()
-		_hint_label.text = "点击任意地点印记，切换局部详图"
+		_hint_label.text = UiTexts.MAP_HINT
 		_hint_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_hint_label.add_theme_font_size_override("font_size", 12)
 		_hint_label.add_theme_color_override("font_color", UiTheme.MAP_NODE_CUR_TEXT)
@@ -64,6 +66,8 @@ func open_local_map(loc_id: String) -> bool:
 		return false
 	if not _local_map.open_location(_world, loc_id):
 		return false
+	if not _target_pin.is_empty() and not _route.stops.is_empty() and loc_id == _route.stops.back():
+		_local_map.select_landmark_by_id(_target_pin)
 	_set_overview_nodes_visible(false)
 	_hint_label.visible = false
 	_local_map.move_to_front()
@@ -108,10 +112,15 @@ func _set_overview_nodes_visible(show_nodes: bool) -> void:
 
 
 ## 根据当前世界状态刷新节点地图。
-func refresh(world: WorldState) -> void:
+func refresh(world: WorldState, route: TravelRoute = null, target_pin: String = "") -> void:
 	_ensure_overlays()
 	_world = world
 	_edges.clear()
+	_route = route if route != null else TravelRoute.new()
+	_target_pin = target_pin
+	_hint_label.text = UiTexts.MAP_HINT
+	if world != null and _route.stops.size() > 1:
+		_hint_label.text = UiTexts.format_route(_route, world.ctx.tables).replace("\n", "   |   ")
 	if world == null:
 		return
 	var cur_id: String = world.player.location_id
@@ -319,6 +328,7 @@ func _draw() -> void:
 		draw_line(pa, pb, Color(0.02, 0.03, 0.04, 0.72), 4.5 if is_adj else 3.0, true)
 		var line_color: Color = Color(0.93, 0.80, 0.45, 0.96) if is_adj else Color(0.82, 0.68, 0.36, 0.55)
 		draw_dashed_line(pa, pb, line_color, 2.2 if is_adj else 1.5, 7.0, true)
+	_draw_route()
 	# 当前所在地点同心金晕（画在圆形印记下方）
 	var cur_id: String = _world.player.location_id
 	if _buttons.has(cur_id):
@@ -328,6 +338,27 @@ func _draw() -> void:
 			draw_circle(center, 34.0, Color(0.93, 0.76, 0.34, 0.16))
 			draw_arc(center, 30.0, 0.0, TAU, 40, Color(0.93, 0.76, 0.34, 0.58), 1.6, true)
 			draw_arc(center, 38.0, 0.0, TAU, 40, Color(0.93, 0.76, 0.34, 0.28), 1.1, true)
+
+
+# 青玉色实线及箭头指示方向，终点以金色外圈标出。
+func _draw_route() -> void:
+	for i: int in range(1, _route.stops.size()):
+		var start: Vector2 = get_node_button(_route.stops[i - 1]).get_rect().get_center()
+		var end: Vector2 = get_node_button(_route.stops[i]).get_rect().get_center()
+		var mid: Vector2 = start.lerp(end, 0.5)
+		# 避开附近印记下方的地名牌，优先向较低的端点偏移。
+		for label: Label in _labels.values():
+			if label.visible and label.get_rect().grow(10.0).has_point(mid):
+				mid = start.lerp(end, 0.7 if end.y > start.y else 0.3)
+				break
+		var dir: Vector2 = start.direction_to(end)
+		var jade: Color = Color("91f4ce")
+		draw_line(start, end, UiTheme.BG_INK, 7.0, true)
+		draw_line(start, end, jade, 3.0, true)
+		var wing: Vector2 = dir.orthogonal() * 6.0
+		draw_colored_polygon(PackedVector2Array([mid + dir * 9.0, mid - dir * 5.0 + wing, mid - dir * 5.0 - wing]), jade)
+		var ring: Color = UiTheme.TEXT_GOLD if i == _route.stops.size() - 1 else jade
+		draw_arc(end, SEAL_SIZE * 0.5 + 4.0, 0.0, TAU, 48, ring, 2.5, true)
 
 
 func _draw_compass_rose(center: Vector2, r: float) -> void:

@@ -32,6 +32,7 @@ func _init() -> void:
 func prepare_3d(sprite: Sprite3D, pitch_deg: float, height_m: float) -> void:
 	sprite.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
 	sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	sprite.alpha_scissor_threshold = 0.48
 	sprite.shaded = false
 	if _keeper:
 		sprite.scale.x = cos(deg_to_rad(pitch_deg))
