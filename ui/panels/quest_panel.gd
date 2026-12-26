@@ -3,6 +3,7 @@ extends PanelContainer
 ## 任务中心面板：支持世界任务、角色任务、活动任务三页签切换、追踪与分支抉择（不锁自由探索）。
 
 signal closed()
+signal target_requested()
 signal action_performed(message: String)
 
 var _world: WorldState = null
@@ -100,6 +101,14 @@ func _update_tabs() -> void:
 		btn.button_pressed = (str(k) == _active_category)
 
 
+## 从地图打开任务中心时，直接展示当前追踪任务所属页签和详情。
+func focus_tracked(world: WorldState) -> void:
+	var tracked: Dictionary = QuestService.get_tracked_summary(world)
+	_active_category = str(tracked.get("category", "world"))
+	_selected_id = str(tracked.get("id", ""))
+	_update_tabs()
+
+
 ## 刷新任务列表与右侧详情。
 func refresh(world: WorldState) -> void:
 	_world = world
@@ -157,6 +166,11 @@ func _refresh_detail() -> void:
 		"",
 		str(q.get("summary", "")),
 	]
+	if st == "active" or st == "available":
+		var route: TravelRoute = TravelRoute.plan(_world, str(q.get("target_location_id", "")))
+		lines.insert(1, UiTexts.format_route(route, _world.ctx.tables, str(q.get("route_note", ""))))
+		if route.stops.size() > 1:
+			lines.insert(2, UiTexts.ROUTE_OPTIONAL)
 	if st == "locked":
 		var pr: Dictionary = QuestService.check_prereqs(_world, q)
 		lines.append("")
@@ -168,6 +182,8 @@ func _refresh_detail() -> void:
 
 	if st == "available" or st == "active":
 		var row: HBoxContainer = HBoxContainer.new()
+		var tracked: Dictionary = QuestService.get_tracked_summary(_world)
+		var is_tracked: bool = _selected_id == str(tracked.get("id", ""))
 		if st == "available":
 			var acc_btn: Button = Button.new()
 			acc_btn.text = "接取并追踪"
@@ -176,7 +192,7 @@ func _refresh_detail() -> void:
 				action_performed.emit("已接取并追踪：%s" % str(r.get("quest_name", _selected_id)) if bool(r["ok"]) else str(r["reason"]))
 			)
 			row.add_child(acc_btn)
-		else:
+		elif not is_tracked:
 			var trk_btn: Button = Button.new()
 			trk_btn.text = "设为当前追踪"
 			trk_btn.pressed.connect(func() -> void:
@@ -184,7 +200,15 @@ func _refresh_detail() -> void:
 				action_performed.emit("已切换追踪：%s" % str(q.get("name", _selected_id)))
 			)
 			row.add_child(trk_btn)
-		_choices_box.add_child(row)
+		if is_tracked and _world.is_location_discovered(str(q.get("target_location_id", ""))):
+			var locate: Button = Button.new()
+			locate.text = UiTexts.BTN_SHOW_TARGET
+			locate.pressed.connect(func() -> void: target_requested.emit())
+			row.add_child(locate)
+		if row.get_child_count() > 0:
+			_choices_box.add_child(row)
+		else:
+			row.free()
 
 		var raw_choices: Variant = q.get("choices", [])
 		if raw_choices is Array:

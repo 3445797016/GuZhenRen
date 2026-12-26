@@ -245,5 +245,8 @@ static func get_tracked_summary(world: WorldState, path: String = DEFAULT_QUESTS
 		"name": str(q.get("name", tid)),
 		"category": str(q.get("category", "world")),
 		"location_hint": str(q.get("location_hint", "")),
+		"target_location_id": str(q.get("target_location_id", "")),
+		"target_landmark_id": str(q.get("target_landmark_id", "")),
+		"route_note": str(q.get("route_note", "")),
 		"status": get_status(world, q),
 	}

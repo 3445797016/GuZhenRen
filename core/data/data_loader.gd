@@ -61,6 +61,8 @@ func load_from_dir(dir_path: String = "res://data") -> LoadResult:
 		DataBalanceParser.parse_balance(helpers, FILE_BALANCE, balance_dict as Dictionary, tables)
 
 	DataCrossRefValidator.validate_all(helpers, tables)
+	if FileAccess.file_exists(clean_dir + "/quests.json"):
+		_validate_quest_targets(helpers, clean_dir, tables)
 
 	result.tables = tables
 	result.errors = helpers.errors
@@ -110,3 +112,37 @@ func _read_json(helpers: DataValidationHelpers, dir_path: String, file_name: Str
 		)
 		return null
 	return json.data
+
+
+# 任务与详图是独立配置；仅在包含任务的目录中校验导航引用。
+func _validate_quest_targets(helpers: DataValidationHelpers, dir_path: String, tables: DataTables) -> void:
+	var quests: Variant = _read_json_array(helpers, dir_path, "quests.json")
+	if not quests is Array:
+		return
+	var details: Variant = _read_json_dict(helpers, dir_path, "location_details.json")
+	if not details is Dictionary:
+		return
+	for row: Variant in quests as Array:
+		if not row is Dictionary:
+			continue
+		var quest: Dictionary = row as Dictionary
+		var qid: String = str(quest.get("id", ""))
+		var lid: String = str(quest.get("target_location_id", ""))
+		var pin: String = str(quest.get("target_landmark_id", ""))
+		if lid.is_empty() and pin.is_empty():
+			continue
+		if tables.get_location(lid) == null or not (details as Dictionary).has(lid):
+			helpers.add_error("quests.json", qid, "target_location_id", "地点或详图不存在：" + lid)
+			continue
+		if pin.is_empty():
+			continue
+		var detail: Variant = details[lid]
+		var pins: Variant = detail.get("landmarks", []) if detail is Dictionary else []
+		var found: bool = false
+		if pins is Array:
+			for entry: Variant in pins as Array:
+				if entry is Dictionary and str(entry.get("id", "")) == pin:
+					found = true
+					break
+		if not found:
+			helpers.add_error("quests.json", qid, "target_landmark_id", "该地点不存在地标：" + pin)
