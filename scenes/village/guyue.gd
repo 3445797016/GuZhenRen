@@ -317,6 +317,16 @@ func _attack() -> void:
 	if v.spar.active:
 		_duel(false,v.facing)
 		return
+	if v.hunt in [3,4] and v.nearest()=="tracks":
+		var prey: Vector2 = v.prey()
+		if not v.hunt_blade():
+			hud.say(v.world.hunt.short)
+			return
+		_cooldown = v.rules.blade_delay
+		_blade(v.pos,prey,v.last_strong)
+		hud.say(v.clue().note)
+		_save()
+		return
 	var offset: float = v.aim()
 	var index: int = v.cast(offset)
 	if index<0:
@@ -334,6 +344,8 @@ func _attack() -> void:
 
 
 func _blade(start: Vector2, end: Vector2, strong: bool, offset: float = 0.0, effect: String = "") -> void:
+	if start.is_equal_approx(v.pos):
+		art.release_blade(start.direction_to(end))
 	var blade: Sprite3D = Sprite3D.new()
 	blade.texture = SurvivorAssetLoader.get_moonblade_fx_texture()
 	blade.position = VillageArt.at(start,1.05)

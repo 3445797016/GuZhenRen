@@ -19,6 +19,7 @@ var middle: float = 0.0
 var spent: int = 0
 var paid: bool = false
 var relic: int = 0
+var hunt: int = 0
 var hours: float = 0.0
 var practice: GuPractice = GuPractice.new()
 var spar: VillageSpar = VillageSpar.new()
@@ -47,6 +48,8 @@ func _init() -> void:
 			continue
 		var w: float = a[3] * 0.43
 		blocks.append(Rect2(a[1]-w, a[2]-w*0.87, 2*w, w*0.87+0.12).grow(0.24))
+	for a: Array in world.outskirts:
+		blocks.append(Rect2(a[1]-a[3]*0.4,a[2]-2.1,a[3]*0.8,2.35))
 	for a: Array in world.blocks:
 		blocks.append(Rect2(a[0],a[1],a[2],a[3]).grow(0.22))
 	for a: Array in world.props:
@@ -158,6 +161,8 @@ func local(id: String) -> bool:
 
 ## 花酒线只在领过补贴后出现，不锁定巡守及切磋。
 func clue() -> Dictionary:
+	if hunt>=1 and hunt<=world.hunt.steps.size():
+		return world.hunt.steps[hunt-1]
 	return world.inheritance[relic] if paid and relic < world.inheritance.size() else {}
 
 
@@ -197,6 +202,39 @@ func nearest() -> String:
 	return best
 
 
+## 兽径上第一次击中后，野猪退向右侧草丛。
+func prey() -> Vector2:
+	return vec(world.hunt.prey)+(Vector2(1.4,-0.7) if hunt>=4 else Vector2.ZERO)
+
+
+## 复用月刃消耗，移动离开兽径或真元不足都不会结算命中。
+func hunt_blade() -> bool:
+	if hunt not in [3,4] or spar.active or inside or nearest()!="tracks" or not spend_blade():
+		return false
+	trail.clear()
+	facing = pos.direction_to(prey())
+	hunt += 1
+	return true
+
+
+func _hunting(lead: Dictionary) -> String:
+	if hunt in [3,4]:
+		return lead.note
+	if hunt==5:
+		var id: String = world.hunt.gu
+		if not practice.bag.has(id):
+			return world.hunt.absent
+		var row: Dictionary = practice.bag[id]
+		if row.food>=practice.b.limit:
+			return world.hunt.full
+		var days: int = int(practice.items[id].get("days",practice.b.grain))
+		row.food = mini(practice.b.limit,maxi(row.food,0)+days)
+		hunt += 1
+		return world.hunt.fed
+	hunt += 1
+	return lead.note
+
+
 ## 靠近地点才能交互。重复访问只提供当地信息，不重复结算。
 func interact() -> String:
 	var id: String = nearest()
@@ -211,8 +249,13 @@ func interact() -> String:
 		paid = true
 		stones += int(rules.allowance)
 		return world.combat.paid
+	if id=="gate" and relic==world.inheritance.size() and hunt==0:
+		hunt = 1
+		return world.hunt.start
 	var lead: Dictionary = clue()
 	if not inside and lead.get("id") == id:
+		if hunt>0:
+			return _hunting(lead)
 		if lead.has("gu"):
 			practice._add(lead.gu,false)
 		relic += 1
@@ -459,7 +502,7 @@ func cast(offset: float = 0.0) -> int:
 func snapshot() -> Dictionary:
 	return {"save_version":2,"mainline":true,"practice":practice.snapshot(), "pos":[pos.x,pos.y], "step":step,"seen":seen.duplicate(),
 		"power":power,"strikes":strikes if passed() else 0,"inside":inside,
-		"middle":middle,"spent":spent,"relic":relic,"paid":paid,"hours":hours}
+		"middle":middle,"spent":spent,"hunt":hunt,"relic":relic,"paid":paid,"hours":hours}
 
 
 ## 从进度重算元石，拒绝非法区域及障碍物内的坐标。
@@ -487,6 +530,11 @@ func migrate_save(value: Variant) -> bool:
 		return false
 	var progress: Variant = value.get("relic",0)
 	if typeof(progress) not in [TYPE_FLOAT,TYPE_INT] or not is_finite(progress) or progress<0 or progress>world.inheritance.size() or int(progress)!=progress:
+		return false
+	var track: Variant = value.get("hunt",0)
+	if typeof(track) not in [TYPE_FLOAT,TYPE_INT] or not is_finite(track) or track<0 or track>world.hunt.steps.size()+1 or int(track)!=track:
+		return false
+	if track>0 and progress!=world.inheritance.size():
 		return false
 	if progress>0 and not extras.paid:
 		return false
@@ -530,6 +578,7 @@ func migrate_save(value: Variant) -> bool:
 	spent = int(extras.spent)
 	paid = extras.paid
 	relic = int(progress)
+	hunt = int(track)
 	hours = extras.hours
 	power = clampf(value.power,0,rules.capacity-middle) if step >= world.abilities.aperture else 0.0
 	if legacy or not value.get("mainline",false):

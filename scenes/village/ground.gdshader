@@ -18,7 +18,7 @@ void vertex(){
 	for(int i=0; i<24; i++){
 		if(widths[i]<=0.) break;
 		float d=strip(p,roads[i].xy,roads[i].zw)-widths[i]*.5;
-		if(i==4 || i==6 || i==9 || i==10 || i==11 || i==13 || i==15) earth=min(earth,d);
+		if(i==4 || i==6 || i==9 || i==10 || i==11 || i==13 || i>=15) earth=min(earth,d);
 		else paving=min(paving,d);
 	}
 	float water=9.;
@@ -34,7 +34,8 @@ void vertex(){
 }
 vec3 tile(vec2 p,vec2 off){
 	vec2 uv=p/4.8;
-	return textureGrad(tiles,off+0.007+fract(uv)*.486,dFdx(uv)*.486,dFdy(uv)*.486).rgb;
+	vec2 folded=1.-abs(fract(uv*.5)*2.-1.);
+	return textureGrad(tiles,off+0.009+folded*.482,dFdx(uv)*.482,dFdy(uv)*.482).rgb;
 }
 void fragment(){
 	vec2 p=ground;

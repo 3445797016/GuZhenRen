@@ -3,7 +3,20 @@ extends Node3D
 ## 相机保持固定俯角。所有纸片的底边中心落在山坡上，遮挡按场景深度计算。
 const BUILDINGS: Texture2D = preload("res://assets/art/village/town.png")
 const DECOR: Texture2D = preload("res://assets/art/village/props.png")
-const HERO: Texture2D = preload("res://assets/art/village/fang.png")
+const HERO: Texture2D = preload("res://assets/art/village/hd/hero.png")
+const WALK: Texture2D = preload("res://assets/art/village/hd/walk.png")
+const TOWN: Texture2D = preload("res://assets/art/village/hd/town.png")
+const LAND: Texture2D = preload("res://assets/art/village/hd/land.png")
+const HUNT: Texture2D = preload("res://assets/art/village/hd/hunt.png")
+const ROOFS: Dictionary = {0:Rect2(3,42,617,553),1:Rect2(624,118,630,420),2:Rect2(0,681,616,517),3:Rect2(625,658,629,554)}
+const WILD: Dictionary = {0:Rect2(8,0,599,610),1:Rect2(620,0,634,604),3:Rect2(0,627,609,608),6:Rect2(628,685,626,477)}
+const FOREST: Array[Rect2] = [Rect2(52,91,552,514),Rect2(681,161,521,376),Rect2(83,722,488,419),Rect2(691,755,501,372)]
+const STILL_FEET: Array[Vector2] = [Vector2(320,612),Vector2(300,612),Vector2(316,610),Vector2(284,605)]
+const WALK_FEET: Array[Vector2] = [Vector2(317,615),Vector2(323,599),Vector2(315,615),Vector2(325,603)]
+var boar: Sprite3D
+var _last_hunt: int = -1
+var _casting: float = 0.0
+var _west: bool = false
 const GROUND: Shader = preload("res://scenes/village/ground.gdshader")
 const SLOPE: float = 0.085
 const ANGLE: float = -39.0
@@ -40,7 +53,7 @@ func _floor_mesh(w: Dictionary) -> void:
 	floor_node.mesh = plane
 	var mat: ShaderMaterial = ShaderMaterial.new()
 	mat.shader = GROUND
-	mat.set_shader_parameter("tiles",preload("res://assets/art/village/terrain.png"))
+	mat.set_shader_parameter("tiles",preload("res://assets/art/village/hd/terrain.png"))
 	var roads: PackedVector4Array = []
 	var widths: PackedFloat32Array = []
 	for a: Array in w.paths:
@@ -94,6 +107,13 @@ func _piece(id: int, town: bool) -> Texture2D:
 	var key: int = id + (20 if town else 0)
 	if not _panes.has(key):
 		var atlas: AtlasTexture = AtlasTexture.new()
+		var regions: Dictionary = ROOFS if town else WILD
+		if regions.has(id):
+			atlas.atlas = TOWN if town else LAND
+			atlas.region = regions[id]
+			atlas.filter_clip = true
+			_panes[key] = atlas
+			return atlas
 		atlas.atlas = BUILDINGS if town else DECOR
 		var cols: int = 3 if town else 4
 		var rows: Array[int] = TOWN_ROWS if town else ROWS
@@ -135,7 +155,7 @@ func _wilds() -> void:
 		for side: float in [-1.0,1.0]:
 			_prop(0 if i%3 else 3,side*(37.8+2*sin(i)) + 1.8,-31.0+i*1.6,6.2+sin(i*4),false)
 	for i: int in 30:
-		_prop(1 if i%2 else 0,-43.0+i*3,34.5+sin(i)*2,6.5,false)
+		_prop(1 if i%2 else 0,-43.0+i*3,46.5+sin(i)*2,6.5,false)
 	for i: int in 49:
 		var x: float = -34 + fmod(i*7.13,68.0)
 		var z: float = -23.0 - sin(i*2.54)*3.3
@@ -158,6 +178,28 @@ func _wilds() -> void:
 			_prop(3,side*(10.8+sin(i)),69+2*i,4.9,false)
 	for i: int in 12:
 		_prop(3,-14+i*2.6,94+sin(i),4.2,false)
+
+
+func _foothills(w: Dictionary) -> void:
+	var parts: Array[AtlasTexture] = []
+	for rect: Rect2 in FOREST:
+		var atlas: AtlasTexture = AtlasTexture.new()
+		atlas.atlas = HUNT
+		atlas.region = rect
+		atlas.filter_clip = true
+		parts.append(atlas)
+	for a: Array in w.outskirts:
+		var p: Vector2 = Vector2(a[1],a[2])
+		occluders.append(_billboard(parts[int(a[0])],p,a[3]))
+		_shadow(p,a[3]*1.15)
+	boar = _billboard(parts[1],VillageWalk.vec(w.hunt.prey),2.15)
+	boar.hide()
+	for i: int in 36:
+		var x: float = -33.0+fmod(13.74*i,69.0)
+		var z: float = 29.2+fmod(i*5.24,13.0)
+		if absf(x)>25 or z>40 or (z<32 and absf(x)>4):
+			_prop(0 if i%3 else 3,x,z,4.5+sin(i),false)
+		_billboard(parts[3],Vector2(x,z+0.35),1.3+0.5*sin(i))
 
 
 func _wall(w: Dictionary) -> void:
@@ -207,6 +249,7 @@ func build(w: Dictionary) -> void:
 	_floor_mesh(w)
 	_wilds()
 	_wall(w)
+	_foothills(w)
 	for a: Array in w.houses:
 		var p: Vector2 = Vector2(a[1],a[2])
 		var s: Sprite3D = _billboard(_piece(int(a[0]),true),p,a[3])
@@ -242,11 +285,11 @@ func build(w: Dictionary) -> void:
 	rival_shadow = _shadow(Vector2.ZERO,1.2)
 	rival.hide()
 	rival_shadow.hide()
-	hero.hframes = 4
-	hero.vframes = 3
-	hero.pixel_size = 2.36/(HERO.get_height()/3.0)
-	hero.offset.y = HERO.get_height()/6.0-8
-	hero.modulate = Color(1.52,1.46,1.32)
+	hero.hframes = 2
+	hero.vframes = 2
+	hero.pixel_size = 2.43/600.0
+	hero.offset.y = 299.5
+	hero.modulate = Color(1.10,1.06,1.02)
 	var shadow: Sprite3D = _shadow(Vector2.ZERO,1.54)
 	shadow.name = "Footfall"
 
@@ -265,8 +308,27 @@ func update_actor(v: VillageWalk, shift: Vector2, dt: float) -> void:
 	_left = _row == 1 and v.facing.x < 0
 	_phase = fmod(_phase+shift.length()/0.37,4.0) if shift.length()>0.00005 else 0.0
 	_frame = int(_phase)
-	hero.frame = _row*4+_frame
-	hero.flip_h = _left
+	_casting = maxf(0,_casting-dt)
+	var stride: bool = _frame%2==1 and _casting<=0
+	hero.texture = WALK if stride else HERO
+	hero.frame = 3 if _casting>0 or (stride and _row==1 and _frame==3) else _row
+	hero.flip_h = _west if _casting>0 else (_left if _row==1 else _frame==3)
+	# 两张图集逐帧对齐靴底，偏移以各格中心为原点。
+	var feet: Vector2 = (WALK_FEET if stride else STILL_FEET)[hero.frame]
+	hero.offset = Vector2(313.5-feet.x,feet.y-313.5)
+	boar.visible = v.hunt in [3,4,5]
+	if boar.visible:
+		var target: Vector3 = at(v.prey(),0.04)
+		if _last_hunt == 3 and v.hunt==4:
+			boar.flip_h = true
+		if _last_hunt not in [3,4,5] or v.hunt==3:
+			boar.position = target
+			boar.flip_h = false
+		boar.position = boar.position.move_toward(target,dt*5.0)
+		boar.scale.y = 1.0 if v.hunt==5 else 1.0+0.025*sin(Time.get_ticks_msec()*0.005)
+		boar.modulate = Color("eaa17f") if v.hunt==4 else Color.WHITE
+		boar.rotation.z = move_toward(boar.rotation.z,-0.25 if v.hunt==5 else 0.0,dt*2.0)
+	_last_hunt = v.hunt
 	for s: Sprite3D in occluders:
 		var diff: Vector3 = s.position-hero.position
 		var width: float = s.pixel_size*s.texture.get_width()
@@ -286,7 +348,7 @@ func sync_spar(v: VillageWalk) -> void:
 	var fight: VillageSpar = v.spar
 	rival.visible = fight.active
 	rival_shadow.visible = fight.active
-	hero.modulate = Color(1.52,1.46,1.32)
+	hero.modulate = Color(1.10,1.06,1.02)
 	if not fight.active:
 		return
 	rival.position = at(fight.rival,0.04)
@@ -307,13 +369,19 @@ func set_close_up(enabled: bool) -> void:
 	backlight.visible = not enabled
 
 
+## 施放月刃时切换画帧，近景则由肩肘带动手掌。
+func release_blade(direction: Vector2) -> void:
+	_casting = 0.24
+	_west = direction.x < 0
+	model.cast_blade()
+
+
 ## 近战出拳时前倾，落脚点仍由移动逻辑负责。
 func punch(direction: Vector2) -> void:
 	model.punch()
-	var base: Vector2 = Vector2(0,HERO.get_height()/6.0-8)
 	var tween: Tween = create_tween()
-	tween.tween_property(hero,"offset",base+Vector2(direction.x,-direction.y)*38,0.08)
-	tween.tween_property(hero,"offset",base,0.13)
+	tween.tween_property(hero,"rotation:z",-direction.x*0.16,0.08)
+	tween.tween_property(hero,"rotation:z",0.0,0.13)
 
 
 ## 击中后草茎闪动，断颈时靶子倒下，随后换上新靶。

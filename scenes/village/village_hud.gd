@@ -28,7 +28,7 @@ var timer: float = 0.0
 var _hot: Dictionary = {}
 var _brush: SystemFont = SystemFont.new()
 var _font: Font
-var _texture: Texture2D = preload("res://assets/art/village/fang.png")
+var _texture: Texture2D = preload("res://assets/art/village/hd/hero.png")
 var _frame_time: float = 0.0
 
 
@@ -116,7 +116,7 @@ func _draw() -> void:
 	_draw_route()
 	_markers(v.destination(),near)
 	_panel(Rect2(20,18,253,85))
-	draw_texture_rect_region(_texture,Rect2(26,21,73,79),Rect2(125,0,122,133))
+	draw_texture_rect_region(_texture,Rect2(26,21,73,79),Rect2(251,3,137,148))
 	_text(ui.player,Vector2(105,51),24,GOLD,false,true)
 	_text(v.practice.realm() if stats else (ui.open if stats else ui.young),Vector2(105,80),16)
 	if stats:
@@ -163,6 +163,8 @@ func _draw() -> void:
 		var verb: String = ui.action + " · " + str(v.world.places[near].name)
 		if v.step<v.world.tasks.size() and v.world.tasks[v.step].id==near:
 			verb = v.world.tasks[v.step].verb
+		elif near=="gate" and v.relic==v.world.inheritance.size() and v.hunt==0:
+			verb = v.world.hunt.offer
 		elif near == v.clue().get("id"):
 			verb = v.clue().verb
 		elif near==v.world.arena.school and v.passed() and not v.paid:
@@ -233,8 +235,8 @@ func _markers(goal: String, near: String) -> void:
 
 
 func _map_pos(p: Vector2) -> Vector2:
-	var scale_xy: Vector2 = Vector2(13.3,8.6) if not v.inside else Vector2(32,24)
-	var center: Vector2 = Vector2(2,1) if not v.inside else Vector2(0,79.5)
+	var scale_xy: Vector2 = Vector2(13.3,7.15) if not v.inside else Vector2(32,24)
+	var center: Vector2 = Vector2(2,7) if not v.inside else Vector2(0,79.5)
 	return (p-center)*scale_xy+size*.5+Vector2(0,15)
 
 
@@ -280,6 +282,13 @@ func _draw_map() -> void:
 			draw_rect(Rect2(origin-eave-Vector2(0,20),Vector2(a[3]*12,23)),Color("695839b4"))
 			draw_colored_polygon(PackedVector2Array([origin-eave,origin+eave,ridge+eave*0.75,ridge-eave*0.75]),Color("806845"))
 			draw_line(ridge-eave*0.76,ridge+eave*0.76,GOLD,1.6,true)
+	if not v.inside and v.hunt>=3:
+		var route: PackedVector2Array = []
+		for id: String in ["gate","hamlet","camp","tracks"]:
+			route.append(_map_pos(v.point(id)))
+		draw_dashed_line(route[0],route[1],Color("e7af74"),2,5)
+		draw_dashed_line(route[1],route[2],Color("e7af74"),2,5)
+		draw_dashed_line(route[2],route[3],Color("e7af74"),2,5)
 	if not v.trail.is_empty():
 		var path: PackedVector2Array = [_map_pos(v.pos)]
 		for p: Vector2 in v.trail:

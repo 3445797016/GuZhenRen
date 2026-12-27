@@ -106,7 +106,28 @@ func test_exploration_scene_navigation_and_skill() -> void:
 	hud.blade.emit()
 	assert_eq(v.strikes,1)
 	art.update_actor(v,Vector2.ZERO,0.1)
-	assert_eq(art.hero.frame,8)
+	assert_eq(art.hero.frame,3)
+	art.update_actor(v,Vector2.ZERO,0.3)
+	assert_eq(art.hero.frame,2)
+	assert_eq(art.hero.texture,art.HERO)
+	art.update_actor(v,Vector2.UP*0.4,0.08)
+	assert_eq(art.hero.texture,art.WALK)
+	assert_eq(art.hero.frame,2)
+	assert_eq(art.hero.texture.get_width(),1254)
+	assert_eq(art.boar.texture.get_width(),521)
+	v.paid = true
+	v.strikes = int(v.rules.hits)
+	v.relic = 4
+	v.hunt = 3
+	_walk(v,"tracks")
+	art.update_actor(v,Vector2.ZERO,0.1)
+	assert_true(art.boar.visible)
+	scene.set("_cooldown",0.0)
+	hud.blade.emit()
+	assert_eq(v.hunt,4)
+	scene.set("_cooldown",0.0)
+	hud.blade.emit()
+	assert_eq(v.hunt,5)
 
 
 func test_inheritance_saved_between_dig_and_open() -> void:
@@ -139,6 +160,40 @@ func test_inheritance_saved_between_dig_and_open() -> void:
 	assert_eq(v.practice.bag.strength_07.raw,1)
 	assert_eq(v.goal(),"")
 	assert_eq(v.destination(),"patrol")
+
+
+func test_boar_route_and_meal() -> void:
+	var v: VillageWalk = VillageWalk.new()
+	v.step = v.world.tasks.size()
+	v.strikes = int(v.rules.hits)
+	v.paid = true
+	v.relic = 4
+	v.practice._add("strength_07",false)
+	for place: String in ["gate","hamlet","camp","tracks"]:
+		_walk(v,place)
+		v.interact()
+	assert_eq(v.hunt,3)
+	v.power = 0
+	assert_false(v.hunt_blade())
+	assert_eq(v.hunt,3)
+	v.power = 44
+	assert_true(v.hunt_blade())
+	assert_eq(int(v.power),34)
+	var copy: VillageWalk = VillageWalk.new()
+	assert_true(copy.migrate_save(JSON.parse_string(JSON.stringify(v.snapshot()))))
+	assert_eq(copy.hunt,4)
+	assert_true(copy.hunt_blade())
+	assert_false(copy.hunt_blade())
+	var food: int = copy.practice.bag.strength_07.food
+	assert_eq(copy.interact(),copy.world.hunt.fed)
+	assert_eq(int(copy.practice.bag.strength_07.food),food+5)
+	food = copy.practice.bag.strength_07.food
+	copy.interact()
+	assert_eq(copy.practice.bag.strength_07.food,food)
+	assert_eq(copy.destination(),"patrol")
+	var corrupt: Dictionary = copy.snapshot()
+	corrupt.relic = 1
+	assert_false(copy.migrate_save(corrupt))
 
 
 func test_area_exit_before_awakening_and_reentry() -> void:

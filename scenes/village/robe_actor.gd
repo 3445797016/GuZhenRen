@@ -13,6 +13,9 @@ var _materials: Dictionary = {}
 var _time: float = 0.0
 var _stride: float = 0.0
 var _motion: float = 0.0
+var _knees: Array[Node3D] = []
+var _elbows: Array[Node3D] = []
+var _cast: float = 0.0
 var _strike: float = 0.0
 
 
@@ -65,15 +68,22 @@ func _init() -> void:
 	for side: float in [-1.0,1.0]:
 		var leg: Node3D = _joint(self,Vector3(side*0.14,0.78,0))
 		_legs.append(leg)
-		_piece(leg,INK,Vector3(0,-0.39,0),Vector3(0.183,0.65,0.19),1.18)
-		_piece(leg,HAIR,Vector3(0,-0.69,0.06),Vector3(0.207,0.18,0.37))
+		_piece(leg,INK,Vector3(0,-0.18,0),Vector3(0.181,0.39,0.19),1.18)
+		var knee: Node3D = _joint(leg,Vector3(0,-0.35,0))
+		_knees.append(knee)
+		_piece(knee,INK,Vector3(0,-0.154,0),Vector3(0.161,0.356,0.18),1.17)
+		_piece(knee,SILK,Vector3(0,-0.19,0),Vector3(0.18,0.07,0.20),1)
+		_piece(knee,HAIR,Vector3(0,-0.34,0.06),Vector3(0.207,0.18,0.37))
 		var arm: Node3D = _joint(_body,Vector3(side*0.298,1.6,0))
 		_arms.append(arm)
 		arm.rotation.z = side*0.19
-		_piece(arm,SILK,Vector3(0,-0.265,0),Vector3(0.32,0.59,0.34),0.62)
-		_piece(arm,INK,Vector3(0,-0.55,0),Vector3(0.324,0.12,0.35),0.94)
-		_piece(arm,GOLD,Vector3(0,-0.583,0),Vector3(0.328,0.022,0.35),1)
-		_piece(arm,SKIN,Vector3(0,-0.65,0.035),Vector3(0.14,0.2,0.16))
+		_piece(arm,SILK,Vector3(0,-0.124,0),Vector3(0.255,0.36,0.268),0.82)
+		arm = _joint(arm,Vector3(0,-0.28,0))
+		_elbows.append(arm)
+		_piece(arm,SILK,Vector3(0,-0.115,0),Vector3(0.32,0.328,0.34),0.78)
+		_piece(arm,INK,Vector3(0,-0.27,0),Vector3(0.324,0.12,0.35),0.94)
+		_piece(arm,GOLD,Vector3(0,-0.303,0),Vector3(0.328,0.022,0.35),1)
+		_piece(arm,SKIN,Vector3(0,-0.37,0.035),Vector3(0.14,0.2,0.16))
 		_piece(_body,"b7d3c9",Vector3(side*0.067,1.52,0.221),Vector3(0.079,0.51,0.041),1,-side*0.58)
 		_piece(_body,SILK,Vector3(side*0.16,0.775,0.266),Vector3(0.064,0.76,0.05),0.53,side*0.14)
 	_head()
@@ -102,6 +112,11 @@ func punch() -> void:
 	_strike = 0.26
 
 
+## 蓄腕、送掌和收势独立于近战挥拳。
+func cast_blade() -> void:
+	_cast = 0.4
+
+
 ## 转向取最短弧，停步后自然收势。
 func pose(face: Vector2, distance: float, dt: float, hurt: bool) -> void:
 	_time += dt
@@ -109,13 +124,21 @@ func pose(face: Vector2, distance: float, dt: float, hurt: bool) -> void:
 	_motion = move_toward(_motion,1.0 if distance>0.00005 else 0.0,dt*9.0)
 	_strike = maxf(0,_strike-dt)
 	var reach: float = sin(PI*_strike/0.26)
+	_cast = maxf(0,_cast-dt)
+	var blade: float = sin(PI*_cast/0.4)
 	var swing: float = sin(_stride)*_motion
 	rotation.y = lerp_angle(rotation.y,atan2(face.x,face.y),1-exp(-18*dt))
 	_body.position.y = 0.012*sin(3*_time)+0.043*absf(swing)
+	_body.rotation.y = -0.35*blade-0.19*reach+0.08*swing
 	_body.rotation.x = -0.19 if hurt else 0.09*_motion+0.14*reach
 	_tail.rotation.x = 0.37+0.53*_motion+0.06*sin(3*_time)
 	_tail.rotation.z = 0.16*swing+0.07*sin(2*_time)
 	for i: int in 2:
 		var angle: float = swing*(0.55 if i==0 else -0.55)
-		_legs[i].rotation.x = angle
-		_arms[i].rotation.x = -angle-0.16-(1.47*reach if i==1 else 0.0)
+		var lift: float = maxf(0,cos(_stride)*(1 if i==0 else -1))*_motion
+		_knees[i].rotation.x = 0.75*lift
+		_legs[i].rotation.x = angle-0.35*lift
+		var extend: float = maxf(blade,reach) if i==1 else 0.0
+		_elbows[i].rotation.x = -(0.21+0.22*_motion)*(1.0-extend)
+		_arms[i].rotation.x = lerpf(-angle-0.03,-1.64,extend)
+		_arms[i].rotation.z = (0.19+0.46*blade)*(1 if i==1 else -1)
