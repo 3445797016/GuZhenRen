@@ -177,6 +177,8 @@ func _draw() -> void:
 	if tab==4:
 		_progression()
 	else:
+		draw_rect(Rect2(560,170,660,397),Color("fff2d5"))
+		draw_rect(Rect2(560,170,660,397),EDGE,false,1)
 		_list_rows()
 		if rows.is_empty():
 			_ink(t.none if tab==1 else _ui.blank,888,372,22)
@@ -220,13 +222,31 @@ func _list_rows() -> void:
 	_button("next",Rect2(398,516,142,44),t.next,false,scroll+1<pages)
 
 
+# 无图版的项目使用题名印，不暗示物品类型或复用别的蛊图。
+func _name_seal(item: Dictionary) -> void:
+	var center: Vector2 = Vector2(703,249)
+	var ink: Color = RED if item.rank>=p.b.immortal else JADE
+	draw_circle(center,64,ink)
+	draw_arc(center,59,0,TAU,96,GOLD,1.5,true)
+	draw_arc(center,55,0,TAU,96,GOLD,0.7,true)
+	for side: float in [-1.0,1.0]:
+		var dot: Vector2 = center+Vector2(78*side,0)
+		draw_circle(dot,3,EDGE)
+		draw_line(dot,center+Vector2(108*side,0),EDGE,1)
+	var title: String = item.name.trim_suffix("仙蛊").trim_suffix("蛊")
+	if title.length()>3:
+		title = title.right(3)
+	_ink(title,center.x,center.y+10,30 if title.length()==3 else 38,PAPER,true)
+	_ink(p.book.ranks[item.rank],center.x,center.y+38,16,GOLD)
+
+
 func _item(id: String) -> void:
 	var item: Dictionary = p.items[id]
 	var owned: Dictionary = p.bag.get(id,{"raw":0,"bound":0,"food":0})
 	if art_by_id.has(id):
 		_picture(art_by_id[id],Rect2(575,174,256,150))
 	else:
-		_ink(t.fallback,700,251,26,EDGE,true)
+		_name_seal(item)
 	var label: String = t.projection if item.get("projection",false) else _ui.sections[item.rank]
 	_ink(label+"  ·  "+item.name,1018,206,25,INK,true)
 	_ink(item.get("description",p.book.types[item.effect]),1018,244,18,JADE)
@@ -292,7 +312,7 @@ func _item(id: String) -> void:
 			else:
 				caption = t.life_meal
 		_button(key,Rect2(584+215*i,445,198,47),caption,false,enabled)
-		_button("slot"+str(i),Rect2(584+215*i,510,198,47),t.equip % (i+1),p.slots[i]==id)
+		_button("slot"+str(i),Rect2(584+215*i,510,198,47),t.equip % (i+1),p.slots[i]==id,not item.get("passive",false) and item.effect!="relic")
 
 
 func _formula(row: Dictionary) -> void:
@@ -304,7 +324,7 @@ func _formula(row: Dictionary) -> void:
 	_ink(t.material,888,238,16,JADE)
 	var i: int = 0
 	var tier: int = 0
-	var spacing: int = mini(55,floori(180.0/row.parts.size()))
+	var spacing: int = mini(55,floori(174.0/row.parts.size()))
 	for id: String in row.parts:
 		tier = maxi(tier,p.items[id].rank)
 		_button("part"+id,Rect2(655,254+i*spacing,474,spacing-4),t.needpart % [p.items[id].name,int(row.parts[id]),p.count(id)],p.count(id)>=row.parts[id])
@@ -314,7 +334,10 @@ func _formula(row: Dictionary) -> void:
 		desc += "   ·   "+(t.cost2 % int(row.get("bead_cost",2)) if tier>=p.b.immortal else t.cost1 % int(p.b.move_cost))+"   "+t.cost4 % int(p.b.mind_cost)
 	elif row.material!="":
 		desc += "   ·   "+t.support % row.material
-	_ink(desc,888,446,18,RED)
+	var px: int = 18
+	while px>13 and ThemeDB.fallback_font.get_string_size(desc,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x>630:
+		px -= 1
+	_ink(desc,888,454,px,RED)
 	_ink(t.combo if combo else row.get("source",t.note),888,481,17)
 	_button("combine",Rect2(678,510,420,48),t.select if combo else t.craft % p.price("craft",row.out),true)
 

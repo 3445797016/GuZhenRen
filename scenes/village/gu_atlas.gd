@@ -165,7 +165,11 @@ func _button(key: String, r: Rect2, label: String, active: bool = false, enabled
 	draw_rect(r,JADE if active else (Color("ffeeca") if hover else Color("ebd6ac")))
 	draw_rect(r,GOLD if active else EDGE,false,1.0)
 	var center: Vector2 = r.get_center()
-	_ink(label,center.x,center.y+7,19,GOLD if active else (INK if enabled else EDGE))
+	var px: int = 19
+	var font: Font = ThemeDB.fallback_font
+	while px>12 and font.get_string_size(label,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x>r.size.x-10:
+		px -= 1
+	_ink(label,center.x,center.y+px*0.36,px,GOLD if active else (INK if enabled else EDGE))
 
 
 func _picture(card: Dictionary, bounds: Rect2) -> void:

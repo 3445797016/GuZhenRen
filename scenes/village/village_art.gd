@@ -10,6 +10,7 @@ const ANGLE: float = -39.0
 const ROWS: Array[int] = [2,312,575,855,1251]
 const TOWN_ROWS: Array[int] = [0,420,831,1252]
 var hero: Sprite3D
+var backlight: Sprite3D
 var rival: Sprite3D
 var rival_shadow: Sprite3D
 var targets: Array[Sprite3D] = []
@@ -154,6 +155,8 @@ func _wilds() -> void:
 
 
 func _wall(w: Dictionary) -> void:
+	var timber: ShaderMaterial = ShaderMaterial.new()
+	timber.shader = preload("res://scenes/village/timber.gdshader")
 	for row: Array in w.blocks:
 		var length: float = row[2]
 		for i: int in ceili(length/0.42):
@@ -164,14 +167,20 @@ func _wall(w: Dictionary) -> void:
 			beam.top_radius = 0.19
 			beam.bottom_radius = 0.24
 			beam.height = 2.2+0.18*sin(i*1.3)
-			var mat: StandardMaterial3D = StandardMaterial3D.new()
-			mat.albedo_color = Color("644534").lightened(0.05*sin(i))
-			beam.material = mat
+			beam.material = timber
 			post.mesh = beam
 			post.position = at(Vector2(x,row[1]+0.7),beam.height*0.5)
 			add_child(post)
-			if i%6==0:
-				_prop(4,x,row[1]+1.65,1.25,false)
+			if i%4==0:
+				_prop(4,x,row[1]+1.65,1.12+0.36*cos(i),false)
+		for h: float in [0.52,1.59]:
+			var rail: MeshInstance3D = MeshInstance3D.new()
+			var bar: BoxMesh = BoxMesh.new()
+			bar.size = Vector3(length,0.16,0.14)
+			bar.material = timber
+			rail.mesh = bar
+			rail.position = at(Vector2(row[0]+length*0.5-0.18,row[1]+0.92),h)
+			add_child(rail)
 
 
 ## 地表、建筑、山林、居民与主角。
@@ -215,6 +224,10 @@ func build(w: Dictionary) -> void:
 	curtain.rotation_degrees.x = ANGLE
 	curtain.position = at(VillageWalk.vec(w.waterfall))+curtain.basis.y*3.62
 	add_child(curtain)
+	backlight = _billboard(_shadows,Vector2.ZERO,2.15)
+	backlight.offset = Vector2.ZERO
+	backlight.scale.y = 1.42
+	backlight.modulate = Color(1.0,0.88,0.61,0.36)
 	hero = _billboard(HERO,Vector2.ZERO,1.82)
 	hero.name = "FangYuan"
 	rival = _prop(int(w.arena.figure),0,0,1.86,false)
@@ -223,9 +236,9 @@ func build(w: Dictionary) -> void:
 	rival_shadow.hide()
 	hero.hframes = 4
 	hero.vframes = 3
-	hero.pixel_size = 2.05/(HERO.get_height()/3.0)
+	hero.pixel_size = 2.36/(HERO.get_height()/3.0)
 	hero.offset.y = HERO.get_height()/6.0-8
-	hero.modulate = Color(1.23,1.21,1.15)
+	hero.modulate = Color(1.52,1.46,1.32)
 	var shadow: Sprite3D = _shadow(Vector2.ZERO,1.54)
 	shadow.name = "Footfall"
 
@@ -234,6 +247,8 @@ func build(w: Dictionary) -> void:
 func update_actor(v: VillageWalk, shift: Vector2, dt: float) -> void:
 	hero.position = at(v.pos,0.045)
 	hero.render_priority = 110 if v.spar.active or v.target_index()>=0 else _order(v.pos.y) + 1
+	backlight.position = hero.position+hero.basis.y*1.1
+	backlight.render_priority = hero.render_priority-1
 	$Footfall.position = at(v.pos,0.034)
 	_row = (2 if v.facing.y < 0 else 0) if absf(v.facing.y)>absf(v.facing.x) else 1
 	_left = _row == 1 and v.facing.x < 0
@@ -245,7 +260,7 @@ func update_actor(v: VillageWalk, shift: Vector2, dt: float) -> void:
 		var diff: Vector3 = s.position-hero.position
 		var width: float = s.pixel_size*s.texture.get_width()
 		var hides: bool = diff.z>0 and diff.z*0.7 < s.pixel_size*s.texture.get_height()+0.6 and absf(diff.x)<width*0.49
-		s.modulate.a = move_toward(s.modulate.a,0.22 if hides else 1.0,dt*5.0)
+		s.modulate.a = move_toward(s.modulate.a,0.13 if hides else 1.0,dt*5.0)
 
 
 func _process(_delta: float) -> void:
@@ -260,7 +275,7 @@ func sync_spar(v: VillageWalk) -> void:
 	var fight: VillageSpar = v.spar
 	rival.visible = fight.active
 	rival_shadow.visible = fight.active
-	hero.modulate = Color(1.23,1.21,1.15)
+	hero.modulate = Color(1.52,1.46,1.32)
 	if not fight.active:
 		return
 	rival.position = at(fight.rival,0.04)

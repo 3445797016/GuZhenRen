@@ -43,14 +43,19 @@ void fragment(){
 	vec3 earth=tile(p,vec2(0,.5));
 	vec3 rock=tile(p,vec2(.5,.5));
 	float noise=grass.g-.29;
+	// Keep the washes broader than the individual cobbles.
+	float wash=sin(p.x*.38+p.y*.14)*sin(p.y*.47-p.x*.11);
+	grass=mix(grass,vec3(.21,.30,.24),.31)+vec3(.035,.027,.008)*wash;
+	stone=mix(stone,vec3(.43,.44,.39),.28+.06*wash);
+	earth=mix(earth,vec3(.46,.38,.25),.24);
 	float cave=step(50.,p.y);
 	vec3 base=mix(grass,rock,cave);
 	base=mix(base,earth,1.-smoothstep(-.42,.6,weights.y+noise*1.7));
-	base=mix(base,stone,1.-smoothstep(-.16,.29,weights.x+noise*1.3));
+	base=mix(base,stone,1.-smoothstep(-.32,.43,weights.x+noise*1.45+wash*.16));
 	float wet=weights.z+noise*.8;
 	base=mix(base,rock,1.-smoothstep(1.05,1.65,wet));
 	float wave=sin(p.y*19.-TIME*4.+sin(4.*p.x+TIME)+noise*7.)*sin(4.3*p.x+TIME+sin(p.y*6.));
-	vec3 river=mix(rock*vec3(.45,.91,1.2),vec3(.06,.46,.48),.52)+wave*.045;
+	vec3 river=mix(rock*vec3(.45,.91,1.2),vec3(.16,.40,.39),.52)+wave*.045;
 	river+=vec3(.18,.23,.19)*smoothstep(.72,1.,wave+noise);
 	base=mix(base,river,1.-smoothstep(.85,1.15,wet));
 	float light=.93+.06*sin(.93*p.x+p.y*.6)+.06*sin(p.y*1.6-.8*p.x);
