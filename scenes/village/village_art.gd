@@ -9,6 +9,8 @@ const SLOPE: float = 0.085
 const ANGLE: float = -39.0
 const ROWS: Array[int] = [2,312,575,855,1251]
 const TOWN_ROWS: Array[int] = [0,420,831,1252]
+const RobeActor = preload("res://scenes/village/robe_actor.gd")
+var model: RobeActor = RobeActor.new()
 var hero: Sprite3D
 var backlight: Sprite3D
 var rival: Sprite3D
@@ -143,6 +145,10 @@ func _wilds() -> void:
 		var x: float = 12.5+fmod(i*3.71,13.0)
 		var z: float = -22+sin(i*3.17)*4.1
 		_prop(5,x,z,0.55+0.3*sin(i*1.1),false)
+	for i: int in 9:
+		var rock: Sprite3D = _prop(3,37.9+sin(i)*0.4,-24+i*1.2,3.7+cos(i),false)
+		rock.modulate = Color("816760")
+	_prop(3,35.2,-15.5,2.35,false).modulate = Color("74615b")
 	for i: int in 97:
 		var x: float = -8.0+fmod(6.3*i,16.0)
 		_prop(6,x,74+2.45*sin(i*2.22),0.81+0.4*sin(i),false)
@@ -230,6 +236,8 @@ func build(w: Dictionary) -> void:
 	backlight.modulate = Color(1.0,0.88,0.61,0.36)
 	hero = _billboard(HERO,Vector2.ZERO,1.82)
 	hero.name = "FangYuan"
+	add_child(model)
+	model.hide()
 	rival = _prop(int(w.arena.figure),0,0,1.86,false)
 	rival_shadow = _shadow(Vector2.ZERO,1.2)
 	rival.hide()
@@ -246,6 +254,9 @@ func build(w: Dictionary) -> void:
 ## 根据实际移动量计步，角色进入建筑背面后降低遮挡物的不透明度。
 func update_actor(v: VillageWalk, shift: Vector2, dt: float) -> void:
 	hero.position = at(v.pos,0.045)
+	model.position = hero.position
+	if model.visible:
+		model.pose(v.facing,shift.length(),dt,v.spar.active and v.spar.hurt>0)
 	hero.render_priority = 110 if v.spar.active or v.target_index()>=0 else _order(v.pos.y) + 1
 	backlight.position = hero.position+hero.basis.y*1.1
 	backlight.render_priority = hero.render_priority-1
@@ -289,8 +300,16 @@ func sync_spar(v: VillageWalk) -> void:
 		hero.modulate = Color("ff947e")
 
 
+## 近景与原画共用落点、战斗逻辑和碰撞范围。
+func set_close_up(enabled: bool) -> void:
+	model.visible = enabled
+	hero.visible = not enabled
+	backlight.visible = not enabled
+
+
 ## 近战出拳时前倾，落脚点仍由移动逻辑负责。
 func punch(direction: Vector2) -> void:
+	model.punch()
 	var base: Vector2 = Vector2(0,HERO.get_height()/6.0-8)
 	var tween: Tween = create_tween()
 	tween.tween_property(hero,"offset",base+Vector2(direction.x,-direction.y)*38,0.08)

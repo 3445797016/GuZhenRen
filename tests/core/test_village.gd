@@ -15,7 +15,7 @@ func _walk(v: VillageWalk, id: String) -> void:
 func test_walk_every_street_without_teleporting() -> void:
 	var v: VillageWalk = VillageWalk.new()
 	for id: String in v.world.places:
-		if v.local(id):
+		if v.local(id) and v.revealed(id):
 			_walk(v,id)
 	_walk(v,"hall")
 	v.interact()
@@ -73,6 +73,13 @@ func test_exploration_scene_navigation_and_skill() -> void:
 	var cam: Camera3D = scene.get("cam")
 	assert_true(cam.current)
 	assert_true(art.hero.visible)
+	art.set_close_up(true)
+	art.punch(Vector2.RIGHT)
+	art.update_actor(v,Vector2.RIGHT*0.2,0.05)
+	assert_true(art.model.visible)
+	assert_false(art.hero.visible)
+	assert_eq(art.model.position,art.hero.position)
+	art.set_close_up(false)
 	scene.call("_map")
 	assert_true(hud.expanded)
 	var start: Vector2 = v.pos
@@ -100,6 +107,38 @@ func test_exploration_scene_navigation_and_skill() -> void:
 	assert_eq(v.strikes,1)
 	art.update_actor(v,Vector2.ZERO,0.1)
 	assert_eq(art.hero.frame,8)
+
+
+func test_inheritance_saved_between_dig_and_open() -> void:
+	var v: VillageWalk = VillageWalk.new()
+	v.step = v.world.tasks.size()
+	v.strikes = int(v.rules.hits)
+	_walk(v,v.world.arena.school)
+	v.interact()
+	assert_eq(v.destination(),"grove")
+	var old: Dictionary = v.snapshot()
+	old.erase("relic")
+	assert_true(v.migrate_save(old))
+	assert_false(v.revealed("red_soil"))
+	for place: String in ["grove","grotto","red_soil"]:
+		assert_eq(v.goal(),place)
+		_walk(v,place)
+		v.interact()
+	var restored: VillageWalk = VillageWalk.new()
+	assert_true(restored.migrate_save(JSON.parse_string(JSON.stringify(v.snapshot()))))
+	assert_eq(restored.relic,3)
+	var invalid: Dictionary = restored.snapshot()
+	invalid.relic = 3.5
+	assert_false(restored.migrate_save(invalid))
+	assert_eq(restored.relic,3)
+	restored.interact()
+	assert_eq(restored.practice.bag.strength_07.raw,1)
+	assert_eq(restored.practice.count("strength_07"),0)
+	assert_true(v.migrate_save(restored.snapshot()))
+	v.interact()
+	assert_eq(v.practice.bag.strength_07.raw,1)
+	assert_eq(v.goal(),"")
+	assert_eq(v.destination(),"patrol")
 
 
 func test_area_exit_before_awakening_and_reentry() -> void:

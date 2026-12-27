@@ -18,6 +18,7 @@ var strikes: int = 0
 var middle: float = 0.0
 var spent: int = 0
 var paid: bool = false
+var relic: int = 0
 var hours: float = 0.0
 var practice: GuPractice = GuPractice.new()
 var spar: VillageSpar = VillageSpar.new()
@@ -155,18 +156,40 @@ func local(id: String) -> bool:
 	return _cave.has_point(point(id)) == inside
 
 
+## 花酒线只在领过补贴后出现，不锁定巡守及切磋。
+func clue() -> Dictionary:
+	return world.inheritance[relic] if paid and relic < world.inheritance.size() else {}
+
+
+## 发现石壁后的甬道之前不显示入口。
+func revealed(id: String) -> bool:
+	return id != "red_soil" or relic >= 2
+
+
 ## 跨区时指向石梯，任务本身不推进。
 func goal() -> String:
 	if step >= world.tasks.size():
-		return world.exit if inside else ""
+		return world.exit if inside else str(clue().get("id",""))
 	var id: String = world.tasks[step].id
 	return id if local(id) else (world.exit if inside else world.gate)
+
+
+## 地图、任务按钮和头顶路标共用同一终点。
+func destination() -> String:
+	var id: String = goal()
+	if id != "":
+		return id
+	if not passed():
+		return world.arena.field
+	return "patrol" if paid else world.arena.school
 
 
 func nearest() -> String:
 	var best: String = ""
 	var d: float = rules.reach
 	for id: String in world.places:
+		if not revealed(id):
+			continue
 		var dist: float = pos.distance_to(point(id))
 		if dist < d:
 			best = id
@@ -188,6 +211,12 @@ func interact() -> String:
 		paid = true
 		stones += int(rules.allowance)
 		return world.combat.paid
+	var lead: Dictionary = clue()
+	if not inside and lead.get("id") == id:
+		if lead.has("gu"):
+			practice._add(lead.gu,false)
+		relic += 1
+		return lead.note
 	if step < world.tasks.size() and world.tasks[step].id == id:
 		var task: Dictionary = world.tasks[step]
 		stones += int(task.cost)
@@ -430,7 +459,7 @@ func cast(offset: float = 0.0) -> int:
 func snapshot() -> Dictionary:
 	return {"save_version":2,"mainline":true,"practice":practice.snapshot(), "pos":[pos.x,pos.y], "step":step,"seen":seen.duplicate(),
 		"power":power,"strikes":strikes if passed() else 0,"inside":inside,
-		"middle":middle,"spent":spent,"paid":paid,"hours":hours}
+		"middle":middle,"spent":spent,"relic":relic,"paid":paid,"hours":hours}
 
 
 ## 从进度重算元石，拒绝非法区域及障碍物内的坐标。
@@ -455,6 +484,11 @@ func migrate_save(value: Variant) -> bool:
 			return false
 	var completed: bool = value.strikes==rules.hits
 	if not extras.get("paid") is bool or extras.spent!=int(extras.spent):
+		return false
+	var progress: Variant = value.get("relic",0)
+	if typeof(progress) not in [TYPE_FLOAT,TYPE_INT] or not is_finite(progress) or progress<0 or progress>world.inheritance.size() or int(progress)!=progress:
+		return false
+	if progress>0 and not extras.paid:
 		return false
 	if not completed and (extras.paid or extras.middle>0):
 		return false
@@ -495,6 +529,7 @@ func migrate_save(value: Variant) -> bool:
 	middle = extras.middle
 	spent = int(extras.spent)
 	paid = extras.paid
+	relic = int(progress)
 	hours = extras.hours
 	power = clampf(value.power,0,rules.capacity-middle) if step >= world.abilities.aperture else 0.0
 	if legacy or not value.get("mainline",false):
@@ -682,7 +717,7 @@ func explore(slot: int) -> String:
 			if item.travel=="watch":
 				practice.mind -= int(practice.b.drain)
 			for place: String in world.places:
-				if local(place) and pos.distance_to(point(place))<=radius and not seen.has(place):
+				if revealed(place) and local(place) and pos.distance_to(point(place))<=radius and not seen.has(place):
 					seen.append(place)
 		"leaf": practice.grow_leaf()
 		"lotus": power = minf(rules.capacity-middle,power+30)

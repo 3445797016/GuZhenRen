@@ -11,11 +11,18 @@ var stick: TouchJoystick = TouchJoystick.new()
 var _cooldown: float = 0.0
 var _save_time: float = 0.0
 var _dirty: bool = false
-var _zoom: float = 18.6
+var _zoom: float = 16.6
+var _wide: float = 16.6
 var _entrance_time: float = 0.0
 
 
 func _ready() -> void:
+	if DisplayServer.get_name() != "headless" and OS.has_feature("pc") and not Engine.is_embedded_in_editor():
+		var win: Window = get_window()
+		var area: Rect2i = DisplayServer.screen_get_usable_rect(win.current_screen)
+		if win.mode == Window.MODE_WINDOWED and not area.encloses(Rect2i(win.position,win.size)):
+			win.size = win.size.min((area.size-Vector2i(32,80)).max(Vector2i(640,360)))
+			win.position = area.position+(area.size-win.size)/2
 	if persist and FileAccess.file_exists(SAVE):
 		if not v.migrate_save(JSON.parse_string(FileAccess.get_file_as_string(SAVE))):
 			persist = false
@@ -111,6 +118,16 @@ func _unhandled_input(event: InputEvent) -> void:
 			_map()
 		elif not hud.expanded:
 			match event.keycode:
+				KEY_F7, KEY_V:
+					if art.model.visible:
+						_zoom = _wide
+					else:
+						_wide = _zoom
+						_zoom = 8.6
+					art.set_close_up(not art.model.visible)
+				KEY_F11:
+					var win: Window = get_window()
+					win.mode = Window.MODE_WINDOWED if win.mode == Window.MODE_FULLSCREEN else Window.MODE_FULLSCREEN
 				KEY_G: _atlas()
 				KEY_H: _practice()
 				KEY_1: _invoke(0)
@@ -135,7 +152,7 @@ func _unhandled_input(event: InputEvent) -> void:
 					_duel(false,_aim_direction(event.position))
 				else:
 					v.trail.clear()
-			MOUSE_BUTTON_WHEEL_UP: _zoom = maxf(11.5,_zoom-1.4)
+			MOUSE_BUTTON_WHEEL_UP: _zoom = maxf(7.2,_zoom-1.4)
 			MOUSE_BUTTON_WHEEL_DOWN: _zoom = minf(24.0,_zoom+1.4)
 
 
@@ -204,7 +221,7 @@ func _map() -> void:
 func _go(id: String) -> void:
 	if hud.expanded:
 		_map()
-	if not v.local(id) or not v.route(v.point(id)):
+	if not v.revealed(id) or not v.local(id) or not v.route(v.point(id)):
 		hud.say(hud.ui.blocked)
 
 

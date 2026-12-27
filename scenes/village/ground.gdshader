@@ -57,6 +57,13 @@ void fragment(){
 	float wave=sin(p.y*19.-TIME*4.+sin(4.*p.x+TIME)+noise*7.)*sin(4.3*p.x+TIME+sin(p.y*6.));
 	vec3 river=mix(rock*vec3(.45,.91,1.2),vec3(.16,.40,.39),.52)+wave*.045;
 	river+=vec3(.18,.23,.19)*smoothstep(.72,1.,wave+noise);
+	float foam = 1.-smoothstep(.025,.12,abs(wet-.84+.07*wave));
+	river+=vec3(.19,.24,.21)*foam*smoothstep(-.4,.55,wave+noise*1.7);
+	float ring=fract(TIME*.54);
+	float ripple=abs(length((p-vec2(34.,-24.))*vec2(1.,1.25))-ring*1.32);
+	river+=vec3(.27,.39,.42)*(1.-smoothstep(.02,.08,ripple))*(1.-ring);
+	float tunnel=strip(p,vec2(35.,-23.),vec2(35.,-17.));
+	base=mix(base,earth*vec3(.91,.59,.44),1.-smoothstep(.52,1.16,tunnel+noise*.65));
 	base=mix(base,river,1.-smoothstep(.85,1.15,wet));
 	float light=.93+.06*sin(.93*p.x+p.y*.6)+.06*sin(p.y*1.6-.8*p.x);
 	base*=mix(vec3(.94,1.,1.02)*light,vec3(.43,.77,.88),cave);
@@ -65,6 +72,8 @@ void fragment(){
 	float moon=max(length(p-vec2(0.,3.35))-1.62,1.67-length(p-vec2(.52,2.95)));
 	base=mix(base,vec3(.93,.77,.45),.48*max(rings,1.-smoothstep(-.01,.02,moon)));
 	if(p.y>50.){
+		float pool=1.-smoothstep(0.,4.3,abs(p.y-75.+sin(p.x*.92)));
+		base+=pool*vec3(.04,.095,.17)*(.83+.17*sin(TIME*1.7+p.x));
 		base*=1.-.78*smoothstep(.69,1.3,length((p-vec2(0.,79.))/vec2(11.,13.)));
 	}
 	ALBEDO=base;

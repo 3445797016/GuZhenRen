@@ -76,7 +76,7 @@ func click(p: Vector2) -> bool:
 			"_atlas": atlas_toggle.emit()
 			"_practice": practice_toggle.emit()
 			"_cast0","_cast1","_cast2","_cast3": invoke.emit(id.right(1).to_int())
-			"_goal": navigate.emit(("patrol" if v.paid else v.world.arena.school) if v.passed() and not v.inside else ("yard" if v.goal().is_empty() else v.goal()))
+			"_goal": navigate.emit(v.destination())
 			"_use": use.emit()
 			"_blade": blade.emit()
 			"_spar","_punch","_stone","_rest","_brew": action.emit(id.substr(1))
@@ -104,7 +104,7 @@ func _screen(p: Vector2, height: float = 0.0) -> Vector2:
 
 
 func _draw() -> void:
-	if not is_instance_valid(cam) or not cam.is_inside_tree():
+	if not is_instance_valid(cam) or not cam.is_inside_tree() or size.x<124 or size.y<185:
 		return
 	_hot.clear()
 	if expanded:
@@ -114,7 +114,7 @@ func _draw() -> void:
 	var near: String = v.nearest()
 	var stats: bool = v.step >= v.world.abilities.aperture
 	_draw_route()
-	_markers(goal,near)
+	_markers(v.destination(),near)
 	_panel(Rect2(20,18,253,85))
 	draw_texture_rect_region(_texture,Rect2(26,21,73,79),Rect2(125,0,122,133))
 	_text(ui.player,Vector2(105,51),24,GOLD,false,true)
@@ -145,6 +145,8 @@ func _draw() -> void:
 		target = v.world.combat.guard % v.spar.guard
 		detail = v.world.combat[v.spar.phase]
 		goal = ""
+	elif not v.inside and not v.clue().is_empty():
+		target = v.clue().title
 	elif v.passed() and not v.inside:
 		target = v.world.combat.practice
 		detail = v.world.combat.guide if not v.paid else v.world.combat.patrol
@@ -161,6 +163,8 @@ func _draw() -> void:
 		var verb: String = ui.action + " · " + str(v.world.places[near].name)
 		if v.step<v.world.tasks.size() and v.world.tasks[v.step].id==near:
 			verb = v.world.tasks[v.step].verb
+		elif near == v.clue().get("id"):
+			verb = v.clue().verb
 		elif near==v.world.arena.school and v.passed() and not v.paid:
 			verb = v.world.combat.allow
 		elif v.world.places[near].get("entrance",false):
@@ -186,6 +190,15 @@ func _draw_route() -> void:
 		draw_circle(s,3.1,Color("f9e29bd9"))
 	if not v.trail.is_empty():
 		draw_arc(_screen(v.trail[-1]),12,0,TAU,20,GOLD,2,true)
+	if not v.inside and v.relic in [2,3]:
+		var flower: Vector2 = _screen(v.point("red_soil"),0.18)
+		draw_circle(flower,23+3*sin(_frame_time*3),Color("ebaa4038"))
+		for i: int in 9:
+			var axis: Vector2 = Vector2.RIGHT.rotated(TAU*i/9)
+			if v.relic == 3:
+				draw_colored_polygon(PackedVector2Array([flower,flower+axis.rotated(-0.46)*11,flower+axis*19,flower+axis.rotated(0.46)*11]),Color("d59135"))
+			draw_circle(flower+axis*(9+5*sin(_frame_time*2+i)),2,GOLD)
+		draw_circle(flower,5,IVORY)
 	if v.step==v.world.abilities.trail and not v.inside:
 		var u: float = fmod(_frame_time*0.48, float(v.world.trail.size()-1))
 		var p: Vector2 = VillageWalk.vec(v.world.trail[int(u)]).lerp(VillageWalk.vec(v.world.trail[int(u)+1]),fmod(u,1.0))
@@ -202,7 +215,7 @@ func _draw_route() -> void:
 
 func _markers(goal: String, near: String) -> void:
 	for id: String in v.world.places:
-		if not v.local(id):
+		if not v.local(id) or not v.revealed(id):
 			continue
 		var p: Vector2 = v.point(id)
 		var s: Vector2 = _screen(p)+Vector2(0,-72)
@@ -225,6 +238,29 @@ func _map_pos(p: Vector2) -> Vector2:
 	return (p-center)*scale_xy+size*.5+Vector2(0,15)
 
 
+func _landmarks() -> void:
+	var river: PackedVector2Array = []
+	if v.inside:
+		for i: int in range(-36,37):
+			var x: float = i*0.25
+			river.append(_map_pos(Vector2(x,79.0-sin(x*0.36)*0.75)))
+		for i: int in 110:
+			var bloom: Vector2 = _map_pos(Vector2(7.8*sin(13.1*i),74+2.4*cos(2.7*i)))
+			draw_circle(bloom,5,Color("89c5e52d"))
+			draw_circle(bloom,1.6,Color("bfefffab"))
+	else:
+		for a: Array in v.world.stream:
+			river.append(_map_pos(VillageWalk.vec(a)))
+		for i: int in 130:
+			var tree: Vector2 = _map_pos(Vector2(-32+57*fmod(i*0.618,1),-22+3*sin(i*2.4)))
+			draw_circle(tree,11,Color("49736055"))
+			draw_line(tree+Vector2(-3,3),tree+Vector2(3,-4),Color("8fbe9677"),2,true)
+	var width: float = 42.0 if v.inside else 20.0
+	draw_polyline(river,Color("457776"),width+3,true)
+	draw_polyline(river,Color("205155"),width,true)
+	draw_polyline(river,Color("81c8bf"),1.3,true)
+
+
 func _draw_map() -> void:
 	draw_rect(Rect2(Vector2.ZERO,size), Color("061513bb"))
 	var left: Vector2 = size*0.5-Vector2(574,325)
@@ -232,22 +268,29 @@ func _draw_map() -> void:
 	_text(ui.cave_name if v.inside else ui.map_title,left+Vector2(37,49),28,GOLD,false,true)
 	_text(ui.tips,left+Vector2(369,47),16,JADE)
 	_tag("_map",ui.back,left+Vector2(1048,40),128)
+	_landmarks()
 	for a: Array in v.world.paths:
 		if (a[1]>50) == v.inside:
 			draw_line(_map_pos(Vector2(a[0],a[1])),_map_pos(Vector2(a[2],a[3])),Color("82765980"),a[4]*3,true)
 	if not v.inside:
-		var points: PackedVector2Array = []
-		for a: Array in v.world.stream:
-			points.append(_map_pos(VillageWalk.vec(a)))
-		draw_polyline(points,Color("426f6c"),9,true)
 		for a: Array in v.world.houses:
 			var origin: Vector2 = _map_pos(Vector2(a[1],a[2]))
-			draw_rect(Rect2(origin-Vector2(a[3]*6,20),Vector2(a[3]*12,23)),Color("695839b4"))
+			var eave: Vector2 = Vector2(a[3]*6,0)
+			var ridge: Vector2 = origin-Vector2(0,24)
+			draw_rect(Rect2(origin-eave-Vector2(0,20),Vector2(a[3]*12,23)),Color("695839b4"))
+			draw_colored_polygon(PackedVector2Array([origin-eave,origin+eave,ridge+eave*0.75,ridge-eave*0.75]),Color("806845"))
+			draw_line(ridge-eave*0.76,ridge+eave*0.76,GOLD,1.6,true)
+	if not v.trail.is_empty():
+		var path: PackedVector2Array = [_map_pos(v.pos)]
+		for p: Vector2 in v.trail:
+			path.append(_map_pos(p))
+		draw_polyline(path,Color("132825"),6,true)
+		draw_polyline(path,GOLD,2.5,true)
 	for id: String in v.world.places:
-		if v.local(id):
+		if v.local(id) and v.revealed(id):
 			var at: Vector2 = _map_pos(v.point(id))
 			var name_text: String = v.world.places[id].name
-			_tag(id,name_text,at,name_text.length()*18+18,GOLD if id==v.goal() else (JADE if v.seen.has(id) else IVORY))
+			_tag(id,name_text,at,name_text.length()*18+18,GOLD if id==v.destination() else (JADE if v.seen.has(id) else IVORY))
 	var player: Vector2 = _map_pos(v.pos)
 	draw_circle(player,10,Color("0b352f"))
 	draw_circle(player,6,JADE)
