@@ -3,6 +3,8 @@ render_mode unshaded;
 uniform vec3 tint : source_color = vec3(.18,.84,.72);
 uniform float fill = 1.;
 uniform float purified = 0.;
+uniform float wall_stage = 0.;
+uniform float stress = 0.;
 uniform float awakened = 1.;
 
 float hash(vec2 p) {
@@ -56,6 +58,18 @@ void fragment(){
 	vec3 col=mix(sky,sea,smoothstep(-.005,.005,y+.012*(mist-.5)));
 	col+=vec3(.65,.95,.85)*exp(-abs(y+.012*(mist-.5))*140.)*(.16+.55*glow);
 	col*=1.-.64*smoothstep(.28,.68,length(p));
+	// 水膜流动、石膜斑点和晶膜裂纹只作用于空窍边缘。
+	float rim = exp(-abs(band-.66)*15.);
+	float sheen = .5+.5*sin(arc*280.+mist*17.-t*4.);
+	if(wall_stage>=1.){
+		float texture_mask = wall_stage<2. ? sheen : noise(p*108.);
+		col += rim*texture_mask*vec3(.26,.33,.34);
+	}
+	if(wall_stage>=3.){
+		float edge=abs(fract(p.y*10.+abs(p.x)*3.+cloud(p*31.)*.54)-.5);
+		col+=rim*vec3(.23,.35,.4)*(.55+step(.5,fract(arc*55.)));
+		col+=rim*pearl*(1.-smoothstep(.0,.025,edge))*stress*2.4;
+	}
 	col*=.33+.67*awakened;
 	col*=.52+.48*smoothstep(.02,.26,UV.y)*smoothstep(.04,.29,1.-UV.y);
 	COLOR=vec4(col,1.);

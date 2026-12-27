@@ -1,5 +1,7 @@
 {
   "gu_practice": {
+    "wall_cost": [60,80,100], "crystal_need": [0,55,60,65,70],
+    "crystal_window": 0.25, "channel_gain": 4, "channel_hours": 6,
     "reserve": 44, "will": 18, "resist": 2, "water": 5, "bulk": 5,
     "start": 90, "harvest": 45, "reward": 42, "train": 12,
     "buy": 3, "feed": 1, "craft": 5, "grain": 6,

@@ -51,6 +51,17 @@ func _sea_background(p: GuPractice) -> void:
 		draw_circle(pos,4.0,Color(glow,glow.a*0.14))
 	_ink("元  海" if opened else "空  窍",640,76,43,PAPER,true)
 	_ink(p.realm()+"   ·   "+p.book.essence[p.rank] if opened else p.book.essence[0],640,109,19,GOLD)
+	var wall_ratio: float = float(p.wall)/maxi(1,p.wall_target())
+	sea_material.set_shader_parameter("wall_stage",float(p.stage if opened and p.rank<p.b.immortal else 0))
+	sea_material.set_shader_parameter("stress",wall_ratio if p.crystal() else 0.0)
+	if opened and p.rank<p.b.immortal:
+		var label: String = p.ui.wall_lock if p.stone else p.book.walls[p.stage]
+		if p.wall_target()>0:
+			label = p.ui.wall_note % [label,p.wall,p.wall_target()]
+		_ink(label,640,136,17,PAPER)
+		draw_rect(Rect2(542,144,196,3),DARK)
+		draw_rect(Rect2(542,144,196*wall_ratio,3),GOLD)
+		_ink(p.ui.wall_rate % int(v.recovery_rate()),1087,163,15,PAPER)
 	for sign_x: int in [-1,1]:
 		var q: Vector2 = Vector2(640+sign_x*94,60)
 		draw_line(q,q+Vector2(sign_x*99,0),Color(GOLD,0.56),1)

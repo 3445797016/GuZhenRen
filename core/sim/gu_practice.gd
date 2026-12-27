@@ -14,6 +14,8 @@ var day: int = 1
 var money: int
 var rank: int = 1
 var stage: int = 0
+var wall: int = 0
+var quiet: float = 0.0
 var wins: int = 0
 var total: int = 0
 var beads: int = 0
@@ -298,7 +300,9 @@ func advance_breaths(seconds: float) -> bool:
 
 
 ## 采集与修行推进一天，断粮停用，超过宽限期饿死。
-func tick_day(harvest: bool = true) -> void:
+func tick_day(harvest: bool = true, clock_managed: bool = false) -> void:
+	if not clock_managed and crystal():
+		reset_wall()
 	day += 1
 	lost = 0
 	if harvest:
@@ -349,6 +353,34 @@ func tick_day(harvest: bool = true) -> void:
 		grow_leaf()
 
 
+## 一至四转巅峰需要冲击晶膜。升仙仍走渡劫条件。
+func crystal() -> bool:
+	return rank<b.ascend and stage==book.stages.size()-1 and not stone
+
+
+## 当前温养目标，石窍与渡劫不走此路径。
+func wall_target() -> int:
+	if crystal():
+		return int(b.crystal_need[rank])
+	if stone or rank>=b.immortal or stage>=book.stages.size()-1:
+		return 0
+	return int(b.wall_cost[stage])
+
+
+## 变更窍壁时清除旧进度。
+func reset_wall() -> void:
+	wall = 0
+	quiet = 0.0
+
+
+## 中断按游戏内小时计时，普通温养不会丢失。
+func rest_wall(hours: float) -> void:
+	if crystal() and wall>0 and hours>0:
+		quiet += hours
+		if quiet>=b.crystal_window:
+			reset_wall()
+
+
 ## 凡人四阶，升仙和仙人渡劫抽象为本转胜场门槛。舍利只能升同转小境界。
 func train(relic: bool = false) -> String:
 	if stone:
@@ -363,13 +395,17 @@ func train(relic: bool = false) -> String:
 		for id: String in bag:
 			if items[id].effect=="relic" and items[id].rank==rank and count(id)>0:
 				_consume(id,1)
+				reset_wall()
 				stage += 1
 				return realm()
 		return ui.level
+	if crystal():
+		return ui.wall_gate
 	if money<b.train:
 		return ui.short
 	if stage==steps-1 and rank>=b.ascend and wins==0:
 		return ui.condition
+	reset_wall()
 	money -= int(b.train)
 	stage += 1
 	if stage==steps:
@@ -390,7 +426,7 @@ func reward() -> String:
 
 ## 只保存永久进度，切磋中的状态不会带入下一场。
 func snapshot() -> Dictionary:
-	return {"version":1,"slurry":slurry,"slurry_wait":slurry_wait,"credit":credit,"temper":temper.duplicate(),
+	return {"version":1,"wall":wall,"quiet":quiet,"slurry":slurry,"slurry_wait":slurry_wait,"credit":credit,"temper":temper.duplicate(),
 		"breaths":breaths,"rain_days":rain_days,"frog_stones":frog_stones,"annual_days":annual_days,"gates":gates.duplicate(),"venom":venom,"blood_day":blood_day,"physique":physique.duplicate(),"stone":stone,
 		"vault":vault,"frozen":frozen.duplicate(),"years":years,"leaf_until":leaf_until,"bag":bag.duplicate(true),"slots":slots.duplicate(),"move":move,
 		"day":day,"money":money,"rank":rank,"stage":stage,"wins":wins,"total":total,
@@ -437,6 +473,19 @@ func restore(s: Variant) -> bool:
 	if not _number(s.get("blood_day",0),0,int(s.day)) or not _number(s.get("vault",0),0,100):
 		return false
 	if not s.get("stone",false) is bool or not s.get("physique",{}) is Dictionary or not s.get("frozen",{}) is Dictionary:
+		return false
+	var target: int = 0
+	if not s.get("stone",false) and s.rank<b.immortal:
+		if s.stage<book.stages.size()-1:
+			target = int(b.wall_cost[int(s.stage)])
+		elif s.rank<b.ascend:
+			target = int(b.crystal_need[int(s.rank)])
+	if not _number(s.get("wall",0),0,maxi(0,target-1)):
+		return false
+	var idle: Variant = s.get("quiet",0)
+	if typeof(idle) not in [TYPE_INT,TYPE_FLOAT] or not is_finite(idle) or idle<0 or idle>=b.crystal_window:
+		return false
+	if idle>0 and (s.stage!=book.stages.size()-1 or s.get("wall",0)==0):
 		return false
 	var gains: Dictionary = {}
 	for id: String in s.get("physique",{}):
@@ -485,6 +534,8 @@ func restore(s: Variant) -> bool:
 	frog_stones = int(s.get("frog_stones",0))
 	annual_days = int(s.get("annual_days",0))
 	venom = int(s.get("venom",0))
+	wall = int(s.get("wall",0))
+	quiet = float(idle)
 	physique = gains
 	frozen = protected
 	stone = s.get("stone",false)

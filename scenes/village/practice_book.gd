@@ -130,14 +130,28 @@ func _activate(key: String) -> void:
 		return
 	elif v.step<v.world.abilities.blade:
 		notice = t.unlock
-	elif not v.passed() and key in ["combine","train","relic"]:
+	elif not v.passed() and key in ["combine","train","relic","wash","channel","brew","rest"]:
 		notice = t.blocked
 	elif v.spar.active:
 		notice = t.locked
 	else:
 		var old_day: int = p.day
+		var old_stage: int = p.stage
 		p.reserve = floori(v.power)
 		match key:
+			"wash","channel":
+				notice = v.wash(key=="channel")
+			"brew","rest":
+				var start: float = v.hours
+				var outcome: String = v.cultivate(key)
+				if outcome=="rested":
+					notice = t.wall_rested % (v.hours-start)
+				elif outcome=="brewed":
+					notice = t.wall_brewed
+				elif outcome=="full":
+					notice = t.wall_full
+				else:
+					notice = t.wrong if outcome=="wrong_wine" else (t.stone_lock if p.stone else t.power)
 			"day":
 				var prior_money: int = p.money
 				p.tick_day()
@@ -145,7 +159,16 @@ func _activate(key: String) -> void:
 				if tab<2:
 					_refresh(id)
 			"train","relic":
+				if key=="train" and p.crystal():
+					tab = 1
+					search.text = ""
+					_refresh()
+					notice = t.wall_timeout
+					return
 				notice = p.train(key=="relic")
+				if old_stage!=p.stage:
+					v.power = minf(v.rules.capacity,v.power+v.middle)
+					v.middle = 0.0
 				if key=="train" and p.lost>0 and notice==p.realm():
 					notice += "   "+t.died % p.lost
 			"buy","refine","feed":
@@ -156,7 +179,11 @@ func _activate(key: String) -> void:
 			_:
 				if key.begins_with("slot"):
 					notice = p.manage("equip",id,key.substr(4).to_int())
-		if p.day>old_day:
+		if p.day>old_day and key in ["wash","channel","rest"]:
+			if p.lost>0:
+				notice += " · "+t.died % p.lost
+			_refresh(id)
+		elif p.day>old_day:
 			v.hours += 24*(p.day-old_day)
 			if not p.stone:
 				v.power = v.rules.capacity-v.middle
@@ -374,8 +401,8 @@ func _progression() -> void:
 	_ink(p.realm()+"   "+(str(p.stage+1)+" / "+str(steps) if p.rank<p.b.max_rank else t.end),329,337,23,JADE)
 	_ink(t.ess % [p.book.essence[p.rank],p.beads,p.mind],329,378,19)
 	_ink(t.victory % [p.wins,p.total],329,417,18)
-	_ink(t.cost % int(p.b.train),329,461,16,RED)
-	_button("train",Rect2(93,490,225,54),t.train if p.stage<steps-1 else t.pass,true)
+	_ink(t.wall_gate if p.crystal() else t.cost % int(p.b.train),329,461,16,RED)
+	_button("train",Rect2(93,490,225,54),t.wall_open if p.crystal() else (t.train if p.stage<steps-1 else t.pass),true)
 	_button("relic",Rect2(335,490,225,54),t.relic)
 	for i: int in 6:
 		var line: String = [t.intro,t.time2,t.intro2,t.challenge,t.foodhelp,t.warning][i]
@@ -384,6 +411,17 @@ func _progression() -> void:
 
 func _draw_sea() -> void:
 	_sea_background(p)
+	if not sea_detail and v.passed() and p.wall_target()>0 and not v.spar.active:
+		_sea_key("wash",Rect2(36,102,148,40),t.wall_burst if p.crystal() else t.wall_wash)
+		if p.crystal():
+			_sea_key("channel",Rect2(196,102,148,40),t.wall_stone)
+		else:
+			_sea_key("brew",Rect2(196,102,148,40),t.wall_brew)
+		_sea_key("rest",Rect2(1096,102,148,40),t.wall_rest)
+		var tip: String = t.wall_hint
+		if p.crystal():
+			tip = t.wall_channel % [p.b.channel_gain,p.b.channel_hours]
+		_ink(tip,192,165,15,PAPER)
 	if rows.is_empty():
 		var message: String = t.none if search.text.is_empty() else _ui.blank
 		if v.step<v.world.abilities.aperture:
@@ -413,4 +451,9 @@ func _draw_sea() -> void:
 	var hint: String = notice
 	if hint=="" and not rows.is_empty():
 		hint = t.locked if v.spar.active else ("点选蛊虫 · 查看养炼" if not sea_detail else "")
-	_ink(hint,640,628,16,GOLD)
+	if p.crystal() and p.wall>0 and notice=="":
+		hint = t.wall_timeout
+	var px: int = 16
+	while px>11 and ThemeDB.fallback_font.get_string_size(hint,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x>435:
+		px -= 1
+	_ink(hint,644,628,px,GOLD)

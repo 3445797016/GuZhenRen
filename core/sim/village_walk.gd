@@ -222,10 +222,7 @@ func advance(dt: float) -> String:
 	if step>=world.abilities.aperture:
 		_elapse(dt/rules.seconds_per_hour)
 		if not practice.stone:
-			var gain: float = rules.hour_gain
-			if practice.count(practice.book.lotus)>0 or practice.count(practice.book.queen)>0:
-				gain *= 2.0
-			power = minf(rules.capacity-middle,power+gain*dt/rules.seconds_per_hour)
+			power = minf(rules.capacity-middle,power+recovery_rate()*dt/rules.seconds_per_hour)
 	if healing>0:
 		healing = maxf(0,healing-dt)
 		if healing==0:
@@ -239,6 +236,70 @@ func advance(dt: float) -> String:
 	return result if message=="" else message
 
 
+## 静修与行走共用同一回元倍率。
+func recovery_rate() -> float:
+	if practice.stone:
+		return 0.0
+	var lotus: bool = practice.count(practice.book.lotus)>0 or practice.count(practice.book.queen)>0
+	return float(rules.hour_gain)*(2.0 if lotus else 1.0)
+
+
+## 小境界温养。大境界引石续冲时仍按天扣粮。
+func wash(channel: bool = false) -> String:
+	var p: GuPractice = practice
+	if spar.active:
+		return p.ui.locked
+	if not passed():
+		return p.ui.blocked
+	if p.stone:
+		return p.ui.stone_lock
+	var target: int = p.wall_target()
+	if target==0:
+		return p.ui.condition
+	var peak: bool = p.crystal()
+	var gain: int = 0
+	if channel:
+		if not peak or p.wall==0:
+			return p.ui.wall_need
+		if stones<1:
+			return p.ui.short
+		stones -= 1
+		spent += 1
+		_elapse(p.b.channel_hours,true)
+		gain = int(p.b.channel_gain)
+	elif peak:
+		gain = mini(target-p.wall,floori(power))
+		if gain<=0:
+			return p.ui.power
+		power -= gain
+	elif middle>=rules.brew_yield:
+		middle -= rules.brew_yield
+		gain = int(rules.brew_cost)
+	elif power>=rules.cast_cost:
+		power -= rules.cast_cost
+		gain = int(rules.cast_cost)
+	else:
+		return p.ui.power
+	p.quiet = 0.0
+	p.wall += gain
+	if p.wall<target:
+		if peak:
+			return p.ui.wall_crack % [p.wall,target]
+		return p.ui.wall_gain % [p.book.walls[p.stage],gain]
+	p.reset_wall()
+	if peak:
+		p.rank += 1
+		p.stage = 0
+		p.wins = 0
+		power = 1.0
+		middle = 0.0
+		return p.ui.wall_break % p.realm()
+	p.stage += 1
+	power = minf(rules.capacity,power+middle)
+	middle = 0.0
+	return p.ui.wall_advanced % p.realm()
+
+
 ## 炼化后再按学堂考核、客栈修行的先后顺序开启精炼。
 func cultivate(action: String) -> String:
 	if spar.active:
@@ -249,7 +310,13 @@ func cultivate(action: String) -> String:
 		"brew":
 			if not passed():
 				return ""
-			if practice.stage==practice.book.stages.size()-1 or practice.rank!=1 or practice.count(practice.book.liquor)==0:
+			var available: bool = false
+			for id: String in practice.bag:
+				var worm: Dictionary = practice.items[id]
+				if worm.effect=="wine" and worm.rank==practice.rank and practice.count(id)>0:
+					available = true
+					break
+			if practice.stage==practice.book.stages.size()-1 or not available:
 				return "wrong_wine"
 			if power<rules.brew_cost:
 				return "short"
@@ -262,14 +329,20 @@ func cultivate(action: String) -> String:
 			var missing: float = rules.capacity-middle-power
 			if missing<=0.0001:
 				return "full"
-			var wait: float = missing/rules.hour_gain
 			if action=="stone":
 				if stones<=0:
 					return "broke"
 				stones -= 1
 				spent += 1
-				wait = rules.stone_hours
-			_elapse(wait)
+				_elapse(rules.stone_hours)
+			else:
+				# 每过午夜重新计算，避免宝莲断粮后仍按双倍速度静修。
+				while missing>0.0001:
+					var rate: float = recovery_rate()
+					var midnight: float = (floorf(hours/24.0)+1.0)*24.0
+					var wait: float = minf(missing/rate,midnight-hours)
+					_elapse(wait)
+					missing -= wait*rate
 			power = rules.capacity-middle
 			healing = 0
 			cut_target = -1
@@ -406,7 +479,7 @@ func migrate_save(value: Variant) -> bool:
 		inside = prior
 		return false
 	var next: GuPractice = GuPractice.new()
-	if value.has("practice") and not next.restore(value.practice):
+	if value.has("practice") and (not next.restore(value.practice) or (next.wall>0 and not completed)):
 		inside = prior
 		return false
 	inside = false
@@ -440,12 +513,14 @@ func migrate_save(value: Variant) -> bool:
 	return true
 
 
-func _elapse(amount: float) -> void:
+func _elapse(amount: float, continuous: bool = false) -> void:
+	if not continuous:
+		practice.rest_wall(amount)
 	var previous: int = floori(hours/24)
 	hours += amount
 	if step>=world.abilities.blade:
 		for i: int in floori(hours/24)-previous:
-			practice.tick_day(false)
+			practice.tick_day(false,true)
 
 
 ## 在地图上催动非攻击蛊，移动复用碰撞检测。
@@ -588,11 +663,13 @@ func explore(slot: int) -> String:
 			practice.bag[target].food = mini(practice.b.limit,practice.bag[target].food+int(item.actions[0][1]))
 		"value": return practice.ui.value % practice.price("buy",target)
 		"ascend":
+			practice.reset_wall()
 			practice.rank = 3
 			practice.stage = 0
 			practice.wins = 0
 			practice.consume_one(id)
 		"stone":
+			practice.reset_wall()
 			practice.stage = 3
 			practice.stone = true
 			practice.consume_one(id)
