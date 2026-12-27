@@ -270,8 +270,14 @@ func combine(index: int, killer: bool) -> String:
 		return ui.unique
 	if bag.has(row.out) and bag[row.out].food<=0:
 		return ui.hungry
+	var catalyst: String = row.get("catalyst","")
+	if catalyst!="":
+		if beads<1:
+			return ui.immortal
+		beads -= 1
 	for id: String in row.parts:
-		_consume(id,int(row.parts[id]))
+		if id!=catalyst:
+			_consume(id,int(row.parts[id]))
 	money -= cost
 	for i: int in int(row.get("quantity",1)):
 		_add(row.out,true)

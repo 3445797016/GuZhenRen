@@ -31,6 +31,7 @@ func test_all_formulas_and_combos() -> void:
 			p = GuPractice.new()
 			p.rank = 9
 			p.money = 9999
+			p.beads = 1
 			p.bag.clear()
 			var before: Dictionary = p.snapshot()
 			assert_eq(p.combine(i,killer),p.ui.missing)
@@ -42,7 +43,7 @@ func test_all_formulas_and_combos() -> void:
 					assert_eq(p.manage("refine",id),p.ui.ok)
 			assert_true(p.meets(row.parts))
 			assert_eq(p.combine(i,killer),p.ui.ok)
-			assert_eq(p.meets(row.parts),killer)
+			assert_eq(p.meets(row.parts),killer or row.has("catalyst"))
 			if not killer:
 				assert_eq(p.count(row.out),int(row.get("quantity",1)))
 
@@ -931,4 +932,114 @@ func test_wolf_soul_and_wolf_use_counts() -> void:
 		assert_eq(p.count(id),0)
 	assert_eq(v.spar.level("wolves"),6)
 	assert_eq(p.temper.wolf,1)
+
+
+func _prepare_move(title: String) -> void:
+	for i: int in p.book.moves.size():
+		var row: Dictionary = p.book.moves[i]
+		if row.name==title:
+			for id: String in row.parts:
+				if p.count(id)==0:
+					p.call("_add",id,true)
+			assert_eq(p.combine(i,true),p.ui.ok)
+			return
+	assert_true(false,title)
+
+
+func test_air_sac_spends_qi_not_immortal_gu() -> void:
+	p.rank = 6
+	p.money = 5000
+	p.call("_add","strength_qi",true)
+	for i: int in p.book.recipes.size():
+		if p.book.recipes[i].out!="air_sac":
+			continue
+		var before: Dictionary = p.snapshot()
+		assert_eq(p.combine(i,false),p.ui.immortal)
+		assert_eq(before,p.snapshot())
+		p.beads = 1
+		assert_eq(p.combine(i,false),p.ui.ok)
+		assert_eq(p.count("strength_qi"),1)
+		assert_eq(p.beads,0)
+		assert_eq(p.count("air_sac"),1)
+		return
+	assert_true(false,"气囊蛊")
+
+
+func test_field_cocoon_and_ripening() -> void:
+	var v: VillageWalk = VillageWalk.new()
+	v.practice = p
+	v.step = int(v.world.abilities.trial)
+	v.strikes = int(v.rules.hits)
+	v.power = 44
+	p.rank = 5
+	_prepare_move("明珠暗投")
+	p.slots[0] = ""
+	assert_eq(v.explore(3),p.ui.dust_target)
+	assert_eq(v.power,44.0)
+	var id: String = p.ids["月光蛊"]
+	p.manage("equip",id)
+	assert_eq(v.explore(3),p.ui.dust_done % 10)
+	assert_eq(p.count("hide_07"),0)
+	assert_eq(p.count("hide_04"),0)
+	assert_eq(p.count("heal_11"),1)
+	assert_eq(p.count(id),0)
+	assert_eq(v.explore(0),p.ui.release)
+	p.call("_add","rewind_05",true)
+	p.manage("equip","rewind_05")
+	assert_eq(v.explore(0),p.ui.no_rain)
+	assert_eq(p.count("rewind_05"),1)
+	p.call("_add",p.book.grass,true)
+	p.rain_days = 2
+	var leaves: int = p.count(p.book.leaf)
+	assert_eq(v.explore(0),p.ui.ripened)
+	assert_eq(p.count("rewind_05"),0)
+	assert_eq(p.rain_days,1)
+	assert_eq(p.count(p.book.leaf),leaves+1)
+
+
+func test_mortal_shades_decay_then_hand_collects() -> void:
+	var v: VillageWalk = VillageWalk.new()
+	v.practice = p
+	v.pos = v.point("yard")
+	v.power = 44
+	p.rank = 5
+	_prepare_move("凡道万我")
+	v.spar.begin(v.world.arena,v.rules,v.pos)
+	v.spar.invoke(v,3)
+	assert_eq(p.beads,0)
+	assert_eq(v.spar.level("shades"),5)
+	v.spar.advance(1.0,v.pos)
+	assert_eq(v.spar.level("shades"),3)
+	p.rank = 6
+	p.beads = 1
+	p.mind = int(p.b.mind)
+	_prepare_move("力道大手印")
+	var guard_before: int = v.spar.enemy_guard
+	v.spar.invoke(v,3)
+	assert_eq(p.beads,0)
+	assert_eq(v.spar.level("shades"),0)
+	assert_lt(v.spar.enemy_guard,guard_before)
+
+
+func test_orbiting_shields_stop_three_attacks() -> void:
+	var v: VillageWalk = VillageWalk.new()
+	v.practice = p
+	v.pos = v.point("yard")
+	p.rank = 3
+	v.power = 44
+	p.call("_add","ward_09",true)
+	p.manage("equip","ward_09")
+	v.spar.begin(v.world.arena,v.rules,v.pos)
+	v.spar.invoke(v,0)
+	var initial: int = v.spar.guard
+	for i: int in 4:
+		v.spar.phase = "palm"
+		v.spar.origin = v.pos
+		v.spar.end = v.pos+Vector2.UP
+		v.spar.timer = 0.01
+		v.spar.advance(0.05,v.pos)
+		if i<3:
+			assert_eq(v.spar.guard,initial)
+	assert_eq(v.spar.level("orbit"),0)
+	assert_lt(v.spar.guard,initial)
 

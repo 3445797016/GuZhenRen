@@ -141,7 +141,9 @@ func advance(dt: float, player: Vector2) -> String:
 			hit = false
 		if hit and invulnerable<=0 and not _spend("luck"):
 			var impact: int = int(_rules.blade if phase=="charge" else _rules.punch)
-			if _spend("blade" if phase=="charge" else "melee"):
+			if _spend("orbit"):
+				impact = 0
+			elif _spend("blade" if phase=="charge" else "melee"):
 				impact = ceili(impact*0.3)
 			if phase=="palm" and _spend("thorn"):
 				enemy_guard = maxi(0,enemy_guard-impact)
@@ -223,7 +225,7 @@ func strike(player: Vector2, melee: bool, refined: bool = false) -> String:
 	enemy_guard = maxi(0,enemy_guard-((int(_rules.punch)+muscle)*(strength+int(level("phantom")>0)) if melee else damage))
 	recoil = _rules.stun
 	if melee:
-		if level("myriad")>0:
+		if level("myriad")>0 and level("mortal")==0:
 			status.shades = mini(8,level("shades")+1)
 		phase = "flinch"
 		timer = _rules.break_time
@@ -448,7 +450,10 @@ func _age(dt: float) -> void:
 		if level("regen")>0:
 			guard = mini(_rules.guard,guard+3)
 		if level("myriad")>0:
-			status.shades = mini(8,level("shades")+1)
+			if level("mortal")>0:
+				status.shades = maxi(0,level("shades")-1)
+			else:
+				status.shades = mini(8,level("shades")+1)
 			enemy_guard = maxi(0,enemy_guard-level("shades"))
 		if level("summon")>0:
 			enemy_guard = maxi(0,enemy_guard-4)
@@ -568,7 +573,24 @@ func _resolve(v: VillageWalk, row: Dictionary, slot: int, refined: bool) -> Stri
 				p.temper[row.forge] = mini(n,int(p.temper.get(row.forge,0))+1)
 				body_guard = p.toughness()
 				msg = p.ui.forge_tip % [p.temper[row.forge],n,body_guard]
+			"orbit": status.orbit = n
+			"disguise":
+				status.hide = n
+				phase = "idle"
+				timer = _rules.recover
+			"mortal_host":
+				status.mortal = 1
+				status.myriad = n
+				status.shades = 5
+				msg = p.ui.mortal_host
+			"palm_print":
+				var absorbed: int = level("shades")
+				hit += unit*(n+absorbed)
+				status.myriad = 0
+				status.shades = 0
+				msg = p.ui.palm_print % absorbed
 			"myriad":
+				status.mortal = 0
 				status.myriad = n
 				status.shades = 1
 				hit += unit

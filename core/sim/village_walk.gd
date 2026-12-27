@@ -452,6 +452,24 @@ func _elapse(amount: float) -> void:
 func explore(slot: int) -> String:
 	if slot==3 and passed() and not spar.active and practice.move>=0:
 		var recipe: Dictionary = practice.book.moves[practice.move]
+		if recipe.get("field","") in ["dust","cocoon"]:
+			var sealed: String = practice.slots[0]
+			if not practice.meets(recipe.parts):
+				return practice.ui.missing
+			if practice.count(sealed)==0 or recipe.parts.has(sealed) or practice.items[sealed].has("storage"):
+				return practice.ui.dust_target
+			if practice.mind<practice.b.mind_cost:
+				return practice.ui.focus
+			if power<practice.b.move_cost:
+				return practice.ui.power
+			power -= practice.b.move_cost
+			practice.mind -= int(practice.b.mind_cost)
+			var span: int = 10 if recipe.field=="cocoon" else 6
+			practice.frozen[sealed] = span
+			practice.consume_one("hide_07")
+			if recipe.field=="cocoon":
+				practice.consume_one("hide_04")
+			return practice.ui.dust_done % span
 		if recipe.get("field","")!="rain":
 			return practice.ui.nobattle
 		if practice.rain_days>0:
@@ -489,6 +507,8 @@ func explore(slot: int) -> String:
 			return practice.ui.missing
 		if item.travel in ["freeze","bury","cache","pantry"] and practice.items[target].has("storage"):
 			return practice.ui.special_storage
+		if item.travel=="ripen" and (practice.rain_days<1 or practice.count(practice.book.grass)<1):
+			return practice.ui.no_rain
 		if item.travel=="snack":
 			if practice.slurry>=practice.book.slurry_limit:
 				return practice.ui.slurry_full
@@ -524,6 +544,11 @@ func explore(slot: int) -> String:
 		power -= rules.cast_cost+item.get("extra_cost",0)
 	var direction: Vector2 = facing
 	match item.travel:
+		"ripen":
+			practice.consume_one(id)
+			practice.rain_days -= 1
+			practice.grow_leaf()
+			return practice.ui.ripened
 		"snack":
 			practice.slurry = mini(practice.book.slurry_limit,practice.slurry+int(practice.book.slurry_step))
 			practice.slurry_wait = int(practice.book.slurry_wait)
