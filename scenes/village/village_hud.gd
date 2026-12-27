@@ -30,6 +30,7 @@ var _hot: Dictionary = {}
 var _brush: SystemFont = SystemFont.new()
 var _font: Font
 var _texture: Texture2D = preload("res://assets/art/village/fang.png")
+var _map_view: VillageMapView = VillageMapView.new()
 var _frame_time: float = 0.0
 
 
@@ -227,41 +228,8 @@ func _markers(goal: String, near: String) -> void:
 		_tag(id,text,s,26+text.length()*19,GOLD if goal==id else IVORY,32)
 
 
-func _map_pos(p: Vector2) -> Vector2:
-	var scale_xy: Vector2 = Vector2(13.3,8.6) if not v.inside else Vector2(32,24)
-	var center: Vector2 = Vector2(2,1) if not v.inside else Vector2(0,79.5)
-	return (p-center)*scale_xy+size*.5+Vector2(0,15)
-
-
 func _draw_map() -> void:
-	draw_rect(Rect2(Vector2.ZERO,size), Color("061513bb"))
-	var left: Vector2 = size*0.5-Vector2(574,325)
-	_panel(Rect2(left,Vector2(1148,650)),Color("10241ffa"))
-	_text(ui.cave_name if v.inside else ui.map_title,left+Vector2(37,49),28,GOLD,false,true)
-	_text(ui.tips,left+Vector2(340,47),15,JADE)
-	_tag("_map_tab_world",str(ui.get("map_tab_world","南疆舆图 · 出寨远行")),left+Vector2(842,40),212,JADE,34,15)
-	_tag("_map",ui.back,left+Vector2(1048,40),128)
-	for a: Array in v.world.paths:
-		if (a[1]>50) == v.inside:
-			draw_line(_map_pos(Vector2(a[0],a[1])),_map_pos(Vector2(a[2],a[3])),Color("82765980"),a[4]*3,true)
-	if not v.inside:
-		var points: PackedVector2Array = []
-		for a: Array in v.world.stream:
-			points.append(_map_pos(VillageWalk.vec(a)))
-		draw_polyline(points,Color("426f6c"),9,true)
-		for a: Array in v.world.houses:
-			var origin: Vector2 = _map_pos(Vector2(a[1],a[2]))
-			draw_rect(Rect2(origin-Vector2(a[3]*6,20),Vector2(a[3]*12,23)),Color("695839b4"))
-	for id: String in v.world.places:
-		if v.local(id):
-			var at: Vector2 = _map_pos(v.point(id))
-			var name_text: String = v.world.places[id].name
-			_tag(id,name_text,at,name_text.length()*18+18,GOLD if id==v.goal() else (JADE if v.seen.has(id) else IVORY))
-	var player: Vector2 = _map_pos(v.pos)
-	draw_circle(player,10,Color("0b352f"))
-	draw_circle(player,6,JADE)
-	_text(ui.site % [v.seen.size(),v.world.places.size()],left+Vector2(33,624),16,JADE)
-	_text(ui.map_hint,left+Vector2(820,624),15,IVORY)
+	_map_view.draw_map(self, _hot, _frame_time)
 
 
 ## 当前元海、出刃时机与切磋预警都从本帧的战斗状态读取。

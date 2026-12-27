@@ -1,5 +1,10 @@
 # 开发进度（PROGRESS）
 
+## 2026-12-27 重制古月山寨与地下溶洞水墨舆图（告别简陋矩形预览）
+
+- 新增古风工笔水墨卷轴舆图底图（`assets/art/village/village_map_bg.png` 与 `assets/art/village/cavern_map_bg.png`）及独立渲染模块 [village_map_view.gd](../scenes/village/village_map_view.gd)，替换原先 [village_hud.gd](../scenes/village/village_hud.gd) 中纯色方块与直线的简陋预览。
+- 全面接入 `town.png` 32 座手绘微缩古建与 `props.png` 竹林/古木/桃花/山石/草人靶/月兰花海，按深度排序叠加接触阴影；绘制双层青石街巷、广场石板、南寨石墙、Chaikin 平滑流动山溪、水帘瀑布灵雾、地下溶洞灵泉汀步石阶、朱红方印、古风指南针、置顶方源头像定位标及底部动态悬停地标详情卡，并通过真实 OpenGL3 离屏截图与零重叠单测核验。
+
 ## 2026-12-27 融合 `df43e9c`（十息存续 / 小吃仙蛊 / 淬体 / 气囊 / 万我 / 力道大手印）至统一版 `main`
 
 - 合并 `origin/feat/guyue-mainline-gu` 最新 3 笔提交（`00060b5`、`5e858a8`、`df43e9c`）到统一版 `main`，保留全部 **360 格全卷图鉴** 与统一山寨玩法（标题页、原画剧情、前世卷宗、南疆远行、3D 兽潮/靶场回流、春秋蝉轮回），并完整纳入十息存续、春星雨、冰刃风暴改良式、小吃仙蛊替代喂养、冰肌玉骨淬体、气囊分装、凡道/仙道万我、力道大手印、宝珠蒙尘/明珠暗投及 3 份食性复查表（[GU_CONTEXT_REVIEW.md](GU_CONTEXT_REVIEW.md)、[GU_FEEDING_RECHECK.md](GU_FEEDING_RECHECK.md)、[GU_FEEDING_CHAPTERS.md](GU_FEEDING_CHAPTERS.md)）。

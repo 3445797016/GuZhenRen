@@ -48,7 +48,7 @@ func test_village_hud_unified_tools_and_no_mode_clutter() -> void:
 		assert_false(bt.contains("重生剧情") or bt.contains("南疆大地图") or bt.contains("旧版回合制"))
 	panels.title_overlay.visible = false
 
-	# 展开舆图只有「南疆舆图 · 出寨远行」标签页，无底部割裂模式栏。
+	# 展开舆图只有「南疆舆图 · 出寨远行」标签页，无底部割裂模式栏；且全部室外地标铭牌互不重叠。
 	scene.call("_map")
 	await get_tree().process_frame
 	await get_tree().process_frame
@@ -56,6 +56,14 @@ func test_village_hud_unified_tools_and_no_mode_clutter() -> void:
 	assert_true(map_hot.has("_map_tab_world"), "展开舆图顶栏应提供南疆舆图切换页签")
 	for legacy_key: String in ["_go_story", "_go_trial", "_go_world"]:
 		assert_false(map_hot.has(legacy_key), "展开舆图底栏不应再出现割裂模式按钮：%s" % legacy_key)
+	var place_rects: Array[Rect2] = []
+	for pid: String in walk.world.places:
+		if walk.local(pid):
+			assert_true(map_hot.has(pid), "展开水墨舆图应包含室外地标：%s" % pid)
+			var pr: Rect2 = map_hot[pid] as Rect2
+			for other: Rect2 in place_rects:
+				assert_false(pr.intersects(other), "水墨舆图地标铭牌不应重叠：%s" % pid)
+			place_rects.append(pr)
 	assert_true(hud.click((map_hot["_map_tab_world"] as Rect2).get_center()))
 	assert_true(panels.expedition_overlay.visible)
 	panels.close_top()
