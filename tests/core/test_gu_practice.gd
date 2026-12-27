@@ -44,7 +44,7 @@ func test_all_formulas_and_combos() -> void:
 			assert_eq(p.combine(i,killer),p.ui.ok)
 			assert_eq(p.meets(row.parts),killer)
 			if not killer:
-				assert_eq(p.count(row.out),1)
+				assert_eq(p.count(row.out),int(row.get("quantity",1)))
 
 
 func test_realms_save_and_rank_gate() -> void:
@@ -90,19 +90,35 @@ func test_every_gu_and_move_can_resolve_in_a_real_match() -> void:
 			p.train(true)
 			assert_eq(p.stage,1)
 			continue
+		if p.items[id].get("passive",false):
+			assert_eq(p.manage("equip",id),p.ui.sloterr)
+			continue
 		p.stage = 0
+		p.years = 1
 		assert_eq(p.manage("equip",id),p.ui.ok)
 		v.spar.active = false
 		v.pos = v.point("yard")
 		v.facing = Vector2.UP
 		v.spar.begin(v.world.arena,v.rules,v.pos)
+		if p.items[id].get("predict",false):
+			v.spar.status.luck = 1
 		v.power = 44
 		v.middle = 0
 		p.beads = 6
+		if p.items[id].get("outside",false):
+			assert_eq(v.spar.invoke(v,0),p.ui.fieldonly)
+			assert_eq(v.power,44.0)
+			continue
 		v.spar.invoke(v,0)
 		assert_eq(v.spar.effect,p.items[id].effect,id)
 	p.rank = 9
+	for key: String in p.items:
+		if p.count(key)==0:
+			p.call("_add",key,true)
 	for i: int in p.book.moves.size():
+		for part: String in p.book.moves[i].parts:
+			for j: int in maxi(0,int(p.book.moves[i].parts[part])-p.count(part)):
+				p.call("_add",part,true)
 		assert_eq(p.combine(i,true),p.ui.ok)
 		v.spar.active = false
 		v.pos = v.point("yard")
@@ -161,7 +177,7 @@ func test_market_from_empty_query_to_live_killer() -> void:
 	scene.call("_invoke",3)
 	assert_eq(v.spar.enemy_guard,22)
 	assert_eq(v.practice.mind,68)
-	assert_eq(v.power,26.0)
+	assert_eq(v.power,6.0) # 炼化 20，杀招 18
 
 
 func test_resistance_cost_and_hungry_move() -> void:
@@ -193,3 +209,276 @@ func test_exact_rations_for_wine_and_moonlight() -> void:
 		p.manage("feed",id)
 		assert_eq(money-p.money,2)
 		assert_eq(p.bag[id].food-prior,4 if name_text=="酒虫" else 5)
+
+
+func test_patrol_uses_mainline_inventory_and_clock() -> void:
+	var scene: Node3D = load("res://scenes/village/guyue.tscn").instantiate()
+	scene.set("persist",false)
+	var v: VillageWalk = scene.get("v")
+	v.step = 9
+	v.strikes = 3
+	v.power = 44
+	v.pos = v.point("patrol")
+	add_child_autofree(scene)
+	scene.call("_interact")
+	assert_true(v.spar.active)
+	assert_true(v.spar.patrol)
+	v.practice.grow_leaf()
+	v.practice.grow_leaf()
+	v.practice.manage("equip",v.practice.book.leaf,0)
+	v.spar.guard = 1
+	v.spar.invoke(v,0)
+	assert_gt(v.spar.guard,1)
+	assert_eq(v.practice.count(v.practice.book.leaf),1)
+	assert_eq(v.spar.invoke(v,0),v.practice.ui.leaf_wait)
+	assert_eq(v.power,34.0)
+	v.spar.active = false
+	v.stones = 7
+	v.practice.reward()
+	var copy: VillageWalk = VillageWalk.new()
+	assert_true(copy.migrate_save(v.snapshot()))
+	assert_eq(copy.stones,7+int(v.practice.b.reward))
+	assert_eq(copy.practice.leaf_until,v.hours+1.0)
+	var food: int = copy.practice.bag[copy.practice.book.blade].food
+	copy.call("_elapse",24.0)
+	assert_eq(copy.practice.bag[copy.practice.book.blade].food,food-1)
+
+
+func test_lifespan_and_seal_have_distinct_consequences() -> void:
+	var v: VillageWalk = VillageWalk.new()
+	v.step = 9
+	v.power = 44
+	v.practice = p
+	p.rank = 4
+	p.money = 3000
+	for title: String in ["十年寿蛊","月影蛊"]:
+		var id: String = p.ids[title]
+		p.manage("buy",id)
+		p.manage("refine",id)
+		p.manage("equip",id,0)
+		if title=="十年寿蛊":
+			v.explore(0)
+			assert_eq(p.count(id),0)
+			assert_eq(p.years,10)
+		else:
+			v.pos = v.point("patrol")
+			v.spar.begin(v.world.patrol,v.rules,v.pos)
+			v.spar.invoke(v,0)
+			assert_eq(v.spar.energy,0)
+			assert_eq(v.spar.phase,"idle")
+
+
+func test_blood_swarm_feed_split_and_famine() -> void:
+	var id: String = p.book.blood
+	p.rank = 5
+	p.manage("buy",id)
+	p.manage("refine",id)
+	assert_eq(p.manage("feed",id),p.ui.ok)
+	assert_eq(p.count(id),2)
+	assert_eq(p.manage("feed",id),p.ui.blood)
+	var restored: GuPractice = GuPractice.new()
+	assert_true(restored.restore(p.snapshot()))
+	assert_eq(restored.manage("feed",id),p.ui.blood)
+	restored.bag[id].food = 1
+	restored.tick_day(false)
+	assert_eq(restored.count(id),1)
+
+
+func test_distinct_actions_and_food() -> void:
+	var programs: Dictionary = {}
+	for id: String in p.items:
+		var item: Dictionary = p.items[id]
+		if item.has("actions"):
+			var code: String = JSON.stringify(item.actions)
+			assert_false(programs.has(code),id)
+			programs[code] = id
+		else:
+			assert_true(item.effect in ["moon","far","arc","moonpower","light","wine","relic"] or item.get("passive",false),id)
+	assert_eq(int(p.items[p.ids["玉皮蛊"]].days),10)
+	assert_eq(p.items[p.ids["螺旋骨枪蛊"]].food,"奶水")
+
+
+func test_permanent_strength_and_patrol_reset() -> void:
+	var v: VillageWalk = VillageWalk.new()
+	v.practice = p
+	v.pos = v.point("patrol")
+	var id: String = p.ids["白豕蛊"]
+	p.manage("buy",id)
+	p.manage("refine",id)
+	p.manage("equip",id)
+	v.spar.begin(v.world.patrol,v.rules,v.pos)
+	v.power = 44
+	v.spar.invoke(v,0)
+	assert_eq(v.spar.muscle,1)
+	var copy: GuPractice = GuPractice.new()
+	assert_true(copy.restore(JSON.parse_string(JSON.stringify(p.snapshot()))))
+	v.spar.active = false
+	v.spar.begin(v.world.patrol,v.rules,v.pos)
+	v.spar.scale_trial(copy)
+	assert_eq(v.spar.muscle,1)
+
+
+func test_seal_and_stone_aperture() -> void:
+	var v: VillageWalk = VillageWalk.new()
+	v.practice = p
+	v.step = 9
+	v.strikes = 3
+	v.power = 44
+	p.rank = 4
+	p.money = 300
+	var id: String = p.ids["皓珠蛊"]
+	p.manage("buy",id)
+	p.manage("refine",id)
+	p.manage("equip",id)
+	p.manage("equip",p.book.blade,1)
+	var food: int = p.bag[p.book.blade].food
+	assert_eq(v.explore(0),p.ui.frozen)
+	p.tick_day(false)
+	assert_eq(p.bag[p.book.blade].food,food)
+	assert_eq(p.count(p.book.blade),0)
+	assert_eq(v.explore(1),p.ui.release)
+	id = p.ids["石窍蛊"]
+	p.manage("buy",id)
+	p.manage("refine",id)
+	p.manage("equip",id)
+	assert_eq(v.explore(0),p.ui.stone)
+	assert_false(p.stone)
+	v.explore(0)
+	assert_true(p.stone)
+	assert_eq(p.stage,3)
+	assert_eq(p.train(),p.ui.stone_lock)
+	var copy: VillageWalk = VillageWalk.new()
+	assert_true(copy.migrate_save(v.snapshot()))
+	assert_eq(copy.cultivate("rest"),"stone_locked")
+	var before: float = copy.power
+	copy.advance(2)
+	assert_eq(copy.power,before)
+
+
+func test_wisdom_needs_a_real_lifespan_gu() -> void:
+	p.rank = 9
+	p.money = 900
+	var wisdom: String = p.ids["智慧蛊"]
+	p.manage("buy",wisdom)
+	var before: Dictionary = p.snapshot()
+	assert_eq(p.manage("feed",wisdom),p.ui.need_life)
+	assert_eq(p.snapshot(),before)
+	for title: String in ["百年寿蛊","十年寿蛊"]:
+		var id: String = p.ids[title]
+		p.manage("buy",id)
+		p.manage("refine",id)
+	var cost: int = p.money
+	assert_eq(p.lifespan_meal(),p.ids["十年寿蛊"])
+	assert_eq(p.manage("feed",wisdom),p.ui.ok)
+	assert_eq(p.lifespan_meal(),p.ids["百年寿蛊"])
+	assert_eq(p.count(p.ids["十年寿蛊"]),0)
+	assert_eq(p.count(p.ids["百年寿蛊"]),1)
+	assert_eq(p.money,cost)
+	assert_eq(p.years,0)
+
+
+func test_lotus_and_sunlight_with_freeze() -> void:
+	p.rank = 3
+	p.money = 500
+	var grass: String = p.ids["九叶生机草"]
+	for id: String in [grass,p.book.lotus]:
+		p.manage("buy",id)
+		p.manage("refine",id)
+	p.frozen[grass] = 1
+	p.frozen[p.book.lotus] = 1
+	var before: int = p.money
+	p.tick_day(false)
+	assert_eq(p.count(grass),1)
+	assert_eq(p.money,before)
+	p.tick_day(false)
+	assert_gt(p.money,before)
+	assert_eq(p.manage("feed",grass),p.ui.auto)
+	assert_eq(int(p.items[p.ids["白玉蛊"]].days),20)
+
+
+func test_fixed_tunnel_cost_and_round_trip() -> void:
+	var v: VillageWalk = VillageWalk.new()
+	v.practice = p
+	v.step = 9
+	v.strikes = 3
+	v.power = 44
+	p.rank = 5
+	p.money = 10000
+	var id: String = p.book.tunnel
+	p.manage("buy",id)
+	p.manage("refine",id)
+	p.manage("equip",id)
+	assert_eq(p.price("feed",id),3835)
+	p.manage("feed",id)
+	assert_eq(p.annual_days,7)
+	v.pos = v.point("patrol")
+	assert_eq(v.explore(0),p.ui.tunnel_first)
+	assert_eq(v.explore(0),p.ui.tunnel_near)
+	v.pos = v.point("academy")
+	assert_eq(v.explore(0),p.ui.tunnel_set)
+	var copy: VillageWalk = VillageWalk.new()
+	assert_true(copy.migrate_save(JSON.parse_string(JSON.stringify(v.snapshot()))))
+	var before: int = copy.stones
+	copy.explore(0)
+	assert_eq(copy.pos,v.point("patrol"))
+	assert_eq(copy.stones,before-30)
+	var bad: Dictionary = copy.snapshot()
+	bad.practice.gates[0] = "spring"
+	assert_false(copy.migrate_save(bad))
+
+
+func test_seizure_requires_uninterrupted_patrol_channel() -> void:
+	var v: VillageWalk = VillageWalk.new()
+	v.practice = p
+	p.rank = 2
+	p.money = 200
+	v.pos = v.point("patrol")
+	v.power = 44
+	var id: String = p.ids["强取蛊"]
+	p.manage("buy",id)
+	p.manage("refine",id)
+	p.manage("equip",id)
+	v.spar.begin(v.world.patrol,v.rules,v.pos)
+	assert_eq(v.spar.invoke(v,0),p.ui.pending)
+	v.spar.phase = "charge"
+	v.spar.timer = 0.01
+	v.spar.origin = v.pos
+	v.spar.end = v.pos+Vector2.UP
+	assert_eq(v.advance(0.1),p.ui.break_seize)
+	assert_eq(p.bag[p.book.blade].raw,0)
+	v.spar.timer = 5
+	v.spar.invoke(v,0)
+	assert_eq(v.advance(3.01),p.ui.seized)
+	assert_eq(p.bag[p.book.blade].raw,1)
+	assert_eq(v.spar.energy,0)
+	assert_eq(v.spar.invoke(v,0),p.ui.no_target)
+
+
+func test_dual_fire_dragon_requires_full_set() -> void:
+	p.rank = 4
+	p.money = 500
+	var i: int = p.book.moves.size()-2
+	var snake: String = p.ids["火蛇蛊"]
+	var claw: String = p.ids["火爪蛊"]
+	for part: String in [snake,snake,claw,claw,claw]:
+		p.manage("buy",part)
+		p.manage("refine",part)
+	assert_eq(p.combine(i,true),p.ui.missing)
+	p.manage("buy",claw)
+	p.manage("refine",claw)
+	assert_eq(p.combine(i,true),p.ui.ok)
+	assert_eq(p.count(claw),4)
+
+
+func test_hungry_butterfly_returns_to_unrefined_liquor() -> void:
+	p.rank = 3
+	p.money = 200
+	var id: String = p.book.butterfly
+	p.manage("buy",id)
+	p.manage("refine",id)
+	p.manage("equip",id)
+	p.bag[id].food = 1-int(p.b.starve)
+	p.tick_day(false)
+	assert_eq(p.slots[0],"")
+	assert_false(p.bag.has(id))
+	assert_eq(p.bag[p.book.liquor].raw,1)

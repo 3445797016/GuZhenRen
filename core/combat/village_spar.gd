@@ -35,11 +35,27 @@ var _cost: int
 
 
 ## 每次切磋使用临时架势。主角真实元海由 VillageWalk 负责。
+var patrol: bool = false
+var muscle: int = 0
+var status: Dictionary = {}
+var entry: Vector2
+var supply: int = 0
+var clock: float = 0
+var enemy_rank: int = 1
+
+
 func begin(arena: Dictionary, rules: Dictionary, player: Vector2) -> bool:
 	var b: Array = arena.bounds
 	var bounds: Rect2 = Rect2(b[0],b[1],b[2]-b[0],b[3]-b[1])
 	if active or not bounds.has_point(player):
 		return false
+	entry = player
+	enemy_rank = 1
+	status.clear()
+	supply = 0
+	muscle = 0
+	clock = 0
+	patrol = arena.field=="patrol"
 	_ring = bounds
 	_rules = rules.spar
 	_range = rules.range
@@ -79,11 +95,17 @@ func advance(dt: float, player: Vector2) -> String:
 	if not _ring.has_point(player):
 		active = false
 		return "leave"
+	_age(dt)
+	if enemy_guard==0:
+		active = false
+		return "win"
+	if level("slow")>0:
+		dt *= 0.55
 	flash = maxf(0,flash-dt)
 	invulnerable = maxf(0,invulnerable-dt)
 	weaken = maxf(0,weaken-dt)
 	boost_time = maxf(0,boost_time-dt)
-	if boost_time<=0:
+	if boost_time<=0 and level("endurance")==0:
 		strength = 1
 	if dot>0:
 		dot -= dt
@@ -105,8 +127,24 @@ func advance(dt: float, player: Vector2) -> String:
 			energy = maxi(0,energy-_cost)
 			blades += 1
 			_side *= -1
-		if hit and invulnerable<=0:
+		if phase=="charge" and _spend("invite"):
+			status.collected = level("collected")+1
+			hit = false
+		if hit and _spend("decoy"):
+			hit = false
+		if phase=="charge" and _spend("swallow"):
+			supply += _cost
+			hit = false
+		if (level("quiet")>0 and level("scent")>0) or level("canopy")>0 or level("blind")>0 or level("hide")>0 or level("wall")>0:
+			hit = false
+		if hit and invulnerable<=0 and not _spend("luck"):
 			var impact: int = int(_rules.blade if phase=="charge" else _rules.punch)
+			if _spend("blade" if phase=="charge" else "melee"):
+				impact = ceili(impact*0.3)
+			if phase=="palm" and _spend("thorn"):
+				enemy_guard = maxi(0,enemy_guard-impact)
+			if _spend("counter") or level("link")>0:
+				enemy_guard = maxi(0,enemy_guard-ceili(impact*0.5))
 			if armor>0 or weaken>0:
 				impact = ceili(impact*0.5)
 				armor = maxi(0,armor-1)
@@ -114,7 +152,14 @@ func advance(dt: float, player: Vector2) -> String:
 			shield -= blocked
 			last_guard = guard
 			guard = maxi(0,guard-impact+blocked)
-			hurt = _rules.stun
+			if guard<last_guard and level("seize")>0:
+				status.interrupted = 1
+			hurt = 0 if level("firm")>0 else _rules.stun
+			if guard==0 and _spend("revive"):
+				guard = ceili(_rules.guard*0.5)
+			if enemy_guard==0:
+				active = false
+				return "win"
 		phase = "idle"
 		timer = _rules.recover
 		if guard==0:
@@ -124,6 +169,8 @@ func advance(dt: float, player: Vector2) -> String:
 	if phase=="flinch" and timer>0:
 		return ""
 	phase = "idle"
+	if level("hide")>0 or (level("quiet")>0 and level("scent")>0):
+		return ""
 	var dist: float = rival.distance_to(player)
 	var melee: bool = dist<=_rules.reach
 	if timer<=0 and (melee or (energy>=_cost and dist<=_range)):
@@ -134,7 +181,7 @@ func advance(dt: float, player: Vector2) -> String:
 		end = rival+direction*(_rules.reach if melee else _range)
 		phase = "palm" if melee else "charge"
 		timer = _rules.jab if melee else _rules.windup
-	elif not melee:
+	elif not melee and level("anchor")==0:
 		var stop: float = _rules.reach*0.8 if energy<_cost else _rules.approach
 		rival = rival.move_toward(player,minf(dt*_rules.pace,maxf(0,dist-stop)))
 		if energy>=_cost and timer>0:
@@ -167,12 +214,12 @@ func strike(player: Vector2, melee: bool, refined: bool = false) -> String:
 	if dist>(_rules.reach if melee else _range):
 		return "out" if melee else "wide"
 	var damage: int = int(_rules.strong if refined else _rules.blade)
-	enemy_guard = maxi(0,enemy_guard-(int(_rules.punch)*strength if melee else damage))
+	enemy_guard = maxi(0,enemy_guard-((int(_rules.punch)+muscle)*(strength+int(level("phantom")>0)) if melee else damage))
 	recoil = _rules.stun
 	if melee:
 		phase = "flinch"
 		timer = _rules.break_time
-		var pushed: Vector2 = rival + player.direction_to(rival)*_rules.radius
+		var pushed: Vector2 = rival + player.direction_to(rival)*(_rules.radius+level("shove"))
 		rival = pushed.clamp(_ring.position,_ring.end-Vector2.ONE*0.01)
 	if enemy_guard==0:
 		active = false
@@ -182,6 +229,10 @@ func strike(player: Vector2, melee: bool, refined: bool = false) -> String:
 
 ## 按本次演武的境界建立对手架势上限。
 func scale_trial(p: GuPractice) -> void:
+	enemy_rank = p.rank
+	muscle = 0
+	for gain: int in p.physique.values():
+		muscle += gain
 	maximum = int(_rules.guard+(p.rank-1)*p.b.rank_guard)
 	enemy_guard = maximum
 	energy += (p.rank-1)*_cost
@@ -216,9 +267,30 @@ func invoke(v: VillageWalk, slot: int) -> String:
 			return ui.hungry
 		row = p.items[id]
 		tier = row.rank
+	if row.get("passive",false):
+		return ui.passive
+	if row.get("outside",false):
+		return ui.fieldonly
+	if row.get("needs_year",false) and p.years<1:
+		return ui.no_year
+	if row.get("predict",false) and level("luck")<=0:
+		return ui.no_luck
+	if row.get("seize",false) and (level("seize")>0 or level("stripped")>0):
+		return ui.no_target
+	if row.get("emperor",false) and level("made")>0:
+		return ui.delay
+	if row.get("watch",false) and p.mind<b.drain:
+		return ui.focus_cost
+	if not p.can_provision(row):
+		return ui.missing
+	if row.get("single_leaf",false) and v.hours<p.leaf_until:
+		return ui.leaf_wait
 	var kind: String = row.effect
-	var cost: int = int(b.move_cost if killer else b.gu_cost)
+	var cost: int = int(b.move_cost if killer else b.gu_cost)+int(row.get("extra_cost",0))
 	var refined: bool = false
+	var discount: bool = level("frugal")>0 and tier<b.immortal and kind!="wine"
+	if discount:
+		cost = ceili(cost*0.5)
 	if kind=="wine":
 		if tier!=p.rank or p.stage==p.book.stages.size()-1:
 			return ui.wrong
@@ -231,6 +303,8 @@ func invoke(v: VillageWalk, slot: int) -> String:
 		if p.beads<need:
 			return ui.immortal
 		p.beads -= need
+	elif supply>=cost:
+		supply -= cost
 	elif v.middle>=cost:
 		v.middle -= cost
 		refined = true
@@ -238,6 +312,8 @@ func invoke(v: VillageWalk, slot: int) -> String:
 		v.power -= cost
 	else:
 		return ui.power
+	if discount:
+		_spend("frugal")
 	if killer:
 		p.mind -= int(b.mind_cost)
 	effect = kind
@@ -245,7 +321,9 @@ func invoke(v: VillageWalk, slot: int) -> String:
 	var delta: Vector2 = rival-v.pos
 	var force: int = int(b.attack+tier*b.rank_force+p.stage)
 	var damage: int = 0
-	var slash: bool = kind in ["moon","moonpower","far","arc","bleed","burst","burn","frost","drain"]
+	if level("mark")>0:
+		v.facing = delta.normalized()
+	var slash: bool = row.get("aimed",false) if row.has("actions") else kind in ["moon","moonpower","far","arc","bleed","burst","burn","frost","drain"]
 	if slash:
 		var reach: float = b.reach*(2 if kind=="far" else 1)
 		var missed: bool = delta.dot(v.facing)<0 or absf(delta.cross(v.facing))>_rules.radius
@@ -253,6 +331,8 @@ func invoke(v: VillageWalk, slot: int) -> String:
 			effect = "miss"
 			return ui.aim % row.name
 		damage = force
+	if row.has("actions"):
+		return _resolve(v,row,slot,refined)
 	match kind:
 		"moon","moonpower","far","arc":
 			damage = int(b.moon)
@@ -263,66 +343,316 @@ func invoke(v: VillageWalk, slot: int) -> String:
 				light = false
 		"light":
 			light = true
-		"armor":
-			armor = 3
-		"ward","supply","fortune":
-			shield += int(b.shield+tier*b.rank_force)
-			if kind=="supply":
-				p.mind = mini(int(b.mind),p.mind+int(b.drain))
-			if kind=="fortune":
-				invulnerable = b.control
-		"strength","inspire","giant":
-			strength = 3 if kind=="giant" else 2
+		"giant":
+			strength = 3
 			boost_time = b.span*2
-			if kind!="strength":
-				p.mind = mini(int(b.mind),p.mind*strength)
-		"heal","clean","rewind":
-			guard = mini(int(_rules.guard),guard+int(b.heal))
-			if kind=="rewind":
-				guard = maxi(guard,last_guard)
-			if kind=="clean":
-				hurt = 0
-				invulnerable = b.control
-		"dash":
-			v.move(delta.normalized(),clampf(delta.length()-1,0,4))
-			if v.pos.distance_to(rival)<=_rules.reach:
-				damage = force
-				phase = "flinch"
-				timer = b.control
-		"flight","hide":
-			invulnerable = b.span
-			if kind=="flight":
-				v.move(v.facing,1.5)
-		"stun","bind","frost":
-			phase = "flinch"
-			timer = b.control*(2 if kind=="bind" else 1)
-		"bleed","burn","summon","storm":
-			dot_power = ceili(force/4.0)
-			dot = b.span
-			pulse = 0.5
-			if kind=="storm":
-				shield += int(b.shield)
-				if delta.length()<=b.storm_radius:
-					damage = force*2
-				else:
-					dot = 0
-		"energy":
-			v.power = minf(v.rules.capacity-v.middle,v.power+b.drain*2)
-		"focus":
-			p.mind = int(b.mind)
-		"sense":
-			weaken = b.span*2
-			energy = maxi(0,energy-_cost)
-		"drain":
-			guard = mini(int(_rules.guard),guard+int(b.drain))
-		"balance":
-			var mean: int = ceili((guard+enemy_guard)*0.5)
-			guard = mini(int(_rules.guard),mean)
-			enemy_guard = mean
+			p.mind = mini(int(b.mind),p.mind*strength)
+		"storm":
+			shield += int(b.shield)
+			if delta.length()<=b.storm_radius:
+				damage = force*2
+				dot_power = ceili(force/4.0)
+				dot = b.span
+				pulse = 0.5
 	if damage>0:
+		if _spend("prepare"):
+			damage *= 2
 		enemy_guard = maxi(0,enemy_guard-damage*(2 if refined else 1))
 		recoil = _rules.stun
 	if enemy_guard==0:
 		active = false
 		return "win"
 	return ui.cast % row.name
+
+
+## 外部资源由主线结算。受伤中断强取，护盾完全吸收则不中断。
+func channel(v: VillageWalk, dt: float) -> String:
+	if not active or dt<=0:
+		return ""
+	var p: GuPractice = v.practice
+	if level("canopy")>0:
+		var drain: float = minf(dt,status.canopy)*v.rules.cast_cost
+		status.canopy = maxf(0,status.canopy-dt) if v.power>=drain else 0.0
+		v.power = maxf(0,v.power-drain)
+	if level("spring")>0:
+		_restore_power(v,minf(dt,status.spring)*p.b.regen)
+		status.spring = maxf(0,status.spring-dt)
+	if level("seize")>0:
+		if _spend("interrupted"):
+			status.seize = 0
+			status.root = 0
+			return p.ui.break_seize
+		status.seize = maxf(0,status.seize-dt)
+		if level("seize")==0:
+			status.stripped = 1
+			status.root = 0
+			energy = 0
+			if phase=="charge":
+				phase = "idle"
+			if patrol:
+				p.capture_blade()
+				return p.ui.seized
+			return p.ui.disarm
+	return ""
+
+
+## 剩余状态层数或持续秒数。
+func level(key: String) -> int:
+	return ceili(float(status.get(key,0)))
+
+
+func _spend(key: String) -> bool:
+	if level(key)<=0:
+		return false
+	if key=="luck" and level("preserve")>0:
+		status.preserve -= 1
+		return true
+	status[key] -= 1
+	return true
+
+
+func _age(dt: float) -> void:
+	clock += dt
+	while clock>=0.5:
+		clock -= 0.5
+		if level("watercoat")>0:
+			shield += 2
+		if level("regen")>0:
+			guard = mini(_rules.guard,guard+3)
+		if level("summon")>0:
+			enemy_guard = maxi(0,enemy_guard-4)
+		if level("wolves")>0:
+			enemy_guard = maxi(0,enemy_guard-3-level("howl"))
+		if _spend("doom") and level("doom")==0:
+			enemy_guard = maxi(0,enemy_guard-40)
+	for key: String in ["root","wall","blind","haste","hide","slow","anchor","mark","regen","summon","wolves","phantom","firm","link","howl","watercoat","endurance","wood","quiet","scent"]:
+		if level(key)>0:
+			status[key] = maxf(0,float(status[key])-dt)
+
+
+func _restore_power(v: VillageWalk, amount: float) -> void:
+	v.power = minf(v.rules.capacity-v.middle,v.power+amount)
+
+
+func _shift(offset: Vector2) -> void:
+	rival = (rival+offset).clamp(_ring.position+Vector2.ONE*0.15,_ring.end-Vector2.ONE*0.15)
+
+
+func _resolve(v: VillageWalk, row: Dictionary, slot: int, refined: bool) -> String:
+	var p: GuPractice = v.practice
+	var b: Dictionary = p.b
+	var hit: int = 0
+	var facing: Vector2 = v.facing
+	var unit: int = int(b.drain)
+	var cap: int = int(_rules.guard)
+	var id: String = p.slots[slot] if slot<p.slots.size() else ""
+	var msg: String = p.ui.cast % row.name
+	for op: Array in row.actions:
+		var key: String = op[0]
+		var n: int = int(op[1])
+		if row.get("wooden",false) and level("wood")>0:
+			n *= 2
+		var aim: Vector2 = v.pos.direction_to(rival)
+		match key:
+			"watercoat","canopy","spring","decoy":
+				status[key] = n
+			"endurance":
+				status.endurance = n
+				boost_time += n
+				strength = maxi(strength,2)
+			"venom":
+				dot_power = int(b.regen)+p.venom
+				dot = n*0.5
+				pulse = 0.1
+			"invite":
+				if level("collected")>0:
+					hit += int(b.moon)*level("collected")
+					status.collected = 0
+					status.invite = 0
+				else:
+					status.invite = n
+			"seize":
+				status.seize = n
+				status.root = n
+				msg = p.ui.pending
+			"watch":
+				p.mind -= unit
+			"immortal_lotus":
+				p.beads = mini(int(b.beads)+1,p.beads+n+1)
+				status.made = 1
+			"rainbow":
+				if v.pos.distance_to(rival)<=_rules.reach:
+					hit += n*unit
+					phase = "flinch"
+					timer = b.control
+			"roll":
+				if v.pos.distance_to(rival)<=_rules.reach:
+					hit += n*unit*(2 if level("heavy")>0 else 1)
+			"hit": hit += n*unit
+			"swarm": hit += unit*mini(6,p.count(id))
+			"armor": armor = n
+			"shield": shield += n*unit
+			"bulk":
+				status.heavy = 1
+				shield += n*unit
+				status.root = 1
+			"light": light = true
+			"power":
+				strength = 1+n
+				boost_time = b.span*2
+			"bitter":
+				strength = 1+ceili(3.0*(1.0-float(guard)/cap))
+				boost_time = b.span*2
+			"heal": guard += n*unit
+			"selfheal": guard += int(b.heal)*strength
+			"recover": guard += ceili((cap-guard)*0.8)
+			"restore":
+				guard = int(status.get("marked_guard",last_guard))
+				status.erase("marked_guard")
+			"time_mark":
+				status.marked_guard = guard
+				msg = p.ui.anchor_set % guard
+			"past":
+				msg = p.ui.anchor_past % [level("marked_guard"),last_guard]
+			"wood": status.wood = n
+			"scent","quiet":
+				status[key] = n
+				weaken = maxf(weaken,n*0.5)
+			"predict":
+				status.luck -= 1
+				status.mark = n
+				weaken = n
+				msg = p.ui.inspect % [last_guard,blades]
+			"preserve":
+				status.preserve = n
+				msg = p.ui.deflect
+			"rebuild":
+				shield = maxi(shield,cap-guard)
+				armor = 2
+			"clean":
+				hurt = 0
+				status.root = 0
+				status.doom = 0
+			"clearair":
+				status.oil = 0
+				status.wall = 1
+			"mind": p.mind += n*unit
+			"refund": _restore_power(v,n*10)
+			"refill": _restore_power(v,v.rules.capacity)
+			"leech":
+				var take: int = mini(enemy_guard,n*unit)
+				guard += take
+				hit += take
+			"blood": guard = maxi(1,guard-n*8)
+			"mark":
+				status.mark = n
+				v.facing = aim
+				weaken = n*0.5
+			"stop":
+				phase = "flinch"
+				timer = n
+			"drain","siphon","seal","blackout":
+				var taken: int = mini(energy,n*_cost)
+				if key=="seal":
+					var limit: int = 60 if enemy_rank<=3 else (30 if enemy_rank==4 else 15)
+					taken = maxi(0,mini(energy,limit-level("sealed")))
+					status.sealed = level("sealed")+taken
+				if key=="blackout" and enemy_rank>=6:
+					taken = 0
+				energy -= taken
+				if key=="siphon":
+					_restore_power(v,taken)
+				if energy<_cost and phase=="charge":
+					phase = "idle"
+					timer = _rules.recover
+			"poison","fire":
+				dot_power = int(b.regen)
+				dot = n*0.5
+				pulse = 0.1
+				if key=="fire":
+					dot_power += level("oil")*3
+					status.oil = 0
+			"push": _shift(aim*n)
+			"pull": _shift(-aim*minf(n,rival.distance_to(v.pos)))
+			"spin": _shift(aim.orthogonal()*n)
+			"dodge": invulnerable = n
+			"forward": v.move(facing,n)
+			"back": v.move(-aim,n)
+			"side": v.move(facing.orthogonal(),n)
+			"turn":
+				v.move(aim.orthogonal(),n)
+				v.facing = v.pos.direction_to(rival)
+			"leap": v.move(aim,n)
+			"chase": v.move(aim,minf(n,maxf(0,v.pos.distance_to(rival)-1)))
+			"ram":
+				if v.pos.distance_to(rival)<=_rules.reach:
+					hit += int(b.attack)
+					phase = "flinch"
+					timer = b.control
+			"pack":
+				strength = 2+level("summon")+level("wolves")
+				boost_time = b.span
+			"mend":
+				if level("wolves")>0:
+					status.wolves += n
+			"beast": hit += n*unit*strength
+			"build":
+				var old_gain: int = int(p.physique.get(id,0))
+				p.physique[id] = mini(n,old_gain+1)
+				muscle += int(p.physique[id])-old_gain
+			"share":
+				var portion: float = minf(v.power,v.rules.brew_cost)
+				v.power -= portion
+				v.middle += portion*0.5
+			"reserve": supply += n*_cost
+			"memory": p.mind = maxi(p.mind,mini(int(b.mind),level("record")+n*unit))
+			"record":
+				status.record = maxi(p.mind,energy)
+				msg = p.ui.inspect % [last_guard,blades]
+			"replay":
+				msg = p.ui.inspect % [last_guard,blades]
+				weaken = n
+			"soul":
+				p.mind = int(b.mind)
+				status.prepare = 1
+			"wisdom":
+				p.years -= 1
+				p.mind = int(b.mind)
+				status.frugal = 4
+			"winefood","rice","life": return p.provision(id)
+			"once": p.consume_one(id)
+			"leaf":
+				p.consume_leaf(v.hours)
+				guard += int(b.heal)
+			"grow": p.grow_leaf()
+			"store": supply += n*5
+			"turnluck": status.luck = 1+ceili((cap-guard)/15.0)
+			"rewind":
+				v.pos = entry
+				guard = cap
+				enemy_guard = maximum
+				phase = "idle"
+				timer = _rules.recover
+				dot = 0
+				status.clear()
+			"exchange":
+				var old: int = floori(v.power)
+				v.power = minf(v.rules.capacity-v.middle,energy)
+				energy = old
+			"equal":
+				guard = ceili((guard+enemy_guard)*0.5)
+				enemy_guard = guard
+			"melee","blade","root","thorn","firm","counter","blind","wall","haste","regen","shove","phantom","luck","revive","hide","slow","anchor","oil","summon","frugal","prepare","swallow","link","doom","wolves","howl":
+				status[key] = n
+			_: push_error("Unknown gu action: "+key)
+	guard = mini(cap,guard)
+	p.mind = mini(int(b.mind),p.mind)
+	if hit>0:
+		if _spend("prepare"):
+			hit *= 2
+		enemy_guard = maxi(0,enemy_guard-hit*(2 if refined else 1))
+		recoil = _rules.stun
+	if enemy_guard==0:
+		active = false
+		return "win"
+	return msg

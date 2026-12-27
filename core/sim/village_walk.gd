@@ -9,7 +9,10 @@ var pos: Vector2
 var facing: Vector2 = Vector2.DOWN
 var inside: bool = false
 var step: int = 0
-var stones: int = 0
+var stones: int:
+	get: return practice.money
+	set(value): practice.money = value
+var warned_until: float = -1
 var power: float = 0.0
 var strikes: int = 0
 var middle: float = 0.0
@@ -34,6 +37,7 @@ var _cave: Rect2
 
 
 func _init() -> void:
+	practice.money = 0
 	pos = vec(world.spawn)
 	_town = _bounds(world.bounds)
 	_cave = _bounds(world.cavern)
@@ -113,6 +117,11 @@ func route(p: Vector2) -> bool:
 ## 以实际位移推进动画。手动输入接管自动寻路，逐轴滑动并细分防穿墙。
 func move(input: Vector2, distance: float) -> Vector2:
 	var start: Vector2 = pos
+	if spar.active:
+		if spar.level("root")>0:
+			return Vector2.ZERO
+		if spar.level("haste")>0:
+			distance *= 1.5
 	if not input.is_zero_approx():
 		trail.clear()
 		var steps: int = maxi(1,ceili(distance / 0.16))
@@ -210,15 +219,23 @@ func advance(dt: float) -> String:
 	if dt<=0 or not is_finite(dt):
 		return ""
 	if step>=world.abilities.aperture:
-		hours += dt/rules.seconds_per_hour
-		power = minf(rules.capacity-middle,power+rules.hour_gain*dt/rules.seconds_per_hour)
+		_elapse(dt/rules.seconds_per_hour)
+		if not practice.stone:
+			var gain: float = rules.hour_gain
+			if practice.count(practice.book.lotus)>0 or practice.count(practice.book.queen)>0:
+				gain *= 2.0
+			power = minf(rules.capacity-middle,power+gain*dt/rules.seconds_per_hour)
 	if healing>0:
 		healing = maxf(0,healing-dt)
 		if healing==0:
 			cut_target = -1
 	if step>=world.abilities.blade and target_index()>=0:
 		aim_time += dt
-	return spar.advance(dt,pos)
+	var result: String = spar.advance(dt,pos)
+	if not spar.active:
+		return result
+	var message: String = spar.channel(self,dt)
+	return result if message=="" else message
 
 
 ## 炼化后再按学堂考核、客栈修行的先后顺序开启精炼。
@@ -231,12 +248,16 @@ func cultivate(action: String) -> String:
 		"brew":
 			if not passed():
 				return ""
+			if practice.stage==practice.book.stages.size()-1 or practice.rank!=1 or practice.count(practice.book.liquor)==0:
+				return "wrong_wine"
 			if power<rules.brew_cost:
 				return "short"
 			power -= rules.brew_cost
 			middle += rules.brew_yield
 			return "brewed"
 		"rest","stone":
+			if practice.stone and action=="rest":
+				return "stone_locked"
 			var missing: float = rules.capacity-middle-power
 			if missing<=0.0001:
 				return "full"
@@ -247,7 +268,7 @@ func cultivate(action: String) -> String:
 				stones -= 1
 				spent += 1
 				wait = rules.stone_hours
-			hours += wait
+			_elapse(wait)
 			power = rules.capacity-middle
 			healing = 0
 			cut_target = -1
@@ -279,7 +300,7 @@ func aim() -> float:
 
 ## 中阶足额才动用，否则单独扣初阶。不能把两种品质拼成一刃。
 func spend_blade() -> bool:
-	if step<world.abilities.blade:
+	if step<world.abilities.blade or practice.count(practice.book.blade)==0:
 		return false
 	last_strong = middle>=rules.cast_cost
 	if last_strong:
@@ -333,7 +354,7 @@ func cast(offset: float = 0.0) -> int:
 
 ## 只持久化已经消耗的资源与已结算的奖励，重进场景重新开考或约战。
 func snapshot() -> Dictionary:
-	return {"save_version":2,"practice":practice.snapshot(), "pos":[pos.x,pos.y], "step":step,"seen":seen.duplicate(),
+	return {"save_version":2,"mainline":true,"practice":practice.snapshot(), "pos":[pos.x,pos.y], "step":step,"seen":seen.duplicate(),
 		"power":power,"strikes":strikes if passed() else 0,"inside":inside,
 		"middle":middle,"spent":spent,"paid":paid,"hours":hours}
 
@@ -370,7 +391,7 @@ func migrate_save(value: Variant) -> bool:
 		total += int(world.tasks[i].cost)
 	if extras.paid:
 		total += int(rules.allowance)
-	if extras.spent>total or (extras.spent>0 and value.step<world.abilities.blade):
+	if (not value.get("mainline",false) and extras.spent>total) or (extras.spent>0 and value.step<world.abilities.blade):
 		return false
 	var prior: bool = inside
 	inside = value.inside
@@ -387,6 +408,12 @@ func migrate_save(value: Variant) -> bool:
 	if value.has("practice") and not next.restore(value.practice):
 		inside = prior
 		return false
+	inside = false
+	for gate: String in next.gates:
+		if not world.places.has(gate) or not local(gate) or not walkable(point(gate)):
+			inside = prior
+			return false
+	inside = value.inside
 	practice = next
 	pos = restored
 	step = int(value.step)
@@ -396,7 +423,8 @@ func migrate_save(value: Variant) -> bool:
 	paid = extras.paid
 	hours = extras.hours
 	power = clampf(value.power,0,rules.capacity-middle) if step >= world.abilities.aperture else 0.0
-	stones = total-spent
+	if legacy or not value.get("mainline",false):
+		stones = total-spent
 	spar = VillageSpar.new()
 	cut_target = -1
 	severed = -1
@@ -409,3 +437,112 @@ func migrate_save(value: Variant) -> bool:
 	trail.clear()
 	_build_grid()
 	return true
+
+
+func _elapse(amount: float) -> void:
+	var previous: int = floori(hours/24)
+	hours += amount
+	if step>=world.abilities.blade:
+		for i: int in floori(hours/24)-previous:
+			practice.tick_day(false)
+
+
+## 在地图上催动非攻击蛊，移动复用碰撞检测。
+func explore(slot: int) -> String:
+	if slot<0 or slot>=3 or step<world.abilities.blade:
+		return practice.ui.nobattle
+	var id: String = practice.slots[slot]
+	if practice.frozen.has(id):
+		practice.frozen.erase(id)
+		return practice.ui.release
+	if practice.count(id)==0:
+		return practice.ui.missing
+	var item: Dictionary = practice.items[id]
+	if not practice.can_provision(item):
+		return practice.ui.missing
+	if not item.has("travel"):
+		return practice.ui.nobattle
+	var target: String = practice.slots[(slot+1)%3]
+	if item.get("outside",false):
+		if not passed():
+			return practice.ui.blocked
+		if item.travel in ["freeze","bury","cache","value","pantry"] and practice.count(target)==0:
+			return practice.ui.missing
+		if item.travel=="tunnel":
+			var here: String = nearest()
+			var ends: Array = practice.gates
+			if inside or here=="" or not walkable(point(here)) or (ends.size()<2 and ends.has(here)):
+				return practice.ui.tunnel_near
+			if ends.size()==2:
+				if not ends.has(here):
+					return practice.ui.tunnel_end % [world.places[ends[0]].name,world.places[ends[1]].name]
+				if stones<item.toll:
+					return practice.ui.tunnel_cost % int(item.toll)
+		if item.travel=="ascend" and (practice.rank!=2 or practice.stage!=3 or practice.stone):
+			return practice.ui.ascend
+		if item.travel=="stone":
+			if practice.stone or practice.rank>=6:
+				return practice.ui.stone_lock
+			if hours>warned_until:
+				warned_until = hours+0.1
+				return practice.ui.stone
+	if item.travel=="watch" and practice.mind<practice.b.drain:
+		return practice.ui.focus_cost
+	if item.rank>=practice.b.immortal:
+		if practice.beads<1:
+			return practice.ui.immortal
+		practice.beads -= 1
+	elif power<rules.cast_cost+item.get("extra_cost",0):
+		return practice.ui.power
+	else:
+		power -= rules.cast_cost+item.get("extra_cost",0)
+	var direction: Vector2 = facing
+	match item.travel:
+		"tunnel":
+			if practice.gates.size()<2:
+				practice.gates.append(nearest())
+				return practice.ui.tunnel_first if practice.gates.size()==1 else practice.ui.tunnel_set
+			var other: String = practice.gates[1-practice.gates.find(nearest())]
+			stones -= int(item.toll)
+			pos = point(other)
+			trail.clear()
+			return practice.ui.tunnel_arrive % world.places[other].name
+		"freeze","bury","cache":
+			practice.frozen[target] = 3 if item.travel=="freeze" else (10 if item.travel=="bury" else 30)
+			if item.travel=="bury":
+				practice.consume_one(id)
+			return practice.ui.frozen
+		"bank":
+			if practice.vault>0:
+				stones += practice.vault
+				practice.vault = 0
+			else:
+				practice.vault = mini(100,stones)
+				stones -= practice.vault
+			return practice.ui.bank % practice.vault
+		"pantry":
+			practice.bag[target].food = mini(practice.b.limit,practice.bag[target].food+int(item.actions[0][1]))
+		"value": return practice.ui.value % practice.price("buy",target)
+		"ascend":
+			practice.rank = 3
+			practice.stage = 0
+			practice.wins = 0
+			practice.consume_one(id)
+		"stone":
+			practice.stage = 3
+			practice.stone = true
+			practice.consume_one(id)
+		"life","wine_food","rice": return practice.provision(id)
+		"side": move(direction.orthogonal(),4)
+		"rush": move(direction,5)
+		"wing": move(direction,8)
+		"listen","watch","readmap":
+			var radius: float = 18 if item.travel=="listen" else (32 if item.travel=="watch" else 12)
+			if item.travel=="watch":
+				practice.mind -= int(practice.b.drain)
+			for place: String in world.places:
+				if local(place) and pos.distance_to(point(place))<=radius and not seen.has(place):
+					seen.append(place)
+		"leaf": practice.grow_leaf()
+		"lotus": power = minf(rules.capacity-middle,power+30)
+	return practice.ui.cast % item.name

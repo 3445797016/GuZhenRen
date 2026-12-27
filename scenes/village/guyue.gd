@@ -90,7 +90,7 @@ func _process(delta: float) -> void:
 	art.sync_spar(v)
 	if not result.is_empty():
 		_result(result)
-	if not is_equal_approx(before,v.power):
+	if not is_equal_approx(before,v.power) or v.step>=v.world.abilities.blade and _save_time>15:
 		_dirty = true
 	cam.size = lerpf(cam.size,_zoom,1-exp(-9.5*dt))
 	cam.position = cam.position.lerp(_camera_at(),1-exp(-12.0*dt))
@@ -179,7 +179,9 @@ func _invoke(slot: int) -> void:
 	if _cooldown>0 or book.visible or hud.expanded:
 		return
 	if not v.spar.active:
-		hud.say(v.practice.ui.nobattle)
+		hud.say(v.explore(slot))
+		_cooldown = v.practice.b.cooldown
+		_save()
 		return
 	v.trail.clear()
 	var result: String = v.spar.invoke(v,slot)
@@ -208,6 +210,12 @@ func _go(id: String) -> void:
 
 func _interact() -> void:
 	if hud.expanded or _entrance_time>0 or v.spar.active:
+		return
+	if v.passed() and v.nearest()=="patrol" and v.spar.begin(v.world.patrol,v.rules,v.pos):
+		v.trail.clear()
+		v.spar.scale_trial(v.practice)
+		hud.say(v.world.combat.alert)
+		art.sync_spar(v)
 		return
 	var prior: bool = v.inside
 	var msg: String = v.interact()
@@ -285,6 +293,9 @@ func _duel(melee: bool, direction: Vector2 = Vector2.ZERO) -> void:
 
 func _attack() -> void:
 	if book.visible or hud.expanded or _cooldown>0 or v.step<v.world.abilities.blade:
+		return
+	if v.practice.count(v.practice.book.blade)==0:
+		hud.say(v.practice.ui.missing)
 		return
 	if v.spar.active:
 		_duel(false,v.facing)

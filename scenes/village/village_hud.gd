@@ -76,7 +76,7 @@ func click(p: Vector2) -> bool:
 			"_atlas": atlas_toggle.emit()
 			"_practice": practice_toggle.emit()
 			"_cast0","_cast1","_cast2","_cast3": invoke.emit(id.right(1).to_int())
-			"_goal": navigate.emit("yard" if v.goal().is_empty() else v.goal())
+			"_goal": navigate.emit(("patrol" if v.paid else v.world.arena.school) if v.passed() and not v.inside else ("yard" if v.goal().is_empty() else v.goal()))
 			"_use": use.emit()
 			"_blade": blade.emit()
 			"_spar","_punch","_stone","_rest","_brew": action.emit(id.substr(1))
@@ -118,7 +118,7 @@ func _draw() -> void:
 	_panel(Rect2(20,18,253,85))
 	draw_texture_rect_region(_texture,Rect2(26,21,73,79),Rect2(125,0,122,133))
 	_text(ui.player,Vector2(105,51),24,GOLD,false,true)
-	_text(v.practice.realm() if v.spar.active else (ui.open if stats else ui.young),Vector2(105,80),16)
+	_text(v.practice.realm() if stats else (ui.open if stats else ui.young),Vector2(105,80),16)
 	if stats:
 		_panel(Rect2(20,107,253,34))
 		_text(ui.sea % int(v.power+v.middle),Vector2(32,130),15,JADE)
@@ -147,8 +147,8 @@ func _draw() -> void:
 		goal = ""
 	elif v.passed() and not v.inside:
 		target = v.world.combat.practice
-		detail = v.world.combat.guide if not v.paid else v.world.combat.order
-		goal = v.world.arena.school if not v.paid else v.world.arena.field
+		detail = v.world.combat.guide if not v.paid else v.world.combat.patrol
+		goal = v.world.arena.school if not v.paid else "patrol"
 	var objective: Rect2 = Rect2(20,192 if v.step>=v.world.abilities.blade else (155 if stats else 115),253,69)
 	_panel(objective,Color("111e1bdd"))
 	draw_rect(Rect2(objective.position,Vector2(4,69)),GOLD)
@@ -272,7 +272,7 @@ func _combat(near: String) -> void:
 		_skills(fight)
 		_tag("_punch",c.punch,Vector2(size.x-113,size.y-147),168,GOLD,44)
 		_tag("_spar",c.stop,Vector2(94,size.y-210),139)
-		var a: Array = v.world.arena.bounds
+		var a: Array = v.world.patrol.bounds if fight.patrol else v.world.arena.bounds
 		var corners: PackedVector2Array = []
 		for p: Vector2 in [Vector2(a[0],a[1]),Vector2(a[2],a[1]),Vector2(a[2],a[3]),Vector2(a[0],a[3]),Vector2(a[0],a[1])]:
 			corners.append(_screen(p))
@@ -283,7 +283,7 @@ func _combat(near: String) -> void:
 		draw_circle(front,3,GOLD)
 		var enemy: Vector2 = _screen(fight.rival)+Vector2(0,-maxf(94,2*size.y/cam.size+15))
 		_panel(Rect2(enemy-Vector2(98,25),Vector2(196,42)))
-		_text(c.rival % [fight.enemy_guard,fight.energy],enemy,16,GOLD,true)
+		_text((c.raider if fight.patrol else c.rival) % [fight.enemy_guard,fight.energy],enemy,16,GOLD,true)
 		draw_rect(Rect2(enemy.x-88,enemy.y+6,176.0*fight.enemy_guard/fight.maximum,4),GOLD)
 		if fight.phase=="charge" or fight.phase=="palm":
 			var blade: bool = fight.phase=="charge"
