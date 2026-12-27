@@ -1,5 +1,5 @@
 class_name PracticeBook
-extends VillageGuAtlas
+extends "res://scenes/village/essence_sea.gd"
 ## 与原图鉴共用图版和搜索框。分页只影响展示，操作通过稳定的蛊 ID 结算。
 signal changed
 var mode: bool = false
@@ -15,7 +15,7 @@ const PER_PAGE: int = 10
 
 
 ## 从选中图格进入对应蛊的管理页。
-func toggle_practice() -> void:
+func toggle_practice(inner: bool = false) -> void:
 	mode = not mode
 	search.text = ""
 	search.release_focus()
@@ -25,18 +25,30 @@ func toggle_practice() -> void:
 		t = p.ui
 		for card: Dictionary in catalog.entries:
 			art_by_id[p.ids[card.title]] = card
-		tab = 0
+		tab = 1 if inner else 0
 		notice = ""
-		_refresh(p.ids[cards[picked].title] if not cards.is_empty() else "")
+		_refresh(p.ids[cards[picked].title] if not inner and not cards.is_empty() else "")
 	else:
+		sea.hide()
 		search.show()
 		_filter("")
 	queue_redraw()
 
 
+func _limit() -> int:
+	return SEA_PAGE if tab==1 else PER_PAGE
+
+
 func _refresh(id: String = "") -> void:
 	rows.clear()
-	search.visible = tab<=1
+	sea.visible = tab==1
+	sea_detail = false
+	search.visible = tab==0 or (tab==1 and p.bag.size()>SEA_PAGE and v.step>=v.world.abilities.aperture)
+	if tab==1 and v.step<v.world.abilities.aperture:
+		index = 0
+		scroll = 0
+		queue_redraw()
+		return
 	match tab:
 		0,1:
 			for key: String in p.items:
@@ -55,7 +67,7 @@ func _refresh(id: String = "") -> void:
 		2: rows = p.book.recipes.duplicate()
 		3: rows = p.book.moves.duplicate()
 	index = maxi(0,rows.find(id)) if id!="" and tab<2 else 0
-	scroll = floori(float(index)/PER_PAGE)
+	scroll = floori(float(index)/_limit())
 	queue_redraw()
 
 
@@ -70,8 +82,9 @@ func _turn(to: int) -> void:
 	if not mode:
 		super._turn(to)
 	elif rows.size()>0:
-		scroll = clampi(scroll+signi(to-page),0,ceili(float(rows.size())/PER_PAGE)-1)
-		index = scroll*PER_PAGE
+		scroll = clampi(scroll+signi(to-page),0,ceili(float(rows.size())/_limit())-1)
+		index = scroll*_limit()
+		sea_detail = false
 		queue_redraw()
 
 
@@ -93,12 +106,15 @@ func _activate(key: String) -> void:
 	search.release_focus()
 	notice = ""
 	var id: String = rows[index] if tab<2 and not rows.is_empty() else ""
-	if key.begins_with("tab"):
+	if key=="back_sea":
+		sea_detail = false
+	elif key.begins_with("tab"):
 		tab = key.substr(3).to_int()
 		search.text = ""
 		_refresh(id)
 	elif key.begins_with("row"):
 		index = key.substr(3).to_int()
+		sea_detail = tab==1
 	elif key.begins_with("part"):
 		tab = 0
 		search.text = ""
@@ -158,6 +174,10 @@ func _draw() -> void:
 			_button("switch",Rect2(422,34,148,40),v.practice.ui.open)
 		return
 	_zones.clear()
+	if tab==1:
+		draw_set_transform(_origin,0,Vector2.ONE*_scale)
+		_draw_sea()
+		return
 	draw_rect(Rect2(Vector2.ZERO,size),Color("071713dc"))
 	draw_set_transform(_origin,0,Vector2.ONE*_scale)
 	draw_rect(Rect2(19,13,1242,694),JADE)
@@ -360,3 +380,37 @@ func _progression() -> void:
 	for i: int in 6:
 		var line: String = [t.intro,t.time2,t.intro2,t.challenge,t.foodhelp,t.warning][i]
 		_ink(line,905,335+i*41,17,INK)
+
+
+func _draw_sea() -> void:
+	_sea_background(p)
+	if rows.is_empty():
+		var message: String = t.none if search.text.is_empty() else _ui.blank
+		if v.step<v.world.abilities.aperture:
+			message = "尚未开窍 · 完成开窍大典后内视元海"
+		_ink(message,640,332,28,PAPER,true)
+	elif sea_detail:
+		draw_rect(Rect2(560,170,660,397),Color("fff2d5"))
+		draw_rect(Rect2(560,170,660,397),GOLD,false,2)
+		draw_set_transform(_origin+Vector2(-326,0)*_scale,0,Vector2.ONE*_scale)
+		_float_gu(p,art_by_id,rows[index],0,1)
+		_zones.erase("row0")
+		draw_set_transform(_origin,0,Vector2.ONE*_scale)
+		_item(rows[index])
+		var equipped: int = p.slots.find(rows[index])
+		if equipped>=0:
+			_ink(t.slot % [equipped+1,p.items[rows[index]].name],314,489,19,GOLD)
+		_sea_key("back_sea",Rect2(230,514,168,42),"返回元海")
+	else:
+		var count: int = mini(SEA_PAGE,rows.size()-scroll*SEA_PAGE)
+		for j: int in count:
+			var idx: int = scroll*SEA_PAGE+j
+			_float_gu(p,art_by_id,rows[idx],idx,count)
+		if rows.size()>SEA_PAGE:
+			_sea_key("prev",Rect2(24,334,70,44),t.prev)
+			_sea_key("next",Rect2(1186,334,70,44),t.next)
+			_ink(_ui.page % [scroll+1,ceili(float(rows.size())/SEA_PAGE)],640,582,18,PAPER)
+	var hint: String = notice
+	if hint=="" and not rows.is_empty():
+		hint = t.locked if v.spar.active else ("点选蛊虫 · 查看养炼" if not sea_detail else "")
+	_ink(hint,640,628,16,GOLD)

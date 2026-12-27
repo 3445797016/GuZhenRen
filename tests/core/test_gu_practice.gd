@@ -177,6 +177,8 @@ func test_market_from_empty_query_to_live_killer() -> void:
 	var panel: PracticeBook = scene.get("book")
 	scene.call("_practice")
 	assert_true(panel.mode)
+	assert_eq(panel.tab,1)
+	panel.call("_activate","tab0")
 	assert_eq(panel.rows.size(),v.practice.items.size())
 	panel.call("_activate","tab2")
 	panel.call("_activate","part"+str(v.practice.ids["小光蛊"]))
@@ -1043,3 +1045,37 @@ func test_orbiting_shields_stop_three_attacks() -> void:
 	assert_eq(v.spar.level("orbit"),0)
 	assert_lt(v.spar.guard,initial)
 
+
+
+func test_aperture_uses_only_owned_gu_and_tracks_pages() -> void:
+	var scene: Node3D = load("res://scenes/village/guyue.tscn").instantiate()
+	scene.set("persist",false)
+	add_child_autofree(scene)
+	var v: VillageWalk = scene.get("v")
+	var panel: PracticeBook = scene.get("book")
+	scene.call("_practice")
+	assert_true(panel.rows.is_empty())
+	assert_true(panel.sea.visible)
+	v.step = 9
+	v.strikes = 3
+	v.power = 30
+	v.middle = 4
+	var prev: Dictionary = v.practice.snapshot()
+	panel.call("_activate","tab1")
+	assert_eq(panel.rows.size(),2)
+	assert_true(panel.rows.has(v.practice.book.blade))
+	panel.call("_activate","row0")
+	assert_true(panel.sea_detail)
+	panel.call("_activate","back_sea")
+	assert_false(panel.sea_detail)
+	assert_eq(v.practice.snapshot(),prev)
+	for id: String in ["armor_01","armor_02","armor_03","armor_04","armor_05"]:
+		v.practice.call("_add",id,false)
+	panel.call("_activate","tab1")
+	panel.call("_activate","next")
+	assert_eq(panel.index,6)
+	panel.call("_activate","row6")
+	assert_true(panel.sea_detail)
+	panel.call("_activate","tab0")
+	assert_false(panel.sea.visible)
+	assert_eq(panel.rows.size(),v.practice.items.size())

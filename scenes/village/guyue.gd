@@ -164,7 +164,7 @@ func _practice() -> void:
 	if not book.visible:
 		_atlas()
 	if book.visible:
-		book.toggle_practice()
+		book.toggle_practice(true)
 
 
 func _result(result: String) -> void:
