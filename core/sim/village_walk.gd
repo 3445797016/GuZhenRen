@@ -12,6 +12,7 @@ var step: int = 0
 var stones: int:
 	get: return practice.money
 	set(value): practice.money = value
+var warned_until: float = -1
 var power: float = 0.0
 var strikes: int = 0
 var middle: float = 0.0
@@ -116,6 +117,11 @@ func route(p: Vector2) -> bool:
 ## 以实际位移推进动画。手动输入接管自动寻路，逐轴滑动并细分防穿墙。
 func move(input: Vector2, distance: float) -> Vector2:
 	var start: Vector2 = pos
+	if spar.active:
+		if spar.level("root")>0:
+			return Vector2.ZERO
+		if spar.level("haste")>0:
+			distance *= 1.5
 	if not input.is_zero_approx():
 		trail.clear()
 		var steps: int = maxi(1,ceili(distance / 0.16))
@@ -214,7 +220,8 @@ func advance(dt: float) -> String:
 		return ""
 	if step>=world.abilities.aperture:
 		_elapse(dt/rules.seconds_per_hour)
-		power = minf(rules.capacity-middle,power+rules.hour_gain*dt/rules.seconds_per_hour)
+		if not practice.stone:
+			power = minf(rules.capacity-middle,power+rules.hour_gain*dt/rules.seconds_per_hour)
 	if healing>0:
 		healing = maxf(0,healing-dt)
 		if healing==0:
@@ -242,6 +249,8 @@ func cultivate(action: String) -> String:
 			middle += rules.brew_yield
 			return "brewed"
 		"rest","stone":
+			if practice.stone and action=="rest":
+				return "stone_locked"
 			var missing: float = rules.capacity-middle-power
 			if missing<=0.0001:
 				return "full"
@@ -430,6 +439,9 @@ func explore(slot: int) -> String:
 	if slot<0 or slot>=3 or step<world.abilities.blade:
 		return practice.ui.nobattle
 	var id: String = practice.slots[slot]
+	if practice.frozen.has(id):
+		practice.frozen.erase(id)
+		return practice.ui.release
 	if practice.count(id)==0:
 		return practice.ui.missing
 	var item: Dictionary = practice.items[id]
@@ -437,11 +449,55 @@ func explore(slot: int) -> String:
 		return practice.ui.missing
 	if not item.has("travel"):
 		return practice.ui.nobattle
-	if power<rules.cast_cost:
+	var target: String = practice.slots[(slot+1)%3]
+	if item.get("outside",false):
+		if not passed():
+			return practice.ui.blocked
+		if item.travel in ["freeze","bury","cache","value","pantry"] and practice.count(target)==0:
+			return practice.ui.missing
+		if item.travel=="ascend" and (practice.rank!=2 or practice.stage!=3 or practice.stone):
+			return practice.ui.ascend
+		if item.travel=="stone":
+			if practice.stone or practice.rank>=6:
+				return practice.ui.stone_lock
+			if hours>warned_until:
+				warned_until = hours+0.1
+				return practice.ui.stone
+	if item.rank>=practice.b.immortal:
+		if practice.beads<1:
+			return practice.ui.immortal
+		practice.beads -= 1
+	elif power<rules.cast_cost:
 		return practice.ui.power
-	power -= rules.cast_cost
+	else:
+		power -= rules.cast_cost
 	var direction: Vector2 = facing
 	match item.travel:
+		"freeze","bury","cache":
+			practice.frozen[target] = 3 if item.travel=="freeze" else (10 if item.travel=="bury" else 30)
+			if item.travel=="bury":
+				practice.consume_one(id)
+			return practice.ui.frozen
+		"bank":
+			if practice.vault>0:
+				stones += practice.vault
+				practice.vault = 0
+			else:
+				practice.vault = mini(100,stones)
+				stones -= practice.vault
+			return practice.ui.bank % practice.vault
+		"pantry":
+			practice.bag[target].food = mini(practice.b.limit,practice.bag[target].food+2)
+		"value": return practice.ui.value % practice.price("buy",target)
+		"ascend":
+			practice.rank = 3
+			practice.stage = 0
+			practice.wins = 0
+			practice.consume_one(id)
+		"stone":
+			practice.stage = 3
+			practice.stone = true
+			practice.consume_one(id)
 		"life","wine_food","rice": return practice.provision(id)
 		"side": move(direction.orthogonal(),4)
 		"rush": move(direction,5)

@@ -141,7 +141,8 @@ func _activate(key: String) -> void:
 					notice = p.manage("equip",id,key.substr(4).to_int())
 		if p.day>old_day:
 			v.hours += 24*(p.day-old_day)
-			v.power = v.rules.capacity-v.middle
+			if not p.stone:
+				v.power = v.rules.capacity-v.middle
 			v.healing = 0
 			v.cut_target = -1
 		p.reserve = floori(v.power)
@@ -225,18 +226,23 @@ func _item(id: String) -> void:
 		_ink(t.fallback,700,251,26,EDGE,true)
 	var label: String = t.projection if item.get("projection",false) else _ui.sections[item.rank]
 	_ink(label+"  ·  "+item.name,1018,206,25,INK,true)
-	_ink(item.get("description",p.book.types[item.effect]),1018,250,20,JADE)
+	_ink(item.get("description",p.book.types[item.effect]),1018,244,18,JADE)
+	_ink(item.get("evidence",t.model),1018,269,14,EDGE)
 	var cost: String = t.cost2 % 1 if item.rank>=p.b.immortal else t.cost1 % int(p.b.gu_cost)
 	if item.effect=="wine":
 		cost = t.cost1 % int(v.rules.brew_cost)
-	if item.effect=="relic":
-		cost = t.cost3
+	if item.effect=="relic" or item.get("passive",false):
+		cost = t.passive if item.get("passive",false) else t.cost3
 	_ink(cost,1018,293,17,RED)
 	_ink(t.counts % [owned.raw,owned.bound,maxi(0,owned.food)],886,340,19)
 	_ink(t.binding % [floori(v.power),p.resistance(id)],886,369,16,JADE)
 	_ink(t.food % item.food,886,395,16,JADE)
 	var tip: String = t.feedtip % int(item.get("days",p.b.grain))
-	if item.get("self_feed",false):
+	if p.frozen.has(id):
+		tip = t.thaw % int(p.frozen[id])
+	elif id==p.book.blood:
+		tip = t.blood_tip
+	elif item.get("self_feed",false):
 		tip = t.auto
 	elif owned.food<=0 and p.bag.has(id):
 		tip = t.meal % -int(owned.food)+"  ·  "+t.foodhelp
@@ -262,13 +268,13 @@ func _formula(row: Dictionary) -> void:
 		tier = maxi(tier,p.items[id].rank)
 		_button("part"+id,Rect2(655,254+i*55,474,44),t.needpart % [p.items[id].name,int(row.parts[id]),p.count(id)],p.count(id)>=row.parts[id])
 		i += 1
-	var desc: String = p.book.types[row.effect] if combo else p.book.types[p.items[row.out].effect]
+	var desc: String = row.get("description",p.book.types[row.effect]) if combo else p.items[row.out].get("description",p.book.types[p.items[row.out].effect])
 	if combo:
 		desc += "   ·   "+(t.cost2 % 2 if tier>=p.b.immortal else t.cost1 % int(p.b.move_cost))+"   "+t.cost4 % int(p.b.mind_cost)
 	elif row.material!="":
 		desc += "   ·   "+t.support % row.material
 	_ink(desc,888,446,18,RED)
-	_ink(t.combo if combo else t.note,888,481,17)
+	_ink(t.combo if combo else row.get("source",t.note),888,481,17)
 	_button("combine",Rect2(678,510,420,48),t.select if combo else t.craft % p.price("craft",row.out),true)
 
 

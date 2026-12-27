@@ -1,6 +1,6 @@
 class_name GuPractice
 extends RefCounted
-## 图鉴演武独立记账。同种蛊按组记口粮，单独计数未炼与已炼数量。
+## 山寨主线养炼。同种蛊按组记口粮，单独计数未炼与已炼数量。
 const FILE: String = "res://data/gu_practice.json"
 var book: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(FILE))
 var b: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/balance.json")).gu_practice
@@ -17,6 +17,11 @@ var stage: int = 0
 var wins: int = 0
 var total: int = 0
 var beads: int = 0
+var physique: Dictionary = {}
+var blood_day: int = 0
+var vault: int = 0
+var stone: bool = false
+var frozen: Dictionary = {}
 var reserve: int
 var years: int = 0
 var leaf_until: float = 0.0
@@ -47,7 +52,7 @@ func _init() -> void:
 
 func _add(id: String, ready: bool) -> void:
 	if not bag.has(id):
-		bag[id] = {"raw":0,"bound":0,"food":int(b.grain)}
+		bag[id] = {"raw":0,"bound":0,"food":int(items[id].get("days",b.grain))}
 	var field: String = "bound" if ready else "raw"
 	bag[id][field] += 1
 
@@ -60,7 +65,7 @@ func realm() -> String:
 
 ## 返回当前可用数量，断粮时暂时停用整组。
 func count(id: String) -> int:
-	return int(bag[id].bound) if bag.has(id) and bag[id].food>0 else 0
+	return int(bag[id].bound) if bag.has(id) and not frozen.has(id) and bag[id].food>0 else 0
 
 
 ## 同阶蛊抵抗更强，压制低阶蛊更省。收服后用炼化池剩余的真元继续。
@@ -109,7 +114,7 @@ func manage(kind: String, id: String, slot: int = 0) -> String:
 	if kind=="equip":
 		if slot<0 or slot>=slots.size() or count(id)==0:
 			return ui.hungry if bag.has(id) and bag[id].food<=0 else ui.missing
-		if item.effect=="relic":
+		if item.effect=="relic" or item.get("passive",false):
 			return ui.sloterr
 		var old: int = slots.find(id)
 		if old>=0:
@@ -141,6 +146,15 @@ func manage(kind: String, id: String, slot: int = 0) -> String:
 				return ui.auto
 			if bag[id].food>=b.limit:
 				return ui.busy
+			if id==book.blood:
+				if frozen.has(id):
+					return ui.missing
+				if blood_day==day or mind<b.mind_cost or bag[id].bound+bag[id].raw>500000000:
+					return ui.blood
+				blood_day = day
+				mind -= int(b.mind_cost)
+				bag[id].bound *= 2
+				bag[id].raw *= 2
 			bag[id].food = mini(int(b.limit),maxi(0,bag[id].food)+int(item.get("days",b.grain)))
 	money -= cost
 	return ui.ok
@@ -186,7 +200,19 @@ func tick_day(harvest: bool = true) -> void:
 	for id: String in bag.keys():
 		if items[id].get("self_feed",false):
 			continue
+		if frozen.has(id):
+			frozen[id] -= 1
+			if frozen[id]<=0:
+				frozen.erase(id)
+			continue
 		bag[id].food -= 1
+		if id==book.blood and bag[id].food<=0 and bag[id].bound+bag[id].raw>1:
+			var loss: int = floori((bag[id].bound+bag[id].raw)*0.5)
+			var raw: int = mini(loss,bag[id].raw)
+			bag[id].raw -= raw
+			bag[id].bound -= loss-raw
+			bag[id].food = 1
+			lost += loss
 		if bag[id].food<=-b.starve:
 			lost += int(bag[id].raw+bag[id].bound)
 			bag[id].raw = 0
@@ -195,6 +221,8 @@ func tick_day(harvest: bool = true) -> void:
 
 ## 凡人四阶，升仙和仙人渡劫抽象为本转胜场门槛。舍利只能升同转小境界。
 func train(relic: bool = false) -> String:
+	if stone:
+		return ui.stone_lock
 	if rank>=b.max_rank:
 		return ui.end
 	var mortal: bool = rank<b.immortal
@@ -232,7 +260,8 @@ func reward() -> String:
 
 ## 只保存永久进度，切磋中的状态不会带入下一场。
 func snapshot() -> Dictionary:
-	return {"version":1,"years":years,"leaf_until":leaf_until,"bag":bag.duplicate(true),"slots":slots.duplicate(),"move":move,
+	return {"version":1,"blood_day":blood_day,"physique":physique.duplicate(),"stone":stone,
+		"vault":vault,"frozen":frozen.duplicate(),"years":years,"leaf_until":leaf_until,"bag":bag.duplicate(true),"slots":slots.duplicate(),"move":move,
 		"day":day,"money":money,"rank":rank,"stage":stage,"wins":wins,"total":total,
 		"beads":beads,"mind":mind,"reserve":reserve}
 
@@ -274,6 +303,25 @@ func restore(s: Variant) -> bool:
 	for id: Variant in s.slots:
 		if id!="" and (not clean.has(id) or clean[id].bound==0 or s.slots.count(id)>1):
 			return false
+	if not _number(s.get("blood_day",0),0,int(s.day)) or not _number(s.get("vault",0),0,100):
+		return false
+	if not s.get("stone",false) is bool or not s.get("physique",{}) is Dictionary or not s.get("frozen",{}) is Dictionary:
+		return false
+	var gains: Dictionary = {}
+	for id: String in s.get("physique",{}):
+		if not items.has(id) or not items[id].has("limit") or not _number(s.physique[id],0,int(items[id].limit)):
+			return false
+		gains[id] = int(s.physique[id])
+	var protected: Dictionary = {}
+	for id: String in s.get("frozen",{}):
+		if not clean.has(id) or not _number(s.frozen[id],1,30):
+			return false
+		protected[id] = int(s.frozen[id])
+	physique = gains
+	frozen = protected
+	stone = s.get("stone",false)
+	blood_day = int(s.get("blood_day",0))
+	vault = int(s.get("vault",0))
 	years = int(s.get("years",0))
 	leaf_until = float(until)
 	reserve = int(s.get("reserve",b.reserve))
@@ -300,6 +348,12 @@ func provision(id: String) -> String:
 
 func can_provision(row: Dictionary) -> bool:
 	return row.get("travel","")!="wine_food" or bag.has(book.liquor)
+
+
+## 一次性蛊耗尽时卸下对应栏位。
+func consume_one(id: String) -> void:
+	if count(id)>0:
+		_consume(id,1)
 
 
 ## 一小时内重复用叶无效。
