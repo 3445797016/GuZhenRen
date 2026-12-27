@@ -12,6 +12,8 @@ const PRACTICE_TO_SURVIVOR_GU: Dictionary = {
 	"frost_03": "frost_needle",
 	"frost_05": "frost_needle",
 	"moon_chill": "frost_needle",
+	"ice_knife": "frost_needle",
+	"ice_crystal": "frost_needle",
 	"strength_07": "might_white_boar",
 	"wine_01": "edict_brew_grub",
 	"rewind_01": "chronicle_cicada",

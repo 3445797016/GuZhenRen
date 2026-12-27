@@ -237,24 +237,43 @@ func _item(id: String) -> void:
 	if item.effect=="relic" or item.get("passive",false):
 		cost = t.passive if item.get("passive",false) else t.cost3
 	_ink(cost,1018,293,17,RED)
-	_ink(t.counts % [owned.raw,owned.bound,maxi(0,owned.food)],886,340,19)
+	var inventory: String = t.counts % [owned.raw,owned.bound,maxi(0,owned.food)]
+	if item.has("storage"):
+		inventory = t.kept % [owned.raw,owned.bound]
+	_ink(inventory,886,340,19)
 	_ink(t.binding % [floori(v.power),p.resistance(id)],886,369,16,JADE)
 	var diet: String = t.food % item.food
 	if item.has("food_pages"):
 		diet += "  ·  "+t.food_ref % item.food_pages
 	_ink(diet,886,395,14,JADE)
 	var stock_days: int = int(item.get("days",p.b.grain))
-	var tip: String = t.ration % stock_days
+	var tip: String = t.no_rank % stock_days
+	if not item.get("projection",false) and t.stage_hint[item.rank]!="" and not item.has("food_pages"):
+		tip = t.rank_hint % [t.stage_hint[item.rank],stock_days]
 	if item.has("period"):
 		tip = t.confirmed % [item.period,stock_days]
 	if p.frozen.has(id):
 		tip = t.thaw % int(p.frozen[id])
+	elif id==p.book.snack:
+		tip = t.snack_ready % [p.slurry,p.slurry_wait]
+	elif item.get("weighted",false) and owned.food>0:
+		tip = t.weight_tip % [p.physique.get(id,0),p.weight_limit()]
+	elif item.get("forge","")=="wolf" and owned.food>0:
+		tip = t.wolf_tip % p.temper.get("wolf",0)
+	elif item.has("forge") and owned.food>0:
+		tip = t.forge_tip % [p.temper.get(item.forge,0),item.steps,p.toughness()]
+	elif p.slurry>0 and p.can_substitute(id):
+		tip = t.slurry_use % [p.slurry,p.credit]
 	elif item.has("annual"):
 		tip = t.tunnel_tip % int(item.toll)
 	elif item.get("feed_life",false):
 		tip = t.life_tip
 	elif id==p.book.blood:
 		tip = t.blood_tip
+	elif item.has("storage"):
+		tip = t.brief_left % p.breaths if item.get("brief",false) and p.breaths>0 else item.storage
+	elif id==p.book.grass and p.rain_days>0:
+		tip = t.rain_left % p.rain_days
 	elif item.get("self_feed",false):
 		tip = t.auto
 	elif owned.food<=0 and p.bag.has(id):
@@ -263,7 +282,7 @@ func _item(id: String) -> void:
 	var actions: Array[String] = ["buy","refine","feed"]
 	for i: int in 3:
 		var key: String = actions[i]
-		var enabled: bool = key=="buy" or (p.bag.has(id) and (key!="feed" or not item.get("self_feed",false)))
+		var enabled: bool = key=="buy" or (p.bag.has(id) and (key!="feed" or (not item.has("storage") and not item.get("self_feed",false))))
 		var price: int = p.price(key,id)
 		var caption: String = t[key] % price if price>0 else t[key].get_slice(" ",0)
 		if key=="feed" and item.get("feed_life",false):
@@ -281,18 +300,18 @@ func _formula(row: Dictionary) -> void:
 	var title: String = row.name+"  ·  "+row.source if combo else p.items[row.out].name
 	if not combo and row.has("quantity"):
 		title = t.qty % [title,int(row.quantity)]
-	_ink(title,888,207,27,INK,true)
+	_ink(title,888,207,21 if combo else 27,INK,true)
 	_ink(t.material,888,238,16,JADE)
 	var i: int = 0
 	var tier: int = 0
-	var spacing: int = 43 if row.parts.size()>3 else 55
+	var spacing: int = mini(55,floori(180.0/row.parts.size()))
 	for id: String in row.parts:
 		tier = maxi(tier,p.items[id].rank)
 		_button("part"+id,Rect2(655,254+i*spacing,474,spacing-4),t.needpart % [p.items[id].name,int(row.parts[id]),p.count(id)],p.count(id)>=row.parts[id])
 		i += 1
 	var desc: String = row.get("description",p.book.types[row.effect]) if combo else p.items[row.out].get("description",p.book.types[p.items[row.out].effect])
 	if combo:
-		desc += "   ·   "+(t.cost2 % 2 if tier>=p.b.immortal else t.cost1 % int(p.b.move_cost))+"   "+t.cost4 % int(p.b.mind_cost)
+		desc += "   ·   "+(t.cost2 % int(row.get("bead_cost",2)) if tier>=p.b.immortal else t.cost1 % int(p.b.move_cost))+"   "+t.cost4 % int(p.b.mind_cost)
 	elif row.material!="":
 		desc += "   ·   "+t.support % row.material
 	_ink(desc,888,446,18,RED)

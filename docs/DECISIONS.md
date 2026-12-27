@@ -1,5 +1,10 @@
 # 设计与架构决策记录（DECISIONS）
 
+## 2026-12-27 融合 `df43e9c`（十息存续 / 小吃仙蛊 / 淬体 / 气囊 / 万我 / 力道大手印）与 360 格全卷库存去重
+
+- 将 `origin/feat/guyue-mainline-gu`（`00060b5` → `5e858a8` → `df43e9c`）完整并入统一版 `main`，保留全部 60 条炼方与 31 项杀招/联用及全部 360 格图鉴。
+- 原补遗占位 ID `armor_25`（冰肌蛊）、`flight_15`（浪迹天涯蛊）、`frost_04`（冰晶蛊）由 Codex 带完整原著页码、食性与配方联动的规范 ID `ice_skin`、`world_wave`、`ice_crystal` 取代，合并后 [data/gu_practice.json](../data/gu_practice.json) 累计 **439 项库存**、零重名、零重复 `actions`。
+
 ## 2026-12-27 全面融通为单一玩法（以 2.5D 古月山寨为核心宿主）
 
 - **问题**：此前四大分支合并后，古月山寨主界面同时出现「重生剧情 / 试炼·图鉴 / 南疆地图」三个独立模式切换按钮，玩家需要跨多套存档、两套图鉴与割裂场景手动切换，破坏整体沉浸感。
@@ -7,8 +12,25 @@
   1. 以 `res://scenes/village/guyue.tscn` 与 `user://guyue_walk_v1.json` 作为唯一主世界与统一存档，移除全部界面上的模式切换栏，启动标题页（[village_title_overlay.gd](../scenes/village/village_title_overlay.gd)）仅保留 `继续修行 / 开始新世 / 设置`。
   2. 3D 实时战斗（`battle_3d.tscn`）作为局内「演武场 · 试蛊靶场」与「南寨门 · 出寨兽潮」的战斗承载层，通过纯逻辑 [village_bridge.gd](../core/sim/village_bridge.gd) 与 `SurvivorFlow.return_scene_path` 实现出战蛊同步、元石与胜绩回流以及自动返寨。
   3. 原画重生剧情（[village_story.gd](../core/sim/village_story.gd)）、前世五百年记忆库（[village_memory_journal.gd](../scenes/village/village_memory_journal.gd)）、南疆九地最短天数远行与春秋蝉轮回（[village_expedition.gd](../core/sim/village_expedition.gd)）均以纯 `RefCounted` 逻辑 + 统一弹窗编排器（[village_panels.gd](../scenes/village/village_panels.gd)）直接融入山寨，可选扩展字段 `rebirth_count` / `seen_stories` / `expedition` 写入 `VillageWalk` v2 存档并完全向后兼容旧版 v1/v2 存档。
-  4. 历史独立场景文件（`qingmao.tscn`、`lobby_3d.tscn`、`survivor_lobby.tscn`、`ui/main.tscn`）保留在仓库中供既有 171 项回归测试继续校验，但不再暴露给玩家的常规主流程。
+  4. 历史独立场景文件（`qingmao.tscn`、`lobby_3d.tscn`、`survivor_lobby.tscn`、`ui/main.tscn`）保留在仓库中供既有回归测试继续校验，但不再暴露给玩家的常规主流程。
 - **理由**：彻底消除割裂感，同时恪守逻辑与表现分离、数据驱动、确定性 RNG、单文件精简与零破坏回归基线等架构铁律。
+
+## 2026-12-27 催炼与凡道万我
+
+- 合炼允许保留催发力气的仙蛊。先核实库存、费用与仙元，再一次结算。市场胆识蛊沿用已分装状态。
+- 追加路线与杀招，保留旧索引。飞骨盾按三转实现，旧低转库存保留并卸下。遮息封存和催叶均借用已有主线状态。
+- 食性索引的候选分段只供复查，未将品种、同名仙蛊和通用间隔覆盖到个体食谱。
+
+## 2026-12-27 替代食材与持久强化
+
+- 小吃仙蛊生成的浆水按下一次符合条件的实际喂养结算，保留折算余数。仅模拟其他六转仙蛊的普通食料，三日冷却为玩法参数。
+- 区分力气蛊与力气仙蛊。一次性消耗不推导出免喂。淬体写入存档，战斗临时增益单独结算。万我、四臂风王只模拟关键组件。
+
+## 2026-12-27 存续、储物与联用
+
+- 保留旧题名与库存 ID。釜底抽薪按符底抽薪近名实现。跳僵单列，不合并铁僵。冰刃风暴保留原索引，初式按 1456 页纠正主材，原装配可能需要补冰刀。
+- 言而无信蛊以一秒一息计，跨日失效，同组计时且禁止重复补入。以解除战斗束缚简化解誓。胆识蛊随附保存容器，不模拟气囊制造。大肚蛙只存元石，最后一只消失时退回。
+- 春星雨改为探索杀招，重复施放不扣费，三次跨日独立检查母草。冰系时长、星雨增产、推算转数和未明辅料属游戏值，水上移动仍遵守地图碰撞。
 
 ## 2026-12-27 别名、库存迁移与修复
 

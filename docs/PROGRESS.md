@@ -1,11 +1,35 @@
 # 开发进度（PROGRESS）
 
+## 2026-12-27 融合 `df43e9c`（十息存续 / 小吃仙蛊 / 淬体 / 气囊 / 万我 / 力道大手印）至统一版 `main`
+
+- 合并 `origin/feat/guyue-mainline-gu` 最新 3 笔提交（`00060b5`、`5e858a8`、`df43e9c`）到统一版 `main`，保留全部 **360 格全卷图鉴** 与统一山寨玩法（标题页、原画剧情、前世卷宗、南疆远行、3D 兽潮/靶场回流、春秋蝉轮回），并完整纳入十息存续、春星雨、冰刃风暴改良式、小吃仙蛊替代喂养、冰肌玉骨淬体、气囊分装、凡道/仙道万我、力道大手印、宝珠蒙尘/明珠暗投及 3 份食性复查表（[GU_CONTEXT_REVIEW.md](GU_CONTEXT_REVIEW.md)、[GU_FEEDING_RECHECK.md](GU_FEEDING_RECHECK.md)、[GU_FEEDING_CHAPTERS.md](GU_FEEDING_CHAPTERS.md)）。
+- 语义合并 [data/gu_practice.json](../data/gu_practice.json)（以规范 ID `ice_skin`/`world_wave`/`ice_crystal` 取代原占位 ID `armor_25`/`flight_15`/`frost_04`，并在 [village_bridge.gd](../core/sim/village_bridge.gd) 同步映射 `ice_knife`/`ice_crystal`），最终累计 **439 项库存 / 406 套唯一战斗 `actions` / 60 条炼方路线 / 31 项杀招或联用**。
+- 在锁定引擎 **Godot `4.7.2-stable`** + **GUT `v9.7.1`** 下完成导入、全量回归与冒烟：**33 个脚本、194/194 项测试、14906 条断言全绿，0 失败、0 警告、0 孤儿节点**（2D 压测 `59.34 ms`，3D 压测 `125.26 ms` / `10.44 ms/帧`）；默认入口 `guyue.tscn` 无头冒烟零警告 exit 0 通过。
+
 ## 2026-12-27 全面融通单一玩法（消除割裂多模式，以 2.5D 古月山寨为核心宿主）
 
 - **Phase A（统一入口与 3D 兽潮/靶场融通）**：新增纯逻辑 [village_bridge.gd](../core/sim/village_bridge.gd) 与精简统一标题页 [village_title_overlay.gd](../scenes/village/village_title_overlay.gd)（仅保留 `继续修行 / 开始新世 / 设置`），彻底移除 [village_hud.gd](../scenes/village/village_hud.gd) 右上角与展开舆图底栏的割裂模式切换按钮；将 3D 实时战斗 [battle_3d.gd](../scenes/render3d/battle_3d.gd) 接入演武场「试蛊靶场」与南寨门/南门巡守「出寨兽潮」，支持自动同步空窍已炼蛊虫出战、结算元石与实战胜绩双向回流山寨存档并直接返回古月山寨。
 - **Phase B（原画重生剧情与前世卷宗）**：新增 [village_story.gd](../core/sim/village_story.gd)、[village_story_overlay.gd](../scenes/village/village_story_overlay.gd) 与 [village_memory_journal.gd](../scenes/village/village_memory_journal.gd)，在开局新世与山寨主线关键节点无缝触发 `qingmao.png` / `academy.png` 原画四格与分支推演（含舅父分家推演回溯），右上角 `前世卷宗 (K)` 统一收录五百年血道前世记忆五大典藏库、9 张先知卡、已解锁剧情回放与春秋蝉跨世轮回入口。
 - **Phase C（南疆舆图出寨远行与春秋蝉轮回）**：新增 [village_expedition.gd](../core/sim/village_expedition.gd) 与 [expedition_map_overlay.gd](../scenes/village/expedition_map_overlay.gd)，在 `M` 舆图顶栏与南寨门一键切入 9 处南疆手绘详图、Dijkstra 最短天数赶路（真实按日消耗蛊粮）、野外采集寻秘（可探明无名雾冢）与周边兽潮遭遇，并打通春秋蝉轮回（保留前世记忆、山寨足迹、南疆秘地与兽潮解锁并重开新世）；由 [village_panels.gd](../scenes/village/village_panels.gd) 统一托管全部弹窗。
 - **全量回归与冒烟**：锁定引擎 **Godot `4.7.2-stable`** + **GUT `v9.7.1`** 下，新增 [test_unified_integration.gd](../tests/core/test_unified_integration.gd) 并更新 [test_mode_hub_integration.gd](../tests/ui/test_mode_hub_integration.gd)，**33 个脚本、176/176 项测试、14207 条断言全绿，0 失败、0 警告、0 孤儿节点**；默认入口 `guyue.tscn` 无头冒烟零警告 exit 0 通过。
+
+## 2026-12-27 跨章食性索引与主线联用
+
+- [跨章节核对 247 项](GU_FEEDING_CHAPTERS.md)，245 项命中检索候选，未新增可确认的个体食物或固定喂养周期。
+- 362 项库存、60 条炼方路线、31 项杀招或联用。加入气囊分装、全力以赴升炼、凡道万我、力道大手印、蒙尘与暗投，修正飞骨盾、人皮蛊、寸光阴。
+- Godot 4.8 无界面 GUT 共 32 脚本、189 项通过，14089 断言。
+
+## 2026-12-27 蛊粮反查、淬体与万我
+
+- [247 项反查](GU_FEEDING_RECHECK.md)未新增确定食谱或固定周期。另补净魂、力气两只仙蛊食物及小吃仙蛊替代喂养。
+- 主线库存扩至 358 项，炼方路线 56 条，杀招或联用 27 项。加入身体承载、冰肌玉骨、借力条件和群力收束虚影。
+- Godot 无界面 GUT 全量测试 32 个脚本、185 项通过。
+
+## 2026-12-27 跨段饲料复核与山寨联用
+
+- [固定样本 249 项](GU_CONTEXT_REVIEW.md)未增加可证实的专属食谱和固定喂养周期。胆识蛊与言而无信蛊转为特殊存续，其余 247 项仍使用代粮。另补浪迹天涯食性。
+- 库存 342 项，炼方 48 条，杀招或联用 23 项。新增春星雨跨日催叶、冰刃风暴改良、目击换位、抽封与铁索联动、大肚蛙存取元石。转数提示只供参考。
+- Godot 4.8、GUT 9.7.1 在本地项目副本运行 32 个脚本，178 项测试、13681 次断言通过。未手动检查屏幕显示。
 
 ## 2026-12-27 合并 `a199630`（战轮修复 / 江山如故 / 星道杀招）并完成 4.7.2 全量复测
 
