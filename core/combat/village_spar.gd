@@ -271,6 +271,10 @@ func invoke(v: VillageWalk, slot: int) -> String:
 		return ui.passive
 	if row.get("outside",false):
 		return ui.fieldonly
+	if row.get("wheel",false) and level("cracked")>0:
+		return ui.cracked
+	if row.get("ghost",false) and level("cracked")>0 and p.count(p.book.bone_fuel)==0:
+		return ui.bone_needed
 	if row.get("needs_year",false) and p.years<1:
 		return ui.no_year
 	if row.get("predict",false) and level("luck")<=0:
@@ -526,6 +530,34 @@ func _resolve(v: VillageWalk, row: Dictionary, slot: int, refined: bool) -> Stri
 			"preserve":
 				status.preserve = n
 				msg = p.ui.deflect
+			"flatten":
+				status.root = 0
+				status.wall = 0
+				status.slow = 0
+				phase = "idle"
+				timer = _rules.recover
+			"wheel":
+				if v.pos.distance_to(rival)<=_rules.reach:
+					hit += int(b.attack)*n
+					_shift(aim*2*n)
+					phase = "flinch"
+					timer = b.control
+				else:
+					status.cracked = 1
+					msg = p.ui.wheel_miss
+			"ghost":
+				if level("cracked")>0:
+					p.consume_one(p.book.bone_fuel)
+					status.cracked = 0
+					msg = p.ui.repaired
+				else:
+					dot_power = int(b.regen)
+					dot = n*0.5
+					pulse = 0.1
+			"drill":
+				dot_power = unit*2
+				dot = n*0.5
+				pulse = 0.1
 			"rebuild":
 				shield = maxi(shield,cap-guard)
 				armor = 2

@@ -457,7 +457,11 @@ func test_seizure_requires_uninterrupted_patrol_channel() -> void:
 func test_dual_fire_dragon_requires_full_set() -> void:
 	p.rank = 4
 	p.money = 500
-	var i: int = p.book.moves.size()-2
+	var i: int = -1
+	for index: int in p.book.moves.size():
+		if p.book.moves[index].name=="火海双蛟杀":
+			i = index
+	assert_true(i>=0)
 	var snake: String = p.ids["火蛇蛊"]
 	var claw: String = p.ids["火爪蛊"]
 	for part: String in [snake,snake,claw,claw,claw]:
@@ -482,3 +486,78 @@ func test_hungry_butterfly_returns_to_unrefined_liquor() -> void:
 	assert_eq(p.slots[0],"")
 	assert_false(p.bag.has(id))
 	assert_eq(p.bag[p.book.liquor].raw,1)
+
+
+func test_pair_wheel_and_landscape_sources() -> void:
+	p.rank = 6
+	p.money = 600
+	var pair: String = p.ids["阴阳转生蛊"]
+	var wheel: String = p.ids["战骨车轮"]
+	assert_eq(p.items[wheel].food,"战场白骨")
+	assert_eq(p.items[p.ids["江如故"]].rank,5)
+	assert_eq(p.items[p.ids["山如故"]].rank,5)
+	p.manage("buy",pair)
+	p.manage("refine",pair)
+	for i: int in 12:
+		p.tick_day(false)
+	assert_eq(p.count(pair),1)
+	assert_eq(p.manage("feed",pair),p.ui.auto)
+	assert_true(p.restore(p.snapshot()))
+	assert_eq(p.count(pair),1)
+
+
+func test_wheel_repair_and_star_armor() -> void:
+	var v: VillageWalk = VillageWalk.new()
+	p = v.practice
+	p.rank = 6
+	p.money = 900
+	for title: String in ["战骨车轮","鬼火蛊","骨竹蛊"]:
+		var id: String = p.ids[title]
+		p.manage("buy",id)
+		p.manage("refine",id)
+		p.manage("equip",id,p.slots.find(""))
+	v.pos = v.point("yard")
+	v.facing = Vector2.UP
+	v.power = 44
+	var s: VillageSpar = v.spar
+	s.begin(v.world.arena,v.rules,v.pos)
+	s.rival = v.pos+Vector2.DOWN*7
+	assert_eq(s.invoke(v,0),p.ui.wheel_miss)
+	v.power = 44
+	assert_eq(s.invoke(v,0),p.ui.cracked)
+	assert_eq(v.power,44.0)
+	s.invoke(v,1)
+	assert_eq(s.level("cracked"),0)
+	assert_eq(p.count(p.ids["骨竹蛊"]),0)
+	assert_eq(p.count(p.ids["鬼火蛊"]),1)
+	for i: int in p.book.moves.size():
+		var row: Dictionary = p.book.moves[i]
+		if row.name!="灿烂星甲":
+			continue
+		for id: String in row.parts:
+			for j: int in int(row.parts[id]):
+				p.call("_add",id,true)
+		assert_eq(p.combine(i,true),p.ui.ok)
+		s.invoke(v,3)
+		assert_gt(s.shield,0)
+		assert_gt(s.armor,0)
+		return
+	assert_true(false,"缺少灿烂星甲")
+
+
+
+func test_old_wolf_smoke_and_material_slots() -> void:
+	var saved: Dictionary = p.snapshot()
+	var smoke: String = p.ids["狼烟蛊"]
+	var bamboo: String = p.ids["骨竹蛊"]
+	for key: String in [smoke,bamboo]:
+		saved.bag[key] = {"raw":0,"bound":1,"food":1}
+	saved.slots = [smoke,bamboo,""]
+	assert_true(p.restore(saved))
+	assert_eq(p.slots,["","",""])
+	assert_eq(p.count(smoke),1)
+	assert_eq(p.count(bamboo),1)
+	assert_eq(p.manage("feed",smoke),p.ui.ok)
+	assert_ne(p.manage("equip",smoke),p.ui.ok)
+	p.rank = 4
+	assert_eq(p.manage("equip",smoke),p.ui.ok)

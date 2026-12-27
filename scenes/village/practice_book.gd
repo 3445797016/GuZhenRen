@@ -43,7 +43,7 @@ func _refresh(id: String = "") -> void:
 				var item: Dictionary = p.items[key]
 				if tab==1 and not p.bag.has(key):
 					continue
-				if search.text.strip_edges().is_empty() or search.text.strip_edges() in item.name:
+				if search.text.strip_edges().is_empty() or search.text.strip_edges() in item.name or search.text.strip_edges() in item.get("alias",""):
 					rows.append(key)
 			var order: Dictionary = {}
 			for card: Dictionary in catalog.entries:
@@ -285,9 +285,10 @@ func _formula(row: Dictionary) -> void:
 	_ink(t.material,888,238,16,JADE)
 	var i: int = 0
 	var tier: int = 0
+	var spacing: int = 43 if row.parts.size()>3 else 55
 	for id: String in row.parts:
 		tier = maxi(tier,p.items[id].rank)
-		_button("part"+id,Rect2(655,254+i*55,474,44),t.needpart % [p.items[id].name,int(row.parts[id]),p.count(id)],p.count(id)>=row.parts[id])
+		_button("part"+id,Rect2(655,254+i*spacing,474,spacing-4),t.needpart % [p.items[id].name,int(row.parts[id]),p.count(id)],p.count(id)>=row.parts[id])
 		i += 1
 	var desc: String = row.get("description",p.book.types[row.effect]) if combo else p.items[row.out].get("description",p.book.types[p.items[row.out].effect])
 	if combo:
