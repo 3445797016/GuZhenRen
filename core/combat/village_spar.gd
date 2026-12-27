@@ -37,6 +37,7 @@ var _cost: int
 ## 每次切磋使用临时架势。主角真实元海由 VillageWalk 负责。
 var patrol: bool = false
 var muscle: int = 0
+var body_guard: int = 0
 var status: Dictionary = {}
 var entry: Vector2
 var supply: int = 0
@@ -50,6 +51,7 @@ func begin(arena: Dictionary, rules: Dictionary, player: Vector2) -> bool:
 	if active or not bounds.has_point(player):
 		return false
 	entry = player
+	body_guard = 0
 	enemy_rank = 1
 	status.clear()
 	supply = 0
@@ -151,6 +153,7 @@ func advance(dt: float, player: Vector2) -> String:
 			if armor>0 or weaken>0:
 				impact = ceili(impact*0.5)
 				armor = maxi(0,armor-1)
+			impact = maxi(0,impact-body_guard)
 			var blocked: int = mini(shield,impact)
 			shield -= blocked
 			last_guard = guard
@@ -220,6 +223,8 @@ func strike(player: Vector2, melee: bool, refined: bool = false) -> String:
 	enemy_guard = maxi(0,enemy_guard-((int(_rules.punch)+muscle)*(strength+int(level("phantom")>0)) if melee else damage))
 	recoil = _rules.stun
 	if melee:
+		if level("myriad")>0:
+			status.shades = mini(8,level("shades")+1)
 		phase = "flinch"
 		timer = _rules.break_time
 		var pushed: Vector2 = rival + player.direction_to(rival)*(_rules.radius+level("shove"))
@@ -233,6 +238,7 @@ func strike(player: Vector2, melee: bool, refined: bool = false) -> String:
 ## 按本次演武的境界建立对手架势上限。
 func scale_trial(p: GuPractice) -> void:
 	enemy_rank = p.rank
+	body_guard = p.toughness()
 	muscle = 0
 	for gain: int in p.physique.values():
 		muscle += gain
@@ -274,6 +280,10 @@ func invoke(v: VillageWalk, slot: int) -> String:
 		return ui.passive
 	if row.get("outside",false):
 		return ui.fieldonly
+	if row.get("weighted",false) and p.physique.get(p.slots[slot],0)>=p.weight_limit():
+		return ui.heavy_cap
+	if row.has("forge") and p.temper.get(row.forge,0)>=row.steps:
+		return ui.forged
 	if row.get("extract",false):
 		if level("stripped")>0 or level("seize")>0:
 			return ui.no_target
@@ -315,7 +325,7 @@ func invoke(v: VillageWalk, slot: int) -> String:
 		v.power -= v.rules.brew_cost
 		v.middle += v.rules.brew_yield
 	elif tier>=b.immortal:
-		var need: int = 2 if killer else 1
+		var need: int = int(row.get("bead_cost",2)) if killer else 1
 		if p.beads<need:
 			return ui.immortal
 		p.beads -= need
@@ -437,15 +447,20 @@ func _age(dt: float) -> void:
 			shield += 2
 		if level("regen")>0:
 			guard = mini(_rules.guard,guard+3)
+		if level("myriad")>0:
+			status.shades = mini(8,level("shades")+1)
+			enemy_guard = maxi(0,enemy_guard-level("shades"))
 		if level("summon")>0:
 			enemy_guard = maxi(0,enemy_guard-4)
 		if level("wolves")>0:
 			enemy_guard = maxi(0,enemy_guard-3-level("howl"))
 		if _spend("doom") and level("doom")==0:
 			enemy_guard = maxi(0,enemy_guard-40)
-	for key: String in ["chain","crystal","root","wall","blind","haste","hide","slow","anchor","mark","regen","summon","wolves","phantom","firm","link","howl","watercoat","endurance","wood","quiet","scent"]:
+	for key: String in ["myriad","chain","crystal","root","wall","blind","haste","hide","slow","anchor","mark","regen","summon","wolves","phantom","firm","link","howl","watercoat","endurance","wood","quiet","scent"]:
 		if level(key)>0:
 			status[key] = maxf(0,float(status[key])-dt)
+	if level("myriad")==0:
+		status.shades = 0
 
 
 func _restore_power(v: VillageWalk, amount: float) -> void:
@@ -522,7 +537,7 @@ func _resolve(v: VillageWalk, row: Dictionary, slot: int, refined: bool) -> Stri
 				strength = 1+ceili(3.0*(1.0-float(guard)/cap))
 				boost_time = b.span*2
 			"heal": guard += n*unit
-			"selfheal": guard += int(b.heal)*strength
+			"selfheal": guard += int(b.heal)*strength+muscle
 			"recover": guard += ceili((cap-guard)*0.8)
 			"restore":
 				guard = int(status.get("marked_guard",last_guard))
@@ -544,6 +559,32 @@ func _resolve(v: VillageWalk, row: Dictionary, slot: int, refined: bool) -> Stri
 			"preserve":
 				status.preserve = n
 				msg = p.ui.deflect
+			"wolf_soul":
+				p.temper.wolf = mini(n,int(p.temper.get("wolf",0))+1)
+				msg = p.ui.wolf_tip % p.temper.wolf
+			"call_wolves":
+				status.wolves = n+int(p.temper.get("wolf",0))
+			"forge":
+				p.temper[row.forge] = mini(n,int(p.temper.get(row.forge,0))+1)
+				body_guard = p.toughness()
+				msg = p.ui.forge_tip % [p.temper[row.forge],n,body_guard]
+			"myriad":
+				status.myriad = n
+				status.shades = 1
+				hit += unit
+				msg = p.ui.myriad
+			"gather":
+				var forces: int = level("shades")+level("wolves")+level("summon")
+				strength = 1+mini(8,forces)
+				boost_time = b.span
+				status.myriad = 0
+				status.shades = 0
+				status.summon = 0
+				status.wolves = 0
+				msg = p.ui.gathered % forces
+			"jet":
+				v.move(facing,n)
+				status.haste = 2
 			"odor":
 				status.scent = 0
 				status.hide = 0

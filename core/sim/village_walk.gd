@@ -489,6 +489,11 @@ func explore(slot: int) -> String:
 			return practice.ui.missing
 		if item.travel in ["freeze","bury","cache","pantry"] and practice.items[target].has("storage"):
 			return practice.ui.special_storage
+		if item.travel=="snack":
+			if practice.slurry>=practice.book.slurry_limit:
+				return practice.ui.slurry_full
+			if practice.slurry_wait>0:
+				return practice.ui.snack_ready % [practice.slurry,practice.slurry_wait]
 		if item.travel=="tunnel":
 			var here: String = nearest()
 			var ends: Array = practice.gates
@@ -519,6 +524,10 @@ func explore(slot: int) -> String:
 		power -= rules.cast_cost+item.get("extra_cost",0)
 	var direction: Vector2 = facing
 	match item.travel:
+		"snack":
+			practice.slurry = mini(practice.book.slurry_limit,practice.slurry+int(practice.book.slurry_step))
+			practice.slurry_wait = int(practice.book.slurry_wait)
+			return practice.ui.snack_ready % [practice.slurry,practice.slurry_wait]
 		"tunnel":
 			if practice.gates.size()<2:
 				practice.gates.append(nearest())

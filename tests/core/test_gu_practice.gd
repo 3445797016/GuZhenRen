@@ -738,3 +738,197 @@ func test_three_cranes_used_and_no_recraft_refresh() -> void:
 		assert_eq(before,p.snapshot())
 		return
 	assert_true(false,"缺少言而无信炼方")
+
+
+func test_borrow_needs_a_partner_and_bones_are_consumed() -> void:
+	p.rank = 5
+	p.money = 999
+	var borrow: String = p.ids["借力蛊"]
+	p.manage("buy",borrow)
+	p.manage("refine",borrow)
+	assert_eq(p.manage("equip",borrow),p.ui.sloterr)
+	var v: VillageWalk = VillageWalk.new()
+	v.practice = p
+	v.pos = v.point("yard")
+	v.power = 44
+	v.spar.begin(v.world.arena,v.rules,v.pos)
+	var bone: String = p.ids["铁骨蛊"]
+	p.manage("buy",bone)
+	p.manage("refine",bone)
+	p.manage("equip",bone)
+	v.spar.invoke(v,0)
+	assert_eq(p.count(bone),0)
+	assert_eq(p.slots[0],"")
+
+
+
+func test_slurry_price_cap_cooldown_save_and_atomicity() -> void:
+	var v: VillageWalk = VillageWalk.new()
+	v.practice = p
+	v.step = int(v.world.abilities.trial)
+	v.strikes = int(v.rules.hits)
+	p.rank = 6
+	p.money = 900
+	var food: String = p.ids["净魂仙蛊"]
+	var snack: String = p.ids["小吃仙蛊"]
+	for id: String in [food,snack]:
+		p.manage("buy",id)
+		p.manage("refine",id)
+	p.manage("equip",snack)
+	p.bag[snack].food = 42
+	p.bag[food].food = 42
+	p.beads = 4
+	assert_false(p.can_substitute(snack))
+	assert_false(p.can_substitute(p.ids["春秋蝉"]))
+	assert_true(p.can_substitute(food))
+	for i: int in 7:
+		if i>0:
+			for j: int in 3:
+				p.tick_day(false)
+		var before: int = p.beads
+		v.explore(0)
+		assert_eq(p.beads,before-1)
+		assert_eq(p.slurry,mini(40,6*(i+1)))
+		v.explore(0)
+		assert_eq(p.beads,before-1)
+	var copy: GuPractice = GuPractice.new()
+	assert_true(copy.restore(JSON.parse_string(JSON.stringify(p.snapshot()))))
+	assert_eq(copy.price("feed",food),6)
+	copy.money = 5
+	var old: Dictionary = copy.snapshot()
+	assert_eq(copy.manage("feed",food),copy.ui.short)
+	assert_eq(copy.snapshot(),old)
+	copy.money = 6
+	assert_eq(copy.manage("feed",food),copy.ui.ok)
+	assert_eq(copy.money,0)
+	assert_eq(copy.slurry,0)
+	old.slurry = 41
+	assert_false(copy.restore(old))
+
+
+func test_fractional_credit_and_unrelated_feed() -> void:
+	p.rank = 6
+	p.money = 999
+	var id: String = p.ids["净魂仙蛊"]
+	p.manage("buy",id)
+	p.slurry = 6
+	p.manage("feed",p.book.blade)
+	assert_eq(p.slurry,6)
+	assert_eq(p.price("feed",id),10)
+	p.manage("feed",id)
+	assert_eq(p.credit,60)
+	p.slurry = 6
+	assert_eq(p.price("feed",id),9)
+	p.manage("feed",id)
+	assert_eq(p.credit,20)
+
+
+func test_temper_threshold_and_battle_reset() -> void:
+	var v: VillageWalk = VillageWalk.new()
+	v.practice = p
+	p.rank = 5
+	p.money = 900
+	var id: String = p.ids["精铁骨蛊"]
+	p.manage("buy",id)
+	p.manage("refine",id)
+	p.manage("equip",id)
+	v.pos = v.point("yard")
+	v.spar.begin(v.world.arena,v.rules,v.pos)
+	for i: int in 5:
+		v.power = 44
+		assert_eq(p.toughness(),0)
+		v.spar.invoke(v,0)
+	assert_eq(p.toughness(),2)
+	assert_eq(v.spar.invoke(v,0),p.ui.forged)
+	assert_eq(v.power,34.0)
+	var copy: GuPractice = GuPractice.new()
+	assert_true(copy.restore(p.snapshot()))
+	v.spar.active = false
+	v.spar.begin(v.world.arena,v.rules,v.pos)
+	v.spar.scale_trial(copy)
+	assert_eq(v.spar.body_guard,2)
+	var bad: Dictionary = copy.snapshot()
+	bad.temper.fine = 6
+	assert_false(copy.restore(bad))
+
+
+func test_myriad_feeds_group_strength() -> void:
+	var v: VillageWalk = VillageWalk.new()
+	v.practice = p
+	v.pos = v.point("yard")
+	p.rank = 6
+	p.beads = 2
+	var id: String = p.ids["群力蛊"]
+	p.call("_add",id,true)
+	p.manage("equip",id)
+	for i: int in p.book.moves.size():
+		var row: Dictionary = p.book.moves[i]
+		if row.name!="万我":
+			continue
+		for part: String in row.parts:
+			p.call("_add",part,true)
+		assert_eq(p.combine(i,true),p.ui.ok)
+		v.spar.begin(v.world.arena,v.rules,v.pos)
+		v.spar.invoke(v,3)
+		assert_eq(p.beads,1)
+		v.spar.advance(1.0,v.pos)
+		assert_eq(v.spar.level("shades"),3)
+		v.power = 44
+		v.spar.invoke(v,0)
+		assert_eq(v.spar.strength,4)
+		assert_eq(v.spar.level("myriad"),0)
+		assert_eq(v.spar.level("shades"),0)
+		return
+	assert_true(false,"缺少万我")
+
+
+
+func test_weight_capacity_and_ice_jade_combination() -> void:
+	var v: VillageWalk = VillageWalk.new()
+	v.practice = p
+	p.rank = 5
+	p.money = 900
+	v.pos = v.point("yard")
+	v.spar.begin(v.world.arena,v.rules,v.pos)
+	var id: String = p.ids["十钧之力蛊"]
+	for i: int in 4:
+		p.call("_add",id,true)
+	p.manage("equip",id)
+	for i: int in 3:
+		v.power = 44
+		v.spar.invoke(v,0)
+	var before: float = v.power
+	assert_eq(v.spar.invoke(v,0),p.ui.heavy_cap)
+	assert_eq(v.power,before)
+	assert_eq(p.count(id),1)
+	for title: String in ["玉骨蛊","冰肌蛊"]:
+		var part: String = p.ids[title]
+		p.call("_add",part,true)
+		p.manage("equip",part,1)
+		v.power = 44
+		v.spar.invoke(v,1)
+		assert_false(p.bag.has(part))
+	assert_eq(p.toughness(),3)
+	assert_eq(p.weight_limit(),6)
+	v.spar.invoke(v,0)
+	assert_eq(p.physique[id],4)
+	assert_false(p.bag.has(id))
+	assert_true(p.restore(p.snapshot()))
+
+
+func test_wolf_soul_and_wolf_use_counts() -> void:
+	var v: VillageWalk = VillageWalk.new()
+	v.practice = p
+	p.rank = 5
+	v.pos = v.point("yard")
+	v.spar.begin(v.world.arena,v.rules,v.pos)
+	v.power = 44
+	for title: String in ["狼魂蛊","驭狼蛊"]:
+		var id: String = p.ids[title]
+		p.call("_add",id,true)
+		p.manage("equip",id)
+		v.spar.invoke(v,0)
+		assert_eq(p.count(id),0)
+	assert_eq(v.spar.level("wolves"),6)
+	assert_eq(p.temper.wolf,1)
+

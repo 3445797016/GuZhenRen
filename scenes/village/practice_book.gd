@@ -254,6 +254,16 @@ func _item(id: String) -> void:
 		tip = t.confirmed % [item.period,stock_days]
 	if p.frozen.has(id):
 		tip = t.thaw % int(p.frozen[id])
+	elif id==p.book.snack:
+		tip = t.snack_ready % [p.slurry,p.slurry_wait]
+	elif item.get("weighted",false) and owned.food>0:
+		tip = t.weight_tip % [p.physique.get(id,0),p.weight_limit()]
+	elif item.get("forge","")=="wolf" and owned.food>0:
+		tip = t.wolf_tip % p.temper.get("wolf",0)
+	elif item.has("forge") and owned.food>0:
+		tip = t.forge_tip % [p.temper.get(item.forge,0),item.steps,p.toughness()]
+	elif p.slurry>0 and p.can_substitute(id):
+		tip = t.slurry_use % [p.slurry,p.credit]
 	elif item.has("annual"):
 		tip = t.tunnel_tip % int(item.toll)
 	elif item.get("feed_life",false):
@@ -301,7 +311,7 @@ func _formula(row: Dictionary) -> void:
 		i += 1
 	var desc: String = row.get("description",p.book.types[row.effect]) if combo else p.items[row.out].get("description",p.book.types[p.items[row.out].effect])
 	if combo:
-		desc += "   ·   "+(t.cost2 % 2 if tier>=p.b.immortal else t.cost1 % int(p.b.move_cost))+"   "+t.cost4 % int(p.b.mind_cost)
+		desc += "   ·   "+(t.cost2 % int(row.get("bead_cost",2)) if tier>=p.b.immortal else t.cost1 % int(p.b.move_cost))+"   "+t.cost4 % int(p.b.mind_cost)
 	elif row.material!="":
 		desc += "   ·   "+t.support % row.material
 	_ink(desc,888,446,18,RED)
