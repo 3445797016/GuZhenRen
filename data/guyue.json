@@ -327,12 +327,13 @@
   "field": "金带连中 · 同一草人",
   "tips": "点击地名即可自动走到门前    ·    金色为当前目标",
   "map_title": "古月山寨  ·  舆图",
-  "mode_story": "重生剧情",
-  "mode_trial": "试炼·图鉴",
-  "mode_world": "南疆地图",
-  "mode_story_full": "青茅山重生篇",
-  "mode_trial_full": "2.5D 试炼营地·图鉴",
-  "mode_world_full": "南疆大地图模拟"
+  "journal": "前世卷宗    K",
+  "menu": "菜单    Esc",
+  "range_btn": "试蛊靶场",
+  "beast_btn": "出寨兽潮",
+  "expedition_btn": "南疆远行",
+  "map_tab_village": "古月山寨舆图",
+  "map_tab_world": "南疆舆图 · 出寨远行"
  },
  "patrol": {"bounds":[-4,10,4,20],"opponent":[0,11],"field":"patrol"},
  "arena": {

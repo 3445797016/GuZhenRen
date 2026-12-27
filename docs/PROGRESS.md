@@ -1,5 +1,12 @@
 # 开发进度（PROGRESS）
 
+## 2026-12-27 全面融通单一玩法（消除割裂多模式，以 2.5D 古月山寨为核心宿主）
+
+- **Phase A（统一入口与 3D 兽潮/靶场融通）**：新增纯逻辑 [village_bridge.gd](../core/sim/village_bridge.gd) 与精简统一标题页 [village_title_overlay.gd](../scenes/village/village_title_overlay.gd)（仅保留 `继续修行 / 开始新世 / 设置`），彻底移除 [village_hud.gd](../scenes/village/village_hud.gd) 右上角与展开舆图底栏的割裂模式切换按钮；将 3D 实时战斗 [battle_3d.gd](../scenes/render3d/battle_3d.gd) 接入演武场「试蛊靶场」与南寨门/南门巡守「出寨兽潮」，支持自动同步空窍已炼蛊虫出战、结算元石与实战胜绩双向回流山寨存档并直接返回古月山寨。
+- **Phase B（原画重生剧情与前世卷宗）**：新增 [village_story.gd](../core/sim/village_story.gd)、[village_story_overlay.gd](../scenes/village/village_story_overlay.gd) 与 [village_memory_journal.gd](../scenes/village/village_memory_journal.gd)，在开局新世与山寨主线关键节点无缝触发 `qingmao.png` / `academy.png` 原画四格与分支推演（含舅父分家推演回溯），右上角 `前世卷宗 (K)` 统一收录五百年血道前世记忆五大典藏库、9 张先知卡、已解锁剧情回放与春秋蝉跨世轮回入口。
+- **Phase C（南疆舆图出寨远行与春秋蝉轮回）**：新增 [village_expedition.gd](../core/sim/village_expedition.gd) 与 [expedition_map_overlay.gd](../scenes/village/expedition_map_overlay.gd)，在 `M` 舆图顶栏与南寨门一键切入 9 处南疆手绘详图、Dijkstra 最短天数赶路（真实按日消耗蛊粮）、野外采集寻秘（可探明无名雾冢）与周边兽潮遭遇，并打通春秋蝉轮回（保留前世记忆、山寨足迹、南疆秘地与兽潮解锁并重开新世）；由 [village_panels.gd](../scenes/village/village_panels.gd) 统一托管全部弹窗。
+- **全量回归与冒烟**：锁定引擎 **Godot `4.7.2-stable`** + **GUT `v9.7.1`** 下，新增 [test_unified_integration.gd](../tests/core/test_unified_integration.gd) 并更新 [test_mode_hub_integration.gd](../tests/ui/test_mode_hub_integration.gd)，**33 个脚本、176/176 项测试、14207 条断言全绿，0 失败、0 警告、0 孤儿节点**；默认入口 `guyue.tscn` 无头冒烟零警告 exit 0 通过。
+
 ## 2026-12-27 合并 `a199630`（战轮修复 / 江山如故 / 星道杀招）并完成 4.7.2 全量复测
 
 - 合并 `origin/feat/guyue-mainline-gu` 最新提交 `a199630` 到 `main`，融合 [GU_ALIAS_REVIEW.md](GU_ALIAS_REVIEW.md)、战骨车轮裂轮修复、狼烟疗狼、星河冲刷、炎瞳定向点燃与星道杀招；「江山如故」统一改用带炼方联动的 `landscape_before` 去重，[data/gu_practice.json](../data/gu_practice.json) 累计 **401 项库存（完整覆盖 16 张图谱 / 360 格原画）、37 条炼方路线、20 项杀招**。

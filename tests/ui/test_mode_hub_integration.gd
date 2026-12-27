@@ -14,36 +14,71 @@ func test_all_four_mode_entry_scenes_exist() -> void:
 		assert_true(ResourceLoader.exists(path), "模式入口场景应存在：%s" % path)
 
 
-func test_village_hud_cross_mode_buttons_normal_and_map() -> void:
+func test_village_hud_unified_tools_and_no_mode_clutter() -> void:
 	var scene: Node3D = (load(SCENE_VILLAGE) as PackedScene).instantiate() as Node3D
 	scene.set("persist", false)
 	add_child_autofree(scene)
 	var hud: VillageHud = scene.get("hud") as VillageHud
+	var panels: VillagePanels = scene.get("panels") as VillagePanels
+	var walk: VillageWalk = scene.get("v") as VillageWalk
 	assert_not_null(hud)
-	var requested: Array[String] = []
-	hud.scene_requested.connect(func(p: String) -> void: requested.append(p))
+	assert_not_null(panels)
 
 	await get_tree().process_frame
 	await get_tree().process_frame
 	var hot: Dictionary = hud.get("_hot") as Dictionary
-	assert_true(hot.has("_go_story"), "主界面右上应存在重生剧情快捷入口")
-	assert_true(hot.has("_go_trial"), "主界面右上应存在试炼图鉴快捷入口")
-	assert_true(hot.has("_go_world"), "主界面右上应存在南疆大地图快捷入口")
-	assert_true(hud.click((hot["_go_story"] as Rect2).get_center()))
-	assert_true(hud.click((hot["_go_trial"] as Rect2).get_center()))
-	assert_true(hud.click((hot["_go_world"] as Rect2).get_center()))
-	assert_eq(requested, [SCENE_STORY, SCENE_LOBBY_3D, SCENE_WORLD])
+	# 旧割裂多模式切换按钮已彻底移除。
+	for legacy_key: String in ["_go_story", "_go_trial", "_go_world"]:
+		assert_false(hot.has(legacy_key), "统一主界面不应再出现割裂模式按钮：%s" % legacy_key)
+	for unified_key: String in ["_map", "_atlas", "_practice", "_journal", "_menu"]:
+		assert_true(hot.has(unified_key), "统一主界面右上应存在：%s" % unified_key)
 
-	requested.clear()
+	# 点击前世卷宗打开统一记忆与轮回面板。
+	assert_true(hud.click((hot["_journal"] as Rect2).get_center()))
+	assert_true(panels.journal_overlay.visible)
+	panels.close_top()
+	assert_false(panels.journal_overlay.visible)
+
+	# 点击菜单打开精简统一标题页（无多模式切换按钮）。
+	assert_true(hud.click((hot["_menu"] as Rect2).get_center()))
+	assert_true(panels.title_overlay.visible)
+	var title_btns: Array[Node] = panels.title_overlay.find_children("*", "Button", true, false)
+	for bnode: Node in title_btns:
+		var bt: String = (bnode as Button).text
+		assert_false(bt.contains("重生剧情") or bt.contains("南疆大地图") or bt.contains("旧版回合制"))
+	panels.title_overlay.visible = false
+
+	# 展开舆图只有「南疆舆图 · 出寨远行」标签页，无底部割裂模式栏。
 	scene.call("_map")
 	await get_tree().process_frame
 	await get_tree().process_frame
 	var map_hot: Dictionary = hud.get("_hot") as Dictionary
-	assert_true(map_hot.has("_go_story"), "展开舆图底栏应存在青茅山重生篇入口")
-	assert_true(map_hot.has("_go_trial"), "展开舆图底栏应存在试炼营地入口")
-	assert_true(map_hot.has("_go_world"), "展开舆图底栏应存在南疆大地图入口")
-	assert_true(hud.click((map_hot["_go_world"] as Rect2).get_center()))
-	assert_eq(requested, [SCENE_WORLD])
+	assert_true(map_hot.has("_map_tab_world"), "展开舆图顶栏应提供南疆舆图切换页签")
+	for legacy_key: String in ["_go_story", "_go_trial", "_go_world"]:
+		assert_false(map_hot.has(legacy_key), "展开舆图底栏不应再出现割裂模式按钮：%s" % legacy_key)
+	assert_true(hud.click((map_hot["_map_tab_world"] as Rect2).get_center()))
+	assert_true(panels.expedition_overlay.visible)
+	panels.close_top()
+	assert_false(panels.expedition_overlay.visible)
+
+	# 考核通过后走到南寨门，弹出「出寨兽潮」与「南疆远行」情境入口；走到演武场弹出「试蛊靶场」。
+	walk.step = int(walk.world.abilities.trial)
+	walk.strikes = int(walk.rules.hits)
+	walk.pos = walk.point("gate")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var gate_hot: Dictionary = hud.get("_hot") as Dictionary
+	assert_true(gate_hot.has("_beast_tide"), "南寨门应弹出出寨兽潮入口")
+	assert_true(gate_hot.has("_expedition"), "南寨门应弹出南疆远行入口")
+	assert_true(hud.click((gate_hot["_beast_tide"] as Rect2).get_center()))
+	assert_true(panels.mode_select.visible)
+	panels.close_top()
+
+	walk.pos = walk.point("yard")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var yard_hot: Dictionary = hud.get("_hot") as Dictionary
+	assert_true(yard_hot.has("_range"), "演武场应弹出试蛊靶场入口")
 
 
 func test_qingmao_menu_exposes_all_sibling_modes() -> void:
@@ -116,8 +151,8 @@ func test_village_atlas_button_and_modal_input() -> void:
 	var atlas: VillageGuAtlas = scene.get("book")
 	var buttons: Dictionary = hud.get("_hot")
 	var button: Rect2 = buttons["_atlas"]
-	for key: String in ["_map","_go_story","_go_trial","_go_world"]:
-		assert_false(button.intersects(buttons[key]))
+	for key: String in ["_map","_practice","_journal","_menu"]:
+		assert_false(button.intersects(buttons[key]), "右上按钮不应与图鉴按钮重叠：%s" % key)
 	assert_false(atlas.visible)
 	assert_true(hud.click(button.get_center()))
 	assert_true(atlas.visible)

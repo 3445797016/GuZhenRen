@@ -23,6 +23,7 @@ var active_chapter_id: String = "ch_qingmao"
 var selected_main_gu_id: String = "lunar_blade_gu"
 var active_mode: String = "normal" # normal | elite | endless | range
 var last_payload: Dictionary = {}
+var return_scene_path: String = ""
 
 
 ## 切换到指定页面/模式；返回是否发生切换。
@@ -39,6 +40,8 @@ func transition_to(next_screen: int, payload: Dictionary = {}) -> bool:
 		selected_main_gu_id = str(payload["main_gu_id"])
 	if payload.has("mode"):
 		active_mode = str(payload["mode"])
+	if payload.has("return_scene_path"):
+		return_scene_path = str(payload["return_scene_path"])
 	screen_changed.emit(old, next_screen, last_payload)
 	return true
 
@@ -62,7 +65,7 @@ func open_codex() -> bool:
 
 
 ## 开始指定章节与模式的战斗（或试蛊靶场）。
-func start_run(mode: String, chapter_id: String = "ch_qingmao", main_gu_id: String = "") -> bool:
+func start_run(mode: String, chapter_id: String = "ch_qingmao", main_gu_id: String = "", return_path: String = "") -> bool:
 	var target: int = Screen.BATTLE_NORMAL
 	match mode:
 		"elite":
@@ -77,6 +80,8 @@ func start_run(mode: String, chapter_id: String = "ch_qingmao", main_gu_id: Stri
 	var p: Dictionary = {"mode": mode, "chapter_id": chapter_id}
 	if not main_gu_id.is_empty():
 		p["main_gu_id"] = main_gu_id
+	if not return_path.is_empty():
+		p["return_scene_path"] = return_path
 	return transition_to(target, p)
 
 

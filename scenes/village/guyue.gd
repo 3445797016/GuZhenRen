@@ -6,6 +6,7 @@ var v: VillageWalk = VillageWalk.new()
 var art: VillageArt = VillageArt.new()
 var hud: VillageHud = VillageHud.new()
 var book: PracticeBook = PracticeBook.new()
+var panels: VillagePanels = VillagePanels.new()
 var cam: Camera3D = Camera3D.new()
 var stick: TouchJoystick = TouchJoystick.new()
 var _cooldown: float = 0.0
@@ -13,11 +14,14 @@ var _save_time: float = 0.0
 var _dirty: bool = false
 var _zoom: float = 18.6
 var _entrance_time: float = 0.0
+var _has_existing_save: bool = false
 
 
 func _ready() -> void:
 	if persist and FileAccess.file_exists(SAVE):
-		if not v.migrate_save(JSON.parse_string(FileAccess.get_file_as_string(SAVE))):
+		if v.migrate_save(JSON.parse_string(FileAccess.get_file_as_string(SAVE))):
+			_has_existing_save = true
+		else:
 			persist = false
 			hud.say(v.world.ui.save_broken)
 	add_child(art)
@@ -36,28 +40,49 @@ func _ready() -> void:
 	hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	hud.map_toggle.connect(_map)
 	hud.atlas_toggle.connect(_atlas)
+	hud.practice_toggle.connect(_practice)
+	hud.journal_toggle.connect(_journal)
+	hud.menu_toggle.connect(_menu)
+	hud.range_requested.connect(_launch_range)
+	hud.beast_tide_requested.connect(_open_beast_tide)
+	hud.expedition_requested.connect(_open_expedition)
 	hud.use.connect(_interact)
 	hud.blade.connect(_attack)
 	hud.action.connect(_action)
 	hud.navigate.connect(_go)
-	hud.scene_requested.connect(_switch_scene)
+	hud.invoke.connect(_invoke)
 	layer.add_child(stick)
 	stick.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	stick.offset_left = 18
 	stick.offset_top = -174
 	stick.offset_right = 164
 	stick.offset_bottom = -28
-	stick.visible = DisplayServer.is_touchscreen_available()
 	book.v = v
 	layer.add_child(book)
 	book.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	book.closed.connect(_atlas)
 	book.navigate.connect(_go)
 	book.changed.connect(_save)
-	hud.practice_toggle.connect(_practice)
-	hud.invoke.connect(_invoke)
+	layer.add_child(panels)
+	panels.new_life_started.connect(_on_new_life)
+	panels.continue_started.connect(_on_continue_life)
+	panels.settings_updated.connect(_sync_stick_visibility)
+	panels.battle_launch_requested.connect(_launch_battle_3d)
+	panels.rebirth_requested.connect(_on_rebirth)
+	panels.switch_to_village_map.connect(_open_village_map)
+	panels.toast_requested.connect(func(msg: String) -> void: hud.say(msg))
+	panels.save_requested.connect(_save)
+	panels.overlay_changed.connect(_sync_stick_visibility)
+	panels.expedition.restore_from_walk(v, GameState.meta)
+	var reward_msg: String = GameState.village_bridge.consume_battle_reward(v)
+	if not reward_msg.is_empty():
+		hud.say(reward_msg)
+		_save()
 	art.update_actor(v,Vector2.ZERO,1.0)
 	cam.position = _camera_at()
+	if persist and not GameState.village_bridge.session_started:
+		panels.open_title(_has_existing_save, v)
+	_sync_stick_visibility()
 
 
 func _camera_at() -> Vector3:
@@ -71,7 +96,7 @@ func _keyboard() -> Vector2:
 
 
 func _process(delta: float) -> void:
-	if hud.expanded or book.visible:
+	if hud.expanded or book.visible or panels.is_blocking():
 		return
 	var dt: float = minf(delta,0.08)
 	_cooldown = maxf(0,_cooldown-dt)
@@ -107,12 +132,22 @@ func _unhandled_input(event: InputEvent) -> void:
 	if book.visible:
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
+		if panels.is_blocking():
+			if event.keycode == KEY_ESCAPE:
+				panels.close_top()
+			elif event.keycode == KEY_K and panels.journal_overlay.visible:
+				_journal()
+			elif event.keycode == KEY_M and panels.expedition_overlay.visible:
+				panels.close_top()
+			get_viewport().set_input_as_handled()
+			return
 		if event.keycode==KEY_M or (event.keycode==KEY_ESCAPE and hud.expanded):
 			_map()
 		elif not hud.expanded:
 			match event.keycode:
 				KEY_G: _atlas()
 				KEY_H: _practice()
+				KEY_K: _journal()
 				KEY_1: _invoke(0)
 				KEY_2: _invoke(1)
 				KEY_3: _invoke(2)
@@ -124,10 +159,16 @@ func _unhandled_input(event: InputEvent) -> void:
 				KEY_T: _action("rest")
 				KEY_F: _action("spar")
 				KEY_J: _action("punch")
-				KEY_ESCAPE: v.trail.clear()
+				KEY_ESCAPE:
+					if not v.trail.is_empty():
+						v.trail.clear()
+					else:
+						_menu()
 				_: return
 		get_viewport().set_input_as_handled()
 	elif event is InputEventMouseButton and event.pressed:
+		if panels.is_blocking():
+			return
 		match event.button_index:
 			MOUSE_BUTTON_LEFT: _click(event.position)
 			MOUSE_BUTTON_RIGHT:
@@ -156,8 +197,7 @@ func _atlas() -> void:
 		book.hide()
 	else:
 		book.open()
-	stick.reset()
-	stick.visible = DisplayServer.is_touchscreen_available() and not book.visible
+	_sync_stick_visibility()
 
 
 func _practice() -> void:
@@ -176,7 +216,7 @@ func _result(result: String) -> void:
 
 
 func _invoke(slot: int) -> void:
-	if _cooldown>0 or book.visible or hud.expanded:
+	if _cooldown>0 or book.visible or hud.expanded or panels.is_blocking():
 		return
 	if not v.spar.active:
 		hud.say(v.explore(slot))
@@ -197,8 +237,87 @@ func _invoke(slot: int) -> void:
 
 func _map() -> void:
 	hud.expanded = not hud.expanded
+	_sync_stick_visibility()
+
+
+func _open_village_map() -> void:
+	hud.expanded = true
+	_sync_stick_visibility()
+
+
+func _journal() -> void:
+	if hud.expanded:
+		hud.expanded = false
+	panels.open_journal(v)
+
+
+func _menu() -> void:
+	if hud.expanded:
+		hud.expanded = false
+	panels.open_title(_has_existing_save or FileAccess.file_exists(SAVE) or v.step > 0 or v.stones > 0, v)
+
+
+func _open_beast_tide() -> void:
+	if hud.expanded:
+		hud.expanded = false
+	panels.open_beast_tide(v)
+
+
+func _open_expedition() -> void:
+	if hud.expanded:
+		hud.expanded = false
+	panels.open_expedition(v)
+
+
+func _launch_range() -> void:
+	var gu_id: String = VillageBridge.sync_practice_to_meta(v.practice, GameState.meta)
+	_launch_battle_3d("ch_qingmao", "range", gu_id)
+
+
+func _launch_battle_3d(chapter_id: String, mode: String, main_gu_id: String) -> void:
+	var chosen_gu: String = main_gu_id if not main_gu_id.is_empty() else VillageBridge.sync_practice_to_meta(v.practice, GameState.meta)
+	GameState.village_bridge.session_started = true
+	panels.expedition.save_to_walk(v)
+	_save()
+	SaveManager.save_meta(GameState.meta)
+	GameState.survivor_flow.start_run(mode, chapter_id, chosen_gu, VillageBridge.VILLAGE_SCENE_PATH)
+	if get_tree() != null and get_tree().current_scene == self:
+		get_tree().change_scene_to_file("res://scenes/render3d/battle_3d.tscn")
+
+
+func _on_continue_life() -> void:
+	GameState.village_bridge.session_started = true
+	_sync_stick_visibility()
+
+
+func _on_new_life() -> void:
+	GameState.village_bridge.session_started = true
+	v.reset_run(false, 0)
+	panels.expedition.restore_from_walk(v, GameState.meta)
+	_has_existing_save = true
+	art.update_actor(v, Vector2.ZERO, 1.0)
+	cam.position = _camera_at()
+	_save()
+	if persist:
+		panels.play_story(v, "prologue")
+
+
+func _on_rebirth() -> void:
+	GameState.village_bridge.session_started = true
+	var res: Dictionary = panels.expedition.perform_rebirth(v, GameState.meta)
+	SaveManager.save_meta(GameState.meta)
+	art.update_actor(v, Vector2.ZERO, 1.0)
+	cam.position = _camera_at()
+	_save()
+	hud.say(str(res.get("message", "春秋蝉逆流轮回")))
+	if persist:
+		panels.play_story(v, "prologue")
+
+
+func _sync_stick_visibility() -> void:
 	stick.reset()
-	stick.visible = DisplayServer.is_touchscreen_available() and not hud.expanded
+	var want_touch: bool = bool(GameState.meta.settings.get("village_touch_joystick", DisplayServer.is_touchscreen_available()))
+	stick.visible = want_touch and not hud.expanded and not book.visible and not panels.is_blocking()
 
 
 func _go(id: String) -> void:
@@ -209,7 +328,7 @@ func _go(id: String) -> void:
 
 
 func _interact() -> void:
-	if hud.expanded or _entrance_time>0 or v.spar.active:
+	if hud.expanded or _entrance_time>0 or v.spar.active or panels.is_blocking():
 		return
 	if v.passed() and v.nearest()=="patrol" and v.spar.begin(v.world.patrol,v.rules,v.pos):
 		v.trail.clear()
@@ -218,6 +337,8 @@ func _interact() -> void:
 		art.sync_spar(v)
 		return
 	var prior: bool = v.inside
+	var prev_step: int = v.step
+	var prev_passed: bool = v.passed()
 	var msg: String = v.interact()
 	if msg.is_empty():
 		return
@@ -226,11 +347,12 @@ func _interact() -> void:
 		cam.position = _camera_at()
 		art.update_actor(v,Vector2.ZERO,1.0)
 	hud.say(msg)
+	panels.play_milestone_if_new(prev_step, prev_passed, v, persist)
 	_save()
 
 
 func _action(kind: String) -> void:
-	if hud.expanded or book.visible or v.step<v.world.abilities.blade:
+	if hud.expanded or book.visible or panels.is_blocking() or v.step<v.world.abilities.blade:
 		return
 	var labels: Dictionary = v.world.combat
 	if kind=="spar":
@@ -292,7 +414,7 @@ func _duel(melee: bool, direction: Vector2 = Vector2.ZERO) -> void:
 
 
 func _attack() -> void:
-	if book.visible or hud.expanded or _cooldown>0 or v.step<v.world.abilities.blade:
+	if book.visible or hud.expanded or panels.is_blocking() or _cooldown>0 or v.step<v.world.abilities.blade:
 		return
 	if v.practice.count(v.practice.book.blade)==0:
 		hud.say(v.practice.ui.missing)
@@ -300,6 +422,7 @@ func _attack() -> void:
 	if v.spar.active:
 		_duel(false,v.facing)
 		return
+	var prev_passed: bool = v.passed()
 	var offset: float = v.aim()
 	var index: int = v.cast(offset)
 	if index<0:
@@ -313,6 +436,7 @@ func _attack() -> void:
 	if not wide:
 		art.hit_target(index,v.outcome in ["cut","severed","perfect","finish"])
 	hud.say(v.world.combat[v.outcome])
+	panels.play_milestone_if_new(v.step, prev_passed, v, persist)
 	_save()
 
 
@@ -343,6 +467,7 @@ func _save() -> void:
 	_dirty = false
 	if not persist:
 		return
+	panels.expedition.save_to_walk(v)
 	var file: FileAccess = FileAccess.open(SAVE+".tmp",FileAccess.WRITE)
 	if file!=null:
 		file.store_string(JSON.stringify(v.snapshot()))
@@ -350,15 +475,9 @@ func _save() -> void:
 		var ok: bool = file.get_error()==OK
 		file.close()
 		if ok and DirAccess.rename_absolute(ProjectSettings.globalize_path(SAVE+".tmp"),ProjectSettings.globalize_path(SAVE))==OK:
+			_has_existing_save = true
 			return
 	hud.say(hud.ui.save_failed)
-
-
-func _switch_scene(scene_path: String) -> void:
-	if _dirty:
-		_save()
-	if get_tree() != null and get_tree().current_scene == self and ResourceLoader.exists(scene_path):
-		get_tree().change_scene_to_file(scene_path)
 
 
 func _exit_tree() -> void:

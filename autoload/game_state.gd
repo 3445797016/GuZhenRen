@@ -14,6 +14,8 @@ var last_rebirth_summary: Dictionary = {}
 ## 割草模式状态机与独立配置加载器（Phase 1 预留接入，不影响现有主场景）。
 var survivor_flow: SurvivorFlow = SurvivorFlow.new()
 var survivor_data: SurvivorDataLoader = SurvivorDataLoader.new()
+## 统一山寨桥接器：协调统一标题页状态、兽潮/靶场奖励回流与跨场景返回。
+var village_bridge: VillageBridge = VillageBridge.new()
 
 ## 用户设置（音量、文字速度与内测模式）。
 var master_volume: float = 0.8

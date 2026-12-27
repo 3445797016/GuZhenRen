@@ -8,12 +8,13 @@ signal action(kind: String)
 signal map_toggle
 signal atlas_toggle
 signal practice_toggle
+signal journal_toggle
+signal menu_toggle
+signal range_requested
+signal beast_tide_requested
+signal expedition_requested
 signal invoke(slot: int)
-signal scene_requested(scene_path: String)
 
-const SCENE_STORY: String = "res://scenes/qingmao/qingmao.tscn"
-const SCENE_TRIAL: String = "res://scenes/render3d/lobby_3d.tscn"
-const SCENE_WORLD: String = "res://ui/main.tscn"
 const GOLD: Color = Color("ffda8e")
 const IVORY: Color = Color("fff6d9")
 const JADE: Color = Color("99e9ce")
@@ -75,14 +76,16 @@ func click(p: Vector2) -> bool:
 			"_map": map_toggle.emit()
 			"_atlas": atlas_toggle.emit()
 			"_practice": practice_toggle.emit()
+			"_journal": journal_toggle.emit()
+			"_menu": menu_toggle.emit()
+			"_range": range_requested.emit()
+			"_beast_tide": beast_tide_requested.emit()
+			"_expedition", "_map_tab_world": expedition_requested.emit()
 			"_cast0","_cast1","_cast2","_cast3": invoke.emit(id.right(1).to_int())
 			"_goal": navigate.emit(("patrol" if v.paid else v.world.arena.school) if v.passed() and not v.inside else ("yard" if v.goal().is_empty() else v.goal()))
 			"_use": use.emit()
 			"_blade": blade.emit()
 			"_spar","_punch","_stone","_rest","_brew": action.emit(id.substr(1))
-			"_go_story": scene_requested.emit(SCENE_STORY)
-			"_go_trial": scene_requested.emit(SCENE_TRIAL)
-			"_go_world": scene_requested.emit(SCENE_WORLD)
 			_: navigate.emit(id)
 		return true
 	return expanded
@@ -118,7 +121,10 @@ func _draw() -> void:
 	_panel(Rect2(20,18,253,85))
 	draw_texture_rect_region(_texture,Rect2(26,21,73,79),Rect2(125,0,122,133))
 	_text(ui.player,Vector2(105,51),24,GOLD,false,true)
-	_text(v.practice.realm() if stats else (ui.open if stats else ui.young),Vector2(105,80),16)
+	var realm_line: String = v.practice.realm() if stats else ui.young
+	if v.rebirth_count > 0:
+		realm_line += " · %d世" % (v.rebirth_count + 1)
+	_text(realm_line,Vector2(105,80),15)
 	if stats:
 		_panel(Rect2(20,107,253,34))
 		_text(ui.sea % int(v.power+v.middle),Vector2(32,130),15,JADE)
@@ -126,11 +132,10 @@ func _draw() -> void:
 	_panel(Rect2(size.x-237,18,215,92))
 	_text(ui.cave if v.inside else ui.title,Vector2(size.x-130,51),27,GOLD,true,true)
 	_tag("_map",ui.map,Vector2(size.x-130,84),179,IVORY,34)
-	_tag("_atlas",ui.atlas,Vector2(size.x-130,171),179,GOLD,36)
-	_tag("_practice",v.practice.ui.enter,Vector2(size.x-130,214),179,JADE,36)
-	_tag("_go_story",str(ui.get("mode_story","重生剧情")),Vector2(size.x-202.5,131),69,JADE,30,13)
-	_tag("_go_trial",str(ui.get("mode_trial","试炼·图鉴")),Vector2(size.x-129.5,131),69,GOLD,30,13)
-	_tag("_go_world",str(ui.get("mode_world","南疆地图")),Vector2(size.x-56.5,131),69,IVORY,30,13)
+	_tag("_atlas",ui.atlas,Vector2(size.x-130,136),179,GOLD,34,16)
+	_tag("_practice",v.practice.ui.enter,Vector2(size.x-130,178),179,JADE,34,16)
+	_tag("_journal",str(ui.get("journal","前世卷宗    K")),Vector2(size.x-130,220),179,IVORY,34,16)
+	_tag("_menu",str(ui.get("menu","菜单    Esc")),Vector2(size.x-130,262),179,IVORY,32,15)
 	var target: String = ui.done
 	var detail: String = ui.site % [v.seen.size(),v.world.places.size()]
 	if goal!="":
@@ -169,10 +174,13 @@ func _draw() -> void:
 	if v.step >= v.world.abilities.blade:
 		_combat(near)
 		_tag("_blade",ui.attack,Vector2(size.x-113,size.y-90),168,JADE,48)
+	if v.passed() and not v.spar.active and near in ["gate", "patrol"]:
+		_tag("_beast_tide",str(ui.get("beast_btn","出寨兽潮")),Vector2(cx-108,size.y-142),192,GOLD,40,16)
+		_tag("_expedition",str(ui.get("expedition_btn","南疆远行")),Vector2(cx+108,size.y-142),192,JADE,40,16)
 	if timer>0 and not (v.spar.active and timer<2.7):
 		var width: float = minf(size.x-50,_font.get_string_size(toast,HORIZONTAL_ALIGNMENT_LEFT,-1,18).x+54)
-		_panel(Rect2(cx-width/2,size.y-182,width,46))
-		_text(toast,Vector2(cx,size.y-152),18,IVORY,true)
+		_panel(Rect2(cx-width/2,size.y-204,width,46))
+		_text(toast,Vector2(cx,size.y-174),18,IVORY,true)
 	_text(v.world.combat.tactics if v.spar.active else ui.arrows,Vector2(cx,size.y-20),16,IVORY,true)
 
 
@@ -210,7 +218,7 @@ func _markers(goal: String, near: String) -> void:
 			continue
 		if not Rect2(62,65,size.x-124,size.y-185).has_point(s):
 			continue
-		if s.x<300 and s.y<275 or s.x>size.x-300 and s.y<241:
+		if s.x<300 and s.y<275 or s.x>size.x-265 and s.y<305:
 			continue
 		if id==goal:
 			var t: Vector2 = s+Vector2(0,32+3*sin(_frame_time*3))
@@ -230,7 +238,8 @@ func _draw_map() -> void:
 	var left: Vector2 = size*0.5-Vector2(574,325)
 	_panel(Rect2(left,Vector2(1148,650)),Color("10241ffa"))
 	_text(ui.cave_name if v.inside else ui.map_title,left+Vector2(37,49),28,GOLD,false,true)
-	_text(ui.tips,left+Vector2(369,47),16,JADE)
+	_text(ui.tips,left+Vector2(340,47),15,JADE)
+	_tag("_map_tab_world",str(ui.get("map_tab_world","南疆舆图 · 出寨远行")),left+Vector2(842,40),212,JADE,34,15)
 	_tag("_map",ui.back,left+Vector2(1048,40),128)
 	for a: Array in v.world.paths:
 		if (a[1]>50) == v.inside:
@@ -252,9 +261,7 @@ func _draw_map() -> void:
 	draw_circle(player,10,Color("0b352f"))
 	draw_circle(player,6,JADE)
 	_text(ui.site % [v.seen.size(),v.world.places.size()],left+Vector2(33,624),16,JADE)
-	_tag("_go_story",str(ui.get("mode_story_full","青茅山重生篇")),left+Vector2(676,616),148,JADE,34,15)
-	_tag("_go_trial",str(ui.get("mode_trial_full","2.5D 试炼营地·图鉴")),left+Vector2(852,616),184,GOLD,34,15)
-	_tag("_go_world",str(ui.get("mode_world_full","南疆大地图模拟")),left+Vector2(1036,616),164,IVORY,34,15)
+	_text(ui.map_hint,left+Vector2(820,624),15,IVORY)
 
 
 ## 当前元海、出刃时机与切磋预警都从本帧的战斗状态读取。
@@ -299,7 +306,10 @@ func _combat(near: String) -> void:
 	if v.passed():
 		_tag("_brew",c.brew,Vector2(size.x-113,size.y-233),168,GOLD)
 		if near==v.world.arena.field:
-			_tag("_spar",c.start,Vector2(cx,size.y-88),245,GOLD,46)
+			_tag("_spar",c.start,Vector2(cx-118,size.y-88),216,GOLD,46)
+			_tag("_range",str(ui.get("range_btn","试蛊靶场")),Vector2(cx+118,size.y-88),188,JADE,46)
+	elif near==v.world.arena.field:
+		_tag("_range",str(ui.get("range_btn","试蛊靶场")),Vector2(cx,size.y-142),188,JADE,40,16)
 	var index: int = v.target_index()
 	if index<0:
 		return

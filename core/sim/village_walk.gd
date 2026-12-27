@@ -29,6 +29,9 @@ var healing: float = 0.0
 var aim_time: float = 0.0
 var _missed: bool = false
 var seen: Array[String] = []
+var rebirth_count: int = 0
+var seen_stories: Array[String] = []
+var expedition_data: Dictionary = {}
 var trail: PackedVector2Array = []
 var blocks: Array[Rect2] = []
 var grid: AStarGrid2D = AStarGrid2D.new()
@@ -356,7 +359,8 @@ func cast(offset: float = 0.0) -> int:
 func snapshot() -> Dictionary:
 	return {"save_version":2,"mainline":true,"practice":practice.snapshot(), "pos":[pos.x,pos.y], "step":step,"seen":seen.duplicate(),
 		"power":power,"strikes":strikes if passed() else 0,"inside":inside,
-		"middle":middle,"spent":spent,"paid":paid,"hours":hours}
+		"middle":middle,"spent":spent,"paid":paid,"hours":hours,
+		"rebirth_count":rebirth_count,"seen_stories":seen_stories.duplicate(),"expedition":expedition_data.duplicate(true)}
 
 
 ## 从进度重算元石，拒绝非法区域及障碍物内的坐标。
@@ -434,9 +438,53 @@ func migrate_save(value: Variant) -> bool:
 	for id: Variant in value.seen:
 		if id is String and world.places.has(id) and not seen.has(id):
 			seen.append(id)
+	var rc: Variant = value.get("rebirth_count", 0)
+	rebirth_count = maxi(0, int(rc)) if typeof(rc) in [TYPE_INT, TYPE_FLOAT] and is_finite(rc) else 0
+	seen_stories.clear()
+	var raw_stories: Variant = value.get("seen_stories", [])
+	if raw_stories is Array:
+		for st: Variant in raw_stories:
+			if st is String and not seen_stories.has(st):
+				seen_stories.append(st)
+	var raw_exp: Variant = value.get("expedition", {})
+	expedition_data = (raw_exp as Dictionary).duplicate(true) if raw_exp is Dictionary else {}
 	trail.clear()
 	_build_grid()
 	return true
+
+
+## 重置本世进程（供「开始新世」或「春秋蝉轮回」复用，支持跨世保留地标与剧情记录）。
+func reset_run(keep_intel: bool = false, next_rebirth: int = 0) -> void:
+	var kept_seen: Array[String] = seen.duplicate() if keep_intel else []
+	var kept_stories: Array[String] = seen_stories.duplicate() if keep_intel else []
+	var kept_exp: Dictionary = expedition_data.duplicate(true) if keep_intel else {}
+	pos = vec(world.spawn)
+	facing = Vector2.DOWN
+	inside = false
+	step = 0
+	warned_until = -1.0
+	power = 0.0
+	strikes = 0
+	middle = 0.0
+	spent = 0
+	paid = false
+	hours = 0.0
+	practice = GuPractice.new()
+	practice.money = 0
+	spar = VillageSpar.new()
+	outcome = ""
+	last_strong = false
+	severed = -1
+	cut_target = -1
+	healing = 0.0
+	aim_time = 0.0
+	_missed = false
+	seen = kept_seen
+	seen_stories = kept_stories
+	rebirth_count = maxi(0, next_rebirth)
+	expedition_data = kept_exp
+	trail.clear()
+	_build_grid()
 
 
 func _elapse(amount: float) -> void:

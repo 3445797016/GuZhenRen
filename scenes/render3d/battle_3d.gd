@@ -593,6 +593,8 @@ func _finish_battle(victory: bool) -> void:
 	AudioManager.play("victory" if victory else "defeat", 0.0)
 	var summary: Dictionary = _session.settle_to_meta(GameState.meta, victory, _chapter_reward_stones, _chapter_def)
 	SaveManager.save_meta(GameState.meta)
+	if GameState.survivor_flow.return_scene_path == VillageBridge.VILLAGE_SCENE_PATH:
+		GameState.village_bridge.record_battle_result(summary, _mode, _chapter_id)
 	_hud.update_hud(_session, _tables, _map_title, "战斗结束")
 	_hud.show_result(summary, _tables)
 
@@ -600,8 +602,13 @@ func _finish_battle(victory: bool) -> void:
 func _on_exit_pressed() -> void:
 	exit_requested.emit()
 	if get_tree() != null and get_tree().current_scene == self:
+		var return_path: String = GameState.survivor_flow.return_scene_path
+		if return_path == VillageBridge.VILLAGE_SCENE_PATH and _mode == "range" and not GameState.village_bridge.has_pending_reward():
+			GameState.village_bridge.record_battle_result({"kills": 0, "elapsed_sec": int(_session.elapsed_sec)}, "range", _chapter_id)
+		GameState.survivor_flow.return_scene_path = ""
 		GameState.survivor_flow.enter_lobby()
-		get_tree().change_scene_to_file(LOBBY_3D_SCENE_PATH)
+		var target_scene: String = return_path if not return_path.is_empty() and ResourceLoader.exists(return_path) else LOBBY_3D_SCENE_PATH
+		get_tree().change_scene_to_file(target_scene)
 	else:
 		queue_free()
 

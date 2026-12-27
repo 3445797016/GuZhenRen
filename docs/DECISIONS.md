@@ -1,5 +1,15 @@
 # 设计与架构决策记录（DECISIONS）
 
+## 2026-12-27 全面融通为单一玩法（以 2.5D 古月山寨为核心宿主）
+
+- **问题**：此前四大分支合并后，古月山寨主界面同时出现「重生剧情 / 试炼·图鉴 / 南疆地图」三个独立模式切换按钮，玩家需要跨多套存档、两套图鉴与割裂场景手动切换，破坏整体沉浸感。
+- **决定**：
+  1. 以 `res://scenes/village/guyue.tscn` 与 `user://guyue_walk_v1.json` 作为唯一主世界与统一存档，移除全部界面上的模式切换栏，启动标题页（[village_title_overlay.gd](../scenes/village/village_title_overlay.gd)）仅保留 `继续修行 / 开始新世 / 设置`。
+  2. 3D 实时战斗（`battle_3d.tscn`）作为局内「演武场 · 试蛊靶场」与「南寨门 · 出寨兽潮」的战斗承载层，通过纯逻辑 [village_bridge.gd](../core/sim/village_bridge.gd) 与 `SurvivorFlow.return_scene_path` 实现出战蛊同步、元石与胜绩回流以及自动返寨。
+  3. 原画重生剧情（[village_story.gd](../core/sim/village_story.gd)）、前世五百年记忆库（[village_memory_journal.gd](../scenes/village/village_memory_journal.gd)）、南疆九地最短天数远行与春秋蝉轮回（[village_expedition.gd](../core/sim/village_expedition.gd)）均以纯 `RefCounted` 逻辑 + 统一弹窗编排器（[village_panels.gd](../scenes/village/village_panels.gd)）直接融入山寨，可选扩展字段 `rebirth_count` / `seen_stories` / `expedition` 写入 `VillageWalk` v2 存档并完全向后兼容旧版 v1/v2 存档。
+  4. 历史独立场景文件（`qingmao.tscn`、`lobby_3d.tscn`、`survivor_lobby.tscn`、`ui/main.tscn`）保留在仓库中供既有 171 项回归测试继续校验，但不再暴露给玩家的常规主流程。
+- **理由**：彻底消除割裂感，同时恪守逻辑与表现分离、数据驱动、确定性 RNG、单文件精简与零破坏回归基线等架构铁律。
+
 ## 2026-12-27 别名、库存迁移与修复
 
 - 战骨车轮、白骨车轮共用库存。阴阳转生蛊按原文四转阴阳转身蛊整对映射，仅模拟自养，未实现单阳状态和转身。保留图名和旧 ID。
