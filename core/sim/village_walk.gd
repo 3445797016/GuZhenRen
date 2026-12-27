@@ -218,6 +218,7 @@ func passed() -> bool:
 func advance(dt: float) -> String:
 	if dt<=0 or not is_finite(dt):
 		return ""
+	var expired: bool = practice.advance_breaths(dt)
 	if step>=world.abilities.aperture:
 		_elapse(dt/rules.seconds_per_hour)
 		if not practice.stone:
@@ -233,7 +234,7 @@ func advance(dt: float) -> String:
 		aim_time += dt
 	var result: String = spar.advance(dt,pos)
 	if not spar.active:
-		return result
+		return practice.ui.brief_gone if expired and result=="" else result
 	var message: String = spar.channel(self,dt)
 	return result if message=="" else message
 
@@ -449,6 +450,24 @@ func _elapse(amount: float) -> void:
 
 ## 在地图上催动非攻击蛊，移动复用碰撞检测。
 func explore(slot: int) -> String:
+	if slot==3 and passed() and not spar.active and practice.move>=0:
+		var recipe: Dictionary = practice.book.moves[practice.move]
+		if recipe.get("field","")!="rain":
+			return practice.ui.nobattle
+		if practice.rain_days>0:
+			return practice.ui.rain_busy
+		if not practice.meets(recipe.parts):
+			return practice.ui.missing
+		if practice.count(practice.book.grass)==0:
+			return practice.ui.no_grass
+		if practice.mind<practice.b.mind_cost:
+			return practice.ui.focus
+		if power<practice.b.move_cost:
+			return practice.ui.power
+		power -= practice.b.move_cost
+		practice.mind -= int(practice.b.mind_cost)
+		practice.rain_days = 3
+		return practice.ui.raining
 	if slot<0 or slot>=3 or step<world.abilities.blade:
 		return practice.ui.nobattle
 	var id: String = practice.slots[slot]
@@ -468,6 +487,8 @@ func explore(slot: int) -> String:
 			return practice.ui.blocked
 		if item.travel in ["freeze","bury","cache","value","pantry"] and practice.count(target)==0:
 			return practice.ui.missing
+		if item.travel in ["freeze","bury","cache","pantry"] and practice.items[target].has("storage"):
+			return practice.ui.special_storage
 		if item.travel=="tunnel":
 			var here: String = nearest()
 			var ends: Array = practice.gates
@@ -512,6 +533,15 @@ func explore(slot: int) -> String:
 			if item.travel=="bury":
 				practice.consume_one(id)
 			return practice.ui.frozen
+		"wave": move(direction,float(item.distance))
+		"frog":
+			if practice.frog_stones>0:
+				stones += practice.frog_stones
+				practice.frog_stones = 0
+			else:
+				practice.frog_stones = mini(20,stones)
+				stones -= practice.frog_stones
+			return practice.ui.frog_sum % practice.frog_stones
 		"bank":
 			if practice.vault>0:
 				stones += practice.vault
