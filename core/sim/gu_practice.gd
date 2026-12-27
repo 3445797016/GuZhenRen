@@ -18,6 +18,9 @@ var wins: int = 0
 var total: int = 0
 var beads: int = 0
 var physique: Dictionary = {}
+var annual_days: int = 0
+var gates: Array = []
+var venom: int = 0
 var blood_day: int = 0
 var vault: int = 0
 var stone: bool = false
@@ -75,13 +78,30 @@ func resistance(id: String) -> int:
 	return maxi(int(b.water),cost)
 
 
+## 预览与喂养共用选材规则，优先消耗年数最少的可用寿蛊。
+func lifespan_meal() -> String:
+	var meal: String = ""
+	for candidate: String in bag:
+		if items[candidate].has("years") and count(candidate)>0:
+			if meal=="" or items[candidate].years<items[meal].years:
+				meal = candidate
+	return meal
+
+
 ## 报价不改库存，整组喂食按只计价。
 func price(kind: String, id: String) -> int:
 	if kind=="refine":
 		var deficit: int = maxi(0,resistance(id)-reserve)
 		return ceili(deficit/b.bulk)
 	if kind=="feed":
+		if items[id].get("feed_life",false):
+			return 0
 		var row: Dictionary = bag.get(id,{"raw":0,"bound":0})
+		if items[id].has("annual"):
+			var annual: int = int(items[id].annual)
+			var days: int = int(items[id].days)
+			var price_now: int = floori(annual*(annual_days+days)/365.0)-floori(annual*annual_days/365.0)
+			return price_now*(int(row.raw)+int(row.bound))
 		return int(b.feed*(row.raw+row.bound)*items[id].get("ration_cost",1))
 	return int(b[kind]*items[id].rank)
 
@@ -102,6 +122,11 @@ func _consume(id: String, quantity: int) -> void:
 				slots[i] = ""
 		if bag[id].raw==0:
 			bag.erase(id)
+			if id==book.heart:
+				venom = 0
+			if id==book.tunnel:
+				gates.clear()
+				annual_days = 0
 
 
 ## 装配只记录引用，合炼或饿死后会立即失效。
@@ -146,6 +171,17 @@ func manage(kind: String, id: String, slot: int = 0) -> String:
 				return ui.auto
 			if bag[id].food>=b.limit:
 				return ui.busy
+			if item.has("annual"):
+				if bag[id].food+item.days>b.limit:
+					return ui.annual_busy
+				annual_days = (annual_days+int(item.days))%365
+			if item.get("feed_life",false):
+				var meal: String = lifespan_meal()
+				if meal=="":
+					return ui.need_life
+				_consume(meal,1)
+			if id==book.heart:
+				venom = mini(venom+1,10)
 			if id==book.blood:
 				if frozen.has(id):
 					return ui.missing
@@ -184,7 +220,8 @@ func combine(index: int, killer: bool) -> String:
 	for id: String in row.parts:
 		_consume(id,int(row.parts[id]))
 	money -= cost
-	_add(row.out,true)
+	for i: int in int(row.get("quantity",1)):
+		_add(row.out,true)
 	return ui.ok
 
 
@@ -198,13 +235,16 @@ func tick_day(harvest: bool = true) -> void:
 	mind = int(b.mind)
 	reserve = int(b.reserve)
 	for id: String in bag.keys():
-		if items[id].get("self_feed",false):
-			continue
 		if frozen.has(id):
 			frozen[id] -= 1
 			if frozen[id]<=0:
 				frozen.erase(id)
 			continue
+		if items[id].get("self_feed",false):
+			continue
+		if count(id)>0:
+			money += int(items[id].get("daily_stones",0))
+			beads += int(items[id].get("daily_beads",0))
 		bag[id].food -= 1
 		if id==book.blood and bag[id].food<=0 and bag[id].bound+bag[id].raw>1:
 			var loss: int = floori((bag[id].bound+bag[id].raw)*0.5)
@@ -214,7 +254,14 @@ func tick_day(harvest: bool = true) -> void:
 			bag[id].food = 1
 			lost += loss
 		if bag[id].food<=-b.starve:
-			lost += int(bag[id].raw+bag[id].bound)
+			if id==book.butterfly:
+				var amount: int = bag[id].raw+bag[id].bound
+				if not bag.has(book.liquor):
+					_add(book.liquor,false)
+					amount -= 1
+				bag[book.liquor].raw += amount
+			else:
+				lost += int(bag[id].raw+bag[id].bound)
 			bag[id].raw = 0
 			_consume(id,bag[id].bound)
 
@@ -260,7 +307,7 @@ func reward() -> String:
 
 ## 只保存永久进度，切磋中的状态不会带入下一场。
 func snapshot() -> Dictionary:
-	return {"version":1,"blood_day":blood_day,"physique":physique.duplicate(),"stone":stone,
+	return {"version":1,"annual_days":annual_days,"gates":gates.duplicate(),"venom":venom,"blood_day":blood_day,"physique":physique.duplicate(),"stone":stone,
 		"vault":vault,"frozen":frozen.duplicate(),"years":years,"leaf_until":leaf_until,"bag":bag.duplicate(true),"slots":slots.duplicate(),"move":move,
 		"day":day,"money":money,"rank":rank,"stage":stage,"wins":wins,"total":total,
 		"beads":beads,"mind":mind,"reserve":reserve}
@@ -277,7 +324,7 @@ func restore(s: Variant) -> bool:
 	for key: String in ["money","day","rank","stage","wins","total","beads","mind"]:
 		if not _number(s.get(key),0):
 			return false
-	if s.rank<1 or s.rank>b.max_rank or s.day<1 or s.wins>s.total or s.mind>b.mind or s.beads>b.beads:
+	if s.rank<1 or s.rank>b.max_rank or s.day<1 or s.wins>s.total or s.mind>b.mind or s.beads>b.beads+items[book.emperor].daily_beads:
 		return false
 	if s.stage>=(book.stages.size() if s.rank<b.immortal else int(b.immortal_steps)):
 		return false
@@ -317,6 +364,19 @@ func restore(s: Variant) -> bool:
 		if not clean.has(id) or not _number(s.frozen[id],1,30):
 			return false
 		protected[id] = int(s.frozen[id])
+	if not _number(s.get("venom",0),0,10) or (s.get("venom",0)>0 and not clean.has(book.heart)):
+		return false
+	if not _number(s.get("annual_days",0),0,364):
+		return false
+	var ends: Variant = s.get("gates",[])
+	if not ends is Array or ends.size()>2 or (not ends.is_empty() and not clean.has(book.tunnel)):
+		return false
+	for gate: Variant in ends:
+		if not gate is String or ends.count(gate)!=1:
+			return false
+	gates = ends.duplicate()
+	annual_days = int(s.get("annual_days",0))
+	venom = int(s.get("venom",0))
 	physique = gains
 	frozen = protected
 	stone = s.get("stone",false)
@@ -340,7 +400,7 @@ func provision(id: String) -> String:
 			_consume(id,1)
 			return ui.years % years
 		"wine_food":
-			bag[book.liquor].food = int(items[book.liquor].days)
+			bag[book.liquor].food = mini(int(b.limit),maxi(0,bag[book.liquor].food)+int(items[book.liquor].days))
 		"rice":
 			mind = mini(int(b.mind),mind+int(b.drain))
 	return ui.cast % row.name
@@ -364,3 +424,8 @@ func consume_leaf(now: float) -> void:
 
 func grow_leaf() -> void:
 	_add(book.leaf,true)
+
+
+## 巡守夺得的蛊归入未炼库存。
+func capture_blade() -> void:
+	_add(book.blade,false)

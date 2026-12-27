@@ -123,8 +123,9 @@ func _activate(key: String) -> void:
 		p.reserve = floori(v.power)
 		match key:
 			"day":
+				var prior_money: int = p.money
 				p.tick_day()
-				notice = t.time % [int(p.b.harvest),p.lost]
+				notice = t.time % [p.money-prior_money,p.lost]
 				if tab<2:
 					_refresh(id)
 			"train","relic":
@@ -206,6 +207,8 @@ func _list_rows() -> void:
 				title += "  · "+str(p.count(rows[i]))
 		elif tab==2:
 			title = p.items[rows[i].out].name
+			if rows[i].has("quantity"):
+				title = t.qty % [title,int(rows[i].quantity)]
 		else:
 			title = rows[i].name
 		var x: float = 54+(j%2)*248
@@ -228,7 +231,7 @@ func _item(id: String) -> void:
 	_ink(label+"  ·  "+item.name,1018,206,25,INK,true)
 	_ink(item.get("description",p.book.types[item.effect]),1018,244,18,JADE)
 	_ink(item.get("evidence",t.model),1018,269,14,EDGE)
-	var cost: String = t.cost2 % 1 if item.rank>=p.b.immortal else t.cost1 % int(p.b.gu_cost)
+	var cost: String = t.cost2 % 1 if item.rank>=p.b.immortal else t.cost1 % (int(p.b.gu_cost)+int(item.get("extra_cost",0)))
 	if item.effect=="wine":
 		cost = t.cost1 % int(v.rules.brew_cost)
 	if item.effect=="relic" or item.get("passive",false):
@@ -236,10 +239,20 @@ func _item(id: String) -> void:
 	_ink(cost,1018,293,17,RED)
 	_ink(t.counts % [owned.raw,owned.bound,maxi(0,owned.food)],886,340,19)
 	_ink(t.binding % [floori(v.power),p.resistance(id)],886,369,16,JADE)
-	_ink(t.food % item.food,886,395,16,JADE)
-	var tip: String = t.feedtip % int(item.get("days",p.b.grain))
+	var diet: String = t.food % item.food
+	if item.has("food_pages"):
+		diet += "  ·  "+t.food_ref % item.food_pages
+	_ink(diet,886,395,14,JADE)
+	var stock_days: int = int(item.get("days",p.b.grain))
+	var tip: String = t.ration % stock_days
+	if item.has("period"):
+		tip = t.confirmed % [item.period,stock_days]
 	if p.frozen.has(id):
 		tip = t.thaw % int(p.frozen[id])
+	elif item.has("annual"):
+		tip = t.tunnel_tip % int(item.toll)
+	elif item.get("feed_life",false):
+		tip = t.life_tip
 	elif id==p.book.blood:
 		tip = t.blood_tip
 	elif item.get("self_feed",false):
@@ -253,6 +266,12 @@ func _item(id: String) -> void:
 		var enabled: bool = key=="buy" or (p.bag.has(id) and (key!="feed" or not item.get("self_feed",false)))
 		var price: int = p.price(key,id)
 		var caption: String = t[key] % price if price>0 else t[key].get_slice(" ",0)
+		if key=="feed" and item.get("feed_life",false):
+			var meal: String = p.lifespan_meal()
+			if meal!="":
+				caption = t.life_pay % p.items[meal].name
+			else:
+				caption = t.life_meal
 		_button(key,Rect2(584+215*i,445,198,47),caption,false,enabled)
 		_button("slot"+str(i),Rect2(584+215*i,510,198,47),t.equip % (i+1),p.slots[i]==id)
 
@@ -260,6 +279,8 @@ func _item(id: String) -> void:
 func _formula(row: Dictionary) -> void:
 	var combo: bool = tab==3
 	var title: String = row.name+"  ·  "+row.source if combo else p.items[row.out].name
+	if not combo and row.has("quantity"):
+		title = t.qty % [title,int(row.quantity)]
 	_ink(title,888,207,27,INK,true)
 	_ink(t.material,888,238,16,JADE)
 	var i: int = 0

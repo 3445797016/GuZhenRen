@@ -90,7 +90,8 @@
     "moon_01": 1,
     "light_01": 2
    },
-   "material": ""
+   "material": "",
+   "source": "第 434 页 · 主材依据，游戏简化"
   },
   {
    "out": "far_01",
@@ -98,7 +99,8 @@
     "moon_01": 1,
     "bind_11": 1
    },
-   "material": ""
+   "material": "",
+   "source": "第 726 页 · 主材依据，游戏简化"
   },
   {
    "out": "arc_01",
@@ -106,7 +108,8 @@
     "moon_01": 1,
     "stun_12": 1
    },
-   "material": ""
+   "material": "",
+   "source": "第 474 页 · 主材依据"
   },
   {
    "out": "armor_08",
@@ -114,7 +117,8 @@
     "moon_01": 1,
     "armor_04": 1
    },
-   "material": ""
+   "material": "",
+   "source": "第 474 页 · 主材依据"
   },
   {
    "out": "armor_07",
@@ -122,7 +126,8 @@
     "strength_07": 1,
     "armor_04": 1
    },
-   "material": ""
+   "material": "",
+   "source": "第 434 页 · 主材依据，游戏简化"
   },
   {
    "out": "armor_06",
@@ -130,7 +135,8 @@
     "strength_03": 1,
     "bind_03": 1
    },
-   "material": ""
+   "material": "",
+   "source": "第 278 页 · 主材依据，游戏简化"
   },
   {
    "out": "bleed_01",
@@ -138,7 +144,8 @@
     "moonpower_01": 1,
     "bleed_08": 1
    },
-   "material": ""
+   "material": "",
+   "source": "第 729 页 · 主材依据，游戏简化"
   },
   {
    "out": "armor_10",
@@ -146,28 +153,32 @@
     "armor_07": 1,
     "ward_02": 1
    },
-   "material": ""
+   "material": "",
+   "source": "第 722 页 · 主材依据，游戏简化"
   },
   {
    "out": "wine_02",
    "parts": {
     "wine_01": 2
    },
-   "material": "酸甜苦辣四酒"
+   "material": "酸甜苦辣四酒",
+   "source": "第 493 页 · 主材依据，游戏简化"
   },
   {
    "out": "wine_03",
    "parts": {
     "wine_02": 2
    },
-   "material": "七种香料"
+   "material": "七种香料",
+   "source": "第 1592 页 · 主材依据，游戏简化"
   },
   {
    "out": "wine_04",
    "parts": {
     "wine_03": 2
    },
-   "material": "九种百兽王眼珠"
+   "material": "九种百兽王眼珠",
+   "source": "第 1592 页 · 主材依据，游戏简化"
   },
   {
    "out": "hide_02",
@@ -218,6 +229,142 @@
    },
    "material": "辅材折价",
    "source": "第 1262 页 · 晋升路线简化"
+  },
+  {
+   "out": "supply_09",
+   "parts": {
+    "supply_05": 1
+   },
+   "source": "第 179 页 · 晋升简化",
+   "material": "辅料折价"
+  },
+  {
+   "out": "moon_invite",
+   "parts": {
+    "wine_01": 1
+   },
+   "source": "第 467 页 · 晋升简化",
+   "material": "辅料折价"
+  },
+  {
+   "out": "wine_03",
+   "parts": {
+    "moon_invite": 1
+   },
+   "source": "第 467 页 · 晋升简化",
+   "material": "辅料折价"
+  },
+  {
+   "out": "wine_01",
+   "parts": {
+    "wine_02": 1,
+    "repent": 1
+   },
+   "source": "第 1007、1012 页 · 逆炼得一只",
+   "material": "酒",
+   "quantity": 1
+  },
+  {
+   "out": "strength_10",
+   "parts": {
+    "folk_wind": 1
+   },
+   "source": "第 1566 页 · 逆炼简化",
+   "material": "二十余种辅料"
+  },
+  {
+   "out": "moon_gold",
+   "parts": {
+    "moonpower_01": 1
+   },
+   "source": "第 726 页 · 晋升简化",
+   "material": "辅料折价"
+  },
+  {
+   "out": "moon_chill",
+   "parts": {
+    "moonpower_01": 1
+   },
+   "source": "第 726 页 · 晋升简化",
+   "material": "辅料折价"
+  },
+  {
+   "out": "moon_mirror",
+   "parts": {
+    "moonpower_01": 1
+   },
+   "source": "第 726 页 · 晋升简化",
+   "material": "辅料折价"
+  },
+  {
+   "out": "stun_02",
+   "parts": {
+    "moon_mirror": 1
+   },
+   "source": "第 727 页 · 晋升简化",
+   "material": "辅料折价"
+  },
+  {
+   "out": "bell_cover",
+   "parts": {
+    "ward_03": 1
+   },
+   "source": "第 1688 页 · 晋升简化",
+   "material": "辅料折价"
+  },
+  {
+   "out": "store_lamp",
+   "parts": {
+    "supply_13": 1
+   },
+   "source": "第 1688 页 · 晋升简化",
+   "material": "辅料折价"
+  },
+  {
+   "out": "lord_lotus",
+   "parts": {
+    "energy_01": 1
+   },
+   "source": "第 1688 页 · 晋升简化",
+   "material": "数口元泉折价"
+  },
+  {
+   "out": "wine_01",
+   "parts": {
+    "wine_02": 1,
+    "prodigal": 1
+   },
+   "source": "第 1007、1012 页 · 逆炼得两只",
+   "material": "酒",
+   "quantity": 2
+  },
+  {
+   "out": "summon_06",
+   "parts": {
+    "summon_04": 1,
+    "heal_09": 1
+   },
+   "source": "第 576 页 · 合炼",
+   "material": ""
+  },
+  {
+   "out": "summon_11",
+   "parts": {
+    "summon_06": 1,
+    "heal_10": 1
+   },
+   "source": "第 576 页 · 合炼",
+   "material": ""
+  },
+  {
+   "out": "burn_07",
+   "parts": {
+    "heal_01": 1,
+    "bind_01": 1,
+    "bleed_06": 1
+   },
+   "source": "第 331 页 · 主蛊与辅材",
+   "material": "爱人之心（折价）"
   }
  ],
  "moves": [
@@ -482,6 +629,67 @@
      4
     ]
    ]
+  },
+  {
+   "name": "金虹一击",
+   "parts": {
+    "armor_15": 1,
+    "swallow_wings": 1,
+    "rainbow_shift": 1
+   },
+   "source": "第 2579 页 · 改编",
+   "effect": "dash",
+   "description": "化虹冲击 · 破势",
+   "actions": [
+    [
+     "chase",
+     9
+    ],
+    [
+     "rainbow",
+     5
+    ]
+   ]
+  },
+  {
+   "name": "火海双蛟杀",
+   "parts": {
+    "fire_snake": 2,
+    "fire_claw": 4
+   },
+   "source": "第 1534 页 · 改编",
+   "effect": "burn",
+   "description": "双蛇化蛟 · 烈焰",
+   "actions": [
+    [
+     "fire",
+     7
+    ],
+    [
+     "hit",
+     4
+    ]
+   ]
+  },
+  {
+   "name": "滚刀肉",
+   "parts": {
+    "meat_roll": 1,
+    "knife_qi": 1
+   },
+   "source": "第 1460 页 · 改编",
+   "effect": "dash",
+   "description": "滚压 · 体重增伤",
+   "actions": [
+    [
+     "forward",
+     6
+    ],
+    [
+     "roll",
+     3
+    ]
+   ]
   }
  ],
  "ui": {
@@ -513,10 +721,10 @@
   "raw": "先收取一只未炼化的蛊",
   "hungry": "蛊虫饥饿，先备粮",
   "missing": "缺少已炼化且吃饱的蛊虫",
-  "auto": "自行摄食",
+  "auto": "自行摄食 · 无需投喂",
   "ok": "已完成",
   "day": "采集过一日",
-  "time": "采集得 %d 元石，饿死 %d 只",
+  "time": "采集得 %d 元石，损失 %d 只",
   "next": "下页",
   "prev": "上页",
   "locked": "交战中只能查阅",
@@ -557,7 +765,7 @@
   "cost2": "耗仙元 %d",
   "cost3": "常驻或修行使用",
   "cost4": "心神 %d",
-  "feedtip": "每次备粮增加 %d 日，全组同种蛊虫共享。",
+  "feedtip": "备粮 %d 日（游戏值）",
   "noitem": "尚未装配",
   "fallback": "辅蛊",
   "enter": "空窍养炼   H",
@@ -576,8 +784,8 @@
   "no_year": "需先用寿蛊积累寿元",
   "model": "玩法推演 · 待核",
   "blood": "本日已饲或心神不足",
-  "thaw":"封存剩余 %d 日 · 探索时按对应键解封",
-  "blood_tip":"每日限一次 · 消耗心神并分裂",
+  "thaw": "封存剩余 %d 日 · 探索时按对应键解封",
+  "blood_tip": "心神代精血 · 每日限一次（改编）",
   "fieldonly": "请在探索时使用",
   "bank": "已存元石 %d",
   "frozen": "下一栏蛊已封存，催动该栏可解封",
@@ -586,27 +794,65 @@
   "stone_lock": "石窍已固，无法继续突破",
   "ascend": "需二转巅峰，且空窍未石化",
   "inspect": "上次受击前架势 %d · 已见敌方出刃 %d 次",
-  "model_food": "临时代粮"
+  "model_food": "临时代粮",
+  "disarm": "切磋卸除月光蛊 · 战后归还",
+  "need_life": "需要已炼且有粮的寿蛊",
+  "life_meal": "喂养 · 寿蛊",
+  "life_tip": "消耗年数最少的一只可用寿蛊",
+  "ration": "资料待核 · 游戏备粮 %d 日",
+  "confirmed": "%s · 游戏备粮 %d 日",
+  "food_ref": "食料见第 %s 页",
+  "no_target": "对手已无可夺月光蛊",
+  "focus_cost": "心神不足",
+  "seized": "夺得月光蛊 · 尚未炼化",
+  "break_seize": "受击打断强取",
+  "pending": "站定三秒 · 受击打断",
+  "lotus": "宝莲正在恢复真元",
+  "eye": "已观察周边地标",
+  "delay": "本场已催动",
+  "tunnel_first": "已固定第一端 · 到另一处地标布置第二端",
+  "tunnel_near": "请靠近寨内地标，通道两端须不同",
+  "tunnel_set": "两端已固定 · 再次催动穿行",
+  "tunnel_end": "须在 %s 或 %s 使用",
+  "tunnel_cost": "穿行需要 %d 元石",
+  "tunnel_arrive": "抵达 %s",
+  "tunnel_tip": "游戏按七天分摊 · 穿行另付 %d 元石",
+  "feed_unknown": "周期待核 · 游戏备粮 %d 日",
+  "annual_busy": "余粮不足一批容量，请稍后再喂",
+  "no_luck": "需要先积累好运",
+  "anchor_set": "宙锚已记下架势 %d",
+  "anchor_past": "标记架势 %d · 上次受击前 %d",
+  "qty": "%s × %d",
+  "reversal": "逆炼",
+  "one_use": "配方专用",
+  "deflect": "已镇运 · 保护下次好运消耗",
+  "life_pay": "喂养 · 消耗%s"
  },
  "blood": "bleed_04",
+ "lotus": "energy_01",
+ "emperor": "energy_02",
+ "queen": "lord_lotus",
+ "butterfly": "sleep_butterfly",
+ "heart": "bleed_07",
+ "tunnel": "supply_17",
  "items": {
-  "moon_01": {"name":"月光蛊","rank":1,"effect":"moon","food":"月兰花瓣 · 每日四片","days":5,"ration_cost":2,"evidence":"第 474 页 · 机制改编"},
+  "moon_01": {"name":"月光蛊","rank":1,"effect":"moon","food":"月兰花瓣 · 每顿两片","days":5,"ration_cost":2,"evidence":"第 474 页 · 机制改编","food_pages":"101–102、167","period":"每日早晚各一顿"},
   "far_01": {"name":"月痕蛊","rank":2,"effect":"far","food":"月兰花瓣（推演）","evidence":"第 474 页 · 机制改编"},
   "arc_01": {"name":"月旋蛊","rank":2,"effect":"arc","food":"月兰花瓣（推演）"},
-  "moonpower_01": {"name":"月芒蛊","rank":2,"effect":"moonpower","food":"月兰花瓣","evidence":"第 474 页 · 机制改编","ration_cost":3,"days":5},
-  "bleed_01": {"name":"血月蛊","rank":3,"effect":"bleed","food":"鲜血","description":"血刃伤口难合","actions":[["hit",2],["poison",5]],"aimed":true,"ration_cost":2,"days":4},
+  "moonpower_01": {"name":"月芒蛊","rank":2,"effect":"moonpower","food":"月兰花瓣","evidence":"第 474 页 · 机制改编","ration_cost":3,"days":5,"food_pages":"582","period":"未给出固定间隔"},
+  "bleed_01": {"name":"血月蛊","rank":3,"effect":"bleed","food":"鲜血","description":"血刃伤口难合","actions":[["hit",2],["poison",5]],"aimed":true,"ration_cost":2,"days":4,"food_pages":"729、969","period":"未给出固定间隔"},
   "bleed_02": {"name":"血狂蛊","rank":4,"effect":"bleed","food":"食料待核（代粮）","description":"狂化燃血强攻","actions":[["blood",1],["power",3],["haste",3]]},
-  "bleed_03": {"name":"刀翅血蝠蛊","rank":3,"effect":"bleed","food":"食料待核（代粮）","description":"血蝠缠敌吸血","actions":[["poison",3],["leech",1]]},
-  "bleed_04": {"name":"血滴子","rank":5,"effect":"bleed","food":"本命精血 · 心神代价（推演）","description":"血群合击·饱食分裂","actions":[["swarm",1]],"evidence":"第 769 页 · 机制改编","ration_cost":0,"days":3},
-  "bleed_05": {"name":"血河蟒","rank":5,"effect":"bleed","food":"食料待核（代粮）","description":"血蟒绞杀","actions":[["stop",2],["poison",3]]},
+  "bleed_03": {"name":"刀翅血蝠蛊","rank":3,"effect":"bleed","food":"血液","description":"血蝠围攻","actions":[["summon",4],["hit",1]],"food_pages":"859","period":"未给出固定间隔","evidence":"第 860 页 · 机制改编"},
+  "bleed_04": {"name":"血滴子","rank":5,"effect":"bleed","food":"本命精血","description":"血群合击·饱食分裂","actions":[["swarm",1]],"evidence":"第 769 页 · 机制改编","ration_cost":0,"days":3,"food_pages":"769","period":"未给出固定间隔"},
+  "bleed_05": {"name":"血河蟒","rank":5,"effect":"bleed","food":"血液","description":"血蟒绞杀","actions":[["stop",2],["poison",3]],"food_pages":"863","period":"未给出固定间隔"},
   "bleed_06": {"name":"红针蝎","rank":1,"effect":"bleed","food":"食料待核（代粮）","description":"尾针淬毒","actions":[["hit",1],["poison",4]]},
-  "bleed_07": {"name":"妇人心","rank":7,"effect":"bleed","food":"妇人心脏","description":"剧毒一次侵蚀","actions":[["poison",9],["once",1]],"evidence":"第 3286 页 · 机制改编","ration_cost":8,"days":8},
+  "bleed_07": {"name":"妇人心","rank":7,"effect":"bleed","food":"妇人心脏","description":"进食强化 · 剧毒一次","actions":[["venom",9],["once",1]],"evidence":"第 3324 页 · 机制改编","ration_cost":8,"days":8,"food_pages":"3286、3324","period":"未给出固定间隔"},
   "bleed_08": {"name":"血气蛊","rank":2,"effect":"bleed","food":"食料待核（代粮）","description":"凝血补身","actions":[["heal",1],["regen",2]]},
-  "light_01": {"name":"小光蛊","rank":1,"effect":"light","food":"月兰花瓣（推演）"},
-  "wine_01": {"name":"酒虫","rank":1,"effect":"wine","food":"青竹酒 · 一坛四日","days":4,"ration_cost":2,"description":"1 转真元提纯一小阶","evidence":"第 1591 页 · 机制改编"},
-  "wine_02": {"name":"四味酒虫","rank":2,"effect":"wine","food":"美酒","description":"2 转真元提纯一小阶","evidence":"第 1591 页 · 机制改编","ration_cost":3,"days":4},
-  "wine_03": {"name":"七香酒虫","rank":3,"effect":"wine","food":"美酒","description":"3 转真元提纯一小阶","evidence":"第 1591 页 · 机制改编"},
-  "wine_04": {"name":"九眼酒虫","rank":4,"effect":"wine","food":"美酒","description":"4 转真元提纯一小阶","evidence":"第 1591 页 · 机制改编"},
+  "light_01": {"name":"小光蛊","rank":1,"effect":"light","food":"月兰花瓣（推演）","description":"下一次月光蛊威力翻倍","evidence":"第 473 页 · 机制改编"},
+  "wine_01": {"name":"酒虫","rank":1,"effect":"wine","food":"青竹酒","days":4,"ration_cost":2,"description":"1 转真元提纯一小阶","evidence":"第 1591 页 · 机制改编","food_pages":"101–102","period":"一坛供四日"},
+  "wine_02": {"name":"四味酒虫","rank":2,"effect":"wine","food":"美酒","description":"2 转真元提纯一小阶","evidence":"第 1591 页 · 机制改编","ration_cost":3,"days":4,"food_pages":"955、1012","period":"未给出固定间隔"},
+  "wine_03": {"name":"七香酒虫","rank":3,"effect":"wine","food":"美酒（推演）","description":"3 转真元提纯一小阶","evidence":"第 1591 页 · 机制改编"},
+  "wine_04": {"name":"九眼酒虫","rank":4,"effect":"wine","food":"美酒（推演）","description":"4 转真元提纯一小阶","evidence":"第 1591 页 · 机制改编"},
   "relic_01": {"name":"青铜舍利蛊","rank":1,"effect":"relic","food":"食料待核（代粮）","description":"1 转小境界晋升一次"},
   "relic_02": {"name":"赤铁舍利蛊","rank":2,"effect":"relic","food":"食料待核（代粮）","description":"2 转小境界晋升一次"},
   "relic_03": {"name":"白银舍利蛊","rank":3,"effect":"relic","food":"食料待核（代粮）","description":"3 转小境界晋升一次"},
@@ -615,10 +861,10 @@
   "armor_01": {"name":"铜皮蛊","rank":1,"effect":"armor","food":"食料待核（代粮）","description":"铜皮抵拳","actions":[["melee",3]],"evidence":"第 107 页 · 机制改编"},
   "armor_02": {"name":"石皮蛊","rank":1,"effect":"armor","food":"食料待核（代粮）","description":"石皮抗击难行","actions":[["armor",2],["root",2]]},
   "armor_03": {"name":"铁皮蛊","rank":1,"effect":"armor","food":"食料待核（代粮）","description":"铁皮挡刃","actions":[["blade",4]]},
-  "armor_04": {"name":"玉皮蛊","rank":1,"effect":"armor","food":"二两玉石 · 十日","description":"玉皮护身清伤","actions":[["armor",2],["clean",1]],"ration_cost":4,"days":10},
+  "armor_04": {"name":"玉皮蛊","rank":1,"effect":"armor","food":"玉石 · 二两","description":"玉皮护身清伤","actions":[["armor",2],["clean",1]],"ration_cost":4,"days":10,"food_pages":"349、443","period":"每十日"},
   "armor_05": {"name":"兽皮蛊","rank":1,"effect":"armor","food":"食料待核（代粮）","description":"兽皮抗拳蓄力","actions":[["melee",2],["power",1]]},
   "armor_06": {"name":"黑鬃蛊","rank":2,"effect":"armor","food":"食料待核（代粮）","description":"黑鬃扎伤近敌","actions":[["thorn",3]]},
-  "armor_07": {"name":"白玉蛊","rank":2,"effect":"armor","food":"玉石","description":"白玉护体","actions":[["armor",4],["shield",1]]},
+  "armor_07": {"name":"白玉蛊","rank":2,"effect":"armor","food":"玉石 · 八两","description":"白玉护体","actions":[["armor",4],["shield",1]],"food_pages":"443","period":"每二十日","days":20,"ration_cost":8},
   "armor_08": {"name":"月霓裳","rank":2,"effect":"armor","food":"月兰花瓣（推演）","description":"月衣蓄刃","actions":[["blade",2],["light",1]]},
   "armor_09": {"name":"钢鬃蛊","rank":3,"effect":"armor","food":"食料待核（代粮）","description":"钢针攻防兼备","actions":[["thorn",4],["armor",1]],"evidence":"第 278 页 · 机制改编"},
   "armor_10": {"name":"天蓬蛊","rank":3,"effect":"armor","food":"食料待核（代粮）","description":"白玉护体削减月刃","actions":[["armor",3],["blade",4]],"evidence":"第 278 页 · 机制改编"},
@@ -632,7 +878,7 @@
   "armor_18": {"name":"五行熊皮蛊","rank":5,"effect":"armor","food":"食料待核（代粮）","description":"五行化刃回元","actions":[["blade",3],["refund",2]]},
   "armor_19": {"name":"钢筋","rank":1,"effect":"armor","food":"食料待核（代粮）","projection":true,"description":"钢筋强化拳脚","actions":[["melee",1],["power",2]]},
   "armor_20": {"name":"金钟蛊","rank":1,"effect":"armor","food":"食料待核（代粮）","projection":true,"description":"钟鸣震退","actions":[["shield",2],["push",2]]},
-  "ward_01": {"name":"一气金光虫","rank":1,"effect":"ward","food":"食料待核（代粮）","description":"金光瞬护","actions":[["dodge",1],["shield",1]]},
+  "ward_01": {"name":"一气金光虫","rank":1,"effect":"ward","food":"食料待核（代粮）","description":"持续耗元撑起金罩","actions":[["canopy",4]],"evidence":"第 198 页 · 机制改编"},
   "ward_02": {"name":"水罩蛊","rank":2,"effect":"ward","food":"食料待核（代粮）","description":"水罩消刃","actions":[["shield",1],["blade",2]]},
   "ward_03": {"name":"金罡蛊","rank":3,"effect":"ward","food":"食料待核（代粮）","description":"金罡固守","actions":[["shield",2],["firm",3]]},
   "ward_04": {"name":"水幕天华蛊","rank":4,"effect":"ward","food":"食料待核（代粮）","description":"水幕隔断","actions":[["wall",4],["root",4]]},
@@ -644,30 +890,30 @@
   "ward_10": {"name":"白虫茧","rank":2,"effect":"ward","food":"食料待核（代粮）","description":"无主动能力·合炼材料","passive":true,"evidence":"第 467 页 · 机制改编"},
   "ward_11": {"name":"规蛊","rank":9,"effect":"ward","food":"食料待核（代粮）","description":"规锁敌我","actions":[["root",2],["stop",2]]},
   "ward_12": {"name":"矩蛊","rank":9,"effect":"ward","food":"食料待核（代粮）","description":"矩定间距","actions":[["push",3],["wall",1]]},
-  "strength_01": {"name":"熊力蛊","rank":1,"effect":"strength","food":"蜂蜜","description":"熊力重击","actions":[["power",2],["shove",2]],"ration_cost":2,"days":5},
-  "strength_02": {"name":"蛮力天牛蛊","rank":1,"effect":"strength","food":"食料待核（代粮）","description":"暂增牛力","actions":[["power",3]]},
-  "strength_03": {"name":"黑豕蛊","rank":1,"effect":"strength","food":"整猪 · 五日","description":"黑豕积力","actions":[["build",2]],"limit":2,"evidence":"第 270 页 · 机制改编","ration_cost":4,"days":5},
-  "strength_04": {"name":"黄骆天牛蛊","rank":1,"effect":"strength","food":"食料待核（代粮）","description":"天牛反攻","actions":[["power",2],["counter",2]]},
-  "strength_05": {"name":"花豕蛊","rank":1,"effect":"strength","food":"猪肉","description":"花豕蛮冲","actions":[["power",1],["forward",2]],"ration_cost":1,"days":5},
-  "strength_06": {"name":"粉豕蛊","rank":1,"effect":"strength","food":"猪肉","description":"增肥缓冲","actions":[["bulk",2]],"evidence":"第 269 页 · 机制改编","ration_cost":1,"days":5},
-  "strength_07": {"name":"白豕蛊","rank":1,"effect":"strength","food":"整猪 · 五日","description":"白豕积力","actions":[["build",3]],"limit":3,"evidence":"第 270 页 · 机制改编","ration_cost":4,"days":5},
+  "strength_01": {"name":"熊力蛊","rank":1,"effect":"strength","food":"蜂蜜","description":"熊力重击","actions":[["power",2],["shove",2]],"ration_cost":2,"days":5,"food_pages":"283","period":"未给出固定间隔"},
+  "strength_02": {"name":"蛮力天牛蛊","rank":1,"effect":"strength","food":"食料待核（代粮）","description":"暂增一牛之力","actions":[["power",3]],"evidence":"第 167 页 · 机制改编"},
+  "strength_03": {"name":"黑豕蛊","rank":1,"effect":"strength","food":"一头成年猪的肉","description":"黑豕积力","actions":[["build",2]],"limit":2,"evidence":"第 270 页 · 机制改编","ration_cost":4,"days":5,"food_pages":"280","period":"每五日"},
+  "strength_04": {"name":"黄骆天牛蛊","rank":1,"effect":"strength","food":"食料待核（代粮）","description":"耐力延长蓄力","actions":[["endurance",6]],"evidence":"第 272 页 · 机制改编"},
+  "strength_05": {"name":"花豕蛊","rank":1,"effect":"strength","food":"猪肉","description":"花豕蛮冲","actions":[["power",1],["forward",2]],"ration_cost":1,"days":5,"food_pages":"280","period":"未给出固定间隔"},
+  "strength_06": {"name":"粉豕蛊","rank":1,"effect":"strength","food":"猪肉","description":"增肥缓冲","actions":[["bulk",2]],"evidence":"第 269 页 · 机制改编","ration_cost":1,"days":5,"food_pages":"280","period":"未给出固定间隔"},
+  "strength_07": {"name":"白豕蛊","rank":1,"effect":"strength","food":"一头成年猪的肉","description":"白豕积力","actions":[["build",3]],"limit":3,"evidence":"第 270 页 · 机制改编","ration_cost":4,"days":5,"food_pages":"280","period":"每五日"},
   "strength_08": {"name":"棕熊本力蛊","rank":2,"effect":"strength","food":"食料待核（代粮）","description":"棕熊积力","actions":[["build",4]],"limit":4},
   "strength_09": {"name":"全力以赴蛊","rank":3,"effect":"strength","food":"食料待核（代粮）","description":"拳出必现兽力","actions":[["phantom",3]]},
   "strength_10": {"name":"力气蛊","rank":3,"effect":"strength","food":"食料待核（代粮）","description":"力气离体","actions":[["beast",2]]},
-  "strength_11": {"name":"鳄力蛊","rank":3,"effect":"strength","food":"鳄肉","description":"鳄力撕咬","actions":[["power",2],["leech",1]],"ration_cost":2,"days":4},
+  "strength_11": {"name":"鳄力蛊","rank":2,"effect":"strength","food":"鳄肉","description":"永久增力 · 逐至一鳄之力","actions":[["build",5]],"ration_cost":2,"days":4,"food_pages":"969","period":"未给出固定间隔","evidence":"第 966 页 · 机制改编","limit":5},
   "strength_12": {"name":"十钧之力蛊","rank":4,"effect":"strength","food":"食料待核（代粮）","description":"十钧蓄势","actions":[["power",4],["root",1]]},
   "strength_13": {"bitter":true,"description":"伤重力壮","name":"苦力蛊","rank":4,"effect":"strength","food":"食料待核（代粮）","actions":[["bitter",1]]},
   "strength_14": {"name":"鼓力蛊","rank":4,"effect":"strength","food":"食料待核（代粮）","description":"鼓舞战力","actions":[["power",2],["mind",1]]},
   "strength_15": {"name":"借力蛊","rank":5,"effect":"strength","food":"食料待核（代粮）","description":"借敌攻势还击","actions":[["counter",3]]},
   "strength_16": {"name":"群力蛊","rank":5,"effect":"strength","food":"食料待核（代粮）","description":"聚众借力","actions":[["pack",1]]},
   "strength_17": {"name":"力量蛊","rank":9,"effect":"strength","food":"食料待核（代粮）","description":"巨力摧敌","actions":[["power",5],["shove",4]]},
-  "strength_18": {"name":"巨灵身蛊","rank":4,"effect":"strength","food":"食料待核（代粮）","description":"巨身强攻","actions":[["power",3],["armor",3]]},
+  "strength_18": {"name":"巨灵身蛊","rank":4,"effect":"strength","food":"食料待核（代粮）","description":"巨灵身形强化","actions":[["power",3],["armor",3]],"evidence":"第 1561 页 · 机制改编"},
   "heal_01": {"name":"生息草","rank":1,"effect":"heal","food":"食料待核（代粮）","description":"生息缓愈","actions":[["regen",4]]},
   "heal_02": {"single_leaf":true,"description":"一次疗伤间隔一小时","name":"生机叶","rank":1,"effect":"heal","food":"食料待核（代粮）","actions":[["leaf",1]],"evidence":"第 454 页 · 机制改编"},
-  "heal_03": {"travel":"leaf","description":"催生生机叶","name":"九叶生机草","rank":2,"effect":"heal","food":"食料待核（代粮）","actions":[["grow",1]]},
+  "heal_03": {"travel":"leaf","description":"催生生机叶","name":"九叶生机草","rank":2,"effect":"heal","food":"水、阳光","actions":[["grow",1]],"food_pages":"473","period":"环境供给（游戏自动）","self_feed":true},
   "heal_04": {"self_help":true,"description":"力强则疗伤更快","name":"自力更生蛊","rank":3,"effect":"heal","food":"食料待核（代粮）","actions":[["selfheal",1]],"evidence":"第 1421 页 · 机制改编"},
   "heal_05": {"name":"入药蛊","rank":3,"effect":"heal","food":"食料待核（代粮）","description":"入药即愈","actions":[["heal",3],["once",1]]},
-  "heal_06": {"name":"肉白骨","rank":3,"effect":"heal","food":"食料待核（代粮）","description":"重塑伤躯","actions":[["recover",1]]},
+  "heal_06": {"name":"肉白骨","rank":3,"effect":"heal","food":"食料待核（代粮）","description":"重伤再生","actions":[["recover",1],["regen",3]],"evidence":"第 1066 页 · 机制改编"},
   "heal_07": {"name":"回春蛊","rank":3,"effect":"heal","food":"食料待核（代粮）","description":"回春疗伤","actions":[["heal",1],["regen",3]]},
   "heal_08": {"years":10,"travel":"life","description":"延寿十年","name":"十年寿蛊","rank":2,"effect":"heal","food":"食料待核（代粮）","actions":[["life",10]]},
   "heal_09": {"years":100,"travel":"life","description":"延寿百年","name":"百年寿蛊","rank":3,"effect":"heal","food":"食料待核（代粮）","actions":[["life",100]],"evidence":"第 576 页 · 机制改编"},
@@ -676,11 +922,11 @@
   "heal_12": {"name":"排难蛊","rank":7,"effect":"heal","food":"食料待核（代粮）","description":"解控避灾","actions":[["clean",1],["luck",2]]},
   "heal_13": {"name":"起死回生蛊","rank":8,"effect":"heal","food":"食料待核（代粮）","description":"濒死回生一次","actions":[["revive",1],["once",1]]},
   "heal_14": {"name":"生命蛊","rank":9,"effect":"heal","food":"食料待核（代粮）","description":"生机不绝","actions":[["regen",8],["revive",1]]},
-  "heal_15": {"name":"人如故","rank":6,"effect":"heal","food":"食料待核（代粮）","description":"回到受击前","actions":[["restore",1]],"evidence":"第 2621 页 · 机制改编"},
+  "heal_15": {"name":"人如故","rank":6,"effect":"heal","food":"食料待核（代粮）","description":"复原至锚点或上次受击前","actions":[["restore",1]],"evidence":"第 3682 页 · 机制改编"},
   "heal_16": {"name":"山如故","rank":6,"effect":"heal","food":"食料待核（代粮）","description":"重建防线","actions":[["rebuild",1]]},
   "heal_17": {"name":"江如故","rank":6,"effect":"heal","food":"食料待核（代粮）","description":"回流补元","actions":[["refill",1]]},
   "dash_01": {"name":"溪流蛊","rank":1,"effect":"dash","food":"食料待核（代粮）","description":"顺流推敌","actions":[["forward",2],["push",2]]},
-  "dash_02": {"name":"水蛛蛊","rank":1,"effect":"dash","food":"食料待核（代粮）","description":"踏水侧走","actions":[["side",2],["dodge",1]]},
+  "dash_02": {"name":"水蛛蛊","rank":1,"effect":"dash","food":"食料待核（代粮）","description":"水衣逐渐增厚","actions":[["watercoat",5]],"evidence":"第 199 页 · 机制改编"},
   "dash_03": {"name":"龙丸蛐蛐蛊","rank":1,"effect":"dash","food":"食料待核（代粮）","description":"跃过近敌","actions":[["leap",3]]},
   "dash_04": {"travel":"rush","description":"直线冲撞","name":"直撞蛊","rank":3,"effect":"dash","food":"食料待核（代粮）","actions":[["forward",5],["ram",1]]},
   "dash_05": {"travel":"side","description":"横向冲撞","name":"横冲蛊","rank":3,"effect":"dash","food":"食料待核（代粮）","actions":[["side",4],["ram",1]]},
@@ -689,14 +935,14 @@
   "dash_08": {"name":"激突蛊","rank":5,"effect":"dash","food":"食料待核（代粮）","description":"急冲破势","actions":[["chase",5],["stop",1]]},
   "dash_09": {"name":"旋踵蛊","rank":2,"effect":"dash","food":"食料待核（代粮）","description":"旋踵闪转","actions":[["turn",2],["dodge",1]]},
   "flight_01": {"name":"幽影随行蛊","rank":2,"effect":"flight","food":"食料待核（代粮）","description":"随影追敌","actions":[["chase",3],["hide",2]]},
-  "flight_02": {"travel":"wing","description":"雷翼突进","name":"雷翼蛊","rank":3,"effect":"flight","food":"食料待核（代粮）","actions":[["forward",8],["dodge",1]],"evidence":"第 696 页 · 机制改编"},
+  "flight_02": {"travel":"wing","description":"短飞避袭 · 高耗真元","name":"雷翼蛊","rank":3,"effect":"flight","food":"食料待核（代粮）","actions":[["forward",8],["dodge",2]],"evidence":"第 723 页 · 机制改编","extra_cost":5},
   "flight_03": {"name":"鹰翼蛊","rank":3,"effect":"flight","food":"食料待核（代粮）","description":"展翅远离","actions":[["back",5],["dodge",2]]},
   "flight_04": {"name":"骨翼蛊","rank":4,"effect":"flight","food":"食料待核（代粮）","description":"骨翼横掠","actions":[["side",3],["blade",1]]},
   "flight_05": {"name":"风虎云龙蛊","rank":5,"effect":"flight","food":"食料待核（代粮）","description":"乘风击退","actions":[["leap",5],["push",3]]},
   "flight_06": {"name":"遁空蛊","rank":8,"effect":"flight","food":"食料待核（代粮）","description":"遁空脱锁","actions":[["back",4],["hide",3]]},
-  "flight_07": {"name":"极往仙蛊","rank":8,"effect":"flight","food":"食料待核（代粮）","description":"远袭破围","actions":[["chase",8],["dodge",3]]},
+  "flight_07": {"name":"极往仙蛊","rank":8,"effect":"flight","food":"食料待核（代粮）","description":"回察过去架势","actions":[["past",1]],"evidence":"第 3684 页 · 机制改编"},
   "flight_08": {"name":"风驰仙蛊","rank":6,"effect":"flight","food":"食料待核（代粮）","description":"风驰疾走","actions":[["haste",5],["forward",4]]},
-  "flight_09": {"name":"悄步蛊","rank":1,"effect":"flight","food":"食料待核（代粮）","projection":true,"description":"悄行避敌","actions":[["hide",1],["side",1]]},
+  "flight_09": {"name":"悄步蛊","rank":1,"effect":"flight","food":"食料待核（代粮）","projection":true,"description":"掩去脚步 · 配合锁气","actions":[["quiet",3]],"evidence":"第 303 页 · 机制改编"},
   "flight_10": {"name":"飞剑传书蛊","rank":3,"effect":"flight","food":"食料待核（代粮）","description":"飞剑追敌","actions":[["mark",3],["hit",2]]},
   "flight_11": {"name":"冥路蝶","rank":1,"effect":"flight","food":"食料待核（代粮）","projection":true,"description":"冥蝶引路","actions":[["mark",5],["chase",2]]},
   "hide_01": {"name":"隐石蛊","rank":1,"effect":"hide","food":"食料待核（代粮）","description":"隐去身形","actions":[["hide",2]]},
@@ -704,29 +950,29 @@
   "hide_03": {"name":"敛息蛊","rank":1,"effect":"hide","food":"食料待核（代粮）","projection":true,"description":"敛息避侦","actions":[["hide",4]]},
   "hide_04": {"name":"暗投蛊","rank":1,"effect":"hide","food":"食料待核（代粮）","projection":true,"description":"暗中潜袭","actions":[["hide",1],["hit",2]]},
   "hide_05": {"name":"人皮蛊","rank":1,"effect":"hide","food":"食料待核（代粮）","projection":true,"description":"换面惑敌","actions":[["hide",2],["blind",1]]},
-  "hide_06": {"name":"态度蛊","rank":8,"effect":"hide","food":"食料待核（代粮）","description":"伪装态度","actions":[["hide",3],["mind",1]]},
+  "hide_06": {"name":"态度蛊","rank":8,"effect":"hide","food":"大量流光果","description":"伪装态度","actions":[["hide",3],["mind",1]],"food_pages":"5347、5350、5987","period":"间隔长，未给出天数"},
   "hide_07": {"name":"蒙尘蛊","rank":1,"effect":"hide","food":"食料待核（代粮）","projection":true,"description":"蒙尘掩迹","actions":[["blind",2],["hide",2]]},
   "hide_08": {"name":"狼烟蛊","rank":1,"effect":"hide","food":"食料待核（代粮）","projection":true,"description":"烟幕掩护疗狼","actions":[["blind",3],["mend",3]]},
   "stun_01": {"name":"闪光蛊","rank":1,"effect":"stun","food":"食料待核（代粮）","description":"强光致盲","actions":[["blind",4]]},
   "stun_02": {"seal":true,"description":"按境界压制真元","name":"月影蛊","rank":4,"effect":"stun","food":"食料待核（代粮）","actions":[["seal",1]],"evidence":"第 727 页 · 机制改编"},
-  "stun_03": {"travel":"listen","description":"听声辨位","name":"地听肉耳草","rank":2,"effect":"stun","food":"参须","actions":[["mark",4]],"ration_cost":3,"days":5},
+  "stun_03": {"travel":"listen","description":"扎根听声辨位","name":"地听肉耳草","rank":2,"effect":"stun","food":"参须","actions":[["root",1],["mark",4]],"ration_cost":3,"days":5,"food_pages":"955","period":"未给出固定间隔","evidence":"第 585 页 · 机制改编"},
   "stun_04": {"name":"狼嚎蛊","rank":4,"effect":"stun","food":"食料待核（代粮）","description":"狼群战力暴涨","actions":[["howl",3]],"evidence":"第 2152 页 · 机制改编"},
   "stun_05": {"name":"天地宏音蛊","rank":5,"effect":"stun","food":"食料待核（代粮）","description":"宏音震退","actions":[["stop",2],["push",4]]},
   "stun_06": {"name":"扬眉吐气蛊","rank":5,"effect":"stun","food":"食料待核（代粮）","description":"吐气破围","actions":[["push",4],["clean",1]]},
   "stun_07": {"name":"怀疑蛊","rank":9,"effect":"stun","food":"食料待核（代粮）","description":"犹疑延迟","actions":[["slow",4]]},
-  "stun_08": {"name":"锁气蛊","rank":1,"effect":"stun","food":"食料待核（代粮）","projection":true,"description":"锁气截招","actions":[["stop",1],["drain",1]]},
-  "stun_09": {"name":"宙锚","rank":1,"effect":"stun","food":"食料待核（代粮）","projection":true,"description":"锚定敌位","actions":[["anchor",4]]},
+  "stun_08": {"name":"锁气蛊","rank":1,"effect":"stun","food":"食料待核（代粮）","projection":true,"description":"遮盖气味 · 配合悄步","actions":[["scent",4]],"evidence":"第 303 页 · 机制改编"},
+  "stun_09": {"name":"宙锚","rank":1,"effect":"stun","food":"食料待核（代粮）","projection":true,"description":"标记当前架势","actions":[["time_mark",1]],"evidence":"第 3681 页 · 机制改编"},
   "stun_10": {"name":"金风送爽蛊","rank":4,"effect":"stun","food":"食料待核（代粮）","description":"金风疗伤","actions":[["heal",3],["clean",1]],"evidence":"第 1826 页 · 机制改编"},
   "stun_11": {"name":"狂风蛊","rank":3,"effect":"stun","food":"食料待核（代粮）","description":"狂风击退","actions":[["push",5]]},
   "stun_12": {"name":"旋风蛊","rank":1,"effect":"stun","food":"食料待核（代粮）","description":"旋风卷敌","actions":[["spin",3]]},
   "bind_01": {"name":"寡妇蛛","rank":1,"effect":"bind","food":"食料待核（代粮）","description":"蛛网带毒","actions":[["stop",2],["poison",2]]},
   "bind_02": {"name":"温丝蛛","rank":1,"effect":"bind","food":"食料待核（代粮）","description":"温丝卸劲","actions":[["slow",3],["melee",1]]},
   "bind_03": {"name":"青丝蛊","rank":1,"effect":"bind","food":"食料待核（代粮）","description":"青丝挡击","actions":[["melee",3],["armor",1]],"evidence":"第 199 页 · 机制改编"},
-  "bind_04": {"name":"千里地狼蛛","rank":5,"effect":"bind","food":"泥土","description":"地蛛载行","actions":[["chase",6],["shield",1]],"ration_cost":1,"days":9},
+  "bind_04": {"name":"千里地狼蛛","rank":5,"effect":"bind","food":"泥土","description":"地蛛载行","actions":[["chase",6],["shield",1]],"ration_cost":1,"days":9,"food_pages":"886","period":"未给出固定间隔"},
   "bind_05": {"name":"镇魔铁索蛊","rank":5,"effect":"bind","food":"食料待核（代粮）","description":"铁索封锁","actions":[["stop",5],["drain",2]]},
   "bind_06": {"name":"蛛丝马迹蛊","rank":5,"effect":"bind","food":"食料待核（代粮）","description":"追查踪迹","actions":[["mark",6]]},
   "bind_07": {"name":"线迹蛊","rank":5,"effect":"bind","food":"食料待核（代粮）","description":"线迹牵引","actions":[["pull",2],["mark",2]]},
-  "bind_08": {"name":"青藤蛊","rank":1,"effect":"bind","food":"食料待核（代粮）","projection":true,"description":"缠绕吸血","actions":[["stop",2],["leech",1]]},
+  "bind_08": {"name":"青藤蛊","rank":1,"effect":"bind","food":"食料待核（代粮）","projection":true,"description":"缠绕吸血","actions":[["stop",2],["leech",1]],"wooden":true},
   "bind_09": {"name":"骨肉团圆蛊","rank":1,"effect":"bind","food":"食料待核（代粮）","projection":true,"description":"调和真元","actions":[["share",1]]},
   "bind_10": {"name":"石窍蛊","rank":2,"effect":"bind","food":"食料待核（代粮）","description":"强升巅峰失去自回","actions":[["stone",1]],"travel":"stone","outside":true,"evidence":"第 667 页 · 机制改编"},
   "bind_11": {"name":"痕石蛊","rank":1,"effect":"bind","food":"食料待核（代粮）","description":"刻痕蓄刃","actions":[["mark",2],["light",1]]},
@@ -736,7 +982,7 @@
   "burn_04": {"name":"炎瞳蛊","rank":4,"effect":"burn","food":"食料待核（代粮）","description":"炎瞳灼目","actions":[["fire",2],["blind",2]]},
   "burn_05": {"name":"红岩蟒","rank":1,"effect":"burn","food":"食料待核（代粮）","projection":true,"description":"缠身灼烧","actions":[["stop",1],["fire",3]]},
   "burn_06": {"name":"腐血草蛊","rank":1,"effect":"burn","food":"食料待核（代粮）","projection":true,"description":"腐血续伤","actions":[["poison",6],["blood",1]]},
-  "burn_07": {"name":"爱生离","rank":2,"effect":"burn","food":"食料待核（代粮）","description":"爱离伤神","actions":[["drain",2],["poison",4]]},
+  "burn_07": {"name":"爱生离","rank":2,"effect":"burn","food":"食料待核（代粮）","description":"剧毒持续侵蚀","actions":[["poison",8]],"evidence":"第 331 页 · 机制改编"},
   "frost_01": {"name":"冰锥蛊","rank":3,"effect":"frost","food":"食料待核（代粮）","description":"冰锥迟滞","actions":[["hit",2],["slow",2]],"aimed":true},
   "frost_02": {"name":"雪球蛊","rank":3,"effect":"frost","food":"食料待核（代粮）","description":"雪球渐冻","actions":[["slow",5],["push",1]]},
   "frost_03": {"name":"冰刃蛊","rank":2,"effect":"frost","food":"食料待核（代粮）","description":"冰刃斩击","actions":[["hit",2],["stop",1]],"aimed":true},
@@ -746,53 +992,53 @@
   "clean_04": {"name":"正气蛊","rank":4,"effect":"clean","food":"食料待核（代粮）","description":"正气驱邪","actions":[["clean",1],["mind",2]]},
   "clean_05": {"name":"言而无信蛊","rank":3,"effect":"clean","food":"食料待核（代粮）","description":"解除盟约束缚","actions":[["clean",1],["once",1]]},
   "clean_06": {"name":"釜底抽薪蛊","rank":5,"effect":"clean","food":"食料待核（代粮）","description":"抽离积蓄","actions":[["drain",3],["clean",1]]},
-  "energy_01": {"travel":"lotus","description":"莲生真元","name":"天元宝莲","rank":3,"effect":"energy","food":"食料待核（代粮）","actions":[["refund",3]],"evidence":"第 2270 页 · 机制改编"},
-  "energy_02": {"name":"天元宝皇莲","rank":8,"effect":"energy","food":"食料待核（代粮）","description":"皇莲回元","actions":[["refund",5],["mind",1]]},
+  "energy_01": {"travel":"lotus","description":"持续回元 · 每日产石","name":"天元宝莲","rank":3,"effect":"energy","food":"食料待核（代粮）","actions":[["spring",6]],"evidence":"第 760、954 页 · 机制改编","daily_stones":3},
+  "energy_02": {"name":"天元宝皇莲","rank":8,"effect":"energy","food":"食料待核（代粮）","description":"孕育仙元 · 每日增产","actions":[["immortal_lotus",1]],"evidence":"第 2270 页 · 机制改编","daily_beads":1,"emperor":true},
   "energy_03": {"name":"泉蛋蛊","rank":5,"effect":"energy","food":"食料待核（代粮）","description":"泉眼复苏","actions":[["regen",3],["refund",2]]},
   "energy_04": {"name":"第二空窍蛊","rank":5,"effect":"energy","food":"食料待核（代粮）","description":"开辟第二元海","actions":[["reserve",1],["once",1]]},
   "energy_05": {"name":"希望蛊","rank":1,"effect":"energy","food":"食料待核（代粮）","projection":true,"description":"希望启智","actions":[["mind",2],["once",1]]},
-  "energy_06": {"name":"血颅蛊","rank":4,"effect":"energy","food":"鲜血","description":"血祭扩充","actions":[["blood",2],["reserve",2]],"ration_cost":2,"days":4},
+  "energy_06": {"name":"血颅蛊","rank":4,"effect":"energy","food":"鲜血","description":"血祭扩充","actions":[["blood",2],["reserve",2]],"ration_cost":2,"days":4,"food_pages":"955、969","period":"未给出固定间隔"},
   "energy_07": {"name":"宝光蛊","rank":8,"effect":"energy","food":"食料待核（代粮）","description":"鉴别下一栏蛊价","actions":[["value",1]],"travel":"value","outside":true,"evidence":"第 2286 页 · 机制改编"},
-  "energy_08": {"name":"至尊仙胎蛊","rank":9,"effect":"energy","food":"食料待核（代粮）","projection":true,"description":"重塑躯窍","actions":[["refill",1],["recover",1],["once",1]]},
+  "energy_08": {"name":"至尊仙胎蛊","rank":9,"effect":"energy","food":"同转他人仙窍","projection":true,"description":"重塑躯窍","actions":[["refill",1],["recover",1],["once",1]],"food_pages":"6870–6871、11253","period":"九转成体后，周期待核"},
   "summon_01": {"name":"驭犬蛊","rank":1,"effect":"summon","food":"食料待核（代粮）","description":"役犬追咬","actions":[["summon",2],["chase",1]]},
   "summon_02": {"name":"游僵蛊","rank":2,"effect":"summon","food":"食料待核（代粮）","description":"化僵抗拳耗血","actions":[["blood",1],["melee",4],["power",1]],"evidence":"第 570 页 · 机制改编"},
   "summon_03": {"name":"毛僵蛊","rank":3,"effect":"summon","food":"食料待核（代粮）","description":"毛僵反刺","actions":[["thorn",2],["armor",2]]},
-  "summon_04": {"name":"木魅蛊","rank":3,"effect":"summon","food":"食料待核（代粮）","description":"化树精汲元","actions":[["root",2],["refund",4],["regen",3]],"evidence":"第 576 页 · 机制改编"},
+  "summon_04": {"name":"木魅蛊","rank":3,"effect":"summon","food":"食料待核（代粮）","description":"化身树精 · 增幅木道","actions":[["wood",4],["refund",4]],"evidence":"第 576 页 · 机制改编"},
   "summon_05": {"name":"铁僵蛊","rank":4,"effect":"summon","food":"食料待核（代粮）","description":"铁僵强攻","actions":[["armor",4],["power",2]]},
-  "summon_06": {"name":"百年木魅","rank":4,"effect":"summon","food":"食料待核（代粮）","description":"树魅固守","actions":[["summon",4],["regen",2]]},
+  "summon_06": {"name":"百年木魅","rank":4,"effect":"summon","food":"食料待核（代粮）","description":"树精化身 · 回元再生","actions":[["wood",6],["refund",5],["regen",2]],"evidence":"第 576 页 · 机制改编"},
   "summon_07": {"name":"奴隶蛊","rank":5,"effect":"summon","food":"食料待核（代粮）","description":"役使停手","actions":[["stop",4],["once",1]]},
   "summon_08": {"name":"御鹤蛊","rank":5,"effect":"summon","food":"食料待核（代粮）","description":"鹤群飞袭","actions":[["summon",3],["back",2]]},
   "summon_09": {"name":"驭狼蛊","rank":5,"effect":"summon","food":"食料待核（代粮）","description":"狼群围猎","actions":[["wolves",5],["pack",1]]},
   "summon_10": {"name":"驭狐蛊","rank":5,"effect":"summon","food":"食料待核（代粮）","description":"狐群迷敌","actions":[["summon",3],["blind",1]]},
-  "summon_11": {"name":"千年木魅","rank":5,"effect":"summon","food":"食料待核（代粮）","description":"木魅再生","actions":[["summon",5],["regen",5]]},
+  "summon_11": {"name":"千年木魅","rank":5,"effect":"summon","food":"食料待核（代粮）","description":"树精化身 · 久战再生","actions":[["wood",9],["refund",6],["regen",5]],"evidence":"第 576 页 · 机制改编"},
   "summon_12": {"name":"山丘巨傀蛊","rank":5,"effect":"summon","food":"食料待核（代粮）","description":"巨傀震退","actions":[["summon",6],["push",3]]},
   "summon_13": {"name":"狼魂蛊","rank":1,"effect":"summon","food":"食料待核（代粮）","projection":true,"description":"壮狼魂助控群","actions":[["pack",1],["soul",1]]},
   "summon_14": {"name":"草人蛊","rank":1,"effect":"summon","food":"食料待核（代粮）","description":"草人替身","actions":[["shield",1],["regen",1]]},
-  "burst_01": {"name":"骨枪蛊","rank":1,"effect":"burst","food":"奶水","description":"骨枪直刺","actions":[["hit",3]],"aimed":true,"ration_cost":1,"days":4},
+  "burst_01": {"name":"骨枪蛊","rank":1,"effect":"burst","food":"奶水","description":"骨枪直刺","actions":[["hit",3]],"aimed":true,"ration_cost":1,"days":4,"food_pages":"1057","period":"未给出固定间隔"},
   "burst_02": {"name":"蛇信蛊","rank":2,"effect":"burst","food":"食料待核（代粮）","description":"感热索敌","actions":[["mark",5]],"evidence":"第 580 页 · 机制改编"},
-  "burst_03": {"name":"螺旋骨枪蛊","rank":2,"effect":"burst","food":"奶水","description":"旋钻破势","actions":[["hit",3],["push",1]],"aimed":true,"evidence":"第 1262 页 · 机制改编","ration_cost":2,"days":4},
+  "burst_03": {"name":"螺旋骨枪蛊","rank":2,"effect":"burst","food":"奶水","description":"旋钻破势","actions":[["hit",3],["push",1]],"aimed":true,"evidence":"第 1262 页 · 机制改编","ration_cost":2,"days":4,"food_pages":"1057","period":"未给出固定间隔"},
   "burst_04": {"name":"影殇蛊","rank":2,"effect":"burst","food":"食料待核（代粮）","description":"暗影突袭","actions":[["hide",1],["hit",3]]},
   "burst_05": {"name":"电文纸鹤蛊","rank":3,"effect":"burst","food":"食料待核（代粮）","description":"电文急传","actions":[["mark",2],["haste",2]]},
   "burst_06": {"name":"剑影蛊","rank":3,"effect":"burst","food":"食料待核（代粮）","description":"剑影连斩","actions":[["hit",2],["phantom",1]]},
   "burst_07": {"name":"刀光蛊","rank":3,"effect":"burst","food":"食料待核（代粮）","description":"刀光破势","actions":[["hit",3],["stop",1]],"aimed":true},
   "burst_08": {"name":"金龙蛊","rank":4,"effect":"burst","food":"食料待核（代粮）","description":"金龙追袭","actions":[["chase",2],["hit",4]]},
-  "burst_09": {"name":"金刚飞蜈","rank":5,"effect":"burst","food":"食料待核（代粮）","description":"飞蜈连锯","actions":[["hit",2],["poison",3]]},
+  "burst_09": {"name":"金刚飞蜈","rank":5,"effect":"burst","food":"食料待核（代粮）","description":"钻入体内持续破坏","actions":[["hit",2],["poison",5],["stop",1]],"evidence":"第 10284 页 · 机制改编","aimed":true},
   "burst_10": {"name":"战骨车轮","rank":5,"effect":"burst","food":"食料待核（代粮）","description":"战轮碾压","actions":[["forward",4],["ram",1],["push",2]]},
   "burst_11": {"name":"碧风轮","rank":1,"effect":"burst","food":"食料待核（代粮）","projection":true,"description":"风轮疾走","actions":[["haste",5],["side",2]]},
   "burst_12": {"name":"刺毛虫","rank":1,"effect":"burst","food":"食料待核（代粮）","projection":true,"description":"受击反扎","actions":[["thorn",2]]},
-  "burst_13": {"name":"松针蛊","rank":1,"effect":"burst","food":"食料待核（代粮）","projection":true,"description":"松针攒射","actions":[["hit",2],["poison",1]],"aimed":true},
+  "burst_13": {"name":"松针蛊","rank":1,"effect":"burst","food":"食料待核（代粮）","projection":true,"description":"松针攒射","actions":[["hit",2],["poison",1]],"aimed":true,"wooden":true},
   "burst_14": {"name":"僵月仙蛊","rank":7,"effect":"burst","food":"食料待核（代粮）","description":"僵月侵蚀","actions":[["hit",3],["drain",1]]},
   "burst_15": {"name":"宝月光王蛊","rank":5,"effect":"burst","food":"食料待核（代粮）","description":"宝月重刃","actions":[["hit",5],["light",1]]},
   "burst_16": {"name":"水钻蛊","rank":3,"effect":"burst","food":"食料待核（代粮）","description":"水钻破防","actions":[["hit",3],["slow",1]],"aimed":true},
-  "focus_01": {"name":"书虫","rank":1,"effect":"focus","food":"食料待核（代粮）","description":"存书启智","actions":[["memory",1]]},
+  "focus_01": {"name":"书虫","rank":1,"effect":"focus","food":"食料待核（代粮）","description":"记住周围地标","actions":[["memory",2],["mark",2]],"evidence":"第 310 页 · 机制改编","travel":"readmap"},
   "focus_02": {"name":"胆识蛊","rank":3,"effect":"focus","food":"食料待核（代粮）","description":"壮魂一次","actions":[["soul",1],["once",1]],"evidence":"第 2014 页 · 机制改编"},
   "focus_03": {"name":"炼精化神蛊","rank":4,"effect":"focus","food":"食料待核（代粮）","description":"炼精补神","actions":[["blood",1],["mind",4]]},
   "focus_04": {"name":"巨灵意","rank":4,"effect":"focus","food":"食料待核（代粮）","description":"巨灵意凝力","actions":[["mind",1],["power",2]]},
   "focus_05": {"name":"巨灵心蛊","rank":4,"effect":"focus","food":"食料待核（代粮）","description":"巨灵心稳固","actions":[["mind",1],["firm",3]]},
   "focus_06": {"name":"恶念蛊","rank":5,"effect":"focus","food":"食料待核（代粮）","description":"恶念扰敌","actions":[["blind",1],["drain",1]]},
   "focus_07": {"name":"忆念蛊","rank":5,"effect":"focus","food":"食料待核（代粮）","description":"忆念恢复前势","actions":[["restore",1],["mind",1]]},
-  "focus_08": {"name":"小家子气蛊","rank":5,"effect":"focus","food":"食料待核（代粮）","description":"悭吝节流","actions":[["frugal",2]]},
-  "focus_09": {"name":"智慧蛊","rank":9,"effect":"focus","food":"食料待核（代粮）","description":"智慧耗寿启迪","actions":[["wisdom",1]],"needs_year":true},
+  "focus_08": {"name":"小家子气蛊","rank":5,"effect":"focus","food":"食料待核（代粮）","description":"吸纳天地二气","actions":[["store",4],["frugal",2]],"evidence":"第 3379 页 · 机制改编"},
+  "focus_09": {"name":"智慧蛊","rank":9,"effect":"focus","food":"寿蛊","description":"智慧耗寿启迪","actions":[["wisdom",1]],"needs_year":true,"food_pages":"5309、5353","period":"未给出固定间隔","feed_life":true},
   "focus_10": {"name":"思想蛊","rank":9,"effect":"focus","food":"食料待核（代粮）","description":"思想汇聚","actions":[["mind",3]]},
   "focus_11": {"name":"信念蛊","rank":9,"effect":"focus","food":"食料待核（代粮）","description":"信念不倒","actions":[["firm",4],["mind",2]]},
   "focus_12": {"name":"人气蛊","rank":7,"effect":"focus","food":"食料待核（代粮）","description":"吸纳人气","actions":[["mind",1],["regen",2]]},
@@ -806,8 +1052,8 @@
   "supply_02": {"travel":"rice","description":"米饭补心神","name":"饭袋草蛊","rank":1,"effect":"supply","food":"食料待核（代粮）","actions":[["rice",1]],"evidence":"第 69 页 · 机制改编"},
   "supply_03": {"name":"肥甲虫","rank":1,"effect":"supply","food":"食料待核（代粮）","description":"负重储甲","actions":[["store",1],["armor",1]]},
   "supply_04": {"name":"骨竹蛊","rank":1,"effect":"supply","food":"食料待核（代粮）","description":"储力蓄枪","actions":[["store",1],["power",1]]},
-  "supply_05": {"name":"癞土蛤蟆","rank":2,"effect":"supply","food":"食料待核（代粮）","description":"吞土筑防","actions":[["wall",2],["shield",1]]},
-  "supply_06": {"name":"地藏花蛊","rank":2,"effect":"supply","food":"地气","description":"埋藏下一栏蛊一次","actions":[["bury",1]],"travel":"bury","outside":true,"evidence":"第 276 页 · 机制改编","ration_cost":0,"days":6,"self_feed":true},
+  "supply_05": {"name":"癞土蛤蟆","rank":2,"effect":"supply","food":"黄泥 · 每顿一斤","description":"吞土筑防","actions":[["wall",2],["shield",1]],"food_pages":"179–180","period":"未给出固定间隔"},
+  "supply_06": {"name":"地藏花蛊","rank":2,"effect":"supply","food":"地气","description":"埋藏下一栏蛊一次","actions":[["bury",1]],"travel":"bury","outside":true,"evidence":"第 276 页 · 机制改编","ration_cost":0,"days":6,"self_feed":true,"food_pages":"276","period":"未给出固定间隔"},
   "supply_07": {"name":"大肚蛙","rank":2,"effect":"supply","food":"食料待核（代粮）","description":"吞纳攻击","actions":[["swallow",1]]},
   "supply_08": {"name":"蜥屋蛊","rank":2,"effect":"supply","food":"食料待核（代粮）","description":"蜥屋休养","actions":[["wall",2],["regen",2]]},
   "supply_09": {"name":"宝气黄铜蟾","rank":3,"effect":"supply","food":"食料待核（代粮）","description":"鉴宝储物","actions":[["mark",1],["store",2]]},
@@ -815,10 +1061,10 @@
   "supply_11": {"name":"大蜥屋蛊","rank":3,"effect":"supply","food":"食料待核（代粮）","description":"大蜥屋庇护","actions":[["wall",4],["regen",3]]},
   "supply_12": {"name":"元老蛊","rank":3,"effect":"supply","food":"食料待核（代粮）","description":"存取百枚元石","actions":[["bank",100]],"travel":"bank","outside":true,"evidence":"第 1293 页 · 机制改编"},
   "supply_13": {"name":"兜率花","rank":3,"effect":"supply","food":"食料待核（代粮）","description":"储粮延长口粮","actions":[["pantry",2]],"travel":"pantry","outside":true},
-  "supply_14": {"name":"竹君子","rank":4,"effect":"supply","food":"真诚","description":"辨伪破隐","actions":[["mark",2],["clean",1]],"ration_cost":1,"days":5},
+  "supply_14": {"name":"竹君子","rank":4,"effect":"supply","food":"真诚","description":"辨伪破隐","actions":[["mark",2],["clean",1]],"ration_cost":1,"days":5,"food_pages":"248","period":"未给出固定间隔"},
   "supply_15": {"name":"地藏花王蛊","rank":5,"effect":"supply","food":"食料待核（代粮）","description":"深藏下一栏蛊","actions":[["cache",1]],"travel":"cache","outside":true,"evidence":"第 2128 页 · 机制改编"},
   "supply_16": {"name":"碧空蛊","rank":5,"effect":"supply","food":"食料待核（代粮）","description":"碧空储物","actions":[["store",3],["dodge",1]]},
-  "supply_17": {"name":"洞地蛊","rank":5,"effect":"supply","food":"食料待核（代粮）","description":"洞地穿行","actions":[["back",3],["hide",1]]},
+  "supply_17": {"name":"洞地蛊","rank":5,"effect":"supply","food":"元石 · 年用二十万","description":"连接两处固定地标","actions":[["tunnel",1]],"food_pages":"2084","period":"年总量，间隔待核","annual":200000,"days":7,"evidence":"第 2084 页 · 机制改编","travel":"tunnel","outside":true,"toll":30},
   "supply_18": {"name":"斗空蛊","rank":5,"effect":"supply","food":"食料待核（代粮）","description":"斗空收纳","actions":[["swallow",2],["store",2]]},
   "supply_19": {"name":"白云蒲团蛊","rank":5,"effect":"supply","food":"食料待核（代粮）","description":"静修温养","actions":[["root",3],["refund",4]],"evidence":"第 3451 页 · 机制改编"},
   "supply_20": {"name":"天真蘑菇","rank":1,"effect":"supply","food":"食料待核（代粮）","projection":true,"description":"净化浊气","actions":[["clean",1],["clearair",1]],"evidence":"第 184 页 · 机制改编"},
@@ -826,44 +1072,44 @@
   "fortune_02": {"name":"逢凶化吉","rank":7,"effect":"fortune","food":"食料待核（代粮）","description":"逢凶避险","actions":[["dodge",2],["luck",2]]},
   "fortune_03": {"name":"因祸得福","rank":7,"effect":"fortune","food":"食料待核（代粮）","description":"受伤转福","actions":[["turnluck",1]]},
   "fortune_04": {"name":"鸿运齐天蛊","rank":8,"effect":"fortune","food":"食料待核（代粮）","description":"鸿运护持","actions":[["luck",8],["once",1]]},
-  "fortune_05": {"name":"连运","rank":1,"effect":"fortune","food":"食料待核（代粮）","projection":true,"description":"双方连运","actions":[["link",4]]},
+  "fortune_05": {"name":"连运","rank":1,"effect":"fortune","food":"六转食沙鸥土 · 本项待核","projection":true,"description":"联结双方运势","actions":[["link",4]],"evidence":"第 3290 页 · 机制改编"},
   "fortune_06": {"name":"桃花运","rank":1,"effect":"fortune","food":"食料待核（代粮）","projection":true,"description":"桃花扰心","actions":[["luck",1],["blind",2]]},
   "fortune_07": {"name":"好运","rank":1,"effect":"fortune","food":"食料待核（代粮）","projection":true,"description":"好运避险","actions":[["luck",3]]},
   "fortune_08": {"name":"机运仙蛊","rank":6,"effect":"fortune","food":"食料待核（代粮）","description":"捕捉战机","actions":[["luck",2],["haste",2]]},
-  "fortune_09": {"name":"运算仙蛊","rank":6,"effect":"fortune","food":"食料待核（代粮）","description":"算运预判","actions":[["mark",4],["luck",2]]},
-  "fortune_10": {"name":"镇运仙蛊","rank":6,"effect":"fortune","food":"食料待核（代粮）","description":"镇运不移","actions":[["luck",4],["firm",3]]},
+  "fortune_09": {"name":"运算仙蛊","rank":6,"effect":"fortune","food":"食料待核（代粮）","description":"耗好运预判敌势","actions":[["predict",5]],"evidence":"第 3755 页 · 机制改编","predict":true},
+  "fortune_10": {"name":"镇运仙蛊","rank":6,"effect":"fortune","food":"食料待核（代粮）","description":"镇住好运减缓消耗","actions":[["preserve",4]],"evidence":"第 3755 页 · 机制改编"},
   "fortune_11": {"name":"意外蛊","rank":9,"effect":"fortune","food":"食料待核（代粮）","description":"意外打断","actions":[["stop",1],["luck",1]]},
   "fortune_12": {"name":"成功蛊","rank":9,"effect":"fortune","food":"食料待核（代粮）","description":"助成下招","actions":[["prepare",2],["luck",2]]},
-  "rewind_01": {"name":"春秋蝉","rank":6,"effect":"rewind","food":"光阴 · 自行摄取","self_feed":true,"description":"倒回开战位置与架势","actions":[["rewind",1]],"evidence":"第 8 页 · 机制改编"},
+  "rewind_01": {"name":"春秋蝉","rank":6,"effect":"rewind","food":"光阴河水","self_feed":true,"description":"倒回开战位置与架势","actions":[["rewind",1]],"evidence":"第 8 页 · 机制改编","food_pages":"101、3323","period":"自行汲取"},
   "rewind_02": {"name":"回溯蛊","rank":5,"effect":"rewind","food":"食料待核（代粮）","description":"重现上次受击","actions":[["replay",1]]},
   "rewind_03": {"name":"历历在目仙蛊","rank":6,"effect":"rewind","food":"食料待核（代粮）","description":"重观敌方蓄势","actions":[["replay",2],["mark",3]]},
   "rewind_04": {"name":"观往仙蛊","rank":6,"effect":"rewind","food":"食料待核（代粮）","description":"察过去知来势","actions":[["replay",3],["mark",5]]},
   "rewind_05": {"name":"寸光阴","rank":1,"effect":"rewind","food":"食料待核（代粮）","projection":true,"description":"加速自身","actions":[["haste",4],["regen",1]]},
   "rewind_06": {"name":"死期将至","rank":7,"effect":"rewind","food":"食料待核（代粮）","description":"死期倒数","actions":[["doom",6]]},
-  "sense_01": {"name":"留影存声蛊","rank":3,"effect":"sense","food":"光与声音","description":"记录敌势","actions":[["record",1]],"evidence":"第 68 页 · 机制改编","ration_cost":0,"days":6,"self_feed":true},
+  "sense_01": {"name":"留影存声蛊","rank":3,"effect":"sense","food":"光与声音","description":"记录敌势","actions":[["record",1]],"evidence":"第 68 页 · 机制改编","ration_cost":0,"days":6,"self_feed":true,"food_pages":"68","period":"未给出固定间隔"},
   "sense_02": {"name":"电眼蛊","rank":3,"effect":"sense","food":"食料待核（代粮）","description":"电眼洞察","actions":[["mark",2],["blind",1]]},
   "sense_03": {"name":"狼顾蛊","rank":4,"effect":"sense","food":"食料待核（代粮）","description":"狼顾防袭","actions":[["mark",3],["counter",1]]},
   "sense_04": {"name":"足迹蛊","rank":1,"effect":"sense","food":"食料待核（代粮）","projection":true,"description":"追随足迹","actions":[["mark",4],["chase",1]]},
-  "sense_05": {"name":"天机蛊","rank":7,"effect":"sense","food":"食料待核（代粮）","description":"窥探天机","actions":[["mark",8],["prepare",1]]},
-  "sense_06": {"name":"星辉假眼蛊","rank":1,"effect":"sense","food":"食料待核（代粮）","projection":true,"description":"假眼远察","actions":[["mark",6],["dodge",1]]},
+  "sense_05": {"name":"天机蛊","rank":7,"effect":"sense","food":"九转食锦绣云 · 本项待核","description":"窥探天机","actions":[["mark",8],["prepare",1]]},
+  "sense_06": {"name":"星辉假眼蛊","rank":1,"effect":"sense","food":"食料待核（代粮）","projection":true,"description":"耗神远察周边","actions":[["mark",8],["watch",1]],"evidence":"第 3549 页 · 机制改编","travel":"watch","watch":true},
   "sense_07": {"name":"纸鹤蛊","rank":2,"effect":"sense","food":"食料待核（代粮）","description":"纸鹤寻踪","actions":[["mark",2],["chase",3]]},
   "sense_08": {"name":"水晶瓢虫","rank":1,"effect":"sense","food":"食料待核（代粮）","projection":true,"description":"水晶映现","actions":[["mark",2],["shield",1]]},
   "sense_09": {"name":"至亲血虫蛊","rank":5,"effect":"sense","food":"食料待核（代粮）","description":"血脉追索","actions":[["blood",1],["mark",9]]},
-  "drain_01": {"name":"强取蛊","rank":2,"effect":"drain","food":"食料待核（代粮）","description":"强夺敌元","actions":[["siphon",2]]},
+  "drain_01": {"name":"强取蛊","rank":2,"effect":"drain","food":"食料待核（代粮）","description":"站定强取对手月光蛊","actions":[["seize",3]],"evidence":"第 602 页 · 机制改编","seize":true},
   "drain_02": {"name":"人兽葬生蛊","rank":2,"effect":"drain","food":"食料待核（代粮）","description":"二转巅峰升三转","actions":[["ascend",1]],"travel":"ascend","outside":true,"evidence":"第 706 页 · 机制改编"},
   "drain_03": {"name":"葬魂蟾","rank":4,"effect":"drain","food":"食料待核（代粮）","description":"葬魂制敌","actions":[["drain",2],["stop",1]]},
   "drain_04": {"name":"鹏吞蛊","rank":4,"effect":"drain","food":"食料待核（代粮）","description":"吞吸护主","actions":[["swallow",2],["refund",1]]},
   "drain_05": {"name":"推杯换盏蛊","rank":5,"effect":"drain","food":"食料待核（代粮）","description":"交换双方真元","actions":[["exchange",1]]},
   "drain_06": {"name":"乌七蛊","rank":5,"effect":"drain","food":"食料待核（代粮）","description":"黑烟封禁凡蛊","actions":[["blackout",4]],"evidence":"第 1864 页 · 机制改编"},
-  "drain_07": {"name":"招灾蛊","rank":7,"effect":"drain","food":"食料待核（代粮）","description":"招灾入体","actions":[["blood",1],["doom",4]]},
+  "drain_07": {"name":"招灾蛊","rank":7,"effect":"drain","food":"六头大蛇的黑血","description":"招灾入体","actions":[["blood",1],["doom",4]],"food_pages":"3197、3323","period":"未给出固定间隔"},
   "drain_08": {"name":"发情蛊","rank":1,"effect":"drain","food":"食料待核（代粮）","projection":true,"description":"激发兽性","actions":[["pack",1],["haste",2]]},
-  "balance_01": {"name":"阴阳转生蛊","rank":4,"effect":"balance","food":"食料待核（代粮）","description":"转生换伤","actions":[["recover",1],["once",1]]},
+  "balance_01": {"name":"阴阳转生蛊","rank":4,"effect":"balance","food":"异名待核 · 本项待核","description":"转生换伤","actions":[["recover",1],["once",1]]},
   "balance_02": {"name":"点金蛊","rank":5,"effect":"balance","food":"食料待核（代粮）","description":"点金固化","actions":[["root",1],["armor",4]]},
   "balance_03": {"name":"星河蛊","rank":5,"effect":"balance","food":"食料待核（代粮）","description":"星河牵引","actions":[["pull",4],["slow",2]]},
   "balance_04": {"name":"水乳交融","rank":7,"effect":"balance","food":"食料待核（代粮）","description":"水乳相融","actions":[["share",1],["heal",2]]},
   "balance_05": {"name":"宿命蛊","rank":9,"effect":"balance","food":"食料待核（代粮）","description":"宿命锁定","actions":[["anchor",6],["doom",8]]},
   "balance_06": {"name":"公平蛊","rank":9,"effect":"balance","food":"食料待核（代粮）","description":"均分架势","actions":[["equal",1]]},
-  "balance_07": {"name":"爱情蛊","rank":9,"effect":"balance","food":"食料待核（代粮）","description":"舍伤换生","actions":[["blood",2],["revive",1]]},
+  "balance_07": {"name":"爱情蛊","rank":9,"effect":"balance","food":"希望和恐惧","description":"舍伤换生","actions":[["blood",2],["revive",1]],"food_pages":"5821、6377","period":"寓言所述，周期待核"},
   "balance_08": {"name":"命运蛊","rank":9,"effect":"balance","food":"食料待核（代粮）","projection":true,"description":"运命相合","actions":[["luck",5],["anchor",3]]},
   "inspire_01": {"name":"功倍蛊","rank":5,"effect":"inspire","food":"食料待核（代粮）","description":"下次伤害加倍","actions":[["prepare",1],["frugal",1]],"evidence":"第 2566 页 · 机制改编"},
   "inspire_02": {"name":"小","rank":7,"effect":"inspire","food":"食料待核（代粮）","description":"缩小身形","actions":[["dodge",3]]},
@@ -880,6 +1126,23 @@
   "bright_spear": {"name":"明枪蛊","rank":5,"effect":"burst","food":"食料待核（代粮）","description":"明枪直指","actions":[["hit",4],["blind",1]],"aimed":true},
   "gather_light": {"name":"聚光蛊","rank":4,"effect":"light","food":"食料待核（代粮）","description":"汇聚光辉","actions":[["light",1],["prepare",1]]},
   "falling_river": {"name":"江河日下蛊","rank":5,"effect":"stun","food":"食料待核（代粮）","description":"涛势渐衰","actions":[["slow",4],["drain",2]]},
-  "sleep_butterfly": {"name":"蒙汗蝶","rank":3,"effect":"bind","food":"食料待核（代粮）","description":"蝶粉催眠","actions":[["stop",4],["blind",2]]}
+  "sleep_butterfly": {"name":"蒙汗蝶","rank":3,"effect":"bind","food":"食料待核（代粮）","description":"蝶粉催眠","actions":[["stop",4],["blind",2]]},
+  "moon_invite": {"name":"邀月蛊","rank":2,"effect":"moon","food":"食料待核（代粮）","description":"吸纳月刃 · 再催反斩","actions":[["invite",3]],"evidence":"第 764 页 · 机制改编"},
+  "moon_gold": {"name":"黄金月","rank":3,"effect":"moon","food":"大量月兰花瓣","description":"十步金刃重击","actions":[["hit",6]],"evidence":"第 726 页 · 机制改编","aimed":true,"food_pages":"727","period":"未给出固定间隔"},
+  "moon_chill": {"name":"霜霖月蛊","rank":3,"effect":"frost","food":"大量月兰花瓣","description":"寒月入体迟滞","actions":[["hit",3],["slow",4]],"evidence":"第 726 页 · 机制改编","aimed":true,"food_pages":"727","period":"未给出固定间隔"},
+  "moon_mirror": {"name":"幻影月蛊","rank":3,"effect":"hide","food":"大量月兰花瓣","description":"幻影分担攻击","actions":[["decoy",2]],"evidence":"第 726 页 · 机制改编","food_pages":"727","period":"未给出固定间隔"},
+  "folk_wind": {"name":"风气蛊","rank":4,"effect":"inspire","food":"食料待核（代粮）","description":"改变族群风气 · 削弱兽群","actions":[["slow",3],["blind",2]],"evidence":"第 1502 页 · 机制改编"},
+  "bell_cover": {"name":"金钟罩蛊","rank":4,"effect":"ward","food":"食料待核（代粮）","description":"金钟护罩","actions":[["shield",4],["firm",4]],"evidence":"第 1688 页 · 机制改编"},
+  "store_lamp": {"name":"兜率灯蛊","rank":4,"effect":"supply","food":"食料待核（代粮）","description":"延长下一栏库存","actions":[["pantry",4]],"evidence":"第 1688 页 · 机制改编","travel":"pantry","outside":true},
+  "lord_lotus": {"name":"天元宝君莲","rank":4,"effect":"energy","food":"食料待核（代粮）","description":"加速回元 · 每日产石","actions":[["spring",9]],"evidence":"第 1688 页 · 机制改编","daily_stones":5},
+  "swallow_wings": {"name":"燕翅蛊","rank":4,"effect":"flight","food":"食料待核（代粮）","description":"展翅飞升","actions":[["dodge",2],["haste",3]],"evidence":"第 2363 页 · 机制改编"},
+  "rainbow_shift": {"name":"虹变蛊","rank":4,"effect":"flight","food":"食料待核（代粮）","description":"化虹疾行","actions":[["haste",4],["forward",6]],"evidence":"第 2363 页 · 机制改编"},
+  "fire_snake": {"name":"火蛇蛊","rank":4,"effect":"burn","food":"食料待核（代粮）","description":"火蛇追袭","actions":[["fire",4],["chase",2]],"evidence":"第 1533 页 · 机制改编"},
+  "fire_claw": {"name":"火爪蛊","rank":3,"effect":"burn","food":"食料待核（代粮）","description":"火爪撕扯","actions":[["hit",2],["fire",2]],"evidence":"第 1534 页 · 机制改编"},
+  "meat_roll": {"name":"滚肉蛊","rank":3,"effect":"dash","food":"食料待核（代粮）","description":"团身滚动","actions":[["forward",5],["ram",1],["armor",1]],"evidence":"第 1460 页 · 机制改编"},
+  "knife_qi": {"name":"刀气蛊","rank":3,"effect":"burst","food":"食料待核（代粮）","description":"刀气远斩","actions":[["hit",3],["push",2]],"evidence":"第 1460 页 · 机制改编","aimed":true},
+  "luck_connect": {"name":"连运仙蛊","rank":6,"effect":"fortune","food":"沙鸥土 · 万斤","description":"连接气运 · 共担损伤","actions":[["link",8],["luck",2]],"evidence":"第 7274 页 · 机制改编","food_pages":"3324、3438","period":"未给出固定间隔"},
+  "prodigal": {"name":"浪子蛊","rank":2,"effect":"supply","food":"食料待核（代粮）","description":"四味酒虫逆炼辅蛊","evidence":"第 1007 页 · 机制改编","passive":true},
+  "repent": {"name":"幡然蛊","rank":2,"effect":"supply","food":"食料待核（代粮）","description":"四味酒虫逆炼辅蛊","evidence":"第 1007 页 · 机制改编","passive":true}
  }
 }

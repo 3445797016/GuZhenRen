@@ -221,14 +221,21 @@ func advance(dt: float) -> String:
 	if step>=world.abilities.aperture:
 		_elapse(dt/rules.seconds_per_hour)
 		if not practice.stone:
-			power = minf(rules.capacity-middle,power+rules.hour_gain*dt/rules.seconds_per_hour)
+			var gain: float = rules.hour_gain
+			if practice.count(practice.book.lotus)>0 or practice.count(practice.book.queen)>0:
+				gain *= 2.0
+			power = minf(rules.capacity-middle,power+gain*dt/rules.seconds_per_hour)
 	if healing>0:
 		healing = maxf(0,healing-dt)
 		if healing==0:
 			cut_target = -1
 	if step>=world.abilities.blade and target_index()>=0:
 		aim_time += dt
-	return spar.advance(dt,pos)
+	var result: String = spar.advance(dt,pos)
+	if not spar.active:
+		return result
+	var message: String = spar.channel(self,dt)
+	return result if message=="" else message
 
 
 ## 炼化后再按学堂考核、客栈修行的先后顺序开启精炼。
@@ -401,6 +408,12 @@ func migrate_save(value: Variant) -> bool:
 	if value.has("practice") and not next.restore(value.practice):
 		inside = prior
 		return false
+	inside = false
+	for gate: String in next.gates:
+		if not world.places.has(gate) or not local(gate) or not walkable(point(gate)):
+			inside = prior
+			return false
+	inside = value.inside
 	practice = next
 	pos = restored
 	step = int(value.step)
@@ -455,6 +468,16 @@ func explore(slot: int) -> String:
 			return practice.ui.blocked
 		if item.travel in ["freeze","bury","cache","value","pantry"] and practice.count(target)==0:
 			return practice.ui.missing
+		if item.travel=="tunnel":
+			var here: String = nearest()
+			var ends: Array = practice.gates
+			if inside or here=="" or not walkable(point(here)) or (ends.size()<2 and ends.has(here)):
+				return practice.ui.tunnel_near
+			if ends.size()==2:
+				if not ends.has(here):
+					return practice.ui.tunnel_end % [world.places[ends[0]].name,world.places[ends[1]].name]
+				if stones<item.toll:
+					return practice.ui.tunnel_cost % int(item.toll)
 		if item.travel=="ascend" and (practice.rank!=2 or practice.stage!=3 or practice.stone):
 			return practice.ui.ascend
 		if item.travel=="stone":
@@ -463,16 +486,27 @@ func explore(slot: int) -> String:
 			if hours>warned_until:
 				warned_until = hours+0.1
 				return practice.ui.stone
+	if item.travel=="watch" and practice.mind<practice.b.drain:
+		return practice.ui.focus_cost
 	if item.rank>=practice.b.immortal:
 		if practice.beads<1:
 			return practice.ui.immortal
 		practice.beads -= 1
-	elif power<rules.cast_cost:
+	elif power<rules.cast_cost+item.get("extra_cost",0):
 		return practice.ui.power
 	else:
-		power -= rules.cast_cost
+		power -= rules.cast_cost+item.get("extra_cost",0)
 	var direction: Vector2 = facing
 	match item.travel:
+		"tunnel":
+			if practice.gates.size()<2:
+				practice.gates.append(nearest())
+				return practice.ui.tunnel_first if practice.gates.size()==1 else practice.ui.tunnel_set
+			var other: String = practice.gates[1-practice.gates.find(nearest())]
+			stones -= int(item.toll)
+			pos = point(other)
+			trail.clear()
+			return practice.ui.tunnel_arrive % world.places[other].name
 		"freeze","bury","cache":
 			practice.frozen[target] = 3 if item.travel=="freeze" else (10 if item.travel=="bury" else 30)
 			if item.travel=="bury":
@@ -487,7 +521,7 @@ func explore(slot: int) -> String:
 				stones -= practice.vault
 			return practice.ui.bank % practice.vault
 		"pantry":
-			practice.bag[target].food = mini(practice.b.limit,practice.bag[target].food+2)
+			practice.bag[target].food = mini(practice.b.limit,practice.bag[target].food+int(item.actions[0][1]))
 		"value": return practice.ui.value % practice.price("buy",target)
 		"ascend":
 			practice.rank = 3
@@ -502,9 +536,12 @@ func explore(slot: int) -> String:
 		"side": move(direction.orthogonal(),4)
 		"rush": move(direction,5)
 		"wing": move(direction,8)
-		"listen":
+		"listen","watch","readmap":
+			var radius: float = 18 if item.travel=="listen" else (32 if item.travel=="watch" else 12)
+			if item.travel=="watch":
+				practice.mind -= int(practice.b.drain)
 			for place: String in world.places:
-				if local(place) and pos.distance_to(point(place))<=18 and not seen.has(place):
+				if local(place) and pos.distance_to(point(place))<=radius and not seen.has(place):
 					seen.append(place)
 		"leaf": practice.grow_leaf()
 		"lotus": power = minf(rules.capacity-middle,power+30)
