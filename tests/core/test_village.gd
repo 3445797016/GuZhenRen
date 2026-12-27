@@ -130,6 +130,37 @@ func test_exploration_scene_navigation_and_skill() -> void:
 	assert_eq(v.hunt,5)
 
 
+func test_exploration_scene_regions() -> void:
+	var scene: Node3D = preload("res://scenes/village/guyue.tscn").instantiate() as Node3D
+	scene.set("persist",false)
+	add_child_autofree(scene)
+	var v: VillageWalk = scene.get("v")
+	var map: Control = scene.get("atlas")
+	scene.call("_regions")
+	var point: Vector2 = map.call("marker","shang")
+	map.call("magnify",point,2.0)
+	assert_true(point.distance_to(map.call("marker","shang"))<0.1)
+	map.call("_hit",point)
+	assert_eq(map.get("selected"),"shang")
+	map.emit_signal("depart")
+	assert_false(map.visible)
+	for i: int in 150:
+		scene.call("_process",0.05)
+	assert_eq(v.nearest(),"gate")
+	assert_true(map.visible)
+	map.call("_process",2.0)
+	map.call("_action","leave")
+	assert_eq(v.roads.at,"fork")
+	assert_false(map.get("running"))
+	map.call("_action","leave")
+	map.emit_signal("depart")
+	map.call("_process",2.0)
+	assert_eq(v.roads.at,"home")
+	assert_eq(v.roads.days,10)
+	map.call("_action","leave")
+	assert_false(map.visible)
+
+
 func test_inheritance_saved_between_dig_and_open() -> void:
 	var v: VillageWalk = VillageWalk.new()
 	v.step = v.world.tasks.size()
@@ -213,3 +244,30 @@ func test_area_exit_before_awakening_and_reentry() -> void:
 	c.interact()
 	assert_eq(c.step,2)
 	assert_eq(c.goal(),"stairs")
+
+
+func test_region_roads_and_save() -> void:
+	var v: VillageWalk = VillageWalk.new()
+	var old: Dictionary = v.snapshot()
+	old.erase("roads")
+	assert_true(v.migrate_save(old))
+	assert_eq(v.roads.at,"home")
+	assert_true(v.roads.plan("unknown").is_empty())
+	assert_eq(v.roads.duration(v.roads.plan("shang")),8)
+	assert_false(v.roads.arrive("cloud"))
+	for id: String in v.roads.links:
+		var path: Array[String] = v.roads.plan(id)
+		assert_eq(path.back(),id)
+		assert_gte(v.roads.duration(path),0)
+	v.pos = v.point("gate")
+	assert_true(v.roads.arrive("bone"))
+	var saved: Dictionary = JSON.parse_string(JSON.stringify(v.snapshot()))
+	var copy: VillageWalk = VillageWalk.new()
+	assert_true(copy.migrate_save(saved))
+	assert_eq(copy.roads.at,"bone")
+	assert_eq(copy.roads.days,3)
+	saved.roads.seen.append("unknown")
+	assert_false(copy.migrate_save(saved))
+	assert_eq(copy.roads.at,"bone")
+	assert_true(copy.roads.arrive("home"))
+	assert_eq(copy.roads.seen.size(),2)

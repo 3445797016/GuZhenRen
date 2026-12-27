@@ -5,6 +5,7 @@ signal navigate(id: String)
 signal use
 signal blade
 signal action(kind: String)
+signal regions_requested
 signal map_toggle
 signal atlas_toggle
 signal practice_toggle
@@ -73,6 +74,7 @@ func click(p: Vector2) -> bool:
 			continue
 		match id:
 			"_map": map_toggle.emit()
+			"_regions": regions_requested.emit()
 			"_atlas": atlas_toggle.emit()
 			"_practice": practice_toggle.emit()
 			"_cast0","_cast1","_cast2","_cast3": invoke.emit(id.right(1).to_int())
@@ -128,6 +130,7 @@ func _draw() -> void:
 	_tag("_map",ui.map,Vector2(size.x-130,84),179,IVORY,34)
 	_tag("_atlas",ui.atlas,Vector2(size.x-130,171),179,GOLD,36)
 	_tag("_practice",v.practice.ui.enter,Vector2(size.x-130,214),179,JADE,36)
+	_tag("_regions",v.roads.data.ui.open,Vector2(size.x-130,256),179,GOLD,34,16)
 	_tag("_go_story",str(ui.get("mode_story","重生剧情")),Vector2(size.x-202.5,131),69,JADE,30,13)
 	_tag("_go_trial",str(ui.get("mode_trial","试炼·图鉴")),Vector2(size.x-129.5,131),69,GOLD,30,13)
 	_tag("_go_world",str(ui.get("mode_world","南疆地图")),Vector2(size.x-56.5,131),69,IVORY,30,13)
@@ -225,7 +228,7 @@ func _markers(goal: String, near: String) -> void:
 			continue
 		if not Rect2(62,65,size.x-124,size.y-185).has_point(s):
 			continue
-		if s.x<300 and s.y<275 or s.x>size.x-300 and s.y<241:
+		if s.x<300 and s.y<275 or s.x>size.x-300 and s.y<288:
 			continue
 		if id==goal:
 			var t: Vector2 = s+Vector2(0,32+3*sin(_frame_time*3))
@@ -304,6 +307,7 @@ func _draw_map() -> void:
 	draw_circle(player,10,Color("0b352f"))
 	draw_circle(player,6,JADE)
 	_text(ui.site % [v.seen.size(),v.world.places.size()],left+Vector2(33,624),16,JADE)
+	_tag("_regions",v.roads.data.ui.open,left+Vector2(442,616),182,GOLD,34,16)
 	_tag("_go_story",str(ui.get("mode_story_full","青茅山重生篇")),left+Vector2(676,616),148,JADE,34,15)
 	_tag("_go_trial",str(ui.get("mode_trial_full","2.5D 试炼营地·图鉴")),left+Vector2(852,616),184,GOLD,34,15)
 	_tag("_go_world",str(ui.get("mode_world_full","南疆大地图模拟")),left+Vector2(1036,616),164,IVORY,34,15)

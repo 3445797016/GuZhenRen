@@ -11,6 +11,9 @@ var stick: TouchJoystick = TouchJoystick.new()
 var _cooldown: float = 0.0
 var _save_time: float = 0.0
 var _dirty: bool = false
+const FiveMap = preload("res://scenes/village/five_map.gd")
+var atlas: FiveMap = FiveMap.new()
+var _outbound: bool = false
 var _zoom: float = 16.6
 var _wide: float = 16.6
 var _entrance_time: float = 0.0
@@ -63,6 +66,15 @@ func _ready() -> void:
 	book.changed.connect(_save)
 	hud.practice_toggle.connect(_practice)
 	hud.invoke.connect(_invoke)
+	atlas.hide()
+	layer.add_child(atlas)
+	atlas.depart.connect(_depart)
+	atlas.close_map.connect(_close_regions)
+	atlas.checkpoint.connect(_save)
+	get_viewport().size_changed.connect(atlas.fit)
+	hud.regions_requested.connect(_regions)
+	if v.roads.at!="home":
+		_regions()
 	art.update_actor(v,Vector2.ZERO,1.0)
 	cam.position = _camera_at()
 
@@ -77,15 +89,71 @@ func _keyboard() -> Vector2:
 	return Vector2(x,z).limit_length()
 
 
+func _regions() -> void:
+	if _outbound:
+		v.trail.clear()
+	_outbound = false
+	if hud.expanded:
+		_map()
+	stick.reset()
+	stick.hide()
+	hud.hide()
+	atlas.open(v.roads)
+
+
+func _close_regions() -> void:
+	atlas.hide()
+	hud.show()
+	stick.visible = DisplayServer.is_touchscreen_available()
+
+
+func _depart() -> void:
+	if v.inside or v.spar.active:
+		atlas._notice = v.roads.data.ui.unlock
+		atlas.queue_redraw()
+		return
+	if v.roads.at!="home" or v.nearest()=="gate":
+		v.trail.clear()
+		atlas.start()
+		return
+	if not v.route(v.point("gate")):
+		atlas._notice = hud.ui.blocked
+		atlas.queue_redraw()
+		return
+	_close_regions()
+	_outbound = true
+	hud.say(v.roads.data.ui.gate)
+
+
+func _input(event: InputEvent) -> void:
+	if atlas.visible:
+		atlas.handle(event)
+		get_viewport().set_input_as_handled()
+	elif not book.visible and event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_TAB:
+		_regions()
+		get_viewport().set_input_as_handled()
+
+
 func _process(delta: float) -> void:
-	if hud.expanded or book.visible:
+	if atlas.visible or hud.expanded or book.visible:
 		return
 	var dt: float = minf(delta,0.08)
 	_cooldown = maxf(0,_cooldown-dt)
 	_entrance_time = maxf(0,_entrance_time-dt)
 	var input: Vector2 = stick.output_vector if stick.visible and not stick.output_vector.is_zero_approx() else _keyboard()
 	var speed: float = v.rules.speed * (v.rules.sprint if Input.is_key_pressed(KEY_SHIFT) else 1.0)
+	if _outbound and (not input.is_zero_approx() or v.trail.is_empty()):
+		_outbound = false
 	var shift: Vector2 = v.move(input,dt*speed)
+	if _outbound and v.trail.is_empty():
+		_outbound = false
+		if v.nearest()=="gate" and not v.spar.active:
+			stick.hide()
+			hud.hide()
+			atlas.show()
+			atlas.start()
+		else:
+			hud.say(hud.ui.blocked)
 	if not shift.is_zero_approx():
 		_dirty = true
 	art.update_actor(v,shift,dt)
@@ -111,9 +179,12 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if book.visible:
+	if atlas.visible or book.visible:
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
+		if _outbound and event.keycode in [KEY_ESCAPE,KEY_M,KEY_E,KEY_G,KEY_H]:
+			_outbound = false
+			v.trail.clear()
 		if event.keycode==KEY_M or (event.keycode==KEY_ESCAPE and hud.expanded):
 			_map()
 		elif not hud.expanded:
@@ -157,6 +228,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _click(pixel: Vector2) -> void:
+	if _outbound:
+		_outbound = false
+		v.trail.clear()
 	if hud.click(pixel):
 		return
 	var point: Variant = Plane(Vector3(0,1,VillageArt.SLOPE).normalized(),0).intersects_ray(cam.project_ray_origin(pixel),cam.project_ray_normal(pixel))

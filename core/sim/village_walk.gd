@@ -20,6 +20,8 @@ var spent: int = 0
 var paid: bool = false
 var relic: int = 0
 var hunt: int = 0
+const Roads = preload("res://core/sim/five_roads.gd")
+var roads: Roads = Roads.new()
 var hours: float = 0.0
 var practice: GuPractice = GuPractice.new()
 var spar: VillageSpar = VillageSpar.new()
@@ -502,7 +504,7 @@ func cast(offset: float = 0.0) -> int:
 func snapshot() -> Dictionary:
 	return {"save_version":2,"mainline":true,"practice":practice.snapshot(), "pos":[pos.x,pos.y], "step":step,"seen":seen.duplicate(),
 		"power":power,"strikes":strikes if passed() else 0,"inside":inside,
-		"middle":middle,"spent":spent,"hunt":hunt,"relic":relic,"paid":paid,"hours":hours}
+		"middle":middle,"spent":spent,"roads":roads.snapshot(),"hunt":hunt,"relic":relic,"paid":paid,"hours":hours}
 
 
 ## 从进度重算元石，拒绝非法区域及障碍物内的坐标。
@@ -549,6 +551,11 @@ func migrate_save(value: Variant) -> bool:
 		total += int(rules.allowance)
 	if (not value.get("mainline",false) and extras.spent>total) or (extras.spent>0 and value.step<world.abilities.blade):
 		return false
+	var itinerary: Roads = Roads.new()
+	if not itinerary.restore(value.get("roads",itinerary.snapshot())):
+		return false
+	if itinerary.at!=Roads.HOME and (value.inside or vec(pair).distance_to(point("gate"))>rules.reach):
+		return false
 	var prior: bool = inside
 	inside = value.inside
 	var restored: Vector2 = vec(pair)
@@ -571,6 +578,7 @@ func migrate_save(value: Variant) -> bool:
 			return false
 	inside = value.inside
 	practice = next
+	roads = itinerary
 	pos = restored
 	step = int(value.step)
 	strikes = int(rules.hits) if completed else 0
