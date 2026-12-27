@@ -94,7 +94,7 @@ func price(kind: String, id: String) -> int:
 		var deficit: int = maxi(0,resistance(id)-reserve)
 		return ceili(deficit/b.bulk)
 	if kind=="feed":
-		if items[id].get("feed_life",false):
+		if items[id].get("feed_life",false) or items[id].get("self_feed",false):
 			return 0
 		var row: Dictionary = bag.get(id,{"raw":0,"bound":0})
 		if items[id].has("annual"):
@@ -134,7 +134,7 @@ func manage(kind: String, id: String, slot: int = 0) -> String:
 	if not items.has(id):
 		return ui.noitem
 	var item: Dictionary = items[id]
-	if item.rank>rank:
+	if item.rank>rank and not (kind=="feed" and bag.has(id) and item.has("legacy_rank")):
 		return ui.need % book.ranks[item.rank]
 	if kind=="equip":
 		if slot<0 or slot>=slots.size() or count(id)==0:
@@ -339,14 +339,14 @@ func restore(s: Variant) -> bool:
 		return false
 	var clean: Dictionary = {}
 	for id: Variant in s.bag:
-		if not items.has(id) or items[id].rank>s.rank or not s.bag[id] is Dictionary:
+		if not items.has(id) or items[id].get("legacy_rank",items[id].rank)>s.rank or not s.bag[id] is Dictionary:
 			return false
 		var r: Dictionary = s.bag[id]
 		if not _number(r.get("food"),1-int(b.starve),int(b.limit)) or not _number(r.get("raw"),0) or not _number(r.get("bound"),0):
 			return false
 		if r.raw+r.bound<1 or (items[id].rank>=b.immortal and r.raw+r.bound>1):
 			return false
-		clean[id] = {"raw":int(r.raw),"bound":int(r.bound),"food":int(r.food)}
+		clean[id] = {"raw":int(r.raw),"bound":int(r.bound),"food":int(b.grain) if items[id].get("self_feed",false) else int(r.food)}
 	for id: Variant in s.slots:
 		if id!="" and (not clean.has(id) or clean[id].bound==0 or s.slots.count(id)>1):
 			return false
@@ -387,6 +387,11 @@ func restore(s: Variant) -> bool:
 	reserve = int(s.get("reserve",b.reserve))
 	bag = clean
 	slots = s.slots.duplicate()
+	# 旧档保留实物，卸下已改作材料或超出当前境界的蛊。
+	for i: int in slots.size():
+		var loaded: String = slots[i]
+		if loaded!="" and (items[loaded].rank>s.rank or items[loaded].get("passive",false)):
+			slots[i] = ""
 	for key: String in ["day","money","rank","stage","wins","total","beads","mind","move"]:
 		set(key,int(s[key]))
 	return true
