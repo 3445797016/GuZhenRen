@@ -1,0 +1,409 @@
+{
+  "home_id": "stone_reed_village",
+  "secret_tomb_id": "fog_tomb",
+  "map_bg": "res://assets/art/southern_border_map_bg.png",
+  "locations": [
+    {
+      "id": "stone_reed_village",
+      "name": "古月山寨",
+      "region": "青茅山脉",
+      "volume": "卷一 · 魔性不改",
+      "description": "青茅山三寨之一，依灵泉而筑，亦是重生起点。寨内可自由行走、养炼合蛊、切磋演武。",
+      "lore_hint": "前世早离青茅山；今生借春秋蝉与花酒遗藏抢占先机，须防古月一代血僵之谋与十绝体大劫。",
+      "min_rank": 1,
+      "danger_level": 0,
+      "is_secret": false,
+      "is_safe_zone": true,
+      "map_pos": [0.15, 0.54],
+      "preview_art": "res://assets/art/local_maps/stone_reed_village.png",
+      "chapter_id": "ch_qingmao",
+      "neighbors": [
+        {"location_id": "bai_clan_village", "days": 1},
+        {"location_id": "xiong_clan_village", "days": 1},
+        {"location_id": "ash_kiln_slope", "days": 1},
+        {"location_id": "rime_creek", "days": 1},
+        {"location_id": "moss_grotto", "days": 1},
+        {"location_id": "sunken_well", "days": 2}
+      ]
+    },
+    {
+      "id": "bai_clan_village",
+      "name": "白家寨",
+      "region": "青茅山脉",
+      "volume": "卷一 · 青茅三寨",
+      "description": "踞于青茅山北麓的寒泉大寨，以溪流蛊与冰水二道闻名，绝世天才白凝冰便出此寨。",
+      "lore_hint": "白凝冰身负十绝体「北冥冰魄体」，空窍持续膨胀终将爆裂毁山，乃前期最危险亦最具价值的棋子。",
+      "min_rank": 1,
+      "danger_level": 1,
+      "is_secret": false,
+      "is_safe_zone": false,
+      "map_pos": [0.11, 0.34],
+      "preview_art": "res://assets/art/local_maps/rime_creek.png",
+      "chapter_id": "ch_qingmao",
+      "neighbors": [
+        {"location_id": "stone_reed_village", "days": 1},
+        {"location_id": "rime_creek", "days": 1},
+        {"location_id": "sunken_well", "days": 2}
+      ],
+      "landmark_event": {
+        "id": "evt_bai_ningbing",
+        "label": "暗察白家灵泉 · 探访白凝冰",
+        "once": true,
+        "days": 1,
+        "stone_cost": 0,
+        "reward_stones": 18,
+        "reward_wins": 0,
+        "unlock_gu_id": "frost_needle",
+        "result_text": "你在白家寨外窥见北冥冰魄体的寒潮异象，借势换得冰道秘闻（元石 +18，霜针虫感悟加深）。"
+      }
+    },
+    {
+      "id": "xiong_clan_village",
+      "name": "熊家寨",
+      "region": "青茅山脉",
+      "volume": "卷一 · 青茅三寨",
+      "description": "坐落青茅山西南莽林，族人尚武崇力，以熊力蛊与近身搏杀横行三寨猎场。",
+      "lore_hint": "熊家寨三寨大比惯以力道压人，提前熟悉熊力蛊与兽群厮杀节奏，有助于突破境界与积累实战胜绩。",
+      "min_rank": 1,
+      "danger_level": 1,
+      "is_secret": false,
+      "is_safe_zone": false,
+      "map_pos": [0.11, 0.75],
+      "preview_art": "res://assets/art/local_maps/iron_bamboo_ridge.png",
+      "chapter_id": "ch_qingmao",
+      "neighbors": [
+        {"location_id": "stone_reed_village", "days": 1},
+        {"location_id": "moss_grotto", "days": 1},
+        {"location_id": "iron_bamboo_ridge", "days": 2}
+      ],
+      "landmark_event": {
+        "id": "evt_xiong_arena",
+        "label": "熊寨演武赌斗（耗 1 日）",
+        "once": false,
+        "days": 1,
+        "stone_cost": 0,
+        "reward_stones": 16,
+        "reward_wins": 1,
+        "result_text": "以五百年搏杀经验破开熊家蛮力猛攻，赢得赌斗彩头（元石 +16，实战胜绩 +1）。"
+      }
+    },
+    {
+      "id": "rime_creek",
+      "name": "冷溪滩",
+      "region": "青茅山脉",
+      "volume": "卷一 · 山野采粮",
+      "description": "常年笼罩寒雾的山涧浅滩，晨露结霜，盛产月兰花瓣与霜蛊食料。",
+      "lore_hint": "冷溪上游偶见商队暗记与雾谷残图，细心搜寻可探明「无名雾冢」所在。",
+      "min_rank": 1,
+      "danger_level": 1,
+      "is_secret": false,
+      "is_safe_zone": false,
+      "map_pos": [0.24, 0.28],
+      "preview_art": "res://assets/art/local_maps/rime_creek.png",
+      "chapter_id": "ch_qingmao",
+      "neighbors": [
+        {"location_id": "stone_reed_village", "days": 1},
+        {"location_id": "bai_clan_village", "days": 1},
+        {"location_id": "fog_tomb", "days": 2},
+        {"location_id": "iron_bamboo_ridge", "days": 2}
+      ]
+    },
+    {
+      "id": "ash_kiln_slope",
+      "name": "废窑坡",
+      "region": "青茅山脉",
+      "volume": "卷一 · 东出山道",
+      "description": "弃置多年的烧陶斜坡，地缝偶冒硫烟碎炭，亦是自古月山寨东行碎石墟与黄龙河的必经官道。",
+      "lore_hint": "经此东出青茅山脉，跨过黄龙河便是真正浩瀚无垠的南疆十万大山。",
+      "min_rank": 1,
+      "danger_level": 1,
+      "is_secret": false,
+      "is_safe_zone": false,
+      "map_pos": [0.28, 0.48],
+      "preview_art": "res://assets/art/local_maps/ash_kiln_slope.png",
+      "chapter_id": "ch_qingmao",
+      "neighbors": [
+        {"location_id": "stone_reed_village", "days": 1},
+        {"location_id": "cinder_pit", "days": 2},
+        {"location_id": "quarry_market", "days": 2},
+        {"location_id": "yellow_dragon_river", "days": 3}
+      ]
+    },
+    {
+      "id": "moss_grotto",
+      "name": "青苔洼",
+      "region": "青茅山脉",
+      "volume": "卷一 · 山野采粮",
+      "description": "潮湿阴凉的浅层溶洼，青苔厚积、草木丰茂，是低阶蛊师最稳妥的采粮歇脚处。",
+      "lore_hint": "生机草、青竹酒原料与木道凡蛊多隐匿于湿洼青苔之间。",
+      "min_rank": 1,
+      "danger_level": 1,
+      "is_secret": false,
+      "is_safe_zone": false,
+      "map_pos": [0.24, 0.68],
+      "preview_art": "res://assets/art/local_maps/moss_grotto.png",
+      "chapter_id": "ch_qingmao",
+      "neighbors": [
+        {"location_id": "stone_reed_village", "days": 1},
+        {"location_id": "xiong_clan_village", "days": 1},
+        {"location_id": "iron_bamboo_ridge", "days": 2}
+      ]
+    },
+    {
+      "id": "sunken_well",
+      "name": "沉渊井",
+      "region": "青茅山脉",
+      "volume": "卷一 · 寒脉险地",
+      "description": "北麓裂谷中深不见底的古井，寒脉暗涌，偶有高阶舍利与冰髓析出。",
+      "lore_hint": "井底寒意逼人，贸然深入易遭野蛊反噬，但收益远胜寻常山野。",
+      "min_rank": 1,
+      "danger_level": 3,
+      "is_secret": false,
+      "is_safe_zone": false,
+      "map_pos": [0.16, 0.14],
+      "preview_art": "res://assets/art/local_maps/sunken_well.png",
+      "chapter_id": "ch_baigu",
+      "neighbors": [
+        {"location_id": "stone_reed_village", "days": 2},
+        {"location_id": "bai_clan_village", "days": 2}
+      ]
+    },
+    {
+      "id": "iron_bamboo_ridge",
+      "name": "黑竹岭",
+      "region": "青茅山脉",
+      "volume": "卷一 · 密林险道",
+      "description": "瘴雾弥漫的密林山脊，常有野兽与魔道散修出没，盛产二转灵材与毒虫。",
+      "lore_hint": "翻越黑竹岭即可直通碎石墟散市，也是追寻雾冢残图的关键路标。",
+      "min_rank": 1,
+      "danger_level": 2,
+      "is_secret": false,
+      "is_safe_zone": false,
+      "map_pos": [0.19, 0.88],
+      "preview_art": "res://assets/art/local_maps/iron_bamboo_ridge.png",
+      "chapter_id": "ch_baigu",
+      "neighbors": [
+        {"location_id": "moss_grotto", "days": 2},
+        {"location_id": "xiong_clan_village", "days": 2},
+        {"location_id": "rime_creek", "days": 2},
+        {"location_id": "quarry_market", "days": 2},
+        {"location_id": "fog_tomb", "days": 2}
+      ]
+    },
+    {
+      "id": "quarry_market",
+      "name": "碎石墟",
+      "region": "青茅山脉",
+      "volume": "卷一 · 商队散市",
+      "description": "青茅外围三寨交界的自由散市，商队云集、鱼龙混杂，可探听南疆大势并搭伙北上黄龙河。",
+      "lore_hint": "商队行旅最灵通，在此细访常能获知无名雾冢与黄龙河渡口船期。",
+      "min_rank": 1,
+      "danger_level": 2,
+      "is_secret": false,
+      "is_safe_zone": false,
+      "map_pos": [0.35, 0.82],
+      "preview_art": "res://assets/art/local_maps/quarry_market.png",
+      "chapter_id": "ch_baigu",
+      "neighbors": [
+        {"location_id": "ash_kiln_slope", "days": 2},
+        {"location_id": "cinder_pit", "days": 2},
+        {"location_id": "iron_bamboo_ridge", "days": 2},
+        {"location_id": "yellow_dragon_river", "days": 2}
+      ]
+    },
+    {
+      "id": "cinder_pit",
+      "name": "赤炭坑",
+      "region": "青茅山脉",
+      "volume": "卷一 · 魔修巢穴",
+      "description": "地热塌陷形成的焦黑深坑，魔道散修盘踞于此，炎道与血道灵材丰厚却杀机四伏。",
+      "lore_hint": "切忌在孤身缺元时硬闯坑底，备齐护盾与回复蛊方可满载而归。",
+      "min_rank": 1,
+      "danger_level": 3,
+      "is_secret": false,
+      "is_safe_zone": false,
+      "map_pos": [0.35, 0.58],
+      "preview_art": "res://assets/art/local_maps/cinder_pit.png",
+      "chapter_id": "ch_sanwang",
+      "neighbors": [
+        {"location_id": "ash_kiln_slope", "days": 2},
+        {"location_id": "quarry_market", "days": 2}
+      ]
+    },
+    {
+      "id": "fog_tomb",
+      "name": "无名雾冢",
+      "region": "青茅山脉",
+      "volume": "卷一 · 隐秘古冢",
+      "description": "隐于重雾中的前朝魔道遗冢，藏有枯荣籽与诸多稀世蛊粮，唯有先知或探秘者方能入内。",
+      "lore_hint": "前世记忆提及此冢雾散有时，一旦探明则跨世永记方位。",
+      "min_rank": 1,
+      "danger_level": 4,
+      "is_secret": true,
+      "is_safe_zone": false,
+      "map_pos": [0.35, 0.18],
+      "preview_art": "res://assets/art/local_maps/fog_tomb.png",
+      "chapter_id": "ch_sanwang",
+      "neighbors": [
+        {"location_id": "rime_creek", "days": 2},
+        {"location_id": "iron_bamboo_ridge", "days": 2}
+      ]
+    },
+    {
+      "id": "yellow_dragon_river",
+      "name": "黄龙河渡口",
+      "region": "黄龙河道",
+      "volume": "卷二 · 魔头离山",
+      "description": "奔腾南疆腹地的金玉大河，商队竹筏与巨舟在此泊岸，是离开青茅山迈向白骨山与商家城的关键枢纽。",
+      "lore_hint": "需突破至二转方具离山远行之资本。渡过黄龙河，便真正踏入南疆群雄逐鹿的大舞台。",
+      "min_rank": 2,
+      "danger_level": 2,
+      "is_secret": false,
+      "is_safe_zone": false,
+      "map_pos": [0.45, 0.44],
+      "preview_art": "res://assets/art/local_maps/yellow_dragon_river.png",
+      "chapter_id": "ch_baigu",
+      "neighbors": [
+        {"location_id": "ash_kiln_slope", "days": 3},
+        {"location_id": "quarry_market", "days": 2},
+        {"location_id": "bai_gu_mountain", "days": 3},
+        {"location_id": "shang_clan_city", "days": 4}
+      ],
+      "landmark_event": {
+        "id": "evt_yellow_river_escort",
+        "label": "随商队护镖渡河（耗 2 日）",
+        "once": false,
+        "days": 2,
+        "stone_cost": 0,
+        "reward_stones": 36,
+        "reward_wins": 0,
+        "result_text": "沿黄龙河击退水兽与劫匪，商队依约结清酬金（元石 +36），并传授北上白骨山与商家城近道。"
+      }
+    },
+    {
+      "id": "bai_gu_mountain",
+      "name": "白骨山",
+      "region": "白骨与商道",
+      "volume": "卷二 · 灰骨传承",
+      "description": "惨白巨骨林立的阴森险峰，四转魔头灰骨学者坐化于此，留有肉囊秘阁、螺旋骨枪与骨肉团圆蛊真传。",
+      "lore_hint": "前世知晓白家兄妹亦将寻至此处；先发制人破开肉囊齿关，可抢先截胡白骨传承底蕴！",
+      "min_rank": 2,
+      "danger_level": 3,
+      "is_secret": false,
+      "is_safe_zone": false,
+      "map_pos": [0.62, 0.24],
+      "preview_art": "res://assets/art/local_maps/bai_gu_mountain.png",
+      "chapter_id": "ch_baigu",
+      "neighbors": [
+        {"location_id": "yellow_dragon_river", "days": 3},
+        {"location_id": "shang_clan_city", "days": 3},
+        {"location_id": "san_cha_mountain", "days": 4}
+      ],
+      "landmark_event": {
+        "id": "evt_baigu_inheritance",
+        "label": "破肉囊齿关 · 夺白骨传承（耗 2 日）",
+        "once": true,
+        "days": 2,
+        "stone_cost": 0,
+        "reward_stones": 95,
+        "reward_wins": 1,
+        "unlock_gu_id": "bone_spear_gu",
+        "result_text": "你抢先破开灰骨学者肉囊秘阁，截胡白骨真传与大批财货（元石 +95，实战胜绩 +1，解锁骨道「骨枪蛊」）。"
+      }
+    },
+    {
+      "id": "shang_clan_city",
+      "name": "商家城",
+      "region": "白骨与商道",
+      "volume": "卷二 · 南疆第一城",
+      "description": "依商量山而建的五层超级巨城，演武场、赌石坊、拍卖行林立，亦是遇见商心慈、积累力道底蕴的绝佳宝地。",
+      "lore_hint": "凭五百年鉴石眼力在赌石坊切紫金石、于演武场连战扬名并结交商心慈，可令修为与元石一日千里。",
+      "min_rank": 2,
+      "danger_level": 1,
+      "is_secret": false,
+      "is_safe_zone": true,
+      "map_pos": [0.65, 0.68],
+      "preview_art": "res://assets/art/local_maps/shang_clan_city.png",
+      "chapter_id": "ch_baigu",
+      "neighbors": [
+        {"location_id": "yellow_dragon_river", "days": 4},
+        {"location_id": "bai_gu_mountain", "days": 3},
+        {"location_id": "san_cha_mountain", "days": 3},
+        {"location_id": "yi_tian_mountain", "days": 5}
+      ],
+      "landmark_event": {
+        "id": "evt_shang_gamble",
+        "label": "紫金赌石坊切石 · 结交商心慈（押 20 元石）",
+        "once": false,
+        "days": 1,
+        "stone_cost": 20,
+        "gamble": true,
+        "first_bonus_stones": 65,
+        "reward_stones": 42,
+        "reward_wins": 0,
+        "result_text": "你借前世鉴石秘法切开紫金原石，引来商心慈赞赏并高价收购（净赚大笔元石）。"
+      }
+    },
+    {
+      "id": "san_cha_mountain",
+      "name": "三叉山",
+      "region": "三叉与义天",
+      "volume": "卷二 · 三王传承",
+      "description": "三峰如巨叉直指苍穹，五转犬王、信王、爆王三道传承光柱冲破云海，乃正魔英杰云集的绝杀福地。",
+      "lore_hint": "三转方敢涉足三王福地！前世熟知犬王传承百兽王轮次与地灵霸龟规矩，更藏炼制「定仙游」之千载机缘。",
+      "min_rank": 3,
+      "danger_level": 4,
+      "is_secret": false,
+      "is_safe_zone": false,
+      "map_pos": [0.82, 0.28],
+      "preview_art": "res://assets/art/local_maps/san_cha_mountain.png",
+      "chapter_id": "ch_sanwang",
+      "neighbors": [
+        {"location_id": "bai_gu_mountain", "days": 4},
+        {"location_id": "shang_clan_city", "days": 3},
+        {"location_id": "yi_tian_mountain", "days": 3}
+      ],
+      "landmark_event": {
+        "id": "evt_three_kings",
+        "label": "闯三王光柱 · 夺犬王传承（耗 3 日）",
+        "once": true,
+        "days": 3,
+        "stone_cost": 0,
+        "reward_stones": 180,
+        "reward_wins": 2,
+        "unlock_gu_id": "enslave_hound_tame",
+        "result_text": "你凭先知算计连破犬王兽潮关卡，夺得三王福地珍藏（元石 +180，实战胜绩 +2，解锁「驭犬蛊」）。"
+      }
+    },
+    {
+      "id": "yi_tian_mountain",
+      "name": "义天山",
+      "region": "三叉与义天",
+      "volume": "卷四 · 正魔大战",
+      "description": "南疆十万大山深处的云海圣峰，正魔百日激战之局正在暗中酝酿，峰顶巨阵深藏撼动五域的天大秘密。",
+      "lore_hint": "前世记忆在此留有天意盲区——影宗谋局、十绝仙僵与至尊仙胎蛊皆系此山，唯四转以上强者方可登顶一窥真容！",
+      "min_rank": 4,
+      "danger_level": 5,
+      "is_secret": false,
+      "is_safe_zone": false,
+      "map_pos": [0.88, 0.74],
+      "preview_art": "res://assets/art/local_maps/yi_tian_mountain.png",
+      "chapter_id": "ch_sanwang",
+      "neighbors": [
+        {"location_id": "shang_clan_city", "days": 5},
+        {"location_id": "san_cha_mountain", "days": 3}
+      ],
+      "landmark_event": {
+        "id": "evt_yitian_summit",
+        "label": "登义天绝顶 · 窥正魔杀局（耗 3 日）",
+        "once": true,
+        "days": 3,
+        "stone_cost": 0,
+        "reward_stones": 320,
+        "reward_wins": 3,
+        "unlock_gu_id": "ember_spark",
+        "result_text": "你孤身登临义天山巅，提前勘破影宗超级蛊阵一角并截获高转遗珍（元石 +320，实战胜绩 +3，载入跨世卷宗）。"
+      }
+    }
+  ]
+}

@@ -1,26 +1,19 @@
 class_name VillageExpedition
 extends RefCounted
-## 南疆远行与春秋蝉轮回服务（纯逻辑）：融合 9 处南疆地点、最短天数寻路、探索采集与跨世轮回。
+## 南疆全境远行与春秋蝉轮回服务（纯逻辑）：驱动 16 处原著南疆地点、境界解锁、最短天数寻路、奇遇传承与跨世轮回。
 
+const CONFIG_FILE: String = "res://data/southern_border.json"
 const HOME_ID: String = "stone_reed_village"
 const SECRET_TOMB_ID: String = "fog_tomb"
 
-## 各地点对应的 3D 兽潮章节映射（在南疆外地遭遇兽潮时可就地切入对应章节）。
-const LOCATION_CHAPTER_MAP: Dictionary = {
-	"stone_reed_village": "ch_qingmao",
-	"ash_kiln_slope": "ch_qingmao",
-	"rime_creek": "ch_qingmao",
-	"moss_grotto": "ch_qingmao",
-	"quarry_market": "ch_baigu",
-	"iron_bamboo_ridge": "ch_baigu",
-	"sunken_well": "ch_baigu",
-	"cinder_pit": "ch_sanwang",
-	"fog_tomb": "ch_sanwang",
-}
-
 var tables: DataTables = null
+var map_bg_path: String = "res://assets/art/southern_border_map_bg.png"
+var locations: Dictionary = {}
+var _ordered_ids: Array[String] = []
+
 var current_location_id: String = HOME_ID
 var discovered_locations: Array[String] = []
+var claimed_events: Array[String] = []
 var completed_expeditions: int = 0
 var expedition_log: Array[String] = []
 var rng: RngService = RngService.new()
@@ -32,52 +25,83 @@ func _init(injected_tables: DataTables = null, seed_val: int = 20261223) -> void
 		tables = injected_tables
 	else:
 		tables = DataLoader.new().load_from_dir("res://data").tables
+	_load_southern_border()
 	_init_default_discovered()
+
+
+func _load_southern_border() -> void:
+	locations.clear()
+	_ordered_ids.clear()
+	if FileAccess.file_exists(CONFIG_FILE):
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(CONFIG_FILE))
+		if parsed is Dictionary:
+			var cfg: Dictionary = parsed as Dictionary
+			map_bg_path = str(cfg.get("map_bg", map_bg_path))
+			var raw_locs: Variant = cfg.get("locations", [])
+			if raw_locs is Array:
+				for item: Variant in raw_locs:
+					if item is Dictionary and not str((item as Dictionary).get("id", "")).is_empty():
+						var d: Dictionary = (item as Dictionary).duplicate(true)
+						var lid: String = str(d["id"])
+						locations[lid] = d
+						_ordered_ids.append(lid)
+	if not locations.is_empty():
+		return
+	# 安全兜底：回退到旧 DataTables 9 处地点。
+	if tables != null:
+		for lid: String in tables.locations:
+			var ldef: LocationDef = tables.get_location(lid)
+			var nbs: Array = []
+			for edge: LocationDef.EdgeDef in ldef.neighbors:
+				nbs.append({"location_id": edge.location_id, "days": edge.days})
+			locations[lid] = {
+				"id": lid,
+				"name": ldef.name,
+				"region": "青茅山脉",
+				"volume": "卷一",
+				"description": ldef.description,
+				"lore_hint": "",
+				"min_rank": 1,
+				"danger_level": ldef.danger_level,
+				"is_secret": ldef.is_secret,
+				"is_safe_zone": ldef.is_safe_zone,
+				"map_pos": [ldef.map_pos.x, ldef.map_pos.y],
+				"preview_art": "res://assets/art/local_maps/%s.png" % lid,
+				"chapter_id": "ch_qingmao",
+				"neighbors": nbs,
+			}
+			_ordered_ids.append(lid)
 
 
 func _init_default_discovered() -> void:
 	discovered_locations.clear()
-	if tables == null:
-		discovered_locations.append(HOME_ID)
-		return
-	for lid: String in tables.locations:
-		var loc: LocationDef = tables.get_location(lid)
-		if loc != null and not loc.is_secret and not discovered_locations.has(lid):
+	for lid: String in _ordered_ids:
+		var loc: Dictionary = locations[lid] as Dictionary
+		if not bool(loc.get("is_secret", false)) and not discovered_locations.has(lid):
 			discovered_locations.append(lid)
 	if not discovered_locations.has(HOME_ID):
 		discovered_locations.append(HOME_ID)
 
 
-## 同步局外 MetaProgress 中已发现的秘地（如前世记忆开启的无名雾冢）。
+## 同步局外 MetaProgress 中已发现的秘地（如前世记忆或往世探明的无名雾冢）。
 func sync_meta_discoveries(meta: MetaProgress) -> void:
-	if meta == null or tables == null:
+	if meta == null:
 		return
 	for raw_lid: Variant in meta.discovered_locations.keys():
 		var lid: String = str(raw_lid)
-		if bool(meta.discovered_locations.get(raw_lid, false)) and tables.get_location(lid) != null:
+		if bool(meta.discovered_locations.get(raw_lid, false)) and locations.has(lid):
 			if not discovered_locations.has(lid):
 				discovered_locations.append(lid)
 
 
-## 返回全部已配置南疆地点 ID 列表（按安全区优先、危险度升序）。
+## 返回全部已配置的南疆地点 ID 列表（按剧情路线顺序）。
 func get_location_ids() -> Array[String]:
-	var out: Array[String] = []
-	if tables == null:
-		return out
-	for lid: String in tables.locations:
-		out.append(lid)
-	out.sort_custom(func(a: String, b: String) -> bool:
-		if a == HOME_ID:
-			return true
-		if b == HOME_ID:
-			return false
-		var la: LocationDef = tables.get_location(a)
-		var lb: LocationDef = tables.get_location(b)
-		if la.danger_level != lb.danger_level:
-			return la.danger_level < lb.danger_level
-		return a < b
-	)
-	return out
+	return _ordered_ids.duplicate()
+
+
+## 获取指定地点的完整字典配置（不存在返回空字典）。
+func get_location(location_id: String) -> Dictionary:
+	return locations.get(location_id, {}) as Dictionary
 
 
 ## 判断某地点是否已探明。
@@ -85,12 +109,28 @@ func is_discovered(location_id: String) -> bool:
 	return discovered_locations.has(location_id)
 
 
-## 规划从当前位置到目标地点的最短天数路线（仅走已探明节点，与 TravelRoute 算法一致）。
-func plan_route(target_id: String) -> Dictionary:
+## 校验当前修为是否满足进入某地点的境界门槛（如二转出山北上、三转闯三叉山、四转登义天山）。
+func can_enter(location_id: String, walk: VillageWalk) -> Dictionary:
+	var loc: Dictionary = get_location(location_id)
+	if loc.is_empty():
+		return {"ok": false, "reason": "未知地点"}
+	if not is_discovered(location_id):
+		return {"ok": false, "reason": "秘地尚未探明"}
+	var min_rank: int = int(loc.get("min_rank", 1))
+	var cur_rank: int = walk.practice.rank if walk != null else 1
+	if cur_rank < min_rank:
+		return {"ok": false, "reason": "需突破至 %d 转方可启程前往 %s（当前 %d 转）" % [min_rank, str(loc.get("name", location_id)), cur_rank]}
+	return {"ok": true, "reason": ""}
+
+
+## 规划从当前位置到目标地点的最短天数路线（支持按当前境界过滤可通行区域）。
+func plan_route(target_id: String, max_rank: int = 99) -> Dictionary:
 	var result: Dictionary = {"ok": false, "stops": [] as Array[String], "total_days": 0, "next_days": 0}
-	if tables == null or target_id.is_empty() or not is_discovered(target_id):
+	if target_id.is_empty() or not is_discovered(target_id):
 		return result
-	if tables.get_location(current_location_id) == null or tables.get_location(target_id) == null:
+	if not locations.has(current_location_id) or not locations.has(target_id):
+		return result
+	if int((locations[target_id] as Dictionary).get("min_rank", 1)) > max_rank:
 		return result
 	var pending: Array[String] = [current_location_id]
 	var days: Dictionary = {current_location_id: 0}
@@ -113,12 +153,17 @@ func plan_route(target_id: String) -> Dictionary:
 			result["total_days"] = int(days[cur])
 			result["next_days"] = int(days[stops[1]]) if stops.size() > 1 else 0
 			return result
-		var cur_def: LocationDef = tables.get_location(cur)
-		for edge: LocationDef.EdgeDef in cur_def.neighbors:
-			var dest: String = edge.location_id
-			if not is_discovered(dest) or tables.get_location(dest) == null:
+		var cur_loc: Dictionary = locations[cur] as Dictionary
+		for raw_edge: Variant in cur_loc.get("neighbors", []) as Array:
+			if not raw_edge is Dictionary:
 				continue
-			var cost: int = int(days[cur]) + edge.days
+			var edge: Dictionary = raw_edge as Dictionary
+			var dest: String = str(edge.get("location_id", ""))
+			if not is_discovered(dest) or not locations.has(dest):
+				continue
+			if int((locations[dest] as Dictionary).get("min_rank", 1)) > max_rank:
+				continue
+			var cost: int = int(days[cur]) + maxi(1, int(edge.get("days", 1)))
 			if days.has(dest) and int(days[dest]) <= cost:
 				continue
 			if not days.has(dest):
@@ -128,23 +173,27 @@ func plan_route(target_id: String) -> Dictionary:
 	return result
 
 
-## 沿最短路线赶往指定南疆地点：按途经天数同步推进山寨日历与蛊虫口粮消耗。
+## 沿最短路线赶往指定南疆地点：校验境界门槛，并按途经天数同步推进山寨日历与蛊虫口粮消耗。
 func travel_to(target_id: String, walk: VillageWalk) -> Dictionary:
 	if walk == null:
 		return {"ok": false, "message": "缺少存档状态"}
+	var loc: Dictionary = get_location(target_id)
+	if loc.is_empty():
+		return {"ok": false, "message": "未知南疆地点"}
 	if target_id == current_location_id:
-		var here_def: LocationDef = tables.get_location(current_location_id)
-		return {"ok": true, "days": 0, "lost": 0, "message": "当前已身处 %s" % (here_def.name if here_def != null else target_id)}
-	var route: Dictionary = plan_route(target_id)
+		return {"ok": true, "days": 0, "lost": 0, "message": "当前已身处 %s" % str(loc.get("name", target_id))}
+	var gate: Dictionary = can_enter(target_id, walk)
+	if not bool(gate["ok"]):
+		return {"ok": false, "days": 0, "lost": 0, "message": str(gate["reason"])}
+	var route: Dictionary = plan_route(target_id, walk.practice.rank)
 	if not bool(route["ok"]):
-		return {"ok": false, "days": 0, "lost": 0, "message": "暂无通往该处的可行路线"}
+		return {"ok": false, "days": 0, "lost": 0, "message": "沿途关卡境界不足或道路未通"}
 	var total_days: int = int(route["total_days"])
 	var lost_total: int = 0
 	for _i: int in total_days:
 		lost_total += _advance_one_day(walk)
 	current_location_id = target_id
-	var dest_def: LocationDef = tables.get_location(target_id)
-	var dest_name: String = dest_def.name if dest_def != null else target_id
+	var dest_name: String = str(loc.get("name", target_id))
 	var msg: String = "跋涉 %d 日，抵达 %s" % [total_days, dest_name]
 	if lost_total > 0:
 		msg += "（途中 %d 只蛊虫断粮饿死）" % lost_total
@@ -153,30 +202,29 @@ func travel_to(target_id: String, walk: VillageWalk) -> Dictionary:
 	return {"ok": true, "days": total_days, "lost": lost_total, "stops": route["stops"], "message": msg}
 
 
-## 在当前南疆地点耗时一日探索/采集：共享元石与口粮补给，有几率探得秘地无名雾冢或遭遇兽潮。
+## 在当前南疆地点耗时一日探索/采集：共享元石与口粮补给，有几率探明无名雾冢或遭遇兽潮。
 func explore_here(walk: VillageWalk, meta: MetaProgress = null) -> Dictionary:
-	if walk == null or tables == null:
+	if walk == null:
 		return {"ok": false, "message": "无法探索"}
-	var loc: LocationDef = tables.get_location(current_location_id)
-	if loc == null:
+	var loc: Dictionary = get_location(current_location_id)
+	if loc.is_empty():
 		return {"ok": false, "message": "未知地点"}
 	if current_location_id == HOME_ID:
 		return {"ok": false, "message": "身处古月山寨内，请先赶往山外地点探索采集"}
 	var lost_cnt: int = _advance_one_day(walk)
 	completed_expeditions += 1
+	var danger: int = int(loc.get("danger_level", 1))
 	var roll: float = rng.randf("expedition")
-	var base_stones: int = 4 + loc.danger_level * 4 + rng.randi_range("expedition", 0, 5)
+	var base_stones: int = 4 + danger * 5 + rng.randi_range("expedition", 0, 6)
 	walk.stones += base_stones
 	var bonus_parts: Array[String] = ["元石 +%d" % base_stones]
 
-	# 为空窍中最饥饿的一组蛊补充口粮（野外采粮融合到 GuPractice 养蛊）。
-	var fed_name: String = _refill_hungriest_gu(walk.practice, 2 + loc.danger_level)
+	var fed_name: String = _refill_hungriest_gu(walk.practice, 2 + danger)
 	if not fed_name.is_empty():
-		bonus_parts.append("采集食料补给「%s」" % fed_name)
+		bonus_parts.append("采粮补给「%s」" % fed_name)
 
-	# 碎石墟 / 冷溪滩 / 黑竹岭探索可探明秘地无名雾冢。
 	var found_secret: bool = false
-	if current_location_id in ["quarry_market", "rime_creek", "iron_bamboo_ridge"] and not is_discovered(SECRET_TOMB_ID):
+	if current_location_id in ["quarry_market", "rime_creek", "iron_bamboo_ridge", "bai_clan_village"] and not is_discovered(SECRET_TOMB_ID):
 		if roll >= 0.45 or completed_expeditions >= 2:
 			discovered_locations.append(SECRET_TOMB_ID)
 			found_secret = true
@@ -185,11 +233,11 @@ func explore_here(walk: VillageWalk, meta: MetaProgress = null) -> Dictionary:
 			bonus_parts.append("探明秘地「无名雾冢」")
 
 	var trigger_chapter: String = ""
-	if loc.danger_level >= 2 and roll < 0.35:
-		trigger_chapter = str(LOCATION_CHAPTER_MAP.get(current_location_id, "ch_qingmao"))
-		bonus_parts.append("林间兽群异动（可迎战兽潮）")
+	if danger >= 2 and roll < 0.35:
+		trigger_chapter = suggested_chapter_id()
+		bonus_parts.append("周边兽群异动（可迎战兽潮）")
 
-	var msg: String = "在 %s 探索一日：%s" % [loc.name, "，".join(bonus_parts)]
+	var msg: String = "在 %s 探索一日：%s" % [str(loc.get("name", current_location_id)), "，".join(bonus_parts)]
 	if lost_cnt > 0:
 		msg += "（另有 %d 只蛊断粮饿死）" % lost_cnt
 	_append_log(msg)
@@ -204,22 +252,93 @@ func explore_here(walk: VillageWalk, meta: MetaProgress = null) -> Dictionary:
 	}
 
 
+## 触发当前南疆名地专属剧情奇遇（如白家探访、熊寨赌斗、黄龙河护镖、白骨传承、商家城赌石、三王光柱、义天绝顶）。
+func trigger_landmark_event(walk: VillageWalk, meta: MetaProgress = null) -> Dictionary:
+	if walk == null:
+		return {"ok": false, "message": "缺少存档状态"}
+	var loc: Dictionary = get_location(current_location_id)
+	var ev: Variant = loc.get("landmark_event", null)
+	if not ev is Dictionary or (ev as Dictionary).is_empty():
+		return {"ok": false, "message": "此处暂无专属奇遇"}
+	var event_cfg: Dictionary = ev as Dictionary
+	var eid: String = str(event_cfg.get("id", ""))
+	var is_once: bool = bool(event_cfg.get("once", false))
+	if is_once and claimed_events.has(eid):
+		return {"ok": false, "message": "本世已夺得此处机缘，待春秋蝉轮回后再谋"}
+	var cost: int = int(event_cfg.get("stone_cost", 0))
+	if cost > 0 and walk.stones < cost:
+		return {"ok": false, "message": "元石不足（需 %d 元石）" % cost}
+	if cost > 0:
+		walk.stones -= cost
+	var days_cost: int = maxi(1, int(event_cfg.get("days", 1)))
+	for _i: int in days_cost:
+		_advance_one_day(walk)
+	var first_time: bool = not claimed_events.has(eid)
+	if first_time and not eid.is_empty():
+		claimed_events.append(eid)
+
+	var stones_gain: int = int(event_cfg.get("reward_stones", 0))
+	if bool(event_cfg.get("gamble", false)):
+		var gamble_roll: float = rng.randf("shang_gamble")
+		if first_time:
+			stones_gain = int(event_cfg.get("first_bonus_stones", 65))
+		elif gamble_roll >= 0.72:
+			stones_gain = 68
+		elif gamble_roll >= 0.30:
+			stones_gain = 36
+		else:
+			stones_gain = 10
+	if stones_gain > 0:
+		walk.stones += stones_gain
+	var wins_gain: int = int(event_cfg.get("reward_wins", 0))
+	if wins_gain > 0:
+		walk.practice.wins += wins_gain
+		walk.practice.total += wins_gain
+	var unlock_gu: String = str(event_cfg.get("unlock_gu_id", ""))
+	if meta != null and not unlock_gu.is_empty():
+		meta.unlock_gu(unlock_gu)
+
+	var msg: String = str(event_cfg.get("result_text", "奇遇圆满完成"))
+	if bool(event_cfg.get("gamble", false)):
+		var net: int = stones_gain - cost
+		msg = "紫金赌石坊切石：投入 %d 元石，售得 %d 元石（净变动 %+d）%s" % [
+			cost, stones_gain, net, "，初遇商心慈获赠商道厚礼！" if first_time else ""
+		]
+	_append_log(msg)
+	save_to_walk(walk)
+	return {
+		"ok": true,
+		"event_id": eid,
+		"stones_gain": stones_gain,
+		"wins_gain": wins_gain,
+		"unlock_gu_id": unlock_gu,
+		"message": msg,
+	}
+
+
+## 判断指定地点专属奇遇是否已完成（一次性传承）。
+func is_event_claimed(event_id: String) -> bool:
+	return claimed_events.has(event_id)
+
+
 ## 返回当前南疆地点对应的 3D 兽潮历练章节 ID。
 func suggested_chapter_id() -> String:
-	return str(LOCATION_CHAPTER_MAP.get(current_location_id, "ch_qingmao"))
+	var loc: Dictionary = get_location(current_location_id)
+	return str(loc.get("chapter_id", "ch_qingmao"))
 
 
-## 催动春秋蝉逆流光阴：保留跨世情报、山寨足迹、已探南疆秘地、已解锁剧情与兽潮进度，重返开窍前夜。
+## 催动春秋蝉逆流光阴：保留已探明南疆秘地与局外情报，重置本世所在与传承领取状态。
 func perform_rebirth(walk: VillageWalk, meta: MetaProgress = null) -> Dictionary:
 	if walk == null:
 		return {"ok": false, "message": "无法轮回"}
 	var next_count: int = walk.rebirth_count + 1
 	current_location_id = HOME_ID
+	claimed_events.clear()
 	if meta != null:
 		meta.rebirth_count = maxi(meta.rebirth_count + 1, next_count)
 		for lid: String in discovered_locations:
-			var ldef: LocationDef = tables.get_location(lid) if tables != null else null
-			if ldef != null and ldef.is_secret:
+			var lcfg: Dictionary = get_location(lid)
+			if bool(lcfg.get("is_secret", false)):
 				meta.discovered_locations[lid] = true
 	save_to_walk(walk)
 	walk.reset_run(true, next_count)
@@ -235,16 +354,18 @@ func snapshot() -> Dictionary:
 	return {
 		"current_location_id": current_location_id,
 		"discovered_locations": discovered_locations.duplicate(),
+		"claimed_events": claimed_events.duplicate(),
 		"completed_expeditions": completed_expeditions,
 		"expedition_log": expedition_log.slice(maxi(0, expedition_log.size() - 12)),
 		"rng": rng.to_dict(),
 	}
 
 
-## 从字典恢复南疆远行状态（兼容旧存档为空字典的情况）。
+## 从字典恢复南疆远行状态（完全兼容旧版 9 地点存档）。
 func restore(data: Variant) -> bool:
 	_init_default_discovered()
 	current_location_id = HOME_ID
+	claimed_events.clear()
 	completed_expeditions = 0
 	expedition_log.clear()
 	if not data is Dictionary or (data as Dictionary).is_empty():
@@ -254,10 +375,16 @@ func restore(data: Variant) -> bool:
 	if raw_disc is Array:
 		for item: Variant in raw_disc:
 			var lid: String = str(item)
-			if tables != null and tables.get_location(lid) != null and not discovered_locations.has(lid):
+			if locations.has(lid) and not discovered_locations.has(lid):
 				discovered_locations.append(lid)
+	var raw_claimed: Variant = d.get("claimed_events", [])
+	if raw_claimed is Array:
+		for ev_id: Variant in raw_claimed:
+			var s: String = str(ev_id)
+			if not s.is_empty() and not claimed_events.has(s):
+				claimed_events.append(s)
 	var cid: String = str(d.get("current_location_id", HOME_ID))
-	if tables != null and tables.get_location(cid) != null and is_discovered(cid):
+	if locations.has(cid) and is_discovered(cid):
 		current_location_id = cid
 	var ce: Variant = d.get("completed_expeditions", 0)
 	if typeof(ce) in [TYPE_INT, TYPE_FLOAT] and is_finite(ce):

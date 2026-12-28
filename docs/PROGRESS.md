@@ -1,5 +1,11 @@
 # 开发进度（PROGRESS）
 
+## 2026-12-27 拓展「南疆全境舆图」（青茅三寨 → 黄龙河 → 白骨山 → 商家城 → 三叉山 → 义天山）
+
+- 新增数据驱动的南疆全境配置表 [data/southern_border.json](../data/southern_border.json)（16 处原著地点），并绘制 6 张工笔水墨画卷：`assets/art/southern_border_map_bg.png` 全境总卷及 `yellow_dragon_river.png`、`bai_gu_mountain.png`、`shang_clan_city.png`、`san_cha_mountain.png`、`yi_tian_mountain.png` 五张专属地标详图（原 [data/locations.json](../data/locations.json) 保持 9 地点不动，零破坏旧模式测试）。
+- 升级 [village_expedition.gd](../core/sim/village_expedition.gd) 与 [expedition_map_overlay.gd](../scenes/village/expedition_map_overlay.gd)：接入 1~4 转境界递进解锁（一转青茅三寨与周边、二转黄龙河/白骨山/商家城、三转三叉山、四转义天山）、未解锁名山可提前预览详图与前世记忆、7 处专属奇遇与一次性传承（探访白凝冰、熊寨赌斗、黄龙河护镖、白骨肉囊传承、商家城紫金赌石与商心慈、三叉山犬王传承、义天绝顶正魔杀局），并在春秋蝉轮回后保留秘地、重置本世传承机缘。
+- 在 [test_unified_integration.gd](../tests/core/test_unified_integration.gd) 新增 `test_southern_border_full_map_ranks_and_events` 覆盖 16 处节点资源、1~4 转境界锁、传承去重/轮回重置、商家城赌石与 16 节点零重叠校验，并通过 OpenGL3 实机截图目视核验；在锁定引擎 **Godot `4.7.2-stable`** + **GUT `v9.7.1`** 下完成全量回归与冒烟：**33 个脚本、195/195 项测试、15198 条断言全绿，0 失败、0 警告、0 孤儿节点**，默认入口 `guyue.tscn` 无头冒烟零警告 exit 0 通过。
+
 ## 2026-12-27 重制古月山寨与地下溶洞水墨舆图（告别简陋矩形预览）
 
 - 新增古风工笔水墨卷轴舆图底图（`assets/art/village/village_map_bg.png` 与 `assets/art/village/cavern_map_bg.png`）及独立渲染模块 [village_map_view.gd](../scenes/village/village_map_view.gd)，替换原先 [village_hud.gd](../scenes/village/village_hud.gd) 中纯色方块与直线的简陋预览。

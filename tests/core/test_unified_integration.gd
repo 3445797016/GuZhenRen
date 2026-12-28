@@ -178,3 +178,84 @@ func test_guyue_unified_panels_lifecycle_zero_orphans() -> void:
 	assert_true(panels.mode_select.visible)
 	assert_true(panels.close_top())
 	assert_false(panels.is_blocking())
+
+
+func test_southern_border_full_map_ranks_and_events() -> void:
+	var exp: VillageExpedition = VillageExpedition.new(null, 20261223)
+	var walk: VillageWalk = VillageWalk.new()
+	var meta: MetaProgress = MetaProgress.new()
+	walk.step = int(walk.world.abilities.blade)
+
+	# 1. 全部 16 处南疆地点与专属手绘详图资源均有效。
+	var ids: Array[String] = exp.get_location_ids()
+	assert_eq(ids.size(), 16, "南疆全境应包含 16 处地点")
+	for key: String in ["stone_reed_village", "bai_clan_village", "xiong_clan_village", "yellow_dragon_river", "bai_gu_mountain", "shang_clan_city", "san_cha_mountain", "yi_tian_mountain"]:
+		assert_true(ids.has(key), "南疆全境应包含原著节点：%s" % key)
+	for lid: String in ids:
+		var loc: Dictionary = exp.get_location(lid)
+		assert_true(ResourceLoader.exists(str(loc.get("preview_art", ""))), "地点手绘详图应存在：%s" % lid)
+
+	# 2. 境界解锁校验：1转可访青茅三寨，不可越界入黄龙河/白骨山/三叉山/义天山。
+	assert_true(bool(exp.can_enter("bai_clan_village", walk)["ok"]))
+	assert_false(bool(exp.can_enter("yellow_dragon_river", walk)["ok"]))
+	assert_false(bool(exp.can_enter("bai_gu_mountain", walk)["ok"]))
+	assert_false(bool(exp.can_enter("san_cha_mountain", walk)["ok"]))
+	assert_false(bool(exp.can_enter("yi_tian_mountain", walk)["ok"]))
+	assert_false(bool(exp.travel_to("bai_gu_mountain", walk)["ok"]))
+
+	# 3. 升至二转后可渡黄龙河闯白骨山与商家城，并触发白骨传承（一次性）与赌石坊（可重复）。
+	walk.practice.rank = 2
+	assert_true(bool(exp.can_enter("yellow_dragon_river", walk)["ok"]))
+	assert_true(bool(exp.can_enter("bai_gu_mountain", walk)["ok"]))
+	assert_true(bool(exp.can_enter("shang_clan_city", walk)["ok"]))
+	assert_false(bool(exp.can_enter("san_cha_mountain", walk)["ok"]))
+
+	var to_baigu: Dictionary = exp.travel_to("bai_gu_mountain", walk)
+	assert_true(bool(to_baigu["ok"]))
+	assert_eq(exp.current_location_id, "bai_gu_mountain")
+	var stones_before: int = walk.stones
+	var ev1: Dictionary = exp.trigger_landmark_event(walk, meta)
+	assert_true(bool(ev1["ok"]))
+	assert_eq(walk.stones, stones_before + 95)
+	assert_true(meta.is_gu_unlocked("bone_spear_gu"))
+	# 同世不可重复领取白骨传承。
+	assert_false(bool(exp.trigger_landmark_event(walk, meta)["ok"]))
+
+	# 商家城赌石（押 20 元石，首次结交商心慈得 65 元石净赚 +45）。
+	assert_true(bool(exp.travel_to("shang_clan_city", walk)["ok"]))
+	var before_shang: int = walk.stones
+	var ev_shang: Dictionary = exp.trigger_landmark_event(walk, meta)
+	assert_true(bool(ev_shang["ok"]))
+	assert_eq(walk.stones, before_shang - 20 + 65)
+
+	# 4. 三转入三叉山、四转登义天山。
+	walk.practice.rank = 3
+	assert_true(bool(exp.travel_to("san_cha_mountain", walk)["ok"]))
+	assert_true(bool(exp.trigger_landmark_event(walk, meta)["ok"]))
+	assert_true(meta.is_gu_unlocked("enslave_hound_tame"))
+	walk.practice.rank = 4
+	assert_true(bool(exp.travel_to("yi_tian_mountain", walk)["ok"]))
+	assert_true(bool(exp.trigger_landmark_event(walk, meta)["ok"]))
+
+	# 5. 春秋蝉轮回重置传承领取，保留已探南疆秘地。
+	exp.perform_rebirth(walk, meta)
+	assert_eq(exp.current_location_id, VillageExpedition.HOME_ID)
+	assert_false(exp.is_event_claimed("evt_baigu_inheritance"))
+
+	# 6. 南疆全境舆图 UI 16 节点按钮零重叠。
+	var ov: VillageExpeditionOverlay = VillageExpeditionOverlay.new()
+	ov.size = Vector2(1280, 720)
+	add_child_autofree(ov)
+	ov.open(exp, walk)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var btns: Dictionary = ov.get("_node_btns") as Dictionary
+	assert_eq(btns.size(), 16)
+	var rects: Array[Rect2] = []
+	for lid: String in btns:
+		var b: Button = btns[lid] as Button
+		var r: Rect2 = b.get_global_rect()
+		for prev: Rect2 in rects:
+			assert_false(r.intersects(prev), "南疆全境节点按钮不应重叠：%s" % lid)
+		rects.append(r)
+

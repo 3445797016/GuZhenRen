@@ -1,5 +1,11 @@
 # 设计与架构决策记录（DECISIONS）
 
+## 2026-12-27 独立扩展 `data/southern_border.json` 承载 16 处南疆全境舆图
+
+- **问题**：需要将南疆地图从青茅山周边 9 处扩展至原著完整南疆路线（青茅三寨 → 黄龙河 → 白骨山 → 商家城 → 三叉山 → 义天山），同时既有归档测试 `test_local_map_switch.gd` 严格校验旧 `data/locations.json` 为 9 处地点。
+- **决定**：新增纯数据驱动的 [data/southern_border.json](../data/southern_border.json) 供统一山寨的 [village_expedition.gd](../core/sim/village_expedition.gd) 与 [expedition_map_overlay.gd](../scenes/village/expedition_map_overlay.gd) 读取，完整兼容旧 9 处 ID 与 3 日碎石墟最短路线，并新增 7 处原著核心地标、`min_rank` 1~4 转境界门槛与 `landmark_event` 奇遇/传承配置。
+- **理由**：零破坏历史回归基线，所有南疆新增地标、连线、境界门槛与传承奖励完全数据驱动，后续继续扩展五域（中洲/北原/东海/西漠）亦可直接沿用同一结构。
+
 ## 2026-12-27 融合 `df43e9c`（十息存续 / 小吃仙蛊 / 淬体 / 气囊 / 万我 / 力道大手印）与 360 格全卷库存去重
 
 - 将 `origin/feat/guyue-mainline-gu`（`00060b5` → `5e858a8` → `df43e9c`）完整并入统一版 `main`，保留全部 60 条炼方与 31 项杀招/联用及全部 360 格图鉴。
