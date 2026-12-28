@@ -20,6 +20,8 @@ var _zoom: float = 17
 var _msg: String = ""
 const Weather = preload("res://scenes/village/trail_weather.gd")
 var weather: Weather = Weather.new()
+const Arts = preload("res://core/sim/border_arts.gd")
+var arts: Arts = Arts.new()
 var _choosing: bool = false
 var _clock: float = 0
 var _buttons: Dictionary = {}
@@ -216,6 +218,8 @@ func _pose(shift: Vector2, dt: float) -> void:
 	_foot.position = avatar.position
 	camera.size = lerpf(camera.size,_zoom,1-exp(-10*dt))
 	camera.position = avatar.position+camera.basis.z*46+camera.basis.y*camera.size*0.12
+	if arts.pulse>0 and arts.stagger>0:
+		camera.position.x += sin(arts.pulse*60)*arts.pulse*0.27
 	for s: Sprite3D in _front:
 		var d: Vector3 = s.position-avatar.position
 		var hides: bool = d.z>0 and d.z*0.69<s.texture.get_height()*s.pixel_size*s.scale.y+0.45 and absf(d.x)<s.pixel_size*s.texture.get_width()*0.52
@@ -225,6 +229,9 @@ func _pose(shift: Vector2, dt: float) -> void:
 ## 与村内共用手柄、键盘和存档节奏。
 func tick(input: Vector2, distance: float, dt: float) -> void:
 	if field.area.get("kind","")=="wall":
+		var before: int = walk.practice.shock
+		distance *= arts.tick(walk,dt,input.is_zero_approx() and field.trail.is_empty())
+		_dirty = _dirty or before!=walk.practice.shock
 		distance *= walk.roads.pace(1.0-absf(field.pos.y)/4.0)
 	var shift: Vector2 = field.move(input,distance)
 	_pose(shift,dt)
@@ -265,6 +272,9 @@ func _go(i: int) -> void:
 ## 村外独占互动与选路输入。
 func handle(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
+		if not _choosing and event.keycode in [KEY_1,KEY_2,KEY_3,KEY_4]:
+			_cast(event.keycode-KEY_1)
+			return
 		match event.keycode:
 			KEY_E,KEY_ENTER: _use()
 			KEY_1: _use(0)
@@ -281,6 +291,9 @@ func handle(event: InputEvent) -> void:
 			MOUSE_BUTTON_LEFT:
 				for key: String in _buttons:
 					if _buttons[key].has_point(event.position):
+						if key.begins_with("cast_"):
+							_cast(int(key.substr(5)))
+							return
 						match key:
 							"map": leave.emit("")
 							"next": leave.emit(_next())
@@ -351,6 +364,51 @@ func _next() -> String:
 	return next if next!="" else "home"
 
 
+func _cast(slot: int) -> void:
+	if _choosing or field.area.get("kind","")!="wall":
+		return
+	if slot<3 and walk.practice.slots[slot] in [walk.practice.book.border.travel,walk.practice.book.border.fetus]:
+		leave.emit("")
+		return
+	_msg = arts.cast(walk,slot)
+	_clock = 3.5
+	changed.emit()
+
+
+func _wall_bar(center: float) -> void:
+	var p: GuPractice = walk.practice
+	var cfg: Dictionary = p.book.border
+	var line: String = cfg.ui.inside if arts.inside(walk) else cfg.ui.safe
+	if p.sovereign:
+		line = cfg.ui.sovereign
+	elif p.rank<p.b.immortal:
+		line = cfg.ui.mortal
+	elif p.shock>=cfg.limit:
+		line = cfg.ui.stop if arts.inside(walk) else cfg.ui.hit % p.shock
+	var hue: Color = Color("ff9575") if p.shock>=cfg.limit*.65 else JADE
+	var bar: Rect2 = Rect2(center-190,97,380,5)
+	overlay.draw_rect(bar,Color("10191d"))
+	bar.size.x *= float(p.shock)/cfg.limit
+	overlay.draw_rect(bar,hue)
+	if arts.pulse>0 or arts.ward:
+		var foot: Vector2 = camera.unproject_position(avatar.position)
+		var ripple: Color = Color("ff6b52") if arts.stagger>0 else (GOLD if arts.ward else JADE)
+		ripple.a = 0.65 if arts.ward else minf(1.0,arts.pulse*2.1)
+		overlay.draw_arc(foot,34+100*(0.48-arts.pulse),0,TAU,56,ripple,2.6,true)
+	_tag("",line,Vector2(center,38),380,hue)
+	_tag("",cfg.ui.status % [p.shock,cfg.limit,p.mind,p.beads],Vector2(center,78),380,hue)
+	if _choosing:
+		return
+	for i: int in 4:
+		var label: String = cfg.ui.empty
+		if i==3:
+			if p.move>=0:
+				label = p.book.moves[p.move].name
+		elif p.slots[i]!="":
+			label = p.items[p.slots[i]].name
+		_tag("cast_"+str(i),str(i+1)+" "+label,Vector2(center+(i-1.5)*146,overlay.size.y-30),142,JADE if arts.cooldown<=0 else GOLD)
+
+
 func _draw_hud() -> void:
 	var size: Vector2 = overlay.size
 	var center: float = size.x*0.5
@@ -394,4 +452,8 @@ func _draw_hud() -> void:
 		overlay.draw_rect(rect,Color("10241ef2"))
 		overlay.draw_rect(rect,GOLD,false,1.0)
 		overlay.draw_multiline_string(ThemeDB.fallback_font,rect.position+Vector2(8,25),_msg,HORIZONTAL_ALIGNMENT_CENTER,w-16,17,2,GOLD)
+	if field.area.get("kind","")=="wall":
+		_wall_bar(center)
+		if not _choosing:
+			return
 	_tag("",field.extra.ui.choose if _choosing else ui.hint,Vector2(center,size.y-30),600,JADE)

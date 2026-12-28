@@ -35,11 +35,78 @@ const SouthTrail = preload("res://core/sim/south_trail.gd")
 var south: SouthTrail
 var layer_id: String = ""
 var browsing: bool = false
+const Arts = preload("res://core/sim/border_arts.gd")
+var walk: VillageWalk
+var _focus: float = 0.0
+var _destination: String = ""
+var _confirm: bool = false
+
+
+func _special(key: String) -> void:
+	if walk==null or running or browsing:
+		return
+	var cfg: Dictionary = walk.practice.book.border
+	if key=="jump":
+		_confirm = false
+		_notice = Arts.check_jump(walk,selected)
+		if _notice=="":
+			_destination = selected
+			_focus = cfg.seconds
+			_notice = cfg.ui.wait % ceili(_focus)
+	elif key=="body":
+		if not _confirm:
+			_confirm = true
+			_notice = cfg.ui.confirm
+		else:
+			_confirm = false
+			_notice = Arts.transform(walk)
+			if _notice=="":
+				route = roads.plan(selected)
+				_notice = cfg.ui.changed
+				checkpoint.emit()
+	queue_redraw()
+
+
+func _channel(dt: float) -> void:
+	var info: Dictionary = walk.practice.book.border.ui
+	_focus = maxf(0,_focus-dt)
+	if _focus>0:
+		_notice = info.wait % ceili(_focus)
+	else:
+		var error: String = Arts.land(walk,_destination)
+		if error=="":
+			route = roads.plan(selected)
+			_sheet(roads.data.sites[selected][0])
+			_notice = info.land % _name(selected)
+			checkpoint.emit()
+		else:
+			_notice = error
+		_destination = ""
+	queue_redraw()
+
+
+func _special_bar() -> void:
+	if walk==null or running or browsing:
+		_label(ui.caption,Vector2(567,698),15,GOLD)
+		return
+	var p: GuPractice = walk.practice
+	var cfg: Dictionary = p.book.border
+	if _focus>0:
+		_label(cfg.ui.wait % ceili(_focus),Vector2(571,699),16,JADE)
+		return
+	if p.bag.has(cfg.travel):
+		_box("jump",cfg.ui.jump,Rect2(571,671,194,40),p.rank==p.items[cfg.travel].rank)
+	if p.sovereign:
+		_label(cfg.ui.free,Vector2(786,698),15,JADE)
+	elif p.bag.has(cfg.fetus):
+		_box("body",cfg.ui.body,Rect2(776,671,194,40),_confirm)
+	elif not p.bag.has(cfg.travel):
+		_label(ui.caption,Vector2(567,698),15,GOLD)
 
 
 ## 天地行记复用地面路网，先抵达对应入口才能进入外景。
 func select_layer(id: String) -> void:
-	if running or south==null or not south.available(id):
+	if running or _focus>0 or south==null or not south.available(id):
 		return
 	var dest: Dictionary = south.layers.sites[id]
 	browsing = false
@@ -80,7 +147,7 @@ func _crossing() -> void:
 			if first=="":
 				first = info.wall % [roads.layers.walls[a],roads.layers.walls[b]]
 	if first!="":
-		_label(info.clear if roads.era>=2 else first,Vector2(994,537),15,JADE)
+		_label(info.clear if roads.era>=2 else (walk.practice.book.border.ui.free if roads.sovereign and walk!=null else first),Vector2(994,537),15,JADE)
 		_label(info.rank % [roads.rank,delay],Vector2(994,558),15,GOLD)
 
 
@@ -94,6 +161,9 @@ func fit() -> void:
 
 ## 开图时从上一个落脚点选择目标。
 func open(state: Roads) -> void:
+	_focus = 0
+	_confirm = false
+	_destination = ""
 	roads = state
 	browsing = false
 	ui = roads.data.ui
@@ -116,8 +186,9 @@ func _sheet(id: String) -> void:
 
 ## 只预览，不扣时间。
 func choose(id: String) -> void:
-	if running or not roads.links.has(id):
+	if running or _focus>0 or not roads.links.has(id):
 		return
+	_confirm = false
 	layer_id = ""
 	selected = id
 	route = roads.plan(id)
@@ -127,7 +198,7 @@ func choose(id: String) -> void:
 
 ## 从南门或当前驿站开始沿最短路径移动。
 func start() -> void:
-	if route.size()<2:
+	if _focus>0 or route.size()<2:
 		return
 	_sheet("world")
 	running = true
@@ -151,6 +222,9 @@ func _leg() -> float:
 
 
 func _process(dt: float) -> void:
+	if visible and _focus>0:
+		_channel(dt)
+		return
 	if not visible or not running:
 		return
 	_elapsed += dt
@@ -242,6 +316,18 @@ func _hit(p: Vector2) -> void:
 
 
 func _action(key: String) -> void:
+	if _focus>0:
+		if key in ["leave","cancel"]:
+			_focus = 0
+			_destination = ""
+			_notice = walk.practice.book.border.ui.cancel
+			queue_redraw()
+		return
+	if key!="body":
+		_confirm = false
+	if key in ["jump","body"]:
+		_special(key)
+		return
 	if key=="layers" and south!=null and not running:
 		browsing = not browsing
 		_buttons.clear()
@@ -296,6 +382,8 @@ func handle(event: InputEvent) -> void:
 		match event.keycode:
 			KEY_ESCAPE,KEY_TAB,KEY_M: _action("leave")
 			KEY_ENTER: _action("go")
+			KEY_F: _action("jump")
+			KEY_Y: _action("body")
 		return
 	if event is InputEventScreenTouch:
 		if event.pressed and _touch<0:
@@ -416,7 +504,7 @@ func _draw() -> void:
 	_box("+","+",Rect2(915,15,55,40))
 	_box("leave",ui.stop if running else (ui.close if roads.at==HOME else ui.home),Rect2(989,15,273,40))
 	_label(ui.hint,Vector2(22,698),16,JADE)
-	_label(ui.caption,Vector2(567,698),15,GOLD)
+	_special_bar()
 	_label(ui.now % _name(roads.at),Vector2(994,94),18,JADE)
 	var site: Array = roads.data.sites[selected]
 	_label(roads.data.regions[site[0]]+"  /  "+site[1],Vector2(994,136),23,GOLD)
@@ -464,4 +552,13 @@ func _draw() -> void:
 			_label(note,Vector2(994,543),16,GOLD)
 	if south!=null and not running:
 		_layers()
-	_box("go",ui.stop if running else action,Rect2(990,600,270,65),true)
+	if _focus>0:
+		var ratio: float = 1.0-_focus/walk.practice.book.border.seconds
+		var center: Vector2 = marker(selected)
+		if MAP.grow(-58).has_point(center) and _local_site(selected):
+			draw_arc(center,48-18*ratio,0,TAU,64,JADE,2.0,true)
+			draw_arc(center,55,0,maxf(0.01,TAU*ratio),64,GOLD,4.0,true)
+		draw_rect(Rect2(990,591,270*ratio,4),JADE)
+		_box("cancel",ui.stop,Rect2(990,600,270,65),true)
+	else:
+		_box("go",ui.stop if running else action,Rect2(990,600,270,65),true)

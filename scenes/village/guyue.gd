@@ -79,6 +79,7 @@ func _ready() -> void:
 	atlas.close_map.connect(_close_regions)
 	atlas.checkpoint.connect(_save)
 	atlas.south = v.south
+	atlas.walk = v
 	atlas.explore.connect(_enter_south)
 	get_viewport().size_changed.connect(atlas.fit)
 	hud.regions_requested.connect(_regions)
@@ -116,6 +117,7 @@ func _regions() -> void:
 	stick.hide()
 	hud.hide()
 	v.roads.rank = v.practice.rank
+	v.roads.sovereign = v.practice.sovereign
 	v.roads.era = v.south.era()
 	atlas.open(v.roads)
 

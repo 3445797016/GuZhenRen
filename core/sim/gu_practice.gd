@@ -13,6 +13,8 @@ var move: int = -1
 var day: int = 1
 var money: int
 var rank: int = 1
+var sovereign: bool = false
+var shock: int = 0
 var stage: int = 0
 var wall: int = 0
 var quiet: float = 0.0
@@ -104,7 +106,7 @@ func can_substitute(id: String) -> bool:
 	if not items.has(id) or id==book.snack:
 		return false
 	var x: Dictionary = items[id]
-	return x.rank==6 and not x.get("self_feed",false) and not x.has("storage") and not x.has("annual") and not x.get("feed_life",false)
+	return x.rank==6 and not x.get("bead_feed",false) and not x.get("self_feed",false) and not x.has("storage") and not x.has("annual") and not x.get("feed_life",false)
 
 
 ## 每份抵扣按百分之一元石累计。预览和结算共享同一算法。
@@ -133,6 +135,8 @@ func price(kind: String, id: String) -> int:
 		var deficit: int = maxi(0,resistance(id)-reserve)
 		return ceili(deficit/b.bulk)
 	if kind=="feed":
+		if items[id].get("bead_feed",false):
+			return 0
 		if items[id].has("storage") or items[id].get("feed_life",false) or items[id].get("self_feed",false):
 			return 0
 		var row: Dictionary = bag.get(id,{"raw":0,"bound":0})
@@ -198,6 +202,8 @@ func manage(kind: String, id: String, slot: int = 0) -> String:
 		return ui.short
 	match kind:
 		"buy":
+			if sovereign and id==book.border.fetus:
+				return ui.unique
 			if id==book.oath and bag.has(id):
 				return ui.brief_full
 			if item.rank>=b.immortal and bag.has(id):
@@ -218,6 +224,14 @@ func manage(kind: String, id: String, slot: int = 0) -> String:
 				return ui.special_storage
 			if item.get("self_feed",false):
 				return ui.auto
+			if item.get("bead_feed",false):
+				if bag[id].food>0:
+					return ui.busy
+				if beads<1:
+					return ui.immortal
+				beads -= 1
+				bag[id].food = int(item.days)
+				return ui.ok
 			if bag[id].food>=b.limit:
 				return ui.busy
 			if item.has("annual"):
@@ -304,6 +318,7 @@ func tick_day(harvest: bool = true, clock_managed: bool = false) -> void:
 	if not clock_managed and crystal():
 		reset_wall()
 	day += 1
+	shock = 0
 	lost = 0
 	if harvest:
 		money += int(b.harvest)
@@ -426,7 +441,7 @@ func reward() -> String:
 
 ## 只保存永久进度，切磋中的状态不会带入下一场。
 func snapshot() -> Dictionary:
-	return {"version":1,"wall":wall,"quiet":quiet,"slurry":slurry,"slurry_wait":slurry_wait,"credit":credit,"temper":temper.duplicate(),
+	return {"version":1,"sovereign":sovereign,"shock":shock,"wall":wall,"quiet":quiet,"slurry":slurry,"slurry_wait":slurry_wait,"credit":credit,"temper":temper.duplicate(),
 		"breaths":breaths,"rain_days":rain_days,"frog_stones":frog_stones,"annual_days":annual_days,"gates":gates.duplicate(),"venom":venom,"blood_day":blood_day,"physique":physique.duplicate(),"stone":stone,
 		"vault":vault,"frozen":frozen.duplicate(),"years":years,"leaf_until":leaf_until,"bag":bag.duplicate(true),"slots":slots.duplicate(),"move":move,
 		"day":day,"money":money,"rank":rank,"stage":stage,"wins":wins,"total":total,
@@ -462,7 +477,7 @@ func restore(s: Variant) -> bool:
 		if not items.has(id) or items[id].get("legacy_rank",items[id].rank)>s.rank or not s.bag[id] is Dictionary:
 			return false
 		var r: Dictionary = s.bag[id]
-		if not _number(r.get("food"),1-int(b.starve),int(b.limit)) or not _number(r.get("raw"),0) or not _number(r.get("bound"),0):
+		if not _number(r.get("food"),1-int(b.starve),int(items[id].days if items[id].get("bead_feed",false) else b.limit)) or not _number(r.get("raw"),0) or not _number(r.get("bound"),0):
 			return false
 		if r.raw+r.bound<1 or (items[id].rank>=b.immortal and r.raw+r.bound>1):
 			return false
@@ -524,6 +539,14 @@ func restore(s: Variant) -> bool:
 		if not caps.has(key) or not _number(s.temper[key],0,caps[key]):
 			return false
 		progress[key] = int(s.temper[key])
+	if not s.get("sovereign",false) is bool or not _number(s.get("shock",0),0,int(book.border.limit)):
+		return false
+	if s.get("sovereign",false) and (s.rank<items[book.border.fetus].rank or clean.has(book.border.fetus)):
+		return false
+	if s.get("shock",0)>0 and (s.rank<b.immortal or s.get("sovereign",false)):
+		return false
+	sovereign = s.get("sovereign",false)
+	shock = int(s.get("shock",0))
 	temper = progress
 	credit = int(s.get("credit",0))
 	slurry = int(s.get("slurry",0))

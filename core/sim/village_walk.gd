@@ -586,6 +586,7 @@ func migrate_save(value: Variant) -> bool:
 	roads = itinerary
 	south = field
 	roads.rank = practice.rank
+	roads.sovereign = practice.sovereign
 	roads.era = south.era()
 	pos = restored
 	step = int(value.step)
@@ -672,6 +673,8 @@ func explore(slot: int) -> String:
 	var item: Dictionary = practice.items[id]
 	if not practice.can_provision(item):
 		return practice.ui.missing
+	if id==practice.book.border.travel or id==practice.book.border.fetus:
+		return item.description
 	if not item.has("travel"):
 		return practice.ui.nobattle
 	var target: String = practice.slots[(slot+1)%3]
@@ -684,6 +687,8 @@ func explore(slot: int) -> String:
 			return practice.ui.special_storage
 		if item.travel=="ripen" and (practice.rain_days<1 or practice.count(practice.book.grass)<1):
 			return practice.ui.no_rain
+		if item.travel=="pantry" and practice.items[target].get("bead_feed",false):
+			return practice.ui.special_storage
 		if item.travel=="snack":
 			if practice.slurry>=practice.book.slurry_limit:
 				return practice.ui.slurry_full

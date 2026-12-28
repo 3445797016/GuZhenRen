@@ -1,4 +1,5 @@
 {
+ "border": {"travel":"fixed_travel","fetus":"energy_08","seconds":3,"width":4,"limit":100,"loss":18,"burn":12,"recovery":10,"stagger":2.5,"shock":[14,25,30,47],"boost":3.5,"swift":["flight","dash","hide","storm"],"ward":["ward","armor","fortune","supply","giant"],"mend":["heal","clean","rewind"],"ui":{"feed":"喂养 · 1 仙元","jump":"F  定仙游 · 1 仙元","wait":"定仙游 · 凝神 %d 息   Esc 取消","cancel":"已收回心神，未耗仙元","seen":"需亲临过的异地，方能忆起景象","heavy":"道痕过重，六转定仙游无法载动","land":"定仙游抵达%s · 未走界壁","body":"Y  化至尊仙体","confirm":"再按 Y · 消耗仙胎与 1 仙元","changed":"已化至尊仙体，五域界壁再无阻碍","free":"至尊仙体 · 界壁无阻","stop":"仙窍受创，退到壁外静止调息","hurt":"仙窍反噬！真元与心神受损，退至壁外调息","tremor":"%s · 震荡 +%d","normal":"%s · %s","effects":["开路","疾行","护身","调息"],"status":"震荡 %d/%d   心神 %d   仙元 %d","safe":"壁外 · 静止可平复震荡","inside":"壁内 · 催蛊震窍，杀招更甚","mortal":"凡窍 · 不受仙窍震荡","blocked":"此蛊无法在界壁中开路","busy":"催动未歇","prompt":"1–3 催蛊 · 4 杀招 · 离开光幕静止调息","empty":"未装配","hit":"震荡 %d · 调息中","sovereign":"至尊仙体 · 免受界壁反噬"}},
  "blade": "moon_01",
  "liquor": "wine_01",
  "leaf": "heal_02",
@@ -1328,6 +1329,7 @@
  "slurry_step": 6,
  "slurry_wait": 3,
  "items": {
+  "fixed_travel": {"name":"定仙游","rank":6,"effect":"flight","food":"青提仙元一颗","days":2190,"bead_feed":true,"description":"在五域舆图按 F 回到曾到访地点","outside":true,"actions":[["fixed_travel",1]],"evidence":"第 3293、3350、3523、5284 页","food_pages":"2012、3322","period":"六年一餐"},
   "moon_01": {"name":"月光蛊","rank":1,"effect":"moon","food":"月兰两瓣或一瓣配一根知心草","days":5,"ration_cost":2,"evidence":"第 474 页 · 机制改编","food_pages":"101–102、167","period":"每日早晚各一顿"},
   "far_01": {"name":"月痕蛊","rank":2,"effect":"far","food":"月兰花瓣（推演）","evidence":"第 474 页 · 机制改编"},
   "arc_01": {"name":"月旋蛊","rank":2,"effect":"arc","food":"月兰花瓣（推演）"},
@@ -1491,7 +1493,7 @@
   "energy_05": {"name":"希望蛊","rank":1,"effect":"energy","food":"食料待核（代粮）","projection":true,"description":"希望启智","actions":[["mind",2],["once",1]]},
   "energy_06": {"name":"血颅蛊","rank":4,"effect":"energy","food":"鲜血","description":"血祭扩充","actions":[["blood",2],["reserve",2]],"ration_cost":2,"days":4,"food_pages":"955、969","period":"未给出固定间隔"},
   "energy_07": {"name":"宝光蛊","rank":8,"effect":"energy","food":"食料待核（代粮）","description":"鉴别下一栏蛊价","actions":[["value",1]],"travel":"value","outside":true,"evidence":"第 2286 页 · 机制改编"},
-  "energy_08": {"name":"至尊仙胎蛊","rank":9,"effect":"energy","food":"同转他人仙窍","projection":true,"description":"重塑躯窍","actions":[["refill",1],["recover",1],["once",1]],"food_pages":"6870–6871、11253","period":"九转成体后，周期待核"},
+  "energy_08": {"name":"至尊仙胎蛊","rank":9,"effect":"energy","food":"同转他人仙窍","outside":true,"description":"舆图按 Y 消耗此蛊，重塑至尊仙体","actions":[["sovereign",1]],"evidence":"第 5152、5155 页 · 成体流程改编","food_pages":"6870–6871、11253","period":"九转成体后，周期待核"},
   "summon_01": {"name":"驭犬蛊","rank":1,"effect":"summon","food":"食料待核（代粮）","description":"轻烟役犬 · 用后即耗","actions":[["summon",2],["chase",1],["once",1]],"evidence":"第 2146 页 · 驭兽通则改编"},
   "summon_02": {"name":"游僵蛊","rank":2,"effect":"summon","food":"食料待核（代粮）","description":"化僵抗拳耗血","actions":[["blood",1],["melee",4],["power",1]],"evidence":"第 570 页 · 机制改编"},
   "summon_03": {"name":"毛僵蛊","rank":3,"effect":"summon","food":"食料待核（代粮）","description":"毛僵反刺","actions":[["thorn",2],["armor",2]]},

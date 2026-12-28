@@ -352,6 +352,8 @@ func _item(id: String) -> void:
 		var enabled: bool = key=="buy" or (p.bag.has(id) and (key!="feed" or (not item.has("storage") and not item.get("self_feed",false))))
 		var price: int = p.price(key,id)
 		var caption: String = t[key] % price if price>0 else t[key].get_slice(" ",0)
+		if key=="feed" and item.get("bead_feed",false):
+			caption = p.book.border.ui.feed
 		if key=="feed" and item.get("feed_life",false):
 			var meal: String = p.lifespan_meal()
 			if meal!="":
