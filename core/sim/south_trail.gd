@@ -3,6 +3,10 @@ extends RefCounted
 const FILE: String = "res://data/south_trails.json"
 const BOUNDS: Rect2 = Rect2(-20,-15,40,30)
 var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(FILE))
+const REGIONAL: String = "res://data/regional_trails.json"
+var extra: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(REGIONAL))
+var catalog: Dictionary = {}
+var region: String = "south"
 var progress: Dictionary = {}
 var positions: Dictionary = {}
 var site: String = ""
@@ -14,17 +18,18 @@ var _blocks: Array[Rect2] = []
 var _grid: AStarGrid2D = AStarGrid2D.new()
 
 
+func _init() -> void:
+	catalog = data.sites.duplicate()
+	catalog.merge(extra.sites)
+
+
 ## 按建筑基座与桥面重建步行网格。
 func enter(id: String) -> bool:
-	if not data.sites.has(id):
+	if not catalog.has(id):
 		return false
 	site = id
-	area = data.sites[id]
+	_configure(id)
 	trail.clear()
-	_blocks.clear()
-	for o: Array in area.objects:
-		var half: float = float(o[3])*0.42
-		_blocks.append(Rect2(o[1]-half,o[2]-half*0.73,half*2,half*0.73+0.42))
 	_grid = AStarGrid2D.new()
 	_grid.region = Rect2i(-40,-30,80,60)
 	_grid.cell_size = Vector2(0.5,0.5)
@@ -40,6 +45,15 @@ func enter(id: String) -> bool:
 	return true
 
 
+func _configure(id: String) -> void:
+	area = catalog[id]
+	region = area.get("region","south")
+	_blocks.clear()
+	for o: Array in area.objects:
+		var half: float = float(o[3])*0.42
+		_blocks.append(Rect2(o[1]-half,o[2]-half*0.73,half*2,half*0.73+0.42))
+
+
 ## 小地图按碰撞基座画出建筑和山石。
 func footprints() -> Array[Rect2]:
 	return _blocks
@@ -49,6 +63,12 @@ func footprints() -> Array[Rect2]:
 func walkable(p: Vector2) -> bool:
 	if not BOUNDS.has_point(p):
 		return false
+	if area.get("island",false) and absf(p.y)>=3.0 and Vector2(p.x/19.0,(absf(p.y)-9.0)/7.0).length_squared()>1.0:
+		return false
+	if area.has("pool"):
+		var lake: Array = area.pool
+		if ((p-Vector2(lake[0],lake[1]))/Vector2(lake[2],lake[3])).length_squared()<1.0:
+			return false
 	if area.has("bridge") and absf(p.y)<3.0 and absf(p.x-area.bridge[0])>1.2 and absf(p.x-area.bridge[1])>1.2:
 		return false
 	for box: Rect2 in _blocks:
@@ -120,22 +140,31 @@ func nearby() -> int:
 ## 已完成的站数，不要求按固定顺序到访。
 func completed() -> int:
 	var count: int = 0
-	for value: Variant in progress.values():
-		if value==3:
+	for id: String in catalog:
+		if catalog[id].get("region","south")==region and progress.get(id,0)==3:
 			count += 1
 	return count
 
 
 ## 返回尚未完成的下一站。
 func suggest() -> String:
-	for id: String in data.sites:
-		if progress.get(id,0)<3:
+	for id: String in catalog:
+		if catalog[id].get("region","south")==region and progress.get(id,0)<3:
 			return id
 	return "home"
 
 
+## 当前域任务站总数，不计青茅山主村。
+func regional_size() -> int:
+	var count: int = 0
+	for id: String in catalog:
+		if catalog[id].get("region","south")==region:
+			count += 1
+	return count
+
+
 ## 实地调查后返回提示和一次性奖励，重访可回看。
-func inspect() -> Dictionary:
+func inspect(choice: int = -1) -> Dictionary:
 	var i: int = nearby()
 	if i<0:
 		return {}
@@ -146,13 +175,16 @@ func inspect() -> Dictionary:
 	if i>expected:
 		text = data.ui.later % area.points[expected][2]
 	elif i==expected:
+		if i==1 and area.has("options") and choice!=int(area.answer):
+			return {"text":area.points[0][4] if choice<0 else extra.ui.retry,"stones":0,"choose":true}
 		progress[site] = expected+1
 		if expected==2:
 			stones = int(area.reward)
 			text += data.ui.reward % stones
-			if completed()==data.sites.size():
-				stones += int(data.bonus)
-				text += data.ui.summary % int(data.bonus)
+			if completed()==regional_size():
+				var book: Dictionary = extra if area.has("region") else data
+				stones += int(book.bonus)
+				text += book.ui.summary % int(book.bonus)
 	return {"text":text,"stones":stones}
 
 
@@ -168,18 +200,18 @@ func restore(raw: Variant, visited: Array[String]) -> bool:
 	var clean: Dictionary = {}
 	for id: Variant in raw.progress:
 		var n: Variant = raw.progress[id]
-		if not data.sites.has(id) or not visited.has(id) or typeof(n) not in [TYPE_INT,TYPE_FLOAT] or not is_finite(n) or n<0 or n>3 or int(n)!=n:
+		if not catalog.has(id) or not visited.has(id) or typeof(n) not in [TYPE_INT,TYPE_FLOAT] or not is_finite(n) or n<0 or n>3 or int(n)!=n:
 			return false
 		clean[id] = int(n)
 	var probe: Variant = get_script().new()
 	for id: Variant in raw.positions:
 		var pair: Variant = raw.positions[id]
-		if not data.sites.has(id) or not visited.has(id) or not pair is Array or pair.size()!=2:
+		if not catalog.has(id) or not visited.has(id) or not pair is Array or pair.size()!=2:
 			return false
 		for n: Variant in pair:
 			if typeof(n) not in [TYPE_FLOAT,TYPE_INT] or not is_finite(n):
 				return false
-		probe.enter(id)
+		probe._configure(id)
 		if not probe.walkable(Vector2(pair[0],pair[1])):
 			return false
 	progress = clean

@@ -1,5 +1,5 @@
 extends Node3D
-## 可复用的南疆外景。村落只保留南门落点，镜头和步行使用本站坐标。
+## 可复用的五域外景。村落只保留南门落点，镜头和步行使用本站坐标。
 signal leave(target: String)
 signal changed
 const Trail = preload("res://core/sim/south_trail.gd")
@@ -18,6 +18,9 @@ var _front: Array[Sprite3D] = []
 var _foot: Sprite3D
 var _zoom: float = 17
 var _msg: String = ""
+const Weather = preload("res://scenes/village/trail_weather.gd")
+var weather: Weather = Weather.new()
+var _choosing: bool = false
 var _clock: float = 0
 var _buttons: Dictionary = {}
 var _dirty: bool = false
@@ -63,8 +66,19 @@ func _ground() -> void:
 	mat.shader = FLOOR
 	mat.set_shader_parameter("tiles",preload("res://assets/art/village/hd/terrain.png"))
 	mat.set_shader_parameter("tint",Color(field.area.color))
-	mat.set_shader_parameter("bone",field.site=="bone")
+	mat.set_shader_parameter("bone",field.site=="bone" or field.area.get("kind","") in ["stone","lava"])
 	mat.set_shader_parameter("city",field.area.get("city",false))
+	var kind: String = field.area.get("kind","")
+	mat.set_shader_parameter("island",field.area.get("island",false))
+	mat.set_shader_parameter("sand",kind in ["sand","ghost","bare"] or (field.region=="west" and kind=="pool"))
+	mat.set_shader_parameter("snow",kind in ["snow","ice","frost"])
+	mat.set_shader_parameter("mist",kind in ["cloud","mist","ghost"])
+	mat.set_shader_parameter("lava",kind=="lava")
+	if field.area.has("pool"):
+		var lake: Array = field.area.pool
+		mat.set_shader_parameter("pool",Vector4(lake[0],lake[1],lake[2],lake[3]))
+		mat.set_shader_parameter("has_water",true)
+		mat.set_shader_parameter("water",Color(field.area.river))
 	var segments: PackedVector4Array = []
 	var prev: Vector2 = Vector2(0,14)
 	for i: int in 3:
@@ -138,26 +152,34 @@ func _sprite(id: int, p: Vector2, w: float, house: bool = false) -> Sprite3D:
 
 
 func _scenery() -> void:
+	var kind: String = field.area.get("kind","")
+	var island: bool = field.area.get("island",false)
+	var barren: bool = kind in ["snow","ice","stone","bare","sand","lava","ghost","frost"]
 	for a: Array in field.area.objects:
 		var p: Vector2 = Vector2(a[1],a[2])
-		var s: Sprite3D = _sprite(3 if a[0]==5 else int(a[0]),p,a[3],a[0]!=5)
+		var art_id: int = int(a[0])
+		var s: Sprite3D = _sprite(3 if art_id==5 else (0 if art_id==6 else art_id),p,a[3],art_id<5)
 		_shadow(p,a[3]*1.13)
 		if field.site=="bone":
 			s.modulate = Color(1.66,1.49,1.25)
-		if a[0]!=5:
+		elif art_id>=5 and kind!="":
+			s.modulate = Color.WHITE.lerp(Color(field.area.color)*1.65,0.62)
+			if kind=="grass" or kind=="sand":
+				s.scale.y = 1.65
+		if art_id<5:
 			_sprite(8,p+Vector2(a[3]*0.39,0.25),0.56)
-	for i: int in 22:
+	for i: int in (0 if island else 22):
 		var x: float = -37+i*3.5
-		_sprite(3 if i%3==0 or field.site=="bone" else 0,Vector2(x,-17+sin(i)),6.4+sin(i))
-		_sprite(3 if i%2==0 else 0,Vector2(x,21+sin(i)),4.2)
+		_sprite(3 if barren or i%3==0 or field.site=="bone" else 0,Vector2(x,-17+sin(i)),6.4+sin(i))
+		_sprite(3 if barren or i%2==0 else 0,Vector2(x,21+sin(i)),4.2)
 	for side: float in [-1.0,1.0]:
-		for i: int in 13:
+		for i: int in (0 if island else 13):
 			var z: float = -16+i*2.8
 			if not field.area.has("bridge") or absf(z)>3.5:
-				_sprite(3 if i%2==0 else 0,Vector2(side*(22+sin(i)),z),4.8)
+				_sprite(3 if barren or i%2==0 else 0,Vector2(side*(22+sin(i)),z),4.8)
 	for i: int in 68:
 		var p: Vector2 = Vector2(19*sin(8.2*i),14*cos(13.4*i))
-		if field.walkable(p) and not field.area.get("city",false):
+		if not barren and field.walkable(p) and not field.area.get("city",false) and (not field.area.has("bridge") or absf(p.y)>3.5):
 			_sprite(5 if i%4==0 else 4,p,0.5+0.24*sin(i*3))
 	for i: int in 3:
 		var p: Vector2 = field.point(i)
@@ -190,7 +212,7 @@ func _pose(shift: Vector2, dt: float) -> void:
 	camera.position = avatar.position+camera.basis.z*46+camera.basis.y*camera.size*0.12
 	for s: Sprite3D in _front:
 		var d: Vector3 = s.position-avatar.position
-		var hides: bool = d.z>0 and d.z*0.69<s.texture.get_height()*s.pixel_size+0.45 and absf(d.x)<s.pixel_size*s.texture.get_width()*0.52
+		var hides: bool = d.z>0 and d.z*0.69<s.texture.get_height()*s.pixel_size*s.scale.y+0.45 and absf(d.x)<s.pixel_size*s.texture.get_width()*0.52
 		s.modulate.a = move_toward(s.modulate.a,0.16 if hides else 1.0,dt*6)
 
 
@@ -198,6 +220,10 @@ func _pose(shift: Vector2, dt: float) -> void:
 func tick(input: Vector2, distance: float, dt: float) -> void:
 	var shift: Vector2 = field.move(input,distance)
 	_pose(shift,dt)
+	if _choosing and field.nearby()!=1:
+		_choosing = false
+		_clock = 0
+	weather.time += dt
 	_clock -= dt
 	_interval += dt
 	_dirty = _dirty or not shift.is_zero_approx()
@@ -208,8 +234,11 @@ func tick(input: Vector2, distance: float, dt: float) -> void:
 	overlay.queue_redraw()
 
 
-func _use() -> void:
-	var result: Dictionary = field.inspect()
+func _use(choice: int = -1) -> void:
+	if choice>=0 and not _choosing:
+		return
+	var result: Dictionary = field.inspect(choice)
+	_choosing = result.get("choose",false)
 	if result.is_empty():
 		return
 	walk.stones += int(result.stones)
@@ -229,7 +258,11 @@ func handle(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		match event.keycode:
 			KEY_E,KEY_ENTER: _use()
-			KEY_ESCAPE: field.trail.clear()
+			KEY_1: _use(0)
+			KEY_2: _use(1)
+			KEY_ESCAPE:
+				_choosing = false
+				field.trail.clear()
 			KEY_M: leave.emit("")
 	elif event is InputEventMouseButton and event.pressed:
 		match event.button_index:
@@ -243,7 +276,12 @@ func handle(event: InputEvent) -> void:
 							"map": leave.emit("")
 							"next": leave.emit(field.suggest())
 							"use": _use()
-							"objective": _go(int(field.progress.get(field.site,0)))
+							"first": _use(0)
+							"second": _use(1)
+							"objective":
+								var step: int = field.progress.get(field.site,0)
+								if step<3:
+									_go(step)
 							_: _go(int(key))
 						return
 				var plane: Plane = Plane(Vector3(0,1,VillageArt.SLOPE).normalized(),0)
@@ -265,8 +303,20 @@ func _tag(key: String, text: String, p: Vector2, width: float, color: Color=GOLD
 func _minimap(center: Vector2, done: int) -> void:
 	var frame: Rect2 = Rect2(center-Vector2(92,69),Vector2(184,138))
 	overlay.draw_rect(frame,Color("12281fee"))
+	if field.area.has("pool"):
+		var lake: Array = field.area.pool
+		overlay.draw_set_transform(center+4.6*Vector2(lake[0],lake[1]),0,Vector2(lake[2],lake[3]))
+		overlay.draw_circle(Vector2.ZERO,4.6,Color(field.area.river))
+		overlay.draw_set_transform(Vector2.ZERO)
+	if field.area.get("island",false):
+		overlay.draw_rect(frame,Color(field.area.river))
+		for x: int in range(-18,19):
+			var half: float = 7*sqrt(1.0-pow(x/19.0,2))
+			for sign_y: int in [-1,1]:
+				var height: float = minf(half,6)*4.6
+				overlay.draw_rect(Rect2(center+Vector2(x*4.6-2.3,sign_y*41.4-height),Vector2(4.7,height*2)),Color("243f36"))
 	if field.area.has("bridge"):
-		overlay.draw_rect(Rect2(center-Vector2(92,14),Vector2(184,28)),Color("427c89"))
+		overlay.draw_rect(Rect2(center-Vector2(92,14),Vector2(184,28)),Color(field.area.river))
 		for x: float in field.area.bridge:
 			overlay.draw_rect(Rect2(center+Vector2(x*4.6-6,-16),Vector2(12,32)),Color("be9360"))
 	for box: Rect2 in field.footprints():
@@ -288,6 +338,7 @@ func _draw_hud() -> void:
 	var center: float = size.x*0.5
 	var done: int = field.progress.get(field.site,0)
 	_buttons.clear()
+	weather.paint(overlay,camera,field.area)
 	for i: int in range(0,field.trail.size(),2):
 		overlay.draw_circle(camera.unproject_position(VillageArt.at(field.trail[i],0.1)),3,GOLD)
 	var near: int = field.nearby()
@@ -296,7 +347,7 @@ func _draw_hud() -> void:
 		if p.x>110 and p.x<size.x-110 and (p.y>230 or p.x<size.x-280) and p.y>143 and p.y<size.y-150 and near!=i:
 			_tag(str(i),field.area.points[i][2],p,136,GOLD if i==done else JADE)
 	_tag("",walk.roads.data.sites[field.site][1]+"  ·  "+field.area.title,Vector2(175,38),308)
-	_tag("",ui.journal % field.completed()+"    "+ui.page % int(field.area.page),Vector2(175,78),308,JADE)
+	_tag("",field.extra.ui.journal % [walk.roads.data.regions[field.region],field.completed(),field.regional_size()]+"    "+ui.page % int(field.area.page),Vector2(175,78),308,JADE)
 	if done<3:
 		_tag("objective",ui.step % [field.area.points[done][2],done],Vector2(175,118),308)
 	else:
@@ -304,12 +355,15 @@ func _draw_hud() -> void:
 	_tag("map",ui.map,Vector2(size.x-112,38),184)
 	if size.x>=840 and size.y>=480:
 		_minimap(Vector2(size.x-112,138),done)
-	if near>=0:
+	if _choosing:
+		for i: int in 2:
+			_tag("first" if i==0 else "second",str(i+1)+"  "+field.area.options[i],Vector2(center+(-153 if i==0 else 153),size.y-82),298)
+	elif near>=0:
 		_tag("use",ui.use % field.area.points[near][3],Vector2(center,size.y-82),270)
-	if _clock>0:
+	if _clock>0 or _choosing:
 		var w: float = minf(1150,size.x-40)
 		var rect: Rect2 = Rect2(center-w*0.5,size.y-176,w,66)
 		overlay.draw_rect(rect,Color("10241ef2"))
 		overlay.draw_rect(rect,GOLD,false,1.0)
 		overlay.draw_multiline_string(ThemeDB.fallback_font,rect.position+Vector2(8,25),_msg,HORIZONTAL_ALIGNMENT_CENTER,w-16,17,2,GOLD)
-	_tag("",ui.hint,Vector2(center,size.y-30),600,JADE)
+	_tag("",field.extra.ui.choose if _choosing else ui.hint,Vector2(center,size.y-30),600,JADE)

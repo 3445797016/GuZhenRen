@@ -152,7 +152,7 @@ func _leave_south(target: String="") -> void:
 	cam.size = _zoom
 	cam.position = _camera_at()
 	_regions()
-	atlas._sheet("south")
+	atlas._sheet(v.south.region)
 	if target!="":
 		atlas.choose(target)
 

@@ -210,7 +210,7 @@ func _action(key: String) -> void:
 				depart.emit()
 			elif roads.at==HOME:
 				close_map.emit()
-			elif south!=null and south.data.sites.has(roads.at):
+			elif south!=null and south.catalog.has(roads.at):
 				explore.emit()
 			else:
 				_sheet(roads.data.sites[roads.at][0])
@@ -367,7 +367,7 @@ func _draw() -> void:
 			_box("site_"+id,_name(id),cell,selected==id)
 			if roads.seen.has(id):
 				draw_circle(cell.position+Vector2(9,16),3,INK if id==selected else JADE)
-			if south!=null and south.data.sites.has(id):
+			if south!=null and south.catalog.has(id):
 				for n: int in 3:
 					var p: Vector2 = cell.position+Vector2(44+n*21,28)
 					draw_line(p,p+Vector2(18,0), (INK if selected==id else GOLD) if n<south.progress.get(id,0) else Color("718078"),2)
@@ -384,9 +384,9 @@ func _draw() -> void:
 		_label(ui.visits % [roads.seen.size(),roads.links.size()],Vector2(994,513))
 	_label(_notice,Vector2(994,575),15,JADE)
 	var action: String = ui.start if route.size()>1 else (ui.home_in if roads.at==HOME else ui.focus)
-	if south!=null and south.data.sites.has(selected):
+	if south!=null and south.catalog.has(selected):
 		var count: int = south.progress.get(selected,0)
-		var place: Dictionary = south.data.sites[selected]
+		var place: Dictionary = south.catalog[selected]
 		if route.size()==1:
 			action = south.data.ui.enter
 			var note: String = south.data.ui.done % place.title
