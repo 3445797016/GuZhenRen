@@ -6,6 +6,34 @@ var at: String = HOME
 var seen: Array[String] = [HOME]
 var days: int = 0
 var links: Dictionary = {}
+var layers: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/world_layers.json"))
+var rank: int = 1
+var era: int = 0
+
+
+## 返回跨域额外天数。南疆出身者返乡受到接引，地脉震荡后阻力减弱。
+func delay(a: String, b: String) -> int:
+	if era>=2 or data.sites[a][0]==data.sites[b][0]:
+		return 0
+	var days_out: float = layers.wall_days[clampi(rank,1,layers.wall_days.size())-1]
+	if data.sites[b][0]==layers.native:
+		days_out *= layers.return_factor
+	if era==1:
+		days_out *= layers.thin_factor
+	return roundi(days_out)
+
+
+## 界壁深处拖拽最强；普通地面和五域合一后行速不变。
+func pace(depth: float) -> float:
+	if era>=2:
+		return 1.0
+	var drag: float = (rank-1)*float(layers.drag)*clampf(depth,0,1)
+	return 1.0/(1.0+drag*(float(layers.thin_factor) if era==1 else 1.0))
+
+
+## 选路、预览与抵达用同一权重。
+func cost_between(a: String,b: String) -> int:
+	return int(links[a][b])+delay(a,b)
 
 
 func _init() -> void:
@@ -41,7 +69,7 @@ func plan(target: String) -> Array[String]:
 			break
 		pending.erase(best)
 		for id: String in links[best]:
-			var cost: int = low+links[best][id]
+			var cost: int = low+cost_between(best,id)
 			if cost<costs.get(id,1000000):
 				costs[id] = cost
 				previous[id] = best
@@ -54,7 +82,7 @@ func duration(path: Array[String]) -> int:
 	for i: int in range(1,path.size()):
 		if not links.get(path[i-1],{}).has(path[i]):
 			return -1
-		total += int(links[path[i-1]][path[i]])
+		total += cost_between(path[i-1],path[i])
 	return total
 
 
@@ -62,7 +90,7 @@ func duration(path: Array[String]) -> int:
 func arrive(id: String) -> bool:
 	if not links[at].has(id):
 		return false
-	days += int(links[at][id])
+	days += cost_between(at,id)
 	at = id
 	if not seen.has(id):
 		seen.append(id)

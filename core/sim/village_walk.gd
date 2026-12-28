@@ -585,6 +585,8 @@ func migrate_save(value: Variant) -> bool:
 	practice = next
 	roads = itinerary
 	south = field
+	roads.rank = practice.rank
+	roads.era = south.era()
 	pos = restored
 	step = int(value.step)
 	strikes = int(rules.hits) if completed else 0

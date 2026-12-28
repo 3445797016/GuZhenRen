@@ -65,3 +65,18 @@ func paint(layer: Control, camera: Camera3D, area: Dictionary) -> void:
 				if effect=="petal":
 					light = Color(1,0.64,0.58,opacity)
 				layer.draw_circle(p,r,light)
+
+
+## 界壁立在通道中央，地脉震荡后高度与不透明度一起衰减。
+func curtain(parent: Node3D, hue: Color, thin: bool) -> void:
+	var mesh: MeshInstance3D = MeshInstance3D.new()
+	var quad: QuadMesh = QuadMesh.new()
+	var veil: ShaderMaterial = ShaderMaterial.new()
+	veil.shader = preload("res://scenes/village/border.gdshader")
+	veil.set_shader_parameter("hue",hue)
+	veil.set_shader_parameter("strength",0.46 if thin else 1.0)
+	quad.size = Vector2(42,3.4 if thin else 7.2)
+	quad.material = veil
+	mesh.mesh = quad
+	mesh.position.y = quad.size.y/2
+	parent.add_child(mesh)

@@ -14,6 +14,7 @@ var _dirty: bool = false
 const FiveMap = preload("res://scenes/village/five_map.gd")
 var atlas: FiveMap = FiveMap.new()
 var _outbound: bool = false
+var sky_tint: ColorRect = ColorRect.new()
 const SouthStage = preload("res://scenes/village/south_stage.gd")
 var excursion: SouthStage
 var _zoom: float = 16.6
@@ -32,6 +33,10 @@ func _ready() -> void:
 		if not v.migrate_save(JSON.parse_string(FileAccess.get_file_as_string(SAVE))):
 			persist = false
 			hud.say(v.world.ui.save_broken)
+	add_child(sky_tint)
+	sky_tint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sky_tint.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_sky()
 	add_child(art)
 	art.build(v.world)
 	add_child(cam)
@@ -93,7 +98,15 @@ func _keyboard() -> Vector2:
 	return Vector2(x,z).limit_length()
 
 
+func _sky() -> void:
+	match v.south.era():
+		3: sky_tint.color = Color("64488422")
+		4: sky_tint.color = Color("1a225d4a")
+		_: sky_tint.color = Color.TRANSPARENT
+
+
 func _regions() -> void:
+	_sky()
 	if _outbound:
 		v.trail.clear()
 	_outbound = false
@@ -102,6 +115,8 @@ func _regions() -> void:
 	stick.reset()
 	stick.hide()
 	hud.hide()
+	v.roads.rank = v.practice.rank
+	v.roads.era = v.south.era()
 	atlas.open(v.roads)
 
 
@@ -130,7 +145,10 @@ func _depart() -> void:
 
 
 func _enter_south() -> void:
-	if excursion!=null or atlas.running or v.roads.at!=atlas.selected or not v.south.enter(v.roads.at):
+	var id: String = atlas.layer_id if atlas.layer_id!="" else v.roads.at
+	if atlas.layer_id!="" and v.south.layers.sites[id].gate!=v.roads.at:
+		return
+	if excursion!=null or atlas.running or v.roads.at!=atlas.selected or not v.south.enter(id):
 		return
 	atlas.hide()
 	art.hide()
@@ -153,8 +171,12 @@ func _leave_south(target: String="") -> void:
 	cam.position = _camera_at()
 	_regions()
 	atlas._sheet(v.south.region)
-	if target!="":
+	if v.south.layers.sites.has(target):
+		atlas.select_layer(target)
+	elif target!="":
 		atlas.choose(target)
+	elif v.south.layers.sites.has(v.south.site) and v.south.available(v.south.site):
+		atlas.select_layer(v.south.site)
 
 
 func _input(event: InputEvent) -> void:

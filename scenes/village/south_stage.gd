@@ -40,6 +40,8 @@ func begin(v: VillageWalk, source: VillageArt, cam: Camera3D) -> void:
 	add_child(light)
 	_ground()
 	_scenery()
+	if field.area.get("kind","")=="wall":
+		weather.curtain(self,Color(field.area.color),field.era()==1)
 	add_child(avatar)
 	_foot = _shadow(field.pos,1.55)
 	var canvas: CanvasLayer = CanvasLayer.new()
@@ -69,6 +71,10 @@ func _ground() -> void:
 	mat.set_shader_parameter("bone",field.site=="bone" or field.area.get("kind","") in ["stone","lava"])
 	mat.set_shader_parameter("city",field.area.get("city",false))
 	var kind: String = field.area.get("kind","")
+	mat.set_shader_parameter("barrier",kind=="wall")
+	mat.set_shader_parameter("skyland",kind in ["sky","chaos"])
+	mat.set_shader_parameter("chaos",kind=="chaos")
+	mat.set_shader_parameter("abyss",kind in ["rift","vein"])
 	mat.set_shader_parameter("island",field.area.get("island",false))
 	mat.set_shader_parameter("sand",kind in ["sand","ghost","bare"] or (field.region=="west" and kind=="pool"))
 	mat.set_shader_parameter("snow",kind in ["snow","ice","frost"])
@@ -154,7 +160,7 @@ func _sprite(id: int, p: Vector2, w: float, house: bool = false) -> Sprite3D:
 func _scenery() -> void:
 	var kind: String = field.area.get("kind","")
 	var island: bool = field.area.get("island",false)
-	var barren: bool = kind in ["snow","ice","stone","bare","sand","lava","ghost","frost"]
+	var barren: bool = kind in ["snow","ice","stone","bare","sand","lava","ghost","frost","rift","vein","sky","chaos","wall"]
 	for a: Array in field.area.objects:
 		var p: Vector2 = Vector2(a[1],a[2])
 		var art_id: int = int(a[0])
@@ -218,6 +224,8 @@ func _pose(shift: Vector2, dt: float) -> void:
 
 ## 与村内共用手柄、键盘和存档节奏。
 func tick(input: Vector2, distance: float, dt: float) -> void:
+	if field.area.get("kind","")=="wall":
+		distance *= walk.roads.pace(1.0-absf(field.pos.y)/4.0)
 	var shift: Vector2 = field.move(input,distance)
 	_pose(shift,dt)
 	if _choosing and field.nearby()!=1:
@@ -242,6 +250,7 @@ func _use(choice: int = -1) -> void:
 	if result.is_empty():
 		return
 	walk.stones += int(result.stones)
+	walk.roads.era = field.era()
 	_msg = result.text
 	_clock = 6.5
 	changed.emit()
@@ -274,7 +283,7 @@ func handle(event: InputEvent) -> void:
 					if _buttons[key].has_point(event.position):
 						match key:
 							"map": leave.emit("")
-							"next": leave.emit(field.suggest())
+							"next": leave.emit(_next())
 							"use": _use()
 							"first": _use(0)
 							"second": _use(1)
@@ -303,6 +312,8 @@ func _tag(key: String, text: String, p: Vector2, width: float, color: Color=GOLD
 func _minimap(center: Vector2, done: int) -> void:
 	var frame: Rect2 = Rect2(center-Vector2(92,69),Vector2(184,138))
 	overlay.draw_rect(frame,Color("12281fee"))
+	if field.area.get("kind","")=="wall":
+		overlay.draw_rect(Rect2(center-Vector2(92,17),Vector2(184,34)),Color(field.area.color))
 	if field.area.has("pool"):
 		var lake: Array = field.area.pool
 		overlay.draw_set_transform(center+4.6*Vector2(lake[0],lake[1]),0,Vector2(lake[2],lake[3]))
@@ -333,6 +344,13 @@ func _minimap(center: Vector2, done: int) -> void:
 	overlay.draw_circle(center+field.pos*4.6,3.4,Color.WHITE)
 
 
+func _next() -> String:
+	if not field.area.has("gate"):
+		return field.suggest()
+	var next: String = field.chapter()
+	return next if next!="" else "home"
+
+
 func _draw_hud() -> void:
 	var size: Vector2 = overlay.size
 	var center: float = size.x*0.5
@@ -346,12 +364,22 @@ func _draw_hud() -> void:
 		var p: Vector2 = camera.unproject_position(VillageArt.at(field.point(i),2.85))
 		if p.x>110 and p.x<size.x-110 and (p.y>230 or p.x<size.x-280) and p.y>143 and p.y<size.y-150 and near!=i:
 			_tag(str(i),field.area.points[i][2],p,136,GOLD if i==done else JADE)
-	_tag("",walk.roads.data.sites[field.site][1]+"  ·  "+field.area.title,Vector2(175,38),308)
-	_tag("",field.extra.ui.journal % [walk.roads.data.regions[field.region],field.completed(),field.regional_size()]+"    "+ui.page % int(field.area.page),Vector2(175,78),308,JADE)
+	var special: bool = field.area.has("gate")
+	var name_text: String = field.area.name if special else walk.roads.data.sites[field.site][1]
+	var journal: String = field.extra.ui.journal % [walk.roads.data.regions[field.region],field.completed(),field.regional_size()]
+	if special:
+		journal = field.layers.ui.stages[field.era()]
+		if field.area.kind=="wall":
+			var speed: float = walk.roads.pace(1.0-absf(field.pos.y)/4.0)
+			journal = field.layers.ui.pressure % [name_text,walk.roads.rank,roundi(speed*100)]
+	_tag("",name_text+"  ·  "+field.area.title,Vector2(175,38),308)
+	_tag("",journal+"    "+ui.page % int(field.area.page),Vector2(175,78),308,JADE)
 	if done<3:
 		_tag("objective",ui.step % [field.area.points[done][2],done],Vector2(175,118),308)
 	else:
-		_tag("next",ui.next % walk.roads.data.sites[field.suggest()][1],Vector2(175,118),308)
+		var next: String = _next()
+		var caption: String = field.layers.ui.next % field.layers.sites[next].name if field.layers.sites.has(next) else ui.next % walk.roads.data.sites[next][1]
+		_tag("next",caption,Vector2(175,118),308)
 	_tag("map",ui.map,Vector2(size.x-112,38),184)
 	if size.x>=840 and size.y>=480:
 		_minimap(Vector2(size.x-112,138),done)

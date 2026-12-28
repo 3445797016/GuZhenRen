@@ -6,6 +6,45 @@ var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(FILE))
 const REGIONAL: String = "res://data/regional_trails.json"
 var extra: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(REGIONAL))
 var catalog: Dictionary = {}
+var layers: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/world_layers.json"))
+
+
+## 世界阶段由已交付的章节推导，存档不另存开关。
+func era() -> int:
+	var phase: int = 0
+	for id: String in layers.stages:
+		if progress.get(id,0)!=3:
+			break
+		phase += 1
+	return phase
+
+
+## 判断场景是否还存在，以及前置调查是否齐备。
+func available(id: String) -> bool:
+	if not layers.sites.has(id) or era()>=layers.sites[id].get("until",99):
+		return false
+	return _requirements(id,progress)
+
+
+func _requirements(id: String, record: Dictionary) -> bool:
+	for prior: String in layers.sites[id].requires:
+		if record.get(prior,0)!=3:
+			return false
+	return true
+
+
+## 天地行记只推荐当前时代仍可进入的未完成章节。
+func chapter() -> String:
+	for id: String in layers.sites:
+		if progress.get(id,0)<3 and available(id):
+			return id
+	return ""
+
+
+func _visited(id: Variant, visited: Array[String]) -> bool:
+	if layers.sites.has(id):
+		return visited.has(layers.sites[id].gate)
+	return catalog.has(id) and visited.has(id)
 var region: String = "south"
 var progress: Dictionary = {}
 var positions: Dictionary = {}
@@ -25,7 +64,7 @@ func _init() -> void:
 
 ## 按建筑基座与桥面重建步行网格。
 func enter(id: String) -> bool:
-	if not catalog.has(id):
+	if not catalog.has(id) and not available(id):
 		return false
 	site = id
 	_configure(id)
@@ -46,7 +85,7 @@ func enter(id: String) -> bool:
 
 
 func _configure(id: String) -> void:
-	area = catalog[id]
+	area = layers.sites[id] if layers.sites.has(id) else catalog[id]
 	region = area.get("region","south")
 	_blocks.clear()
 	for o: Array in area.objects:
@@ -181,7 +220,7 @@ func inspect(choice: int = -1) -> Dictionary:
 		if expected==2:
 			stones = int(area.reward)
 			text += data.ui.reward % stones
-			if completed()==regional_size():
+			if not area.has("gate") and completed()==regional_size():
 				var book: Dictionary = extra if area.has("region") else data
 				stones += int(book.bonus)
 				text += book.ui.summary % int(book.bonus)
@@ -200,17 +239,22 @@ func restore(raw: Variant, visited: Array[String]) -> bool:
 	var clean: Dictionary = {}
 	for id: Variant in raw.progress:
 		var n: Variant = raw.progress[id]
-		if not catalog.has(id) or not visited.has(id) or typeof(n) not in [TYPE_INT,TYPE_FLOAT] or not is_finite(n) or n<0 or n>3 or int(n)!=n:
+		if not _visited(id,visited) or typeof(n) not in [TYPE_INT,TYPE_FLOAT] or not is_finite(n) or n<0 or n>3 or int(n)!=n:
 			return false
 		clean[id] = int(n)
+	for id: String in clean:
+		if layers.sites.has(id) and not _requirements(id,clean):
+			return false
 	var probe: Variant = get_script().new()
 	for id: Variant in raw.positions:
 		var pair: Variant = raw.positions[id]
-		if not catalog.has(id) or not visited.has(id) or not pair is Array or pair.size()!=2:
+		if not _visited(id,visited) or not pair is Array or pair.size()!=2:
 			return false
 		for n: Variant in pair:
 			if typeof(n) not in [TYPE_FLOAT,TYPE_INT] or not is_finite(n):
 				return false
+		if layers.sites.has(id) and not _requirements(id,clean):
+			return false
 		probe._configure(id)
 		if not probe.walkable(Vector2(pair[0],pair[1])):
 			return false

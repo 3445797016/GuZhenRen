@@ -33,6 +33,55 @@ var _touch: int = -1
 
 const SouthTrail = preload("res://core/sim/south_trail.gd")
 var south: SouthTrail
+var layer_id: String = ""
+var browsing: bool = false
+
+
+## 天地行记复用地面路网，先抵达对应入口才能进入外景。
+func select_layer(id: String) -> void:
+	if running or south==null or not south.available(id):
+		return
+	var dest: Dictionary = south.layers.sites[id]
+	browsing = false
+	choose(dest.gate)
+	layer_id = id
+	_sheet(roads.data.sites[selected][0])
+
+
+func _layers() -> void:
+	var info: Dictionary = south.layers.ui
+	_box("layers",info.back if browsing else info.menu+" · "+info.stages[south.era()],Rect2(990,671,270,40),browsing)
+	if not browsing:
+		return
+	draw_rect(MAP,Color("11241af9"))
+	_label(info.subtitle,Vector2(50,112),18,GOLD)
+	var i: int = 0
+	for id: String in south.layers.sites:
+		var dest: Dictionary = south.layers.sites[id]
+		var rect: Rect2 = Rect2(47+453*(i%2),136+71*floori(i/2.0),437,58)
+		var state: String = str(south.progress.get(id,0))+"/3"
+		if not south.available(id):
+			state = info.gone if south.era()>=dest.get("until",99) else info.lock
+		elif south.progress.get(id,0)==3:
+			state = info.complete
+		_box("realm_"+id,dest.name+"   ·   "+_name(dest.gate)+"    "+state,rect,id==(layer_id if layer_id!="" else south.chapter()))
+		i += 1
+
+
+func _crossing() -> void:
+	var info: Dictionary = roads.layers.ui
+	var delay: int = 0
+	var first: String = ""
+	for i: int in range(1,route.size()):
+		var a: String = roads.data.sites[route[i-1]][0]
+		var b: String = roads.data.sites[route[i]][0]
+		if a!=b:
+			delay += roads.delay(route[i-1],route[i])
+			if first=="":
+				first = info.wall % [roads.layers.walls[a],roads.layers.walls[b]]
+	if first!="":
+		_label(info.clear if roads.era>=2 else first,Vector2(994,537),15,JADE)
+		_label(info.rank % [roads.rank,delay],Vector2(994,558),15,GOLD)
 
 
 ## 空间不足时等比缩放，按钮与地标共享逻辑坐标。
@@ -46,6 +95,7 @@ func fit() -> void:
 ## 开图时从上一个落脚点选择目标。
 func open(state: Roads) -> void:
 	roads = state
+	browsing = false
 	ui = roads.data.ui
 	_font = ThemeDB.fallback_font
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -68,6 +118,7 @@ func _sheet(id: String) -> void:
 func choose(id: String) -> void:
 	if running or not roads.links.has(id):
 		return
+	layer_id = ""
 	selected = id
 	route = roads.plan(id)
 	_notice = ""
@@ -96,7 +147,7 @@ func _name(id: String) -> String:
 
 
 func _leg() -> float:
-	return 0.42+0.15*roads.links[roads.at][route[1]]
+	return 0.42+0.15*roads.links[roads.at][route[1]]+0.23*sqrt(float(roads.delay(roads.at,route[1])))
 
 
 func _process(dt: float) -> void:
@@ -154,7 +205,7 @@ func _hit(p: Vector2) -> void:
 		if _buttons[key].has_point(p):
 			_action(key)
 			return
-	if not MAP.has_point(p) or running:
+	if browsing or not MAP.has_point(p) or running:
 		return
 	if region=="world":
 		# 原画同时画了山寨红圈与偏右的双行题签。
@@ -191,6 +242,18 @@ func _hit(p: Vector2) -> void:
 
 
 func _action(key: String) -> void:
+	if key=="layers" and south!=null and not running:
+		browsing = not browsing
+		_buttons.clear()
+		queue_redraw()
+		return
+	if browsing:
+		if key.begins_with("realm_"):
+			select_layer(key.substr(6))
+		elif key=="leave":
+			browsing = false
+		queue_redraw()
+		return
 	match key:
 		"+": magnify(MAP.get_center(),1.3)
 		"-": magnify(MAP.get_center(),1.0/1.3)
@@ -266,7 +329,7 @@ func to_local_point(p: Vector2) -> Vector2:
 
 func _press(p: Vector2) -> void:
 	_origin = p
-	_drag = MAP.has_point(p)
+	_drag = not browsing and MAP.has_point(p)
 	_moved = false
 
 
@@ -378,13 +441,19 @@ func _draw() -> void:
 		var stops: PackedStringArray = []
 		for id: String in route:
 			stops.append(_name(id))
-		draw_multiline_string(_font,Vector2(994,502)," → ".join(stops),HORIZONTAL_ALIGNMENT_LEFT,264,15,3,PAPER)
+		draw_multiline_string(_font,Vector2(994,502)," → ".join(stops),HORIZONTAL_ALIGNMENT_LEFT,264,15,2,PAPER)
+		_crossing()
 	else:
 		_label(ui.total % roads.days,Vector2(994,480))
 		_label(ui.visits % [roads.seen.size(),roads.links.size()],Vector2(994,513))
-	_label(_notice,Vector2(994,575),15,JADE)
+	_label(_notice,Vector2(994,580),15,JADE)
 	var action: String = ui.start if route.size()>1 else (ui.home_in if roads.at==HOME else ui.focus)
-	if south!=null and south.catalog.has(selected):
+	if layer_id!="":
+		var dest: Dictionary = south.layers.sites[layer_id]
+		action = south.layers.ui.travel % dest.name if route.size()>1 else south.layers.ui.enter % dest.name
+		if route.size()==1:
+			_label(dest.title,Vector2(994,543),16,GOLD)
+	elif south!=null and south.catalog.has(selected):
 		var count: int = south.progress.get(selected,0)
 		var place: Dictionary = south.catalog[selected]
 		if route.size()==1:
@@ -393,4 +462,6 @@ func _draw() -> void:
 			if count<3:
 				note = south.data.ui.step % [place.points[count][2],count]
 			_label(note,Vector2(994,543),16,GOLD)
+	if south!=null and not running:
+		_layers()
 	_box("go",ui.stop if running else action,Rect2(990,600,270,65),true)
