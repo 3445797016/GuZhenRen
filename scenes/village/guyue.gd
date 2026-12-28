@@ -14,6 +14,8 @@ var _dirty: bool = false
 const FiveMap = preload("res://scenes/village/five_map.gd")
 var atlas: FiveMap = FiveMap.new()
 var _outbound: bool = false
+const SouthStage = preload("res://scenes/village/south_stage.gd")
+var excursion: SouthStage
 var _zoom: float = 16.6
 var _wide: float = 16.6
 var _entrance_time: float = 0.0
@@ -71,6 +73,8 @@ func _ready() -> void:
 	atlas.depart.connect(_depart)
 	atlas.close_map.connect(_close_regions)
 	atlas.checkpoint.connect(_save)
+	atlas.south = v.south
+	atlas.explore.connect(_enter_south)
 	get_viewport().size_changed.connect(atlas.fit)
 	hud.regions_requested.connect(_regions)
 	if v.roads.at!="home":
@@ -125,7 +129,40 @@ func _depart() -> void:
 	hud.say(v.roads.data.ui.gate)
 
 
+func _enter_south() -> void:
+	if excursion!=null or atlas.running or v.roads.at!=atlas.selected or not v.south.enter(v.roads.at):
+		return
+	atlas.hide()
+	art.hide()
+	stick.reset()
+	stick.visible = DisplayServer.is_touchscreen_available()
+	excursion = SouthStage.new()
+	add_child(excursion)
+	excursion.leave.connect(_leave_south)
+	excursion.changed.connect(_save)
+	excursion.begin(v,art,cam)
+	_dirty = true
+
+
+func _leave_south(target: String="") -> void:
+	_save()
+	excursion.queue_free()
+	excursion = null
+	art.show()
+	cam.size = _zoom
+	cam.position = _camera_at()
+	_regions()
+	atlas._sheet("south")
+	if target!="":
+		atlas.choose(target)
+
+
 func _input(event: InputEvent) -> void:
+	if excursion!=null:
+		if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_TAB:
+			_leave_south()
+			get_viewport().set_input_as_handled()
+		return
 	if atlas.visible:
 		atlas.handle(event)
 		get_viewport().set_input_as_handled()
@@ -142,6 +179,9 @@ func _process(delta: float) -> void:
 	_entrance_time = maxf(0,_entrance_time-dt)
 	var input: Vector2 = stick.output_vector if stick.visible and not stick.output_vector.is_zero_approx() else _keyboard()
 	var speed: float = v.rules.speed * (v.rules.sprint if Input.is_key_pressed(KEY_SHIFT) else 1.0)
+	if excursion!=null:
+		excursion.tick(input,dt*speed,dt)
+		return
 	if _outbound and (not input.is_zero_approx() or v.trail.is_empty()):
 		_outbound = false
 	var shift: Vector2 = v.move(input,dt*speed)
@@ -179,6 +219,9 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if excursion!=null:
+		excursion.handle(event)
+		return
 	if atlas.visible or book.visible:
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
@@ -465,5 +508,5 @@ func _switch_scene(scene_path: String) -> void:
 
 
 func _exit_tree() -> void:
-	if _dirty:
+	if _dirty or excursion!=null:
 		_save()

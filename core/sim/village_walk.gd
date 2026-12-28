@@ -22,6 +22,8 @@ var relic: int = 0
 var hunt: int = 0
 const Roads = preload("res://core/sim/five_roads.gd")
 var roads: Roads = Roads.new()
+const SouthTrail = preload("res://core/sim/south_trail.gd")
+var south: SouthTrail = SouthTrail.new()
 var hours: float = 0.0
 var practice: GuPractice = GuPractice.new()
 var spar: VillageSpar = VillageSpar.new()
@@ -504,7 +506,7 @@ func cast(offset: float = 0.0) -> int:
 func snapshot() -> Dictionary:
 	return {"save_version":2,"mainline":true,"practice":practice.snapshot(), "pos":[pos.x,pos.y], "step":step,"seen":seen.duplicate(),
 		"power":power,"strikes":strikes if passed() else 0,"inside":inside,
-		"middle":middle,"spent":spent,"roads":roads.snapshot(),"hunt":hunt,"relic":relic,"paid":paid,"hours":hours}
+		"middle":middle,"spent":spent,"south":south.snapshot(),"roads":roads.snapshot(),"hunt":hunt,"relic":relic,"paid":paid,"hours":hours}
 
 
 ## 从进度重算元石，拒绝非法区域及障碍物内的坐标。
@@ -554,6 +556,9 @@ func migrate_save(value: Variant) -> bool:
 	var itinerary: Roads = Roads.new()
 	if not itinerary.restore(value.get("roads",itinerary.snapshot())):
 		return false
+	var field: SouthTrail = SouthTrail.new()
+	if not field.restore(value.get("south",field.snapshot()),itinerary.seen):
+		return false
 	if itinerary.at!=Roads.HOME and (value.inside or vec(pair).distance_to(point("gate"))>rules.reach):
 		return false
 	var prior: bool = inside
@@ -579,6 +584,7 @@ func migrate_save(value: Variant) -> bool:
 	inside = value.inside
 	practice = next
 	roads = itinerary
+	south = field
 	pos = restored
 	step = int(value.step)
 	strikes = int(rules.hits) if completed else 0

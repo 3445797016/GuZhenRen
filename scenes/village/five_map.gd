@@ -2,6 +2,7 @@ extends Control
 ## 在村落场景中绘制总图与各域详图，共用一个旅行状态。
 signal depart
 signal close_map
+signal explore
 signal checkpoint
 const Roads = preload("res://core/sim/five_roads.gd")
 const INK: Color = Color("102622")
@@ -28,6 +29,10 @@ var _moved: bool = false
 var _elapsed: float = 0.0
 var _notice: String = ""
 var _touch: int = -1
+
+
+const SouthTrail = preload("res://core/sim/south_trail.gd")
+var south: SouthTrail
 
 
 ## 空间不足时等比缩放，按钮与地标共享逻辑坐标。
@@ -205,6 +210,8 @@ func _action(key: String) -> void:
 				depart.emit()
 			elif roads.at==HOME:
 				close_map.emit()
+			elif south!=null and south.data.sites.has(roads.at):
+				explore.emit()
 			else:
 				_sheet(roads.data.sites[roads.at][0])
 		_:
@@ -360,6 +367,10 @@ func _draw() -> void:
 			_box("site_"+id,_name(id),cell,selected==id)
 			if roads.seen.has(id):
 				draw_circle(cell.position+Vector2(9,16),3,INK if id==selected else JADE)
+			if south!=null and south.data.sites.has(id):
+				for n: int in 3:
+					var p: Vector2 = cell.position+Vector2(44+n*21,28)
+					draw_line(p,p+Vector2(18,0), (INK if selected==id else GOLD) if n<south.progress.get(id,0) else Color("718078"),2)
 			index += 1
 	_label(ui.days % [roads.duration(route),route.size()-1],Vector2(994,441),20,GOLD)
 	if route.size()>1:
@@ -373,4 +384,13 @@ func _draw() -> void:
 		_label(ui.visits % [roads.seen.size(),roads.links.size()],Vector2(994,513))
 	_label(_notice,Vector2(994,575),15,JADE)
 	var action: String = ui.start if route.size()>1 else (ui.home_in if roads.at==HOME else ui.focus)
+	if south!=null and south.data.sites.has(selected):
+		var count: int = south.progress.get(selected,0)
+		var place: Dictionary = south.data.sites[selected]
+		if route.size()==1:
+			action = south.data.ui.enter
+			var note: String = south.data.ui.done % place.title
+			if count<3:
+				note = south.data.ui.step % [place.points[count][2],count]
+			_label(note,Vector2(994,543),16,GOLD)
 	_box("go",ui.stop if running else action,Rect2(990,600,270,65),true)
