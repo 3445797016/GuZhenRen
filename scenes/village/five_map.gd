@@ -139,7 +139,9 @@ func marker(id: String) -> Vector2:
 
 
 func _local_site(id: String) -> bool:
-	return region=="world" or roads.data.sites[id][0]==region
+	if region!="world":
+		return roads.data.sites[id][0]==region
+	return zoom>=2.2 or not roads.data.detail.has(id) or route.has(id) or roads.at==id
 
 
 func _hit(p: Vector2) -> void:
@@ -161,12 +163,13 @@ func _hit(p: Vector2) -> void:
 		if not _local_site(id):
 			continue
 		var diff: Vector2 = (p-marker(id)).abs()
-		if region=="world" and zoom>1.65:
+		if region=="world" and zoom>1.65 and diff.length()>12:
 			var label_delta: Vector2 = (p-marker(id)+Vector2(0,19*zoom+8)).abs()
 			if label_delta.x<10*_name(id).length()+5 and label_delta.y<13:
-				choose(id)
-				return
-		var area: Vector2 = Vector2(maxf(35,42*zoom),maxf(19,19*zoom)) if region=="world" else Vector2(57,21)
+				if label_delta.length()<best:
+					best = label_delta.length()
+					nearest = id
+		var area: Vector2 = Vector2(maxf(35,42*zoom),maxf(19,19*zoom)) if region=="world" else Vector2(15+10*_name(id).length(),18)
 		if diff.x<area.x and diff.y<area.y and diff.length()<best:
 			best = diff.length()
 			nearest = id
@@ -178,7 +181,7 @@ func _hit(p: Vector2) -> void:
 			var xy: Array = roads.data.titles[id]
 			var center: Vector2 = _project(Vector2(xy[0],xy[1])/Vector2(1586,992))
 			if Rect2(center-Vector2(67,36)*zoom,Vector2(134,72)*zoom).has_point(p):
-				_sheet(id)
+				_action(id)
 				return
 
 
@@ -209,6 +212,11 @@ func _action(key: String) -> void:
 				choose(key.substr(5))
 			elif not running and roads.data.regions.has(key):
 				_sheet(key)
+				if key!="world" and roads.data.sites[selected][0]!=key:
+					for id: String in roads.links:
+						if roads.data.sites[id][0]==key:
+							choose(id)
+							break
 	queue_redraw()
 
 
@@ -304,7 +312,7 @@ func _terrain() -> void:
 			draw_rect(Rect2(p-Vector2(w/2,17),Vector2(w,34)),color,false,1)
 			_label(_name(id),p+Vector2(12-w/2,6),18,color)
 		else:
-			var dot: Vector2 = p+Vector2(0,13*zoom)
+			var dot: Vector2 = p if roads.data.detail.has(id) else p+Vector2(0,13*zoom)
 			draw_circle(dot,7,INK)
 			draw_circle(dot,4,color)
 			if id==selected or (zoom>1.65 and MAP.has_point(p)):
@@ -342,13 +350,17 @@ func _draw() -> void:
 	_label(ui.now % _name(roads.at),Vector2(994,94),18,JADE)
 	var site: Array = roads.data.sites[selected]
 	_label(roads.data.regions[site[0]]+"  /  "+site[1],Vector2(994,136),23,GOLD)
-	draw_multiline_string(_font,Vector2(994,169),site[6],HORIZONTAL_ALIGNMENT_LEFT,260,16,3,PAPER)
+	_label(ui.source % [int(roads.data.pages[selected]),ui.known if roads.seen.has(selected) else ui.unknown],Vector2(994,158),14,JADE)
+	draw_multiline_string(_font,Vector2(994,181),site[6],HORIZONTAL_ALIGNMENT_LEFT,266,15,3,PAPER)
 	var area: String = site[0] if region=="world" else region
-	var y: int = 226
+	var index: int = 0
 	for id: String in roads.links:
 		if roads.data.sites[id][0]==area:
-			_box("site_"+id,_name(id),Rect2(992,y,266,32),selected==id)
-			y += 37
+			var cell: Rect2 = Rect2(992+136*(index%2),238+35*floori(index/2.0),130,31)
+			_box("site_"+id,_name(id),cell,selected==id)
+			if roads.seen.has(id):
+				draw_circle(cell.position+Vector2(9,16),3,INK if id==selected else JADE)
+			index += 1
 	_label(ui.days % [roads.duration(route),route.size()-1],Vector2(994,441),20,GOLD)
 	if route.size()>1:
 		_label(ui.next % _name(route[1]),Vector2(994,473),17,JADE)
