@@ -378,8 +378,33 @@ func _combat(near: String) -> void:
 	draw_line(Vector2(x,62),Vector2(x,91),JADE,4)
 
 
+func _patrol_panel(fight: VillageSpar, p: GuPractice) -> void:
+	var cfg: Dictionary = p.book.patrol_gu
+	if not fight.patrol or fight.enemy_rank<cfg.rank:
+		return
+	var t: Dictionary = cfg.ui
+	if fight.loot.pending!="":
+		_panel(Rect2(20,309,253,68))
+		_text(t.timer % [p.items[fight.loot.pending].name,fight.loot.seconds],Vector2(34,332),16,GOLD)
+		_text(t.warning,Vector2(34,354),14)
+		draw_rect(Rect2(32,362,229,5),EDGE)
+		draw_rect(Rect2(32,362,229*fight.loot.seconds/cfg.window,5),GOLD)
+		return
+	var lines: Array[String] = []
+	if fight.loot.held!="":
+		lines.append(t.enemy % p.items[fight.loot.held].name)
+	if p.move>=0 and p.book.moves[p.move].get("ghost_hand",false):
+		var target: String = fight.loot.target(p,fight.phase=="charge",fight.level("stripped")>0)
+		lines.append(t.empty if target=="" else t.target % p.items[target].name)
+	if not lines.is_empty():
+		_panel(Rect2(20,309,253,10+24*lines.size()))
+		for i: int in lines.size():
+			_text(lines[i],Vector2(34,332+24*i),16,GOLD if i>0 else IVORY)
+
+
 func _skills(fight: VillageSpar) -> void:
 	var p: GuPractice = v.practice
+	_patrol_panel(fight,p)
 	_panel(Rect2(20,268,253,37))
 	_text(p.ui.bar % [fight.shield,p.mind,p.beads],Vector2(34,293),16,JADE)
 	for i: int in 4:
@@ -388,6 +413,8 @@ func _skills(fight: VillageSpar) -> void:
 			name_text = p.items[p.slots[i]].name
 		if i==3 and p.move>=0:
 			name_text = p.book.moves[p.move].name
+		if i==3 and fight.loot.pending!="":
+			name_text = p.book.patrol_gu.ui.seal % int(p.book.patrol_gu.fee)
 		_tag("_cast"+str(i),p.ui.slot % [i+1,name_text],Vector2(size.x/2+(i-1.5)*161,size.y-86),154,GOLD if i==3 else IVORY,48,16)
 	var point: Vector2 = _screen(v.pos)
 	if fight.shield>0 or fight.armor>0 or fight.invulnerable>0:

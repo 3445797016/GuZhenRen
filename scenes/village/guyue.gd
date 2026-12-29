@@ -335,7 +335,8 @@ func _result(result: String) -> void:
 
 
 func _invoke(slot: int) -> void:
-	if _cooldown>0 or book.visible or hud.expanded:
+	var sealing: bool = v.spar.active and slot==3 and v.spar.loot.pending!=""
+	if (_cooldown>0 and not sealing) or book.visible or hud.expanded:
 		return
 	if not v.spar.active:
 		hud.say(v.explore(slot))
@@ -344,7 +345,9 @@ func _invoke(slot: int) -> void:
 		return
 	v.trail.clear()
 	var result: String = v.spar.invoke(v,slot)
-	if v.spar.effect!="":
+	if v.spar.effect=="sealed":
+		_save()
+	elif v.spar.effect!="":
 		_cooldown = v.practice.b.combo_delay if slot==3 else v.practice.b.cooldown
 		var fx: String = v.practice.book.moves[v.practice.move].get("fx","") if slot==3 else ""
 		if fx!="" and v.spar.effect!="miss":

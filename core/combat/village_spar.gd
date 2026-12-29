@@ -15,7 +15,11 @@ var last_guard: int
 var maximum: int
 var effect: String = ""
 var flash: float = 0.0
-var active: bool = false
+var active: bool = false:
+	set(value):
+		active = value
+		if not value:
+			loot = PatrolGu.new()
 var rival: Vector2
 var origin: Vector2
 var end: Vector2
@@ -35,6 +39,8 @@ var _cost: int
 
 
 ## 每次切磋使用临时架势。主角真实元海由 VillageWalk 负责。
+const PatrolGu = preload("res://core/combat/patrol_gu.gd")
+var loot: PatrolGu = PatrolGu.new()
 var patrol: bool = false
 var muscle: int = 0
 var body_guard: int = 0
@@ -51,6 +57,7 @@ func begin(arena: Dictionary, rules: Dictionary, player: Vector2) -> bool:
 	var bounds: Rect2 = Rect2(b[0],b[1],b[2]-b[0],b[3]-b[1])
 	if active or not bounds.has_point(player):
 		return false
+	loot = PatrolGu.new()
 	entry = player
 	body_guard = 0
 	enemy_rank = 1
@@ -100,6 +107,7 @@ func advance(dt: float, player: Vector2) -> String:
 		active = false
 		return "leave"
 	_age(dt)
+	enemy_guard = loot.recover(enemy_guard,maximum)
 	if enemy_guard==0:
 		active = false
 		return "win"
@@ -143,6 +151,7 @@ func advance(dt: float, player: Vector2) -> String:
 			hit = false
 		if hit and invulnerable<=0 and not _spend("luck"):
 			var impact: int = int(_rules.blade if phase=="charge" else _rules.punch)
+			impact = loot.impact(impact,phase=="charge")
 			if _spend("orbit"):
 				impact = 0
 			elif _spend("blade" if phase=="charge" else "melee"):
@@ -193,7 +202,7 @@ func advance(dt: float, player: Vector2) -> String:
 		timer = _rules.jab if melee else _rules.windup
 	elif not melee and level("anchor")==0:
 		var stop: float = _rules.reach*0.8 if energy<_cost or level("stripped")>0 else _rules.approach
-		rival = rival.move_toward(player,minf(dt*_rules.pace,maxf(0,dist-stop)))
+		rival = rival.move_toward(player,minf(dt*loot.pace(_rules.pace),maxf(0,dist-stop)))
 		if level("stripped")==0 and energy>=_cost and timer>0:
 			var shift: Vector2 = rival.direction_to(player).orthogonal()*_side*dt*_rules.strafe
 			if _ring.has_point(rival+shift):
@@ -244,6 +253,8 @@ func strike(player: Vector2, melee: bool, refined: bool = false, power: float = 
 ## 按本次演武的境界建立对手架势上限。
 func scale_trial(p: GuPractice) -> void:
 	enemy_rank = p.rank
+	if patrol:
+		loot.prepare(p)
 	body_guard = p.toughness()
 	muscle = 0
 	for gain: int in p.physique.values():
@@ -262,6 +273,11 @@ func invoke(v: VillageWalk, slot: int) -> String:
 	if not active or slot<0 or slot>p.slots.size():
 		return ui.nobattle
 	var killer: bool = slot==p.slots.size()
+	if killer and loot.pending!="":
+		var sealed: String = loot.seal(p)
+		if loot.pending=="":
+			effect = "sealed"
+		return sealed
 	var row: Dictionary
 	var tier: int = 0
 	if killer:
@@ -307,7 +323,10 @@ func invoke(v: VillageWalk, slot: int) -> String:
 		return ui.no_year
 	if row.get("predict",false) and level("luck")<=0:
 		return ui.no_luck
-	if row.get("seize",false) and (level("seize")>0 or level("stripped")>0):
+	if row.get("ghost_hand",false):
+		if level("seize")>0 or loot.target(p,phase=="charge",level("stripped")>0)=="":
+			return ui.no_target
+	elif row.get("seize",false) and (level("seize")>0 or level("stripped")>0):
 		return ui.no_target
 	if row.get("emperor",false) and level("made")>0:
 		return ui.delay
@@ -406,6 +425,7 @@ func channel(v: VillageWalk, dt: float) -> String:
 	if not active or dt<=0:
 		return ""
 	var p: GuPractice = v.practice
+	var escaped: String = loot.tick(dt)
 	if level("canopy")>0:
 		var drain: float = minf(dt,status.canopy)*v.rules.cast_cost
 		status.canopy = maxf(0,status.canopy-dt) if v.power>=drain else 0.0
@@ -429,7 +449,7 @@ func channel(v: VillageWalk, dt: float) -> String:
 				p.capture_blade()
 				return p.ui.seized
 			return p.ui.disarm
-	return ""
+	return escaped
 
 
 ## 剩余状态层数或持续秒数。
@@ -545,13 +565,17 @@ func _resolve(v: VillageWalk, row: Dictionary, slot: int, refined: bool, path: S
 				else:
 					status.invite = n
 			"ghost_hand":
-				status.stripped = 1
+				var target: String = loot.target(p,phase=="charge",level("stripped")>0)
 				phase = "idle"
-				energy = 0
 				timer = b.control*multiplier
-				if patrol:
-					p.capture_blade()
-				msg = p.ui.seized if patrol else p.ui.disarm
+				if target==p.book.blade:
+					status.stripped = 1
+					energy = 0
+					if patrol:
+						p.capture_blade()
+					msg = p.ui.seized if patrol else p.ui.disarm
+				else:
+					msg = loot.take(p)
 			"seize":
 				status.seize = n
 				status.root = n

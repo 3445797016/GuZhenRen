@@ -649,6 +649,19 @@ func grow_leaf() -> void:
 	_add(book.leaf,true)
 
 
+## 只接收巡守副蛊表中的合法掉落。保留仙蛊唯一性及旧档境界约束。
+func claim_patrol(id: String) -> bool:
+	var cfg: Dictionary = book.patrol_gu
+	if id!=cfg.fallback and not cfg.pool.has(id):
+		return false
+	if rank<cfg.rank or items[id].rank>rank:
+		return false
+	if items[id].rank>=b.immortal and bag.has(id):
+		return false
+	_add(id,false)
+	return true
+
+
 ## 巡守夺得的蛊归入未炼库存。
 func capture_blade() -> void:
 	_add(book.blade,false)
