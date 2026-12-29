@@ -16,6 +16,8 @@ uniform bool skyland;
 uniform bool chaos;
 uniform bool abyss;
 uniform vec4 pool;
+uniform float crescent;
+uniform vec3 channel; // 流速、含沙纹理强度、浪花亮度
 uniform vec4 roads[10];
 varying vec2 ground;
 varying float distance_to_path;
@@ -99,8 +101,12 @@ void fragment(){
 	base*=.92+.055*shade+.17*drift.x;
 	if(has_water){
 		float shore=abs(p.y)+.08*sin(p.x*2.7)+rough*.28;
+		if(channel.x>0.) shore+=.53*(drift.y-.51)+.12*(drift.x-.5);
 		if(pool.z>0.){
-			shore=3.+(length((p-pool.xy)/pool.zw)-1.)*4.+.09*sin(p.x*4.);
+			vec2 q=(p-pool.xy)/pool.zw;
+			float bank=length(q)-1.;
+			if(crescent>0.) bank=max(bank,1.-length(q-vec2(0.,crescent)));
+			shore=3.+bank*4.+(crescent>0. ? 0. : .09*sin(p.x*4.));
 		}
 		if(island){
 			float coast=length(vec2(p.x/19.,(abs(p.y)-9.)/7.));
@@ -109,6 +115,20 @@ void fragment(){
 		float swell=sin(p.y*13.+sin(p.x*3.-TIME)+TIME*1.7)*cos(p.x*4.-TIME*2.3+sin(p.y*8.));
 		vec3 foam=brush((wind+drift*.68)/13.+.008*vec2(swell,sin(TIME+p.x)),vec2(0.,.5));
 		vec3 current=mix(water,foam,island?.61:.34)+swell*.018;
+		if(crescent>0.){
+			float glint=grain(vec2(p.x*2.,p.y*17.+TIME*.38));
+			float silver=exp(-1.4*abs(p.x-pool.x+.34*sin(12.*p.y+TIME)));
+			current=water*(.77+.45*glint)+vec3(.53,.76,1.)*(.25+.75*silver)*smoothstep(.61,.94,glint);
+		}
+		if(channel.x>0.){
+			vec2 drift_uv=vec2(p.x-TIME*channel.x,p.y);
+			float stream=grain(drift_uv*vec2(.86,3.4)+drift*2.3);
+			float froth=grain(drift_uv*vec2(1.2,8.7)+stream*1.85);
+			current=water*(.64+channel.y*stream+.14*froth);
+			current*=.78+.45*foam.g;
+			current+=water*.23*smoothstep(1.9,3.,shore);
+			current+=vec3(.81,.8,.69)*channel.z*smoothstep(.70,.97,stream*.45+froth*.55);
+		}
 		if(skyland){
 			float vapor=sin(p.x*.45+sin(p.y*.64+TIME*.32))+cos(p.y*.71+TIME*.4);
 			current=mix(water*.35,water,0.55+.2*vapor);
@@ -129,9 +149,10 @@ void fragment(){
 			current+=vec3(.63,.34,.055)*crack*(1.-smoothstep(1.6,3.,shore));
 		}
 		if(island) current*=.68+.32*smoothstep(-4.,3.,shore);
-		if(!lava && !abyss && !skyland) current+=vec3(.14,.17,.16)*smoothstep(.78,.98,swell);
+		if(!lava && !abyss && !skyland && channel.x==0. && crescent==0.) current+=vec3(.14,.17,.16)*smoothstep(.78,.98,swell);
 		current+=vec3(.13,.16,.12)*(1.-smoothstep(.0,.2,abs(shore-2.82+.1*swell)));
-		base=mix(base,rock,1.-smoothstep(3.1,3.6,shore));
+		if(channel.x>0.) base=mix(base,rock*.74,1.-smoothstep(3.03,3.58+.64*drift.x,shore));
+		else base=mix(base,rock,1.-smoothstep(3.1,3.6,shore));
 		base=mix(base,current,1.-smoothstep(2.81,3.06,shore));
 		float dx=min(abs(p.x-bridges.x),abs(p.x-bridges.y));
 		if(pool.z<=0. && dx<1.4 && abs(p.y)<3.55){

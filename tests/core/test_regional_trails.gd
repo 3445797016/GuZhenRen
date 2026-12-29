@@ -136,3 +136,27 @@ func test_previous_south_save_and_region_bonus() -> void:
 	assert_false(field.restore(invalid,visited))
 	assert_true(field.enter("bai"))
 	assert_eq(field.completed(),1)
+
+
+func test_crescent_bank_and_saved_positions() -> void:
+	var field: Trail = Trail.new()
+	assert_true(field.enter("lake"))
+	assert_false(field.walkable(Vector2(-1,-2)))
+	assert_false(field.walkable(Vector2.ZERO))
+	assert_true(field.walkable(Vector2(-1,1.5)))
+	assert_false(field.walkable(Vector2(-5.5,1.5)))
+	assert_false(field.walkable(Vector2(3.5,1.5)))
+	assert_true(field.path_to(Vector2(-1,1.5)))
+	for step: Vector2 in field.trail:
+		assert_true(field.walkable(step))
+	field.move(Vector2.ZERO,90.0)
+	assert_eq(field.pos,Vector2(-1,1.5))
+	var copy: Trail = Trail.new()
+	var visited: Array[String] = ["lake"]
+	assert_true(copy.restore(field.snapshot(),visited))
+	assert_true(copy.enter("lake"))
+	assert_eq(copy.pos,field.pos)
+	for id: String in ["mist","moon"]:
+		assert_true(field.enter(id))
+		var pool: Array = field.area.pool
+		assert_false(field.walkable(Vector2(pool[0],pool[1]+1.5)))

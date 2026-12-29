@@ -98,16 +98,22 @@ func footprints() -> Array[Rect2]:
 	return _blocks
 
 
+## 月牙湖的内弧与外弧等径。普通池塘只判断外弧。
+static func in_pool(area_data: Dictionary, p: Vector2) -> bool:
+	var lake: Array = area_data.pool
+	var q: Vector2 = (p-Vector2(lake[0],lake[1]))/Vector2(lake[2],lake[3])
+	var cut: float = area_data.get("crescent",0.0)
+	return q.length_squared()<1.0 and (cut<=0.0 or (q-Vector2(0,cut)).length_squared()>=1.0)
+
+
 ## 河道只允许从桥上通过。
 func walkable(p: Vector2) -> bool:
 	if not BOUNDS.has_point(p):
 		return false
 	if area.get("island",false) and absf(p.y)>=3.0 and Vector2(p.x/19.0,(absf(p.y)-9.0)/7.0).length_squared()>1.0:
 		return false
-	if area.has("pool"):
-		var lake: Array = area.pool
-		if ((p-Vector2(lake[0],lake[1]))/Vector2(lake[2],lake[3])).length_squared()<1.0:
-			return false
+	if area.has("pool") and in_pool(area,p):
+		return false
 	if area.has("bridge") and absf(p.y)<3.0 and absf(p.x-area.bridge[0])>1.2 and absf(p.x-area.bridge[1])>1.2:
 		return false
 	for box: Rect2 in _blocks:

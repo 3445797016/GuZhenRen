@@ -1,5 +1,6 @@
 extends RefCounted
 ## 仅作表现，随镜头投影到当地水面、熔沟与山谷，不改变寻路和奖励。
+const Trail = preload("res://core/sim/south_trail.gd")
 var time: float = 0.0
 
 
@@ -23,6 +24,8 @@ func paint(layer: Control, camera: Camera3D, area: Dictionary) -> void:
 					var pool: Array = area.pool
 					x = pool[0]+sin(i*4.3)*pool[2]*0.76
 					z = pool[1]+cos(i*4.3)*pool[3]*sin(i)*0.83
+					if not Trail.in_pool(area,Vector2(x,z)):
+						continue
 				else:
 					z *= 0.18
 					if absf(x-area.bridge[0])<1.55 or absf(x-area.bridge[1])<1.55:

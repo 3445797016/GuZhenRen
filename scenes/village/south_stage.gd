@@ -3,8 +3,14 @@ extends Node3D
 signal leave(target: String)
 signal changed
 const Trail = preload("res://core/sim/south_trail.gd")
+const BANK: Texture2D = preload("res://assets/art/village/regions/waterside.webp")
+const BANK_RECTS: Array[Rect2] = [
+	Rect2(0,0,600,584),Rect2(622,0,632,588),
+	Rect2(0,615,622,639),Rect2(640,592,614,662)
+]
 const Art = preload("res://scenes/village/landmark_art.gd")
 var painting: Dictionary
+var _boats: Array[Sprite3D] = []
 var _sheet: Texture2D
 var _sun: Color
 var _phase: float = 0.0
@@ -79,6 +85,9 @@ func _ground() -> void:
 	floor_node.extra_cull_margin = 5
 	var mat: ShaderMaterial = ShaderMaterial.new()
 	mat.shader = FLOOR
+	var channel: Array = painting.get("channel",[0,0,0])
+	mat.set_shader_parameter("channel",Vector3(channel[0],channel[1],channel[2]))
+	mat.set_shader_parameter("crescent",field.area.get("crescent",0.0))
 	mat.set_shader_parameter("pigments",preload("res://assets/art/village/regions/floor.webp"))
 	mat.set_shader_parameter("sunlight",_sun)
 	mat.set_shader_parameter("surface",["moss","clay","rock","town","jade","stone","snow","dune","beach"].find(painting.ground))
@@ -102,6 +111,9 @@ func _ground() -> void:
 	segments.append(Vector4(0,21,0,14))
 	for i: int in 3:
 		var p: Vector2 = field.point(i)
+		if field.area.has("crescent") and i==1:
+			segments.append(Vector4(prev.x,prev.y,-9,-5.5))
+			prev = Vector2(-9,-5.5)
 		if field.area.has("bridge") and signf(prev.y)!=signf(p.y):
 			var x: float = field.area.bridge[0] if p.x<0 else field.area.bridge[1]
 			segments.append(Vector4(prev.x,prev.y,x,signf(prev.y)*4))
@@ -176,8 +188,23 @@ func _place(image: Texture2D, p: Vector2, w: float, mirror: bool) -> Sprite3D:
 	return s
 
 
-# 边角的花木和市井器具沿用山寨画件，按基座遮挡，不改变寻路。
+# 船身压低至吃水线，摆动只影响画件。
+func _moor(boat: Sprite3D) -> void:
+	boat.offset.y = boat.texture.get_height()*0.34
+	_boats.append(boat)
+
+
 func _dress() -> void:
+	for boat: Array in painting.get("moorings",[]):
+		_moor(_paint(12,Vector2(boat[0],boat[1]),boat[2]))
+	for prop: Array in painting.get("bank",[]):
+		var bank_image: AtlasTexture = AtlasTexture.new()
+		bank_image.atlas = BANK
+		bank_image.region = BANK_RECTS[prop[0]]
+		bank_image.filter_clip = true
+		var detail: Sprite3D = _place(bank_image,Vector2(prop[1],prop[2]),prop[3],prop[1]>0)
+		if prop[0]==2:
+			_moor(detail)
 	for detail: Array in painting.trim:
 		var texture: Texture2D = assets._piece(detail[0],false)
 		_place(texture,Vector2(detail[1],detail[2]),detail[3],detail[1]>0)
@@ -206,6 +233,8 @@ func _scenery() -> void:
 	if painting.has("water_feature"):
 		var water: Array = painting.water_feature
 		var detail: Sprite3D = _place(Art.piece(painting.landmark[0]),Vector2(water[0],water[1]),water[2],false)
+		if field.site=="jade":
+			_moor(detail)
 		if field.site=="eddy":
 			detail.rotation.x = -PI/2+atan(VillageArt.SLOPE)
 			detail.offset = Vector2.ZERO
@@ -279,6 +308,10 @@ func tick(input: Vector2, distance: float, dt: float) -> void:
 		_choosing = false
 		_clock = 0
 	weather.time += dt
+	for boat: Sprite3D in _boats:
+		var phase: float = weather.time*1.64+boat.position.x
+		boat.position.y = -VillageArt.SLOPE*boat.position.z+0.04+sin(phase)*0.05
+		boat.rotation.z = 0.017*cos(phase)
 	_clock -= dt
 	_interval += dt
 	_dirty = _dirty or not shift.is_zero_approx()
@@ -368,7 +401,14 @@ func _minimap(center: Vector2, done: int) -> void:
 	if field.area.has("pool"):
 		var lake: Array = field.area.pool
 		overlay.draw_set_transform(center+4.6*Vector2(lake[0],lake[1]),0,Vector2(lake[2],lake[3]))
-		overlay.draw_circle(Vector2.ZERO,4.6,Color(field.area.river))
+		if field.area.has("crescent"):
+			var offset: float = field.area.crescent
+			for i: int in 48:
+				var x: float = (i+0.5)/24.0-1.0
+				var edge: float = sqrt(1.0-x*x)
+				overlay.draw_line(Vector2(x,-edge)*4.6,Vector2(x,minf(edge,offset-edge))*4.6,Color(field.area.river),0.20)
+		else:
+			overlay.draw_circle(Vector2.ZERO,4.6,Color(field.area.river))
 		overlay.draw_set_transform(Vector2.ZERO)
 	if field.area.get("island",false):
 		overlay.draw_rect(frame,Color(field.area.river))
