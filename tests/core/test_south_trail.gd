@@ -1,5 +1,6 @@
 extends GutTest
 
+const Guide = preload("res://scenes/village/region_guide.gd")
 const Trail = preload("res://core/sim/south_trail.gd")
 
 
@@ -88,3 +89,73 @@ func test_south_mainline() -> void:
 		atlas.call("_process",2.0)
 	assert_eq(v.roads.at,"home")
 	assert_eq(v.south.completed(),9)
+
+
+func test_minimap_routes_without_click_through() -> void:
+	var scene: Node3D = preload("res://scenes/village/guyue.tscn").instantiate()
+	scene.set("persist",false)
+	add_child_autofree(scene)
+	var v: VillageWalk = scene.get("v")
+	assert_true(v.south.enter("bai"))
+	var stage: Node3D = preload("res://scenes/village/south_stage.gd").new()
+	scene.add_child(stage)
+	stage.call("begin",v,scene.get("art"),scene.get("cam"))
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var targets: Dictionary = stage.get("_buttons")
+	assert_true(targets.has("mini"))
+	if not targets.has("mini"):
+		return
+	var frame: Rect2 = targets.mini
+	var click: InputEventMouseButton = InputEventMouseButton.new()
+	click.pressed = true
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.position = frame.get_center()+v.south.point(1)*Guide.SCALE+Vector2(3,2)
+	stage.call("handle",click)
+	assert_false(v.south.trail.is_empty())
+	if v.south.trail.is_empty():
+		return
+	assert_eq(v.south.trail[-1],v.south.point(1))
+	var current: PackedVector2Array = v.south.trail.duplicate()
+	click.position = frame.get_center()
+	stage.call("handle",click)
+	assert_eq(v.south.trail,current)
+	click.position = frame.get_center()+Vector2(-9,0)*Guide.SCALE
+	stage.call("handle",click)
+	assert_eq(v.south.trail[-1],Vector2(-9,0))
+	click.button_index = MOUSE_BUTTON_RIGHT
+	stage.call("handle",click)
+	assert_true(v.south.trail.is_empty())
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.position = targets.objective.get_center()
+	stage.call("handle",click)
+	assert_false(v.south.trail.is_empty())
+	v.south.move(Vector2.RIGHT,0.1)
+	assert_true(v.south.trail.is_empty())
+	stage.call("handle",click)
+	for tick: int in 200:
+		if v.south.trail.is_empty():
+			break
+		v.south.move(Vector2.ZERO,0.25)
+	assert_eq(v.south.nearby(),0)
+	stage.call("handle",click)
+	assert_eq(v.south.progress.get("bai",0),1)
+
+
+func test_preview_crosses_a_bridge_without_retargeting() -> void:
+	var field: Trail = Trail.new()
+	assert_true(field.enter("shark"))
+	assert_true(field.path_to(field.point(0)))
+	var prior: PackedVector2Array = field.trail.duplicate()
+	var route: PackedVector2Array = field.preview(Vector2(0,-7))
+	assert_false(route.is_empty())
+	var across: bool = false
+	for point: Vector2 in route:
+		assert_true(field.walkable(point))
+		if absf(point.y)<0.1:
+			across = true
+	assert_true(across)
+	assert_true(Guide.metres(field.pos,route)>ceili(field.pos.distance_to(Vector2(0,-7))))
+	assert_eq(field.trail,prior)
+	assert_false(field.path_to(Vector2.ZERO))
+	assert_eq(field.trail,prior)

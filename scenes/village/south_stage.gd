@@ -8,6 +8,8 @@ const BANK_RECTS: Array[Rect2] = [
 	Rect2(0,0,600,584),Rect2(622,0,632,588),
 	Rect2(0,615,622,639),Rect2(640,592,614,662)
 ]
+const Guide = preload("res://scenes/village/region_guide.gd")
+var _guide: Guide = Guide.new()
 const Studio = preload("res://scenes/village/region_studio.gd")
 const Relief = preload("res://scenes/village/region_relief.gd")
 const Art = preload("res://scenes/village/landmark_art.gd")
@@ -423,6 +425,12 @@ func handle(event: InputEvent) -> void:
 							_cast(int(key.substr(5)))
 							return
 						match key:
+							"mini":
+								var at: Vector2 = event.position-_buttons.mini.get_center()
+								if not field.path_to(_guide.destination(field,at)):
+									_msg = ui.blocked
+									_clock = 2.5
+							"panel", "hint", "message": pass
 							"map": leave.emit("")
 							"next": leave.emit(_next())
 							"use": _use()
@@ -431,8 +439,13 @@ func handle(event: InputEvent) -> void:
 							"objective":
 								var step: int = field.progress.get(field.site,0)
 								if step<3:
-									_go(step)
-							_: _go(int(key))
+									if field.nearby()==step:
+										_use()
+									else:
+										_go(step)
+							_:
+								if key.is_valid_int():
+									_go(int(key))
 						return
 				var plane: Plane = Plane(Vector3(0,1,VillageArt.SLOPE).normalized(),0)
 				var hit: Variant = plane.intersects_ray(camera.project_ray_origin(event.position),camera.project_ray_normal(event.position))
@@ -443,53 +456,11 @@ func handle(event: InputEvent) -> void:
 
 func _tag(key: String, text: String, p: Vector2, width: float, color: Color=GOLD) -> void:
 	var rect: Rect2 = Rect2(p-Vector2(width/2,19),Vector2(width,38))
-	overlay.draw_rect(rect,Color("10241ef2"))
-	overlay.draw_rect(rect,color,false,1.0)
-	overlay.draw_string(ThemeDB.fallback_font,rect.position+Vector2(0,25),text,HORIZONTAL_ALIGNMENT_CENTER,width,17,color)
+	var hover: bool = key!="" and rect.has_point(overlay.get_local_mouse_position())
+	_guide.panel(overlay,rect,Color("264036f8") if hover else Guide.INK,color if hover else Guide.EDGE)
+	_guide.label(overlay,text,rect.grow(-4),17,color)
 	if key!="":
 		_buttons[key] = rect
-
-
-func _minimap(center: Vector2, done: int) -> void:
-	var frame: Rect2 = Rect2(center-Vector2(92,69),Vector2(184,138))
-	overlay.draw_rect(frame,Color("12281fee"))
-	if field.area.get("kind","")=="wall":
-		overlay.draw_rect(Rect2(center-Vector2(92,17),Vector2(184,34)),Color(field.area.color))
-	if field.area.has("pool"):
-		var lake: Array = field.area.pool
-		overlay.draw_set_transform(center+4.6*Vector2(lake[0],lake[1]),0,Vector2(lake[2],lake[3]))
-		if field.area.has("crescent"):
-			var offset: float = field.area.crescent
-			for i: int in 48:
-				var x: float = (i+0.5)/24.0-1.0
-				var edge: float = sqrt(1.0-x*x)
-				overlay.draw_line(Vector2(x,-edge)*4.6,Vector2(x,minf(edge,offset-edge))*4.6,Color(field.area.river),0.20)
-		else:
-			overlay.draw_circle(Vector2.ZERO,4.6,Color(field.area.river))
-		overlay.draw_set_transform(Vector2.ZERO)
-	if field.area.get("island",false):
-		overlay.draw_rect(frame,Color(field.area.river))
-		for x: int in range(-18,19):
-			var half: float = 7*sqrt(1.0-pow(x/19.0,2))
-			for sign_y: int in [-1,1]:
-				var height: float = minf(half,6)*4.6
-				overlay.draw_rect(Rect2(center+Vector2(x*4.6-2.3,sign_y*41.4-height),Vector2(4.7,height*2)),Color("243f36"))
-	if field.area.has("bridge"):
-		overlay.draw_rect(Rect2(center-Vector2(92,14),Vector2(184,28)),Color(field.area.river))
-		for x: float in field.area.bridge:
-			overlay.draw_rect(Rect2(center+Vector2(x*4.6-6,-16),Vector2(12,32)),Color("be9360"))
-	for box: Rect2 in field.footprints():
-		var rect: Rect2 = Rect2(center+box.position*4.6,box.size*4.6)
-		overlay.draw_rect(frame.intersection(rect),Color("86785e"))
-	overlay.draw_rect(frame,GOLD,false,1.0)
-	for p: Vector2 in field.trail:
-		overlay.draw_circle(center+p*4.6,1.05,GOLD)
-	for i: int in 3:
-		var at: Vector2 = center+field.point(i)*4.6
-		overlay.draw_circle(at,4.5,GOLD if done==i else (JADE if done>i else Color("879097")))
-		if i==done:
-			overlay.draw_arc(at,8,0,TAU,24,GOLD,1.3)
-	overlay.draw_circle(center+field.pos*4.6,3.4,Color.WHITE)
 
 
 func _next() -> String:
@@ -550,12 +521,12 @@ func _draw_hud() -> void:
 	var done: int = field.progress.get(field.site,0)
 	_buttons.clear()
 	weather.paint(overlay,camera,field.area)
-	for i: int in range(0,field.trail.size(),2):
-		overlay.draw_circle(camera.unproject_position(VillageArt.at(field.trail[i],0.1)),3,GOLD)
+	Guide.trace(overlay,camera,field)
+	var preview: PackedVector2Array = _guide.preview(field,done)
 	var near: int = field.nearby()
 	for i: int in 3:
 		var p: Vector2 = camera.unproject_position(VillageArt.at(field.point(i),2.85))
-		if p.x>110 and p.x<size.x-110 and (p.y>230 or p.x<size.x-280) and p.y>143 and p.y<size.y-150 and near!=i:
+		if p.x>110 and p.x<size.x-110 and (p.y>230 or p.x<size.x-280) and p.y>164 and p.y<size.y-150 and near!=i:
 			_tag(str(i),field.area.points[i][2],p,136,GOLD if i==done else JADE)
 	var special: bool = field.area.has("gate")
 	var name_text: String = field.area.name if special else walk.roads.data.sites[field.site][1]
@@ -565,30 +536,27 @@ func _draw_hud() -> void:
 		if field.area.kind=="wall":
 			var speed: float = walk.roads.pace(1.0-absf(field.pos.y)/4.0)
 			journal = field.layers.ui.pressure % [name_text,walk.roads.rank,roundi(speed*100)]
-	_tag("",name_text+"  ·  "+field.area.title,Vector2(175,38),308)
-	_tag("",journal+"    "+ui.page % int(field.area.page),Vector2(175,78),308,JADE)
-	if done<3:
-		_tag("objective",ui.step % [field.area.points[done][2],done],Vector2(175,118),308)
-	else:
-		var next: String = _next()
-		var caption: String = field.layers.ui.next % field.layers.sites[next].name if field.layers.sites.has(next) else ui.next % walk.roads.data.sites[next][1]
-		_tag("next",caption,Vector2(175,118),308)
-	_tag("map",ui.map,Vector2(size.x-112,38),184)
+	_guide.task_card(overlay,walk,_buttons,name_text,journal,preview,_next() if done>=3 else "")
+	_tag("map",ui.map,Vector2(size.x-114,37),192)
 	if size.x>=840 and size.y>=480:
-		_minimap(Vector2(size.x-112,138),done)
+		_guide.minimap(overlay,field,_buttons,Vector2(size.x-114,137),done,preview)
 	if _choosing:
 		for i: int in 2:
 			_tag("first" if i==0 else "second",str(i+1)+"  "+field.area.options[i],Vector2(center+(-153 if i==0 else 153),size.y-82),298)
-	elif near>=0:
+	elif near>=0 and (field.trail.is_empty() or field.trail[-1].is_equal_approx(field.point(near))):
 		_tag("use",ui.use % field.area.points[near][3],Vector2(center,size.y-82),270)
 	if _clock>0 or _choosing:
 		var w: float = minf(1150,size.x-40)
 		var rect: Rect2 = Rect2(center-w*0.5,size.y-176,w,66)
-		overlay.draw_rect(rect,Color("10241ef2"))
-		overlay.draw_rect(rect,GOLD,false,1.0)
+		_guide.panel(overlay,rect)
+		_buttons.message = rect
 		overlay.draw_multiline_string(ThemeDB.fallback_font,rect.position+Vector2(8,25),_msg,HORIZONTAL_ALIGNMENT_CENTER,w-16,17,2,GOLD)
 	if field.area.get("kind","")=="wall":
 		_wall_bar(center)
 		if not _choosing:
 			return
-	_tag("",field.extra.ui.choose if _choosing else ui.hint,Vector2(center,size.y-30),600,JADE)
+	var hint: String = ui.hint
+	if not field.trail.is_empty():
+		hint = ui.moving % (walk.world.ui.distance % Guide.metres(field.pos,field.trail))
+	_tag("",field.extra.ui.choose if _choosing else hint,Vector2(center,size.y-30),minf(580,size.x-32),JADE)
+	_buttons.hint = Rect2(center-minf(290,center-16),size.y-49,minf(580,size.x-32),38)

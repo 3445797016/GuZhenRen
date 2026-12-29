@@ -1,5 +1,5 @@
 {
- "ui":{"enter":"进入探索","map":"五域舆图  Tab","journal":"南疆行记   %d / 9","step":"%s   %d / 3","hint":"WASD 行走 · Shift 疾跑 · 点任务寻路 · E 调查 · 滚轮缩放","use":"E   %s","later":"先去%s，眼下还缺一条线索。","done":"行记已收录 · %s","reward":"  获得 %d 元石","next":"下一站 · %s","all":"九地行记已齐，回青茅山。","blocked":"前方无路，试试桥头或山道。","return":"返回古月山寨","page":"原著线索 · 第 %d 页","summary":"整理九地见闻，另得 %d 元石。"},
+ "ui":{"enter":"进入探索","map":"五域舆图  Tab","journal":"南疆行记   %d / 9","step":"%s   %d / 3","hint":"WASD 行走   Shift 疾跑   点任务或小地图寻路   E 调查   滚轮缩放","moving":"寻路中   ·   %s      右键取消","arrived":"可调查","route":"寻路","walking":"前往中","unreachable":"无路","use":"E   %s","later":"先去%s，眼下还缺一条线索。","done":"行记已收录 · %s","reward":"  获得 %d 元石","next":"下一站 · %s","all":"九地行记已齐，回青茅山。","blocked":"前方无路，试试桥头或山道。","return":"返回古月山寨","page":"原著线索 · 第 %d 页","summary":"整理九地见闻，另得 %d 元石。"},
  "bonus":9,
  "sites":{
  "bai":{"title":"潭边的白家寨","page":62,"color":"86bcbf","river":"438e97","bridge":[-9,12],"reward":2,

@@ -122,11 +122,10 @@ func walkable(p: Vector2) -> bool:
 	return true
 
 
-## 点击地面及任务提示共用半米网格。
-func path_to(p: Vector2) -> bool:
-	trail.clear()
-	if not walkable(p):
-		return false
+## 按半米网格预览可行走路线，不改变正在行走的目的地。
+func preview(p: Vector2) -> PackedVector2Array:
+	if not walkable(p) or not _grid.region.has_area():
+		return PackedVector2Array()
 	var a: Vector2i = Vector2i((pos*2).round()).clamp(Vector2i(-40,-30),Vector2i(39,29))
 	var b: Vector2i = Vector2i((p*2).round()).clamp(Vector2i(-40,-30),Vector2i(39,29))
 	if _grid.is_point_solid(a):
@@ -135,9 +134,17 @@ func path_to(p: Vector2) -> bool:
 				a += neighbor
 				break
 	if _grid.is_point_solid(a) or _grid.is_point_solid(b):
+		return PackedVector2Array()
+	return _grid.get_point_path(a,b)
+
+
+## 仅在新路线可达时切换目的地，避免误触河面中断寻路。
+func path_to(p: Vector2) -> bool:
+	var route: PackedVector2Array = preview(p)
+	if route.is_empty():
 		return false
-	trail = _grid.get_point_path(a,b)
-	return not trail.is_empty()
+	trail = route
+	return true
 
 
 ## 手动移动取消导航。分步检测，避免疾跑穿墙。
