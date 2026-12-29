@@ -7,6 +7,10 @@ uniform int surface;
 uniform vec3 tint : source_color;
 uniform vec3 water : source_color;
 uniform vec2 bridges;
+uniform vec4 local_centres;
+uniform bool sea_of_qi;
+uniform vec3 wash_color : source_color;
+uniform float wash_strength;
 uniform bool has_water;
 uniform bool mist;
 uniform bool lava;
@@ -100,9 +104,25 @@ void fragment(){
 		path=mix(paving,sand,.41);
 	}
 	float shade=sin(p.x*.47+p.y*.2)*cos(p.y*.53+sin(p.x*.75));
-	base=mix(base,path,1.-smoothstep(.65,1.65,distance_to_path+rough*1.5+.19*shade));
+	float chips=grain(p*3.3+drift);
+	float verge=distance_to_path+rough*1.4+.21*shade+.48*(chips-.5)+.43*(drift.y-.5);
+	float bed=1.-smoothstep(.54,1.66,verge);
+	base=mix(base,path,bed);
+	base*=1.-.15*smoothstep(.56,.94,chips)*(1.-smoothstep(.05,.62,abs(verge-1.1)));
 	base*=.92+.055*shade+.17*drift.x;
 	if(landform>0) base=local_ground(base,p,drift,rock,turf,paving,cloudstone,sand,frost,TIME);
+	// 在建筑脚下洇染灯光，树根以土石和苔色压暗。水面单独处理。
+	vec2 yard=(p-local_centres.xy)*vec2(.83,1.12);
+	vec2 root=(p-local_centres.zw)*vec2(.94,1.27);
+	float ring=length(root)+.54*(chips-.5)+.8*(drift.x-.5);
+	float soil=1.-smoothstep(.6,3.15,ring);
+	base=mix(base,rock*.48+base*.36,soil*(.75-.39*bed));
+	float sill=length(yard*vec2(.59,1.6))+.45*(chips-.5);
+	base=mix(base,rock*.74,.43*(1.-smoothstep(.58,1.86,sill)));
+	float light=exp(-.126*dot(yard,yard))*(.76+.32*drift.y);
+	base+=wash_color*wash_strength*light;
+	float mottling=grain(.16*p+drift*.53);
+	base*=.84+.26*mottling+.08*chips;
 	if(has_water){
 		float shore=abs(p.y)+.08*sin(p.x*2.7)+rough*.28;
 		if(channel.x>0.) shore+=.53*(drift.y-.51)+.12*(drift.x-.5);
@@ -119,6 +139,12 @@ void fragment(){
 		float swell=sin(p.y*13.+sin(p.x*3.-TIME)+TIME*1.7)*cos(p.x*4.-TIME*2.3+sin(p.y*8.));
 		vec3 foam=brush((wind+drift*.68)/13.+.008*vec2(swell,sin(TIME+p.x)),vec2(0.,.5));
 		vec3 current=mix(water,foam,island?.61:.34)+swell*.018;
+		if(sea_of_qi){
+			float vapor=grain(p*vec2(.31,.71)+drift+vec2(TIME*.19,0.));
+			float filaments=sin(6.2*p.y+drift.y*3.8+vapor*5.+TIME*.71);
+			current=mix(current,vec3(.46,.81,.94),.31+.36*vapor);
+			current+=vec3(.14,.16,.19)*smoothstep(.60,.95,filaments)*vapor;
+		}
 		if(landform==SITE_GLASS){
 			float reflected=grain(p*.17+vec2(TIME*.017,0.));
 			current=mix(water,vec3(.85,.92,1.),.32+.44*smoothstep(.38,.74,reflected))+.012*swell;
@@ -169,21 +195,13 @@ void fragment(){
 		else base=mix(base,rock,1.-smoothstep(3.1,3.6,shore));
 		base=mix(base,current,1.-smoothstep(2.81,3.06,shore));
 		float dx=min(abs(p.x-bridges.x),abs(p.x-bridges.y));
-		if(pool.z<=0. && dx<1.4 && abs(p.y)<3.55){
-			float slat=fract((p.y+.04)*2.7);
-			base=vec3(.43,.26,.13)*(.85+.14*sin(floor(p.y*2.7)*41.)+.09*sin(p.x*29.));
-			base*=.53+.47*smoothstep(.0,.11,slat);
-			base*=.78+.38*grain(vec2(p.x*11.,floor(p.y*2.7)));
-			base=mix(base,path,.24);
-			if(snow) base=mix(frost,vec3(.77,.91,1.),.35);
-			if(abyss || lava) base=rock;
-			if(skyland || surface==4) base=cloudstone;
-			if(lava || abyss) base*=.89+.16*drift.y-.31*(1.-smoothstep(.0,.09,fract(p.y*.95)));
-			if(!snow && !abyss && !skyland && !lava && surface!=4){
-				base=mix(base,vec3(.26,.154,.079)*(.87+.14*drift.y),smoothstep(1.06,1.13,dx));
-				base+=vec3(.35,.24,.13)*(1.-smoothstep(.015,.04,abs(dx-1.18)));
-			}
-			base*=1.-.28*smoothstep(1.17,1.35,dx);
+		if(pool.z<=0.){
+			// 桥面由贴地画件覆盖，水中只画桥影，在岸上将踏步接入来路。
+			float under=1.-smoothstep(1.28,2.05,dx);
+			float bank=abs(p.y);
+			float approach=(1.-smoothstep(.85,1.83,dx+.22*drift.x))*smoothstep(3.01,3.36,bank)*(1.-smoothstep(3.7,4.9,bank+.24*chips));
+			base=mix(base,mix(base,path,.48),approach);
+			base*=1.-.39*under*(1.-smoothstep(3.22,4.03,bank));
 		}
 	}
 	if(mist){

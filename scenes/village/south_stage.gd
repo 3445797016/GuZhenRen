@@ -8,6 +8,7 @@ const BANK_RECTS: Array[Rect2] = [
 	Rect2(0,0,600,584),Rect2(622,0,632,588),
 	Rect2(0,615,622,639),Rect2(640,592,614,662)
 ]
+const Studio = preload("res://scenes/village/region_studio.gd")
 const Relief = preload("res://scenes/village/region_relief.gd")
 const Art = preload("res://scenes/village/landmark_art.gd")
 var painting: Dictionary
@@ -26,6 +27,7 @@ var camera: Camera3D
 var overlay: Control
 var ui: Dictionary
 var _front: Array[Sprite3D] = []
+var _cast_shadows: Dictionary[Sprite3D, Sprite3D] = {}
 var _shadows: Dictionary[Sprite3D, Sprite3D] = {}
 var _foot: Sprite3D
 var _zoom: float = 16.6
@@ -88,6 +90,13 @@ func _ground() -> void:
 	var mat: ShaderMaterial = ShaderMaterial.new()
 	mat.shader = FLOOR
 	Relief.apply(mat,painting,field.area.objects)
+	var studio: Dictionary = painting.studio
+	var point: Array = field.area.objects[studio.structure[0]]
+	var garden: Array = field.area.objects[studio.foliage[0]]
+	mat.set_shader_parameter("local_centres",Vector4(point[1],point[2],garden[1],garden[2]))
+	mat.set_shader_parameter("sea_of_qi",field.site=="qi")
+	mat.set_shader_parameter("wash_color",Color(studio.glow[0]))
+	mat.set_shader_parameter("wash_strength",studio.glow[1]*0.01)
 	var channel: Array = painting.get("channel",[0,0,0])
 	mat.set_shader_parameter("channel",Vector3(channel[0],channel[1],channel[2]))
 	mat.set_shader_parameter("crescent",field.area.get("crescent",0.0))
@@ -130,13 +139,8 @@ func _ground() -> void:
 		mat.set_shader_parameter("has_water",true)
 		mat.set_shader_parameter("water",Color(field.area.river))
 		mat.set_shader_parameter("bridges",Vector2(field.area.bridge[0],field.area.bridge[1]))
-		for x: float in field.area.bridge:
-			for z: float in [-3.2,3.2]:
-				for side: float in [-1.0,1.0]:
-					var post: int = {"south":15,"central":13,"west":15,"east":14,"north":11}[field.region]
-					if painting.ground=="snow":
-						post = 14 if field.region=="north" else 7
-					_paint(post,Vector2(x+side*1.34,z),1.15)
+		for side: int in field.area.bridge.size():
+			Studio.bridge(self,field.area.bridge[side],studio.spans[side],_sun)
 	floor_node.material_override = mat
 	add_child(floor_node)
 
@@ -228,6 +232,7 @@ func _dress() -> void:
 
 func _scenery() -> void:
 	# 沿用碰撞基座，画面由本站逐项指定。远景位于通行边缘之外。
+	var studio: Dictionary = painting.studio
 	var grove: Dictionary = {}
 	for tree: Array in painting.get("grove",[]):
 		grove[int(tree[0])] = tree[1]
@@ -237,7 +242,19 @@ func _scenery() -> void:
 		var w: float = a[3]*1.12
 		if field.site=="bladeplain":
 			w *= 0.52
-		if painting.has("vista") and not painting.has("offshore") and i==int(painting.vista[1]):
+		if i in studio.get("covered",[]):
+			continue
+		if i==studio.structure[0] or i==studio.foliage[0]:
+			var growing: bool = i==studio.foliage[0]
+			var deck: Array[Texture2D] = Studio.PLANTS if growing else Studio.SCENES
+			var width: float = studio.foliage[1] if growing else studio.structure[1]
+			var local: Sprite3D = _place(Studio.cell(deck,studio.cell),p,width,false)
+			local.offset.y = local.texture.get_height()*0.478
+			if field.site=="bladeplain":
+				local.scale.y = 0.48
+			elif field.area.get("kind","") not in ["sky","chaos"]:
+				_cast_shadows[local] = Studio.cast_on_ground(self,local,p,0.85 if growing else 0.62)
+		elif painting.has("vista") and not painting.has("offshore") and i==int(painting.vista[1]):
 			var subject: Sprite3D = _place(Relief.piece(painting.vista[0]),p,painting.vista[2],false)
 			if field.site=="bladeplain":
 				subject.scale.y = 0.51
@@ -330,7 +347,9 @@ func _pose(shift: Vector2, dt: float) -> void:
 		var d: Vector3 = s.position-avatar.position
 		var hides: bool = d.z>0 and d.z*0.69<s.texture.get_height()*s.pixel_size*s.scale.y+0.45 and absf(d.x)<s.pixel_size*s.texture.get_width()*0.52
 		s.modulate.a = move_toward(s.modulate.a,0.16 if hides else 1.0,dt*6)
-		_shadows[s].modulate.a = 0.78*s.modulate.a
+		_shadows[s].modulate.a = 0.64*s.modulate.a
+		if _cast_shadows.has(s):
+			_cast_shadows[s].modulate.a = 0.22*s.modulate.a
 
 
 ## 与村内共用手柄、键盘和存档节奏。

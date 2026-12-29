@@ -41,6 +41,12 @@ func test_all_site_paintings() -> void:
 			assert_false(v.south.walkable(water),id)
 			for bridge: float in sites[id].bridge:
 				assert_true(absf(water.x-bridge)>plan.vista[2]*0.5+1.2,id)
+		for code: float in plan.studio.get("spans",[]):
+			var deck: Sprite3D = stage.get_node("Crossing%d"%int(code))
+			assert_not_null(deck)
+			assert_true(deck.position.x in sites[id].bridge,id)
+			assert_true(deck.scale.y*deck.texture.get_height()>7.0,id)
+			assert_true(v.south.walkable(Vector2(deck.position.x,0)),id)
 		assert_eq(hero.texture,VillageArt.HERO,id)
 		assert_eq(hero.frame,2,id)
 		assert_true(is_equal_approx(cam.size,13.4),id)
@@ -95,3 +101,43 @@ func test_each_remaining_site_has_distinct_scenery() -> void:
 			assert_ne(tree[0],plan.landmark[1])
 			assert_ne(tree[0],view[1])
 	assert_eq(seen.size(),58)
+
+
+func test_local_paintings_and_crossings() -> void:
+	const Studio = preload("res://scenes/village/region_studio.gd")
+	var plans: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/region_art.json"))
+	var sites: Dictionary = {}
+	for file: String in ["south_trails","regional_trails","world_layers"]:
+		var source: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/"+file+".json"))
+		sites.merge(source.sites)
+	var unique: Dictionary = {}
+	var bridges: Dictionary = {}
+	for id: String in plans:
+		var plan: Dictionary = plans[id]
+		assert_true(plan.has("studio"),id)
+		if not plan.has("studio"):
+			continue
+		var art: Dictionary = plan.studio
+		assert_false(unique.has(art.cell),id)
+		unique[art.cell] = true
+		var painting: AtlasTexture = Studio.cell(Studio.SCENES,art.cell)
+		var plants: AtlasTexture = Studio.cell(Studio.PLANTS,art.cell)
+		assert_ne(painting.atlas,plants.atlas)
+		assert_true(painting.region.size.x>=300 and plants.region.size.y>=300,id)
+		assert_true(art.cell>=0 and art.cell<62,id)
+		assert_ne(art.structure[0],art.foliage[0])
+		for slot: Array in [art.structure,art.foliage]:
+			assert_true(slot[0]>=0 and slot[0]<plan.anchors.size() and slot[1]>0,id)
+			if not plan.has("water_feature"):
+				assert_ne(slot[0],plan.landmark[1])
+			if plan.has("vista") and not plan.has("offshore"):
+				assert_ne(slot[0],plan.vista[1])
+			for tree: Array in plan.get("grove",[]):
+				assert_ne(slot[0],tree[0])
+		assert_eq(art.get("spans",[]).size(),sites[id].get("bridge",[]).size(),id)
+		for span: float in art.get("spans",[]):
+			assert_false(bridges.has(span),id)
+			bridges[span] = true
+			assert_true(span>=0 and span<54,id)
+	assert_eq(unique.size(),62)
+	assert_eq(bridges.size(),54)
