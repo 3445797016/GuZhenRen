@@ -437,7 +437,9 @@ func _duel(melee: bool, direction: Vector2 = Vector2.ZERO) -> void:
 		v.facing = direction
 	v.trail.clear()
 	_cooldown = v.rules.spar.punch_delay if melee else v.rules.blade_delay
-	var result: String = v.spar.strike(v.pos,true) if melee else v.spar.fire(v.pos,v.facing,v.last_strong)
+	var path: String = v.practice.marks.cfg.strength if melee else v.practice.marks.cfg.gu[v.practice.book.blade]
+	var power: float = v.practice.marks.factor(path,v.practice.sovereign)
+	var result: String = v.spar.strike(v.pos,true,false,power) if melee else v.spar.fire(v.pos,v.facing,v.last_strong,power)
 	if melee:
 		art.punch(v.facing)
 	else:

@@ -624,6 +624,22 @@ func _elapse(amount: float, continuous: bool = false) -> void:
 			practice.tick_day(false,true)
 
 
+## 仅首次完成站点时由调查进度结算，石数、纪元与道痕同步。
+func investigate(choice: int = -1) -> Dictionary:
+	var result: Dictionary = south.inspect(choice)
+	if result.is_empty():
+		return result
+	stones += int(result.stones)
+	roads.era = south.era()
+	if result.stones>0:
+		var cfg: Dictionary = practice.marks.cfg
+		var path: String = cfg.sites[south.site]
+		var gain: int = int(cfg.layer if south.layers.sites.has(south.site) else cfg.find)
+		practice.marks.add(path,gain)
+		result.text += "  "+cfg.ui.more % [cfg.names[path],gain]
+	return result
+
+
 ## 在地图上催动非攻击蛊，移动复用碰撞检测。
 func explore(slot: int) -> String:
 	if slot==3 and passed() and not spar.active and practice.move>=0:
@@ -747,7 +763,7 @@ func explore(slot: int) -> String:
 			if item.travel=="bury":
 				practice.consume_one(id)
 			return practice.ui.frozen
-		"wave": move(direction,float(item.distance))
+		"wave": move(direction,minf(float(item.distance)*practice.marks.factor(practice.marks.cfg.gu[id],practice.sovereign),practice.marks.cfg.max_step))
 		"frog":
 			if practice.frog_stones>0:
 				stones += practice.frog_stones

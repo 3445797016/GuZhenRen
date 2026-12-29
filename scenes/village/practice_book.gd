@@ -165,12 +165,15 @@ func _activate(key: String) -> void:
 					_refresh()
 					notice = t.wall_timeout
 					return
+				var prev_marks: int = p.marks.total()
 				notice = p.train(key=="relic")
 				if old_stage!=p.stage:
 					v.power = minf(v.rules.capacity,v.power+v.middle)
 					v.middle = 0.0
 				if key=="train" and p.lost>0 and notice==p.realm():
 					notice += "   "+t.died % p.lost
+				if p.marks.total()>prev_marks:
+					notice += p.marks.cfg.ui.gain % (p.marks.total()-prev_marks)
 			"promote":
 				notice = p.manage(key,id)
 				if notice==t.ok:
@@ -309,7 +312,8 @@ func _item(id: String) -> void:
 		cost = t.cost1 % int(v.rules.brew_cost)
 	if item.effect=="relic" or item.get("passive",false):
 		cost = t.passive if item.get("passive",false) else t.cost3
-	_ink(cost,1018,293,17,RED)
+	var path: String = p.marks.cfg.gu[id]
+	_ink(cost+"  ·  "+p.marks.cfg.ui.detail % [p.marks.cfg.names[path],p.marks.factor(path,p.sovereign)],1018,293,16,RED)
 	var inventory: String = t.counts % [owned.raw,owned.bound,maxi(0,owned.food)]
 	if item.has("storage"):
 		inventory = t.kept % [owned.raw,owned.bound]
@@ -379,7 +383,8 @@ func _formula(row: Dictionary) -> void:
 	if not combo and row.has("quantity"):
 		title = t.qty % [title,int(row.quantity)]
 	_ink(title,888,207,21 if combo else 27,INK,true)
-	_ink(t.material,888,238,16,JADE)
+	var path: String = p.marks.cfg.moves[row.name] if combo else p.marks.cfg.gu[row.out]
+	_ink(t.material+"  ·  "+p.marks.cfg.ui.detail % [p.marks.cfg.names[path],p.marks.factor(path,p.sovereign)],888,238,16,JADE)
 	var i: int = 0
 	var tier: int = 0
 	var spacing: int = mini(55,floori(174.0/row.parts.size()))
@@ -411,7 +416,8 @@ func _progression() -> void:
 	var steps: int = p.book.stages.size() if p.rank<p.b.immortal else int(p.b.immortal_steps)
 	_ink(p.realm()+"   "+(str(p.stage+1)+" / "+str(steps) if p.rank<p.b.max_rank else t.end),329,337,23,JADE)
 	_ink(t.ess % [p.book.essence[p.rank],p.beads,p.mind],329,378,19)
-	_ink(t.victory % [p.wins,p.total],329,417,18)
+	_ink(t.victory % [p.wins,p.total],329,410,17)
+	_ink(p.marks.cfg.ui.level % [p.marks.cfg.names[p.marks.focus],p.marks.total()],329,436,16,JADE)
 	_ink(t.wall_gate if p.crystal() else t.cost % int(p.b.train),329,461,16,RED)
 	_button("train",Rect2(93,490,225,54),t.wall_open if p.crystal() else (t.train if p.stage<steps-1 else t.pass),true)
 	_button("relic",Rect2(335,490,225,54),t.relic)

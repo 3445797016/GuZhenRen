@@ -252,12 +252,10 @@ func tick(input: Vector2, distance: float, dt: float) -> void:
 func _use(choice: int = -1) -> void:
 	if choice>=0 and not _choosing:
 		return
-	var result: Dictionary = field.inspect(choice)
+	var result: Dictionary = walk.investigate(choice)
 	_choosing = result.get("choose",false)
 	if result.is_empty():
 		return
-	walk.stones += int(result.stones)
-	walk.roads.era = field.era()
 	_msg = result.text
 	_clock = 6.5
 	changed.emit()

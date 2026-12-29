@@ -34,6 +34,7 @@ var _touch: int = -1
 const SouthTrail = preload("res://core/sim/south_trail.gd")
 var south: SouthTrail
 var layer_id: String = ""
+var reading: bool = false
 var browsing: bool = false
 const Arts = preload("res://core/sim/border_arts.gd")
 var walk: VillageWalk
@@ -167,6 +168,7 @@ func open(state: Roads) -> void:
 	_focus = 0
 	_confirm = false
 	_destination = ""
+	reading = false
 	roads = state
 	browsing = false
 	ui = roads.data.ui
@@ -282,7 +284,7 @@ func _hit(p: Vector2) -> void:
 		if _buttons[key].has_point(p):
 			_action(key)
 			return
-	if browsing or not MAP.has_point(p) or running:
+	if reading or browsing or not MAP.has_point(p) or running:
 		return
 	if region=="world":
 		# 原画同时画了山寨红圈与偏右的双行题签。
@@ -325,6 +327,19 @@ func _action(key: String) -> void:
 			_destination = ""
 			_notice = walk.practice.book.border.ui.cancel
 			queue_redraw()
+		return
+	if walk!=null and not running and not browsing and (reading or key=="marks"):
+		_confirm = false
+		if key in ["marks","leave"]:
+			reading = not reading
+			_buttons.clear()
+			_drag = false
+		elif key.begins_with("dao_"):
+			var path: String = key.trim_prefix("dao_")
+			if walk.practice.marks.cfg.names.has(path):
+				walk.practice.marks.focus = path
+				checkpoint.emit()
+		queue_redraw()
 		return
 	if key!="body":
 		_confirm = false
@@ -385,6 +400,7 @@ func handle(event: InputEvent) -> void:
 		match event.keycode:
 			KEY_ESCAPE,KEY_TAB,KEY_M: _action("leave")
 			KEY_ENTER: _action("go")
+			KEY_D: _action("marks")
 			KEY_F: _action("jump")
 			KEY_Y: _action("body")
 		return
@@ -404,7 +420,7 @@ func handle(event: InputEvent) -> void:
 				_press(p)
 			else:
 				_release(p)
-		elif event.pressed and MAP.has_point(p):
+		elif event.pressed and not reading and MAP.has_point(p):
 			if event.button_index==MOUSE_BUTTON_WHEEL_UP:
 				magnify(p,1.22)
 			elif event.button_index==MOUSE_BUTTON_WHEEL_DOWN:
@@ -420,7 +436,7 @@ func to_local_point(p: Vector2) -> Vector2:
 
 func _press(p: Vector2) -> void:
 	_origin = p
-	_drag = not browsing and MAP.has_point(p)
+	_drag = not reading and not browsing and MAP.has_point(p)
 	_moved = false
 
 
@@ -490,10 +506,45 @@ func _terrain() -> void:
 			draw_texture_rect_region(AVATAR,Rect2(actor-Vector2(13,60),Vector2(26,60)),Rect2(200,4,240,610))
 
 
+func _ledger() -> void:
+	var p: GuPractice = walk.practice
+	var cfg: Dictionary = p.marks.cfg
+	var t: Dictionary = cfg.ui
+	var focus: String = p.marks.focus
+	var base: float = p.marks.factor(focus,true)
+	var actual: float = p.marks.factor(focus,p.sovereign)
+	draw_rect(Rect2(-5000,-5000,10000,10000),INK)
+	_label(t.title % [cfg.names[focus],p.marks.total()],Vector2(32,48),26,GOLD)
+	_label(t.free if p.sovereign else t.normal,Vector2(640,47),18,JADE)
+	_box("leave",t.back,Rect2(1060,16,182,44))
+	_label(t.rule,Vector2(32,88))
+	_label(t.stats % [base,(1.0-actual/base)*100,actual],Vector2(640,88),17,GOLD)
+	var i: int = 0
+	for path: String in cfg.names:
+		var cell: Rect2 = Rect2(32+306*(i%4),110+44*floori(i/4.0),292,38)
+		var line: String = t.row % [cfg.names[path],p.marks.counts.get(path,0),p.marks.factor(path,p.sovereign)]
+		_box("dao_"+path,line,cell,path==focus)
+		i += 1
+	_label(t.tip,Vector2(32,580),17,JADE)
+	_label(t.help,Vector2(32,623),18,GOLD)
+	_label(t.note,Vector2(32,676),15,PAPER)
+	var trip: Dictionary = Arts.journey(p)
+	_label(t.travel % [trip.name,t.weight % [trip.burden,trip.capacity]],Vector2(660,580),19,GOLD)
+	_label(t.single % cfg.single,Vector2(660,624))
+	_label(t.capacity,Vector2(928,624),15,JADE)
+	var x: int = 660
+	for title: String in cfg.carry:
+		_label(title+"   "+str(int(cfg.carry[title])),Vector2(x,673),17,JADE)
+		x += 230
+
+
 func _draw() -> void:
 	if not visible or roads==null:
 		return
 	_buttons.clear()
+	if reading:
+		_ledger()
+		return
 	_terrain()
 	for band: Rect2 in [Rect2(-5000,-5000,10000,5070),Rect2(-5000,666,10000,5000),Rect2(-5000,70,5018,596),Rect2(970,70,5000,596)]:
 		draw_rect(band,INK)
@@ -506,7 +557,16 @@ func _draw() -> void:
 	_box("reset",str(roundi(zoom*100))+"%",Rect2(808,15,100,40))
 	_box("+","+",Rect2(915,15,55,40))
 	_box("leave",ui.stop if running else (ui.close if roads.at==HOME else ui.home),Rect2(989,15,273,40))
-	_label(ui.hint,Vector2(22,698),16,JADE)
+	if walk!=null and not running and not browsing and _focus<=0:
+		var t: Dictionary = walk.practice.marks.cfg.ui
+		_box("marks",t.tab,Rect2(437,671,116,40))
+		if walk.practice.bag.has(walk.practice.book.border.travel):
+			var trip: Dictionary = Arts.journey(walk.practice)
+			_label(t.weight % [trip.burden,trip.capacity],Vector2(22,698),17,GOLD if trip.burden>trip.capacity else JADE)
+		else:
+			_label(t.hint,Vector2(22,698),16,JADE)
+	else:
+		_label(ui.hint,Vector2(22,698),16,JADE)
 	_special_bar()
 	_label(ui.now % _name(roads.at),Vector2(994,94),18,JADE)
 	var site: Array = roads.data.sites[selected]

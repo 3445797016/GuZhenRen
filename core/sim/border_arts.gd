@@ -12,11 +12,17 @@ var pulse: float = 0
 ## 低转优先用单蛊。载不动时改用当前装配的传送杀招。
 static func journey(p: GuPractice) -> Dictionary:
 	var cfg: Dictionary = p.book.border
-	if p.rank>p.travel_rank() and p.move>=0:
+	var rules: Dictionary = p.marks.cfg
+	var burden: int = p.marks.total()
+	var capacity: int = rules.single[int(p.travel_rank()==cfg.promotion.rank)]
+	if (p.rank>p.travel_rank() or burden>capacity) and p.move>=0:
 		var move: Dictionary = p.book.moves[p.move]
 		if move.get("field","")=="transport":
-			return {"name":move.name,"move":p.move,"beads":int(move.bead_cost),"mind":int(p.b.mind_cost),"seconds":float(move.seconds)}
-	return {"name":p.items[cfg.travel].name,"move":-1,"beads":1,"mind":0,"seconds":float(cfg.seconds)}
+			capacity = int(rules.carry[move.name])
+			if move.name==rules.assisted_move:
+				capacity += int(p.marks.counts.get(rules.heaven,0)*rules.assist)
+			return {"burden":burden,"capacity":capacity,"name":move.name,"move":p.move,"beads":int(move.bead_cost),"mind":int(p.b.mind_cost),"seconds":float(move.seconds)}
+	return {"burden":burden,"capacity":capacity,"name":p.items[cfg.travel].name,"move":-1,"beads":1,"mind":0,"seconds":float(cfg.seconds)}
 
 
 ## 只允许从地面舆图回到亲历过的地点。引导结束时重新校验。
@@ -30,7 +36,7 @@ static func check_jump(v: VillageWalk, target: String) -> String:
 	if p.count(cfg.travel)==0:
 		return p.ui.missing
 	var trip: Dictionary = journey(p)
-	if p.travel_rank()<cfg.promotion.rank and p.rank>p.travel_rank():
+	if p.travel_rank()<cfg.promotion.rank and (p.rank>p.travel_rank() or trip.move>=0):
 		return cfg.ui.heavy if trip.move<0 else cfg.ui.need_seven
 	if trip.move>=0:
 		var row: Dictionary = p.book.moves[trip.move]
@@ -44,6 +50,8 @@ static func check_jump(v: VillageWalk, target: String) -> String:
 			return p.ui.focus
 	elif p.rank!=p.travel_rank():
 		return cfg.ui.require_move
+	if trip.burden>trip.capacity:
+		return p.marks.cfg.ui.over
 	if p.beads<trip.beads:
 		return p.ui.immortal
 	return ""
@@ -156,6 +164,8 @@ func cast(v: VillageWalk, slot: int) -> String:
 			boost = 0
 			stagger = cfg.stagger
 			return ui.hurt
+	var path: String = p.marks.cfg.moves[row.name] if killer else p.marks.cfg.gu[id]
+	var power: float = p.marks.factor(path,p.sovereign)
 	var mode: int = 0
 	if row.effect in cfg.swift:
 		mode = 1
@@ -164,9 +174,9 @@ func cast(v: VillageWalk, slot: int) -> String:
 		ward = true
 	elif row.effect in cfg.mend:
 		mode = 3
-		p.shock = maxi(0,p.shock-int(cfg.recovery))
+		p.shock = maxi(0,p.shock-p.marks.scale(int(cfg.recovery),path,p.sovereign))
 	speed = 1.8 if mode==1 else 1.25
-	boost = cfg.boost*(1.5 if killer else 1.0)
+	boost = power*cfg.boost*(1.5 if killer else 1.0)
 	var result: String = ui.normal % [row.name,ui.effects[mode]]
 	return ui.tremor % [result,delta] if delta>0 else result
 

@@ -13,6 +13,8 @@ var move: int = -1
 var day: int = 1
 var money: int
 var rank: int = 1
+const Marks = preload("res://core/sim/dao_marks.gd")
+var marks: Marks = Marks.new()
 var sovereign: bool = false
 var shock: int = 0
 var stage: int = 0
@@ -449,6 +451,8 @@ func train(relic: bool = false) -> String:
 		stage = 0
 		rank += 1
 		wins = 0
+	if rank>=b.immortal:
+		marks.trial(rank,stage)
 	tick_day(false)
 	return realm()
 
@@ -463,7 +467,7 @@ func reward() -> String:
 
 ## 只保存永久进度，切磋中的状态不会带入下一场。
 func snapshot() -> Dictionary:
-	return {"version":1,"sovereign":sovereign,"shock":shock,"wall":wall,"quiet":quiet,"slurry":slurry,"slurry_wait":slurry_wait,"credit":credit,"temper":temper.duplicate(),
+	return {"version":1,"marks":marks.snapshot(),"sovereign":sovereign,"shock":shock,"wall":wall,"quiet":quiet,"slurry":slurry,"slurry_wait":slurry_wait,"credit":credit,"temper":temper.duplicate(),
 		"breaths":breaths,"rain_days":rain_days,"frog_stones":frog_stones,"annual_days":annual_days,"gates":gates.duplicate(),"venom":venom,"blood_day":blood_day,"physique":physique.duplicate(),"stone":stone,
 		"vault":vault,"frozen":frozen.duplicate(),"years":years,"leaf_until":leaf_until,"bag":bag.duplicate(true),"slots":slots.duplicate(),"move":move,
 		"day":day,"money":money,"rank":rank,"stage":stage,"wins":wins,"total":total,
@@ -573,6 +577,10 @@ func restore(s: Variant) -> bool:
 		return false
 	if s.get("shock",0)>0 and (s.rank<b.immortal or s.get("sovereign",false)):
 		return false
+	var ledger: Marks = Marks.new()
+	if s.has("marks") and not ledger.restore(s.marks):
+		return false
+	marks = ledger
 	sovereign = s.get("sovereign",false)
 	shock = int(s.get("shock",0))
 	temper = progress
