@@ -125,6 +125,8 @@ func cast(v: VillageWalk, slot: int) -> String:
 	if tier>p.rank or row.get("outside",false) or row.get("passive",false) or row.effect in ["wine","relic"] or row.has("forge") or row.has("weighted"):
 		return ui.blocked
 	var info: Dictionary = p.marks.profile(row,p.sovereign) if killer else {}
+	if row.get("yama",false) and p.soul<p.book.theft.soul_fee:
+		return p.book.theft.ui.low
 	var immortal: bool = tier>=p.b.immortal
 	if immortal:
 		var need: int = int(row.get("bead_cost",2)) if killer else 1
@@ -132,6 +134,8 @@ func cast(v: VillageWalk, slot: int) -> String:
 			return p.ui.immortal
 		if killer and not p.marks.pay_soul(info.cost):
 			return p.marks.cfg.ui.short_soul % info.cost
+		if row.get("yama",false):
+			p.soul -= int(p.book.theft.soul_fee)
 		p.beads -= need
 	else:
 		var cost: int = int(p.b.move_cost if killer else p.b.gu_cost)+int(row.get("extra_cost",0))

@@ -14,7 +14,7 @@ func prepare(p: GuPractice) -> void:
 		return
 	for i: int in cfg.pool.size():
 		var id: String = cfg.pool[(p.total+i)%cfg.pool.size()]
-		if not p.bag.has(id) and p.items[id].rank<=p.rank:
+		if id!=p.prisoner and not p.bag.has(id) and p.items[id].rank<=p.rank:
 			held = id
 			return
 	held = cfg.fallback
@@ -46,6 +46,17 @@ func take(p: GuPractice) -> String:
 func seal(p: GuPractice) -> String:
 	if pending=="" or seconds<=0:
 		return p.ui.no_target
+	if p.sovereign:
+		if p.prisoner!="":
+			return p.book.theft.ui.busy
+		if p.bag.has(pending) or not cfg.pool.has(pending):
+			return p.ui.unique
+		p.prisoner = pending
+		p.holding_days = int(p.book.theft.days)
+		p.mountain_news = ""
+		pending = ""
+		seconds = 0.0
+		return p.book.theft.ui.caught % p.items[p.prisoner].name
 	if p.beads<cfg.fee:
 		return p.ui.immortal
 	if not p.claim_patrol(pending):

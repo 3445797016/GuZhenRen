@@ -139,6 +139,8 @@ func _activate(key: String) -> void:
 		var old_stage: int = p.stage
 		p.reserve = floori(v.power)
 		match key:
+			"peak":
+				notice = p.build_peak()
 			"wash","channel":
 				notice = v.wash(key=="channel")
 			"brew","rest":
@@ -156,6 +158,8 @@ func _activate(key: String) -> void:
 				var prior_money: int = p.money
 				p.tick_day()
 				notice = t.time % [p.money-prior_money,p.lost]
+				if p.mountain_news!="":
+					notice = p.mountain_news
 				if tab<2:
 					_refresh(id)
 			"train","relic":
@@ -412,6 +416,8 @@ func _formula(row: Dictionary) -> void:
 	while px>13 and ThemeDB.fallback_font.get_string_size(desc,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x>630:
 		px -= 1
 	_ink(desc,888,454,px,RED)
+	if row.get("yama",false):
+		note = p.book.theft.ui.fee % [p.book.theft.soul_fee,p.book.theft.drain]
 	_ink(note,888,481,17)
 	_button("combine",Rect2(678,510,420,48),t.select if combo else t.craft % p.price("craft",row.out),true)
 
@@ -439,6 +445,26 @@ func _progression() -> void:
 
 func _draw_sea() -> void:
 	_sea_background(p)
+	var cfg: Dictionary = p.book.theft
+	if not sea_detail and p.rank>=p.book.patrol_gu.rank:
+		_ink(cfg.ui.soul % [p.soul,cfg.limit],640,137,16,PAPER)
+	if not sea_detail and p.sovereign:
+		var line: String = cfg.ui.empty
+		if p.prisoner!="":
+			var captive: String = p.items[p.prisoner].name
+			line = cfg.ui.ready % captive if p.formation else cfg.ui.wait % [captive,p.holding_days]
+		draw_rect(Rect2(36,88,366,90),DARK)
+		var ridge: PackedVector2Array = [Vector2(43,165),Vector2(70,117),Vector2(78,126),Vector2(95,97),Vector2(143,165)]
+		draw_colored_polygon(ridge,Color("306564"))
+		draw_polyline(ridge,GOLD,1.5,true)
+		draw_arc(Vector2(93,138),20,0,TAU,32,GOLD,2,true)
+		if p.prisoner!="":
+			draw_circle(Vector2(93,138),7+sin(_clock*3),PAPER)
+		_ink(line,265,114,16,GOLD)
+		if p.formation:
+			_ink(cfg.ui.array,265,151,16,PAPER)
+		else:
+			_sea_key("peak",Rect2(147,124,243,42),cfg.ui.build % [cfg.stones,cfg.beads])
 	if not sea_detail and v.passed() and p.wall_target()>0 and not v.spar.active:
 		_sea_key("wash",Rect2(36,102,148,40),t.wall_burst if p.crystal() else t.wall_wash)
 		if p.crystal():
@@ -477,6 +503,8 @@ func _draw_sea() -> void:
 			_sea_key("next",Rect2(1186,334,70,44),t.next)
 			_ink(_ui.page % [scroll+1,ceili(float(rows.size())/SEA_PAGE)],640,582,18,PAPER)
 	var hint: String = notice
+	if p.sovereign and not sea_detail and hint=="":
+		hint = p.mountain_news if p.mountain_news!="" else cfg.ui.guide
 	if hint=="" and not rows.is_empty():
 		hint = t.locked if v.spar.active else ("点选蛊虫 · 查看养炼" if not sea_detail else "")
 	if p.crystal() and p.wall>0 and notice=="":

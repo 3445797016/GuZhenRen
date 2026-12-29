@@ -3,6 +3,8 @@ extends GutTest
 
 func _walk(wins: int = 0) -> VillageWalk:
 	var v: VillageWalk = VillageWalk.new()
+	# 固定成功序列，失败与运道差异由 test_theft.gd 覆盖。
+	v.spar.theft_rng.seed = 9
 	v.step = int(v.world.abilities.trial)
 	v.strikes = int(v.rules.hits)
 	v.pos = v.point("patrol")

@@ -350,6 +350,8 @@ func _invoke(slot: int) -> void:
 	elif v.spar.effect!="":
 		_cooldown = v.practice.b.combo_delay if slot==3 else v.practice.b.cooldown
 		var fx: String = v.practice.book.moves[v.practice.move].get("fx","") if slot==3 else ""
+		if slot==3 and v.spar.effect=="drain" and v.practice.book.moves[v.practice.move].get("yama",false):
+			fx = "palm"
 		if fx!="" and v.spar.effect!="miss":
 			art.release_blade(v.pos.direction_to(v.spar.rival))
 			var visual: Node2D = CompoundFX.new(cam,v.pos,v.spar.rival,fx)
