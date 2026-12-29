@@ -78,7 +78,7 @@ func click(p: Vector2) -> bool:
 			"_atlas": atlas_toggle.emit()
 			"_practice": practice_toggle.emit()
 			"_cast0","_cast1","_cast2","_cast3": invoke.emit(id.right(1).to_int())
-			"_goal": navigate.emit(v.destination())
+			"_goal": navigate.emit(_focus_site())
 			"_use": use.emit()
 			"_blade": blade.emit()
 			"_spar","_punch","_stone","_rest","_brew": action.emit(id.substr(1))
@@ -105,6 +105,12 @@ func _screen(p: Vector2, height: float = 0.0) -> Vector2:
 	return cam.unproject_position(VillageArt.at(p,height))
 
 
+func _focus_site() -> String:
+	if not v.inside and v.hunt==0 and v.relic==v.world.inheritance.size():
+		return v.world.hunt.entry
+	return v.destination()
+
+
 func _draw() -> void:
 	if not is_instance_valid(cam) or not cam.is_inside_tree() or size.x<124 or size.y<185:
 		return
@@ -116,7 +122,7 @@ func _draw() -> void:
 	var near: String = v.nearest()
 	var stats: bool = v.step >= v.world.abilities.aperture
 	_draw_route()
-	_markers(v.destination(),near)
+	_markers(_focus_site(),near)
 	_panel(Rect2(20,18,253,85))
 	draw_texture_rect_region(_texture,Rect2(26,21,73,79),Rect2(251,3,137,148))
 	_text(ui.player,Vector2(105,51),24,GOLD,false,true)
@@ -150,6 +156,17 @@ func _draw() -> void:
 		goal = ""
 	elif not v.inside and not v.clue().is_empty():
 		target = v.clue().title
+		if v.hunting():
+			detail = v.world.hunt.stance
+			if v.rush.phase!="":
+				detail = v.world.hunt.distance % (ui.distance % ceili(v.pos.distance_to(v.prey())))
+			goal = ""
+		elif v.hunt==5:
+			detail = v.world.hunt.drop+"    "+ui.distance % ceili(v.pos.distance_to(v.prey()))
+	elif not v.inside and _focus_site()==v.world.hunt.entry:
+		target = v.world.hunt.trail_title
+		detail = v.world.hunt.trail_link
+		goal = v.world.hunt.entry
 	elif v.passed() and not v.inside:
 		target = v.world.combat.practice
 		detail = v.world.combat.guide if not v.paid else v.world.combat.patrol
@@ -162,11 +179,11 @@ func _draw() -> void:
 	if goal!="":
 		_hot["_goal"]=objective
 	var cx: float = size.x/2
-	if near!="" and not v.spar.active and not (near==v.world.arena.field and v.passed()):
+	if near!="" and v.rush.phase=="" and not v.spar.active and not (near==v.world.arena.field and v.passed()):
 		var verb: String = ui.action + " · " + str(v.world.places[near].name)
 		if v.step<v.world.tasks.size() and v.world.tasks[v.step].id==near:
 			verb = v.world.tasks[v.step].verb
-		elif near=="gate" and v.relic==v.world.inheritance.size() and v.hunt==0:
+		elif near==v.world.hunt.entry and v.relic==v.world.inheritance.size() and v.hunt==0:
 			verb = v.world.hunt.offer
 		elif near == v.clue().get("id"):
 			verb = v.clue().verb
@@ -177,12 +194,19 @@ func _draw() -> void:
 		_tag("_use","E     "+verb,Vector2(cx,size.y-88),296,GOLD,50)
 	if v.step >= v.world.abilities.blade:
 		_combat(near)
-		_tag("_blade",ui.attack,Vector2(size.x-113,size.y-90),168,JADE,48)
+		if v.rush.phase in ["","open"]:
+			_tag("_blade",ui.attack,Vector2(size.x-113,size.y-90),168,JADE,48)
 	if timer>0 and not (v.spar.active and timer<2.7):
 		var width: float = minf(size.x-50,_font.get_string_size(toast,HORIZONTAL_ALIGNMENT_LEFT,-1,18).x+54)
 		_panel(Rect2(cx-width/2,size.y-182,width,46))
 		_text(toast,Vector2(cx,size.y-152),18,IVORY,true)
-	_text(v.world.combat.tactics if v.spar.active else ui.arrows,Vector2(cx,size.y-20),16,IVORY,true)
+	var hint: String = v.world.combat.tactics if v.spar.active else ui.arrows
+	if v.hunting():
+		hint = v.world.hunt.hint
+		if v.rush.phase!="" and maxf(v.power,v.middle)<v.rules.cast_cost:
+			hint = v.world.hunt.retreat
+		_panel(Rect2(cx-236,size.y-46,472,36))
+	_text(hint,Vector2(cx,size.y-20),16,IVORY,true)
 
 
 func _draw_route() -> void:
@@ -220,10 +244,14 @@ func _draw_route() -> void:
 
 func _markers(goal: String, near: String) -> void:
 	for id: String in v.world.places:
+		if id==v.world.hunt.site and v.rush.phase!="":
+			continue
 		if not v.local(id) or not v.revealed(id):
 			continue
 		var p: Vector2 = v.point(id)
 		var s: Vector2 = _screen(p)+Vector2(0,-72)
+		if id==v.world.hunt.site and v.hunt==5:
+			s = _screen(p,1.15)+Vector2(0,-64)
 		if (id==v.world.arena.field and v.spar.active) or id==near or (absf(s.x-size.x*0.5)<54 and absf(s.y-_screen(v.pos).y+45)<68):
 			continue
 		if not Rect2(62,65,size.x-124,size.y-185).has_point(s):
@@ -233,7 +261,7 @@ func _markers(goal: String, near: String) -> void:
 		if id==goal:
 			var t: Vector2 = s+Vector2(0,32+3*sin(_frame_time*3))
 			draw_colored_polygon(PackedVector2Array([t+Vector2(-7,0),t+Vector2(7,0),t+Vector2(0,9)]),GOLD)
-		var text: String = v.world.places[id].name
+		var text: String = v.world.hunt.drop if id==v.world.hunt.site and v.hunt==5 else v.world.places[id].name
 		_tag(id,text,s,26+text.length()*19,GOLD if goal==id else IVORY,32)
 
 
@@ -302,7 +330,7 @@ func _draw_map() -> void:
 		if v.local(id) and v.revealed(id):
 			var at: Vector2 = _map_pos(v.point(id))
 			var name_text: String = v.world.places[id].name
-			_tag(id,name_text,at,name_text.length()*18+18,GOLD if id==v.destination() else (JADE if v.seen.has(id) else IVORY))
+			_tag(id,name_text,at,name_text.length()*18+18,GOLD if id==_focus_site() else (JADE if v.seen.has(id) else IVORY))
 	var player: Vector2 = _map_pos(v.pos)
 	draw_circle(player,10,Color("0b352f"))
 	draw_circle(player,6,JADE)
@@ -350,6 +378,10 @@ func _combat(near: String) -> void:
 			draw_line(origin,end,Color(color,0.28),20,true)
 			draw_line(origin,origin.lerp(end,1.0-fight.timer/duration),color,4,true)
 		return
+	if v.hunting():
+		_boar_hud(cx)
+		if v.rush.phase!="":
+			return
 	_tag("_rest",c.rest,Vector2(size.x-113,size.y-145),168)
 	_tag("_stone",c.stone,Vector2(size.x-113,size.y-189),168)
 	if v.passed():
@@ -376,6 +408,54 @@ func _combat(near: String) -> void:
 	var x: float = cx+180*v.aim()
 	draw_line(Vector2(x,62),Vector2(x,91),Color("103333"),8)
 	draw_line(Vector2(x,62),Vector2(x,91),JADE,4)
+
+
+func _boar_hud(cx: float) -> void:
+	var info: Dictionary = v.world.hunt
+	var phase: String = v.rush.phase
+	var slot: int = v.light_slot()
+	if slot>=0 and phase in ["","warn","open"]:
+		var offset: float = 277 if phase=="" else 147
+		_tag("_cast"+str(slot),info.combo % (slot+1),Vector2(size.x-113,size.y-offset),168,GOLD)
+	if phase=="":
+		return
+	var accent: Color = JADE if phase=="open" else Color("ffb583")
+	var w: float = minf(362,size.x-540)
+	if w<288:
+		w = 288
+	var top: float = 22 if size.x>=840 else 114
+	_panel(Rect2(cx-w/2,top,w,57))
+	_text(info.modes[phase],Vector2(cx-w/2+14,top+29),16,accent)
+	_text(info.remain % v.rush.remaining,Vector2(cx+w/2-47,top+29),16,IVORY,true)
+	var bar: Rect2 = Rect2(cx-w/2+14,top+41,w-28,4)
+	draw_rect(bar,Color("644c37"))
+	bar.size.x *= clampf(v.rush.remaining/v.rules.boar[phase],0.0,1.0)
+	draw_rect(bar,accent)
+	if phase=="open":
+		var neck: Vector2 = _screen(v.prey(),0.95)
+		draw_arc(neck,21,0,TAU,36,JADE,2.0,true)
+		draw_arc(neck,14,-PI/2,-PI/2+TAU*v.rush.remaining/v.rules.boar.open,36,GOLD,2.5,true)
+		return
+	if phase=="hit":
+		draw_arc(_screen(v.pos,0.5),28,0,TAU,36,accent,3.0,true)
+		return
+	var start: Vector2 = v.prey()
+	var finish: Vector2 = v.rush.target
+	var angle: float = start.angle_to_point(finish)
+	var contour: PackedVector2Array = []
+	for side: int in 2:
+		var center: Vector2 = finish if side==0 else start
+		for i: int in 13:
+			var point: Vector2 = center+Vector2.from_angle(angle-PI/2+PI*(side+i/12.0))*v.rules.boar.radius
+			contour.append(_screen(point,0.03))
+	draw_colored_polygon(contour,Color("dc4e3154"))
+	contour.append(contour[0])
+	draw_polyline(contour,Color("ff9676"),2.0,true)
+	var axis: Vector2 = Vector2.from_angle(angle)
+	for t: float in [0.25,0.5,0.75]:
+		var at: Vector2 = start.lerp(finish,t)
+		for sign_side: int in [-1,1]:
+			draw_line(_screen(at),_screen(at-axis*0.24+axis.orthogonal()*0.23*sign_side),Color("ffe5ab"),2.0,true)
 
 
 func _patrol_panel(fight: VillageSpar, p: GuPractice) -> void:

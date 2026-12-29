@@ -20,6 +20,9 @@ var spent: int = 0
 var paid: bool = false
 var relic: int = 0
 var hunt: int = 0
+const BoarRush = preload("res://core/combat/boar_rush.gd")
+var rush: BoarRush = BoarRush.new()
+var _carcass: Vector2 = Vector2.INF
 const Roads = preload("res://core/sim/five_roads.gd")
 var roads: Roads = Roads.new()
 const SouthTrail = preload("res://core/sim/south_trail.gd")
@@ -44,6 +47,11 @@ var _cave: Rect2
 
 func _init() -> void:
 	practice.money = 0
+	for key: String in ["entry","site"]:
+		if not world.places.has(world.hunt[key]):
+			push_error(FILE+".hunt."+key)
+	if not practice.items.has(world.hunt.gu):
+		push_error(FILE+".hunt.gu")
 	pos = vec(world.spawn)
 	_town = _bounds(world.bounds)
 	_cave = _bounds(world.cavern)
@@ -156,6 +164,8 @@ func move(input: Vector2, distance: float) -> Vector2:
 
 
 func point(id: String) -> Vector2:
+	if hunt==5 and id==world.hunt.site and _carcass.is_finite():
+		return _carcass
 	return vec(world.places[id].at)
 
 
@@ -206,19 +216,61 @@ func nearest() -> String:
 	return best
 
 
-## 兽径上第一次击中后，野猪退向右侧草丛。
+## 猎物、预警和月刃特效共用坐标，倒地后留在原地。
 func prey() -> Vector2:
-	return vec(world.hunt.prey)+(Vector2(1.4,-0.7) if hunt>=4 else Vector2.ZERO)
+	if hunt==5 and _carcass.is_finite():
+		return _carcass
+	return rush.position if rush.phase!="" else vec(world.hunt.prey)
 
 
-## 复用月刃消耗，移动离开兽径或真元不足都不会结算命中。
-func hunt_blade() -> bool:
-	if hunt not in [3,4] or spar.active or inside or nearest()!="tracks" or not spend_blade():
+## 从兽径接敌后允许向两侧拉开身位。
+func hunting() -> bool:
+	if hunt not in [3,4] or spar.active or inside:
 		return false
+	var range_limit: float = rules.boar.leash if rush.phase!="" else rules.reach
+	return pos.distance_to(point(world.hunt.site))<range_limit
+
+
+## 小光蛊只在已装配、已炼化且没有断粮时提供合击。
+func light_slot() -> int:
+	for i: int in practice.slots.size():
+		var id: String = practice.slots[i]
+		if practice.count(id)>0 and practice.items[id].effect=="light":
+			return i
+	return -1
+
+
+## 正面冲锋时普通月刃等候侧颈露出。小光合击额外使用本阶真元，失败不扣任何一项。
+func hunt_blade(assisted: bool = false) -> bool:
+	if not hunting() or pos.distance_to(prey())>rules.range:
+		return false
+	if rush.phase in ["rush","hit"] or (rush.phase=="warn" and not assisted):
+		return false
+	var extra: float = practice.b.gu_cost if assisted else 0.0
+	var base: float = 0.0 if middle>=rules.cast_cost else rules.cast_cost
+	if assisted and (light_slot()<0 or power<base+extra):
+		return false
+	if not spend_blade():
+		return false
+	power -= extra
 	trail.clear()
 	facing = pos.direction_to(prey())
-	hunt += 1
+	if hunt==4 or assisted:
+		if rush.phase!="" or assisted:
+			_carcass = prey()
+		hunt = 5
+		rush = BoarRush.new()
+	else:
+		hunt = 4
 	return true
+
+
+func _advance_hunt(dt: float) -> void:
+	if hunt!=4 or not hunting():
+		if rush.phase!="":
+			rush = BoarRush.new()
+		return
+	rush.advance(dt,pos,rules.boar,point(world.hunt.site),vec(world.hunt.prey),walkable)
 
 
 func _hunting(lead: Dictionary) -> String:
@@ -253,7 +305,7 @@ func interact() -> String:
 		paid = true
 		stones += int(rules.allowance)
 		return world.combat.paid
-	if id=="gate" and relic==world.inheritance.size() and hunt==0:
+	if id==world.hunt.entry and relic==world.inheritance.size() and hunt==0:
 		hunt = 1
 		return world.hunt.start
 	var lead: Dictionary = clue()
@@ -294,6 +346,7 @@ func passed() -> bool:
 func advance(dt: float) -> String:
 	if dt<=0 or not is_finite(dt):
 		return ""
+	_advance_hunt(dt)
 	var expired: bool = practice.advance_breaths(dt)
 	if step>=world.abilities.aperture:
 		_elapse(dt/rules.seconds_per_hour)
@@ -378,7 +431,7 @@ func wash(channel: bool = false) -> String:
 
 ## 炼化后再按学堂考核、客栈修行的先后顺序开启精炼。
 func cultivate(action: String) -> String:
-	if spar.active:
+	if spar.active or rush.phase!="":
 		return "locked"
 	if step<world.abilities.blade:
 		return ""
@@ -504,9 +557,12 @@ func cast(offset: float = 0.0) -> int:
 
 ## 只持久化已经消耗的资源与已结算的奖励，重进场景重新开考或约战。
 func snapshot() -> Dictionary:
-	return {"save_version":2,"mainline":true,"practice":practice.snapshot(), "pos":[pos.x,pos.y], "step":step,"seen":seen.duplicate(),
+	var saved: Dictionary = {"save_version":2,"mainline":true,"practice":practice.snapshot(), "pos":[pos.x,pos.y], "step":step,"seen":seen.duplicate(),
 		"power":power,"strikes":strikes if passed() else 0,"inside":inside,
 		"middle":middle,"spent":spent,"south":south.snapshot(),"roads":roads.snapshot(),"hunt":hunt,"relic":relic,"paid":paid,"hours":hours}
+	if hunt==5 and _carcass.is_finite():
+		saved.carcass = [_carcass.x,_carcass.y]
+	return saved
 
 
 ## 从进度重算元石，拒绝非法区域及障碍物内的坐标。
@@ -577,6 +633,20 @@ func migrate_save(value: Variant) -> bool:
 		inside = prior
 		return false
 	inside = false
+	var drop: Vector2 = Vector2.INF
+	if value.has("carcass"):
+		var raw: Variant = value.carcass
+		if track!=5 or not raw is Array or raw.size()!=2:
+			inside = prior
+			return false
+		for n: Variant in raw:
+			if typeof(n) not in [TYPE_FLOAT,TYPE_INT] or not is_finite(n):
+				inside = prior
+				return false
+		drop = vec(raw)
+		if not walkable(drop) or drop.distance_to(vec(world.places[world.hunt.site].at))>rules.boar.leash:
+			inside = prior
+			return false
 	for gate: String in next.gates:
 		if not world.places.has(gate) or not local(gate) or not walkable(point(gate)):
 			inside = prior
@@ -596,6 +666,8 @@ func migrate_save(value: Variant) -> bool:
 	paid = extras.paid
 	relic = int(progress)
 	hunt = int(track)
+	_carcass = drop
+	rush = BoarRush.new()
 	hours = extras.hours
 	power = clampf(value.power,0,rules.capacity-middle) if step >= world.abilities.aperture else 0.0
 	if legacy or not value.get("mainline",false):
