@@ -3,13 +3,7 @@ extends Node3D
 signal leave(target: String)
 signal changed
 const Trail = preload("res://core/sim/south_trail.gd")
-const SHEETS: Dictionary = {
-	"south": preload("res://assets/art/village/regions/south.webp"),
-	"central": preload("res://assets/art/village/regions/central.webp"),
-	"north": preload("res://assets/art/village/regions/north.webp"),
-	"west": preload("res://assets/art/village/regions/west.webp"),
-	"east": preload("res://assets/art/village/regions/east.webp"),
-}
+const Art = preload("res://scenes/village/landmark_art.gd")
 var painting: Dictionary
 var _sheet: Texture2D
 var _sun: Color
@@ -47,7 +41,7 @@ func begin(v: VillageWalk, source: VillageArt, cam: Camera3D) -> void:
 	camera = cam
 	ui = field.data.ui
 	painting = JSON.parse_string(FileAccess.get_file_as_string("res://data/region_art.json"))[field.site]
-	_sheet = SHEETS[field.region]
+	_sheet = Art.sheet(field.region)
 	_sun = Color(painting.light)
 	_zoom = cam.size
 	avatar.texture = VillageArt.HERO
@@ -105,6 +99,7 @@ func _ground() -> void:
 		mat.set_shader_parameter("water",Color(field.area.river))
 	var segments: PackedVector4Array = []
 	var prev: Vector2 = Vector2(0,14)
+	segments.append(Vector4(0,21,0,14))
 	for i: int in 3:
 		var p: Vector2 = field.point(i)
 		if field.area.has("bridge") and signf(prev.y)!=signf(p.y):
@@ -131,22 +126,18 @@ func _ground() -> void:
 	add_child(floor_node)
 
 
-func _marker(p: Vector2, height: float, color: Color, radius: float) -> void:
+func _beam(p: Vector2, color: Color) -> void:
 	var pillar: MeshInstance3D = MeshInstance3D.new()
-	var cylinder: CylinderMesh = CylinderMesh.new()
-	cylinder.top_radius = radius*0.87
-	cylinder.bottom_radius = radius
-	cylinder.height = height
-	var m: StandardMaterial3D = StandardMaterial3D.new()
-	m.albedo_color = color
-	if height>2:
-		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		m.albedo_color.a = 0.46
-		m.emission_enabled = true
-		m.emission = color
-	cylinder.material = m
-	pillar.mesh = cylinder
-	pillar.position = VillageArt.at(p,height*0.5)
+	var quad: QuadMesh = QuadMesh.new()
+	var glow: ShaderMaterial = ShaderMaterial.new()
+	glow.shader = preload("res://scenes/village/royal_light.gdshader")
+	glow.set_shader_parameter("hue",color)
+	glow.render_priority = roundi(p.y*3)
+	quad.size = Vector2(3.6,9.0)
+	quad.material = glow
+	pillar.mesh = quad
+	pillar.rotation_degrees.x = VillageArt.ANGLE
+	pillar.position = VillageArt.at(p,0.08)+pillar.basis.y*4.45
 	add_child(pillar)
 
 
@@ -156,20 +147,15 @@ func _shadow(p: Vector2, w: float) -> Sprite3D:
 	s.rotation.x = -PI/2+atan(VillageArt.SLOPE)
 	s.position = VillageArt.at(p,0.035)
 	s.pixel_size = w/s.texture.get_width()
-	s.scale.y = 0.48
-	s.modulate = Color(0.02,0.03,0.04,0.65)
+	s.scale.y = 0.64
+	s.modulate = Color(0.02,0.03,0.04,0.78)
 	s.render_priority = -125
 	add_child(s)
 	return s
 
 
 func _paint(id: int, p: Vector2, w: float, mirror: bool = false) -> Sprite3D:
-	var cell: Vector2 = _sheet.get_size()/4.0
-	var panel: AtlasTexture = AtlasTexture.new()
-	panel.atlas = _sheet
-	panel.region = Rect2(Vector2(id%4,floori(id/4.0))*cell,cell).grow(-3)
-	panel.filter_clip = true
-	return _place(panel,p,w,mirror)
+	return _place(Art.cell(_sheet,id),p,w,mirror)
 
 
 func _place(image: Texture2D, p: Vector2, w: float, mirror: bool) -> Sprite3D:
@@ -181,7 +167,7 @@ func _place(image: Texture2D, p: Vector2, w: float, mirror: bool) -> Sprite3D:
 	s.position = VillageArt.at(p,0.04)
 	s.rotation_degrees.x = VillageArt.ANGLE
 	s.pixel_size = w/s.texture.get_width()
-	s.offset.y = s.texture.get_height()*0.48
+	s.offset.y = s.texture.get_height()*0.445
 	s.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	s.render_priority = clampi(roundi(p.y*3),-110,110)
 	add_child(s)
@@ -190,13 +176,42 @@ func _place(image: Texture2D, p: Vector2, w: float, mirror: bool) -> Sprite3D:
 	return s
 
 
+# 边角的花木和市井器具沿用山寨画件，按基座遮挡，不改变寻路。
+func _dress() -> void:
+	for detail: Array in painting.trim:
+		var texture: Texture2D = assets._piece(detail[0],false)
+		_place(texture,Vector2(detail[1],detail[2]),detail[3],detail[1]>0)
+	if painting.ground!="moss":
+		return
+	for i: int in field.area.objects.size():
+		var a: Array = field.area.objects[i]
+		var p: Vector2 = Vector2(a[1],a[2])
+		for j: int in 3:
+			var x: float = (0.3+0.1*j)*a[3]*(-1 if i%2==0 else 1)
+			var foot: Vector2 = p+Vector2(x,0.24+sin(i+j)*0.25)
+			if not field.area.has("bridge") or absf(foot.y)>3.6:
+				_place(assets._piece(4 if j!=1 else 5,false),foot,0.9+0.3*cos(i+j),j==2)
+
+
 func _scenery() -> void:
 	# 沿用碰撞基座，画面由本站逐项指定。远景位于通行边缘之外。
 	for i: int in field.area.objects.size():
 		var a: Array = field.area.objects[i]
 		var p: Vector2 = Vector2(a[1],a[2])
 		var w: float = a[3]*1.12
-		_paint(painting.anchors[i],p,w,p.x>0)
+		if i==int(painting.landmark[1]) and not painting.has("water_feature"):
+			_place(Art.piece(painting.landmark[0]),p,painting.landmark[2],false)
+		else:
+			_paint(painting.anchors[i],p,w,p.x>0)
+	if painting.has("water_feature"):
+		var water: Array = painting.water_feature
+		var detail: Sprite3D = _place(Art.piece(painting.landmark[0]),Vector2(water[0],water[1]),water[2],false)
+		if field.site=="eddy":
+			detail.rotation.x = -PI/2+atan(VillageArt.SLOPE)
+			detail.offset = Vector2.ZERO
+			detail.scale.y = 0.84
+			_front.erase(detail)
+	_dress()
 	for detail: Array in painting.scenery:
 		_paint(detail[0],Vector2(detail[1],detail[2]),detail[3])
 	for vista: Array in painting.ridge:
@@ -209,7 +224,7 @@ func _scenery() -> void:
 		_paint(painting.signs[i],p+Vector2(side*1.32,-0.42),1.85)
 		if field.site=="fork":
 			var colors: Array[Color] = [Color("ffcd40"),Color("53baff"),Color("ff4839")]
-			_marker(p+Vector2.UP,5.6,colors[i],0.63)
+			_beam(p+Vector2.UP,colors[i])
 		elif painting.ground in ["town","jade"] or field.site in ["shang","xiong","yi","bai","ink","merfolk","ore","moon","sparrow"]:
 			var person: Texture2D = assets._piece(12+i,false)
 			_place(person,p+Vector2(-side*1.24,-0.3),2.18*person.get_width()/person.get_height(),side<0)

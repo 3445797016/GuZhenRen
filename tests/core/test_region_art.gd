@@ -42,3 +42,22 @@ func test_all_site_paintings() -> void:
 		stage.call("_pose",Vector2.UP*0.4,0.1)
 		assert_eq(hero.texture,VillageArt.WALK,id)
 		stage.free()
+
+
+func test_landmarks_and_transparent_margins() -> void:
+	var plans: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/region_art.json"))
+	var used: Dictionary = {}
+	const Art = preload("res://scenes/village/landmark_art.gd")
+	for id: String in plans:
+		var plan: Dictionary = plans[id]
+		var index: int = plan.landmark[0]
+		assert_false(used.has(index),id)
+		used[index] = true
+		assert_true(index>=0 and index<64,id)
+		assert_true(plan.landmark[1]>=0 and plan.landmark[1]<plan.anchors.size(),id)
+		assert_true(plan.landmark[2]>0,id)
+		var panel: AtlasTexture = Art.piece(index)
+		assert_true(panel.region.size.x>250 and panel.region.size.y>250,id)
+	var west: Image = Art.sheet("west").get_image()
+	assert_true(west.get_pixel(11,60).a<0.02)
+	assert_true(west.get_pixel(155,185).a>0.85)

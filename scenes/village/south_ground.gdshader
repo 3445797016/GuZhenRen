@@ -42,6 +42,14 @@ vec3 brush(vec2 p, vec2 origin){
 	vec2 uv=1.-abs(fract(p*.5)*2.-1.);
 	return textureGrad(pigments,origin+.008+uv*.484,dFdx(p)*.484,dFdy(p)*.484).rgb;
 }
+// 岩脉、火流和雾丝取同一套连续噪声，避免规则平行条带。
+float grain(vec2 p){
+	vec2 i=floor(p);
+	vec2 t=fract(p);
+	t=t*t*(3.-2.*t);
+	vec4 h=fract(sin(dot(i,vec2(17.13,91.7))+vec4(0.,17.13,91.7,108.83))*4375.3);
+	return mix(mix(h.x,h.y,t.x),mix(h.z,h.w,t.x),t.y);
+}
 void fragment(){
 	bool city=surface==3;
 	bool snow=surface==6;
@@ -53,11 +61,19 @@ void fragment(){
 	vec3 base=mix(turf,tint,.28);
 	vec3 paving=tile(p/6.,vec2(.5,0.));
 	vec3 cloudstone=brush(p/10.,vec2(.5));
-	vec3 frost=brush(p/15.+vec2(.35,.17),vec2(0.));
-	vec3 sand=brush((p+vec2(3.,6.))/13.,vec2(.5,0.));
+	vec2 drift=vec2(grain(p*.25),grain(p*.47+7.));
+	vec2 wind=mat2(vec2(.8,.6),vec2(-.6,.8))*p;
+	vec3 frost=brush((p+drift)/15.+vec2(.35,.17),vec2(0.));
+	frost=mix(frost,brush(wind/9.,vec2(0.)),.34);
+	vec3 sand=brush((p+vec2(3.,6.)+drift*.8)/13.,vec2(.5,0.));
+	sand=mix(sand,brush(wind/17.,vec2(.5,0.)),.36);
+	if(surface==0) base=mix(base,rock,.32*smoothstep(.41,.92,drift.x));
 	if(surface==1) base=mix(base,path,.47);
-	if(surface==2) base=mix(rock,tint,.31);
-	if(city) base=mix(rock,paving,.68);
+	if(surface==2){
+		base=mix(mix(rock,tile(wind/8.,vec2(.5)),.4),tint,.31);
+		path=mix(path,base,.56);
+	}
+	if(city){base=mix(rock,paving,.68); path=mix(paving,cloudstone,.32);}
 	if(surface==4){
 		base=mix(paving,tint,.25);
 		path=mix(paving,cloudstone,.72);
@@ -80,7 +96,7 @@ void fragment(){
 	}
 	float shade=sin(p.x*.47+p.y*.2)*cos(p.y*.53+sin(p.x*.75));
 	base=mix(base,path,1.-smoothstep(.65,1.65,distance_to_path+rough*1.5+.19*shade));
-	base*=.97+.09*shade;
+	base*=.92+.055*shade+.17*drift.x;
 	if(has_water){
 		float shore=abs(p.y)+.08*sin(p.x*2.7)+rough*.28;
 		if(pool.z>0.){
@@ -91,7 +107,7 @@ void fragment(){
 			shore=min(shore,3.+(1.-coast)*8.+.08*sin(p.x*3.));
 		}
 		float swell=sin(p.y*13.+sin(p.x*3.-TIME)+TIME*1.7)*cos(p.x*4.-TIME*2.3+sin(p.y*8.));
-		vec3 foam=brush(p/12.+.012*vec2(swell,sin(TIME+p.x)),vec2(0.,.5));
+		vec3 foam=brush((wind+drift*.68)/13.+.008*vec2(swell,sin(TIME+p.x)),vec2(0.,.5));
 		vec3 current=mix(water,foam,island?.61:.34)+swell*.018;
 		if(skyland){
 			float vapor=sin(p.x*.45+sin(p.y*.64+TIME*.32))+cos(p.y*.71+TIME*.4);
@@ -105,9 +121,15 @@ void fragment(){
 			float seam=abs(p.y+.64*sin(p.x*.86)+.27*sin(p.x*3.));
 			current=mix(vec3(.025,.012,.044),water,.65*exp(-3.*seam)*(.76+.24*sin(TIME*3.-p.x)));
 		}
-		if(lava) current=mix(vec3(.26,.035,.01),vec3(1.35,.43,.04),.55+.45*sin(p.x*2.+p.y*5.+swell+TIME));
+		if(lava){
+			vec2 flow=p*vec2(.72,1.37)+vec2(.16*TIME,0.)+drift*1.5;
+			float crust=grain(flow)*.62+grain(flow*2.9)*.28+grain(flow*6.8)*.1;
+			float crack=1.-smoothstep(.014,.12,abs(crust-.51));
+			current=mix(rock*.28,vec3(.59,.135,.045),smoothstep(.32,.63,crust));
+			current+=vec3(.63,.34,.055)*crack*(1.-smoothstep(1.6,3.,shore));
+		}
 		if(island) current*=.68+.32*smoothstep(-4.,3.,shore);
-		current+=vec3(.21,.25,.24)*smoothstep(.78,.98,swell);
+		if(!lava && !abyss && !skyland) current+=vec3(.14,.17,.16)*smoothstep(.78,.98,swell);
 		current+=vec3(.13,.16,.12)*(1.-smoothstep(.0,.2,abs(shore-2.82+.1*swell)));
 		base=mix(base,rock,1.-smoothstep(3.1,3.6,shore));
 		base=mix(base,current,1.-smoothstep(2.81,3.06,shore));
@@ -116,10 +138,16 @@ void fragment(){
 			float slat=fract((p.y+.04)*2.7);
 			base=vec3(.43,.26,.13)*(.85+.14*sin(floor(p.y*2.7)*41.)+.09*sin(p.x*29.));
 			base*=.53+.47*smoothstep(.0,.11,slat);
+			base*=.78+.38*grain(vec2(p.x*11.,floor(p.y*2.7)));
 			base=mix(base,path,.24);
 			if(snow) base=mix(frost,vec3(.77,.91,1.),.35);
 			if(abyss || lava) base=rock;
 			if(skyland || surface==4) base=cloudstone;
+			if(lava || abyss) base*=.89+.16*drift.y-.31*(1.-smoothstep(.0,.09,fract(p.y*.95)));
+			if(!snow && !abyss && !skyland && !lava && surface!=4){
+				base=mix(base,vec3(.26,.154,.079)*(.87+.14*drift.y),smoothstep(1.06,1.13,dx));
+				base+=vec3(.35,.24,.13)*(1.-smoothstep(.015,.04,abs(dx-1.18)));
+			}
 			base*=1.-.28*smoothstep(1.17,1.35,dx);
 		}
 	}
@@ -130,9 +158,9 @@ void fragment(){
 	if(barrier){
 		float flow=p.y+.32*sin(p.x*1.3+TIME)+.19*cos(p.x*3.-TIME);
 		float band=1.-smoothstep(.3,4.,abs(flow));
-		float filament=pow(.5+.5*cos(flow*9.+TIME*2.),5.);
-		base=mix(base,tint*(.67+.32*sin(p.x+TIME)),band*.86)+band*filament*(tint+.19);
+		float filament=pow(grain(vec2(p.x*.32+TIME*.25,flow*1.4+drift.x)),3.);
+		base=mix(base,tint*(.59+.45*drift.y),band*.73)+band*filament*(tint+.12);
 	}
 	float edge=max(abs(p.x)/20.,abs(p.y)/15.);
-	ALBEDO=base*sunlight*(1.-.71*smoothstep(.9,1.45,edge));
+	ALBEDO=base*mix(sunlight,vec3(1.),.16)*(1.-.71*smoothstep(.9,1.45,edge));
 }
