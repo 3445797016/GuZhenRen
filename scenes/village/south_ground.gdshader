@@ -1,14 +1,13 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled;
 uniform sampler2D tiles : source_color, filter_linear_mipmap;
+uniform sampler2D pigments : source_color, filter_linear_mipmap;
+uniform vec3 sunlight : source_color;
+uniform int surface;
 uniform vec3 tint : source_color;
 uniform vec3 water : source_color;
 uniform vec2 bridges;
 uniform bool has_water;
-uniform bool city;
-uniform bool bone;
-uniform bool sand;
-uniform bool snow;
 uniform bool mist;
 uniform bool lava;
 uniform bool island;
@@ -39,27 +38,48 @@ vec3 tile(vec2 p,vec2 offset){
 	vec2 q=1.-abs(fract(p*.5)*2.-1.);
 	return textureGrad(tiles,offset+.012+q*.476,dFdx(p)*.476,dFdy(p)*.476).rgb;
 }
+vec3 brush(vec2 p, vec2 origin){
+	vec2 uv=1.-abs(fract(p*.5)*2.-1.);
+	return textureGrad(pigments,origin+.008+uv*.484,dFdx(p)*.484,dFdy(p)*.484).rgb;
+}
 void fragment(){
+	bool city=surface==3;
+	bool snow=surface==6;
 	vec2 p=ground;
 	vec3 turf=tile(p/5.5,vec2(0.));
 	vec3 path=tile(p/4.5,city?vec2(.5,0.):vec2(0.,.5));
 	vec3 rock=tile(p/6.,vec2(.5,.5));
 	float rough=turf.g-.24;
 	vec3 base=mix(turf,tint,.28);
-	if(bone) base=mix(rock,tint,.48);
-	if(island) base=mix(path,tint,.59);
-	if(snow) {
-		base=mix(rock,tint,.78);
-		path=mix(path,vec3(.58,.7,.78),.62);
+	vec3 paving=tile(p/6.,vec2(.5,0.));
+	vec3 cloudstone=brush(p/10.,vec2(.5));
+	vec3 frost=brush(p/15.+vec2(.35,.17),vec2(0.));
+	vec3 sand=brush((p+vec2(3.,6.))/13.,vec2(.5,0.));
+	if(surface==1) base=mix(base,path,.47);
+	if(surface==2) base=mix(rock,tint,.31);
+	if(city) base=mix(rock,paving,.68);
+	if(surface==4){
+		base=mix(paving,tint,.25);
+		path=mix(paving,cloudstone,.72);
 	}
-	if(sand){
-		float dune=sin(p.y*4.+sin(p.x*.79)*2.+sin(p.y*.7));
-		base=mix(rock,tint,.82)*(.96+.04*dune);
-		path=mix(path,tint,.54);
+	if(surface==5){
+		base=mix(rock,turf,.28);
+		path=paving;
 	}
-	if(city) base=mix(rock,path,.65);
+	if(snow){
+		base=mix(frost,tint,.25);
+		path=mix(frost*.65,rock,.26);
+	}
+	if(surface==7){
+		base=mix(sand,tint,.32);
+		path=mix(sand,path,.49);
+	}
+	if(surface==8){
+		base=mix(sand,tint,.58);
+		path=mix(paving,sand,.41);
+	}
 	float shade=sin(p.x*.47+p.y*.2)*cos(p.y*.53+sin(p.x*.75));
-	base=mix(base,path,1.-smoothstep(.65,1.65,distance_to_path+rough));
+	base=mix(base,path,1.-smoothstep(.65,1.65,distance_to_path+rough*1.5+.19*shade));
 	base*=.97+.09*shade;
 	if(has_water){
 		float shore=abs(p.y)+.08*sin(p.x*2.7)+rough*.28;
@@ -71,7 +91,8 @@ void fragment(){
 			shore=min(shore,3.+(1.-coast)*8.+.08*sin(p.x*3.));
 		}
 		float swell=sin(p.y*13.+sin(p.x*3.-TIME)+TIME*1.7)*cos(p.x*4.-TIME*2.3+sin(p.y*8.));
-		vec3 current=mix(water,rock,.18)+swell*.042;
+		vec3 foam=brush(p/12.+.012*vec2(swell,sin(TIME+p.x)),vec2(0.,.5));
+		vec3 current=mix(water,foam,island?.61:.34)+swell*.018;
 		if(skyland){
 			float vapor=sin(p.x*.45+sin(p.y*.64+TIME*.32))+cos(p.y*.71+TIME*.4);
 			current=mix(water*.35,water,0.55+.2*vapor);
@@ -95,6 +116,11 @@ void fragment(){
 			float slat=fract((p.y+.04)*2.7);
 			base=vec3(.43,.26,.13)*(.85+.14*sin(floor(p.y*2.7)*41.)+.09*sin(p.x*29.));
 			base*=.53+.47*smoothstep(.0,.11,slat);
+			base=mix(base,path,.24);
+			if(snow) base=mix(frost,vec3(.77,.91,1.),.35);
+			if(abyss || lava) base=rock;
+			if(skyland || surface==4) base=cloudstone;
+			base*=1.-.28*smoothstep(1.17,1.35,dx);
 		}
 	}
 	if(mist){
@@ -108,5 +134,5 @@ void fragment(){
 		base=mix(base,tint*(.67+.32*sin(p.x+TIME)),band*.86)+band*filament*(tint+.19);
 	}
 	float edge=max(abs(p.x)/20.,abs(p.y)/15.);
-	ALBEDO=base*(1.-.71*smoothstep(.9,1.45,edge));
+	ALBEDO=base*sunlight*(1.-.71*smoothstep(.9,1.45,edge));
 }

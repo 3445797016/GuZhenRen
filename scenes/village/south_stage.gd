@@ -3,20 +3,30 @@ extends Node3D
 signal leave(target: String)
 signal changed
 const Trail = preload("res://core/sim/south_trail.gd")
-const Actor = preload("res://scenes/village/robe_actor.gd")
+const SHEETS: Dictionary = {
+	"south": preload("res://assets/art/village/regions/south.webp"),
+	"central": preload("res://assets/art/village/regions/central.webp"),
+	"north": preload("res://assets/art/village/regions/north.webp"),
+	"west": preload("res://assets/art/village/regions/west.webp"),
+	"east": preload("res://assets/art/village/regions/east.webp"),
+}
+var painting: Dictionary
+var _sheet: Texture2D
+var _sun: Color
+var _phase: float = 0.0
 const FLOOR = preload("res://scenes/village/south_ground.gdshader")
 const GOLD: Color = Color("ffe096")
 const JADE: Color = Color("a9f1d5")
 var field: Trail
 var walk: VillageWalk
 var assets: VillageArt
-var avatar: Actor = Actor.new()
+var avatar: Sprite3D = Sprite3D.new()
 var camera: Camera3D
 var overlay: Control
 var ui: Dictionary
 var _front: Array[Sprite3D] = []
 var _foot: Sprite3D
-var _zoom: float = 17
+var _zoom: float = 16.6
 var _msg: String = ""
 const Weather = preload("res://scenes/village/trail_weather.gd")
 var weather: Weather = Weather.new()
@@ -36,10 +46,17 @@ func begin(v: VillageWalk, source: VillageArt, cam: Camera3D) -> void:
 	assets = source
 	camera = cam
 	ui = field.data.ui
-	var light: DirectionalLight3D = DirectionalLight3D.new()
-	light.rotation_degrees = Vector3(-53,32,0)
-	light.light_energy = 1.24
-	add_child(light)
+	painting = JSON.parse_string(FileAccess.get_file_as_string("res://data/region_art.json"))[field.site]
+	_sheet = SHEETS[field.region]
+	_sun = Color(painting.light)
+	_zoom = cam.size
+	avatar.texture = VillageArt.HERO
+	avatar.hframes = 2
+	avatar.vframes = 2
+	avatar.pixel_size = 2.43/600.0
+	avatar.rotation_degrees.x = VillageArt.ANGLE
+	avatar.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	avatar.modulate = Color(1.10,1.06,1.02)*Color.WHITE.lerp(_sun,0.45)
 	_ground()
 	_scenery()
 	if field.area.get("kind","")=="wall":
@@ -68,18 +85,17 @@ func _ground() -> void:
 	floor_node.extra_cull_margin = 5
 	var mat: ShaderMaterial = ShaderMaterial.new()
 	mat.shader = FLOOR
+	mat.set_shader_parameter("pigments",preload("res://assets/art/village/regions/floor.webp"))
+	mat.set_shader_parameter("sunlight",_sun)
+	mat.set_shader_parameter("surface",["moss","clay","rock","town","jade","stone","snow","dune","beach"].find(painting.ground))
 	mat.set_shader_parameter("tiles",preload("res://assets/art/village/hd/terrain.png"))
 	mat.set_shader_parameter("tint",Color(field.area.color))
-	mat.set_shader_parameter("bone",field.site=="bone" or field.area.get("kind","") in ["stone","lava"])
-	mat.set_shader_parameter("city",field.area.get("city",false))
 	var kind: String = field.area.get("kind","")
 	mat.set_shader_parameter("barrier",kind=="wall")
 	mat.set_shader_parameter("skyland",kind in ["sky","chaos"])
 	mat.set_shader_parameter("chaos",kind=="chaos")
 	mat.set_shader_parameter("abyss",kind in ["rift","vein"])
 	mat.set_shader_parameter("island",field.area.get("island",false))
-	mat.set_shader_parameter("sand",kind in ["sand","ghost","bare"] or (field.region=="west" and kind=="pool"))
-	mat.set_shader_parameter("snow",kind in ["snow","ice","frost"])
 	mat.set_shader_parameter("mist",kind in ["cloud","mist","ghost"])
 	mat.set_shader_parameter("lava",kind=="lava")
 	if field.area.has("pool"):
@@ -107,7 +123,10 @@ func _ground() -> void:
 		for x: float in field.area.bridge:
 			for z: float in [-3.2,3.2]:
 				for side: float in [-1.0,1.0]:
-					_marker(Vector2(x+side*1.34,z),0.82,Color("96704b"),0.13)
+					var post: int = {"south":15,"central":13,"west":15,"east":14,"north":11}[field.region]
+					if painting.ground=="snow":
+						post = 14 if field.region=="north" else 7
+					_paint(post,Vector2(x+side*1.34,z),1.15)
 	floor_node.material_override = mat
 	add_child(floor_node)
 
@@ -144,9 +163,21 @@ func _shadow(p: Vector2, w: float) -> Sprite3D:
 	return s
 
 
-func _sprite(id: int, p: Vector2, w: float, house: bool = false) -> Sprite3D:
+func _paint(id: int, p: Vector2, w: float, mirror: bool = false) -> Sprite3D:
+	var cell: Vector2 = _sheet.get_size()/4.0
+	var panel: AtlasTexture = AtlasTexture.new()
+	panel.atlas = _sheet
+	panel.region = Rect2(Vector2(id%4,floori(id/4.0))*cell,cell).grow(-3)
+	panel.filter_clip = true
+	return _place(panel,p,w,mirror)
+
+
+func _place(image: Texture2D, p: Vector2, w: float, mirror: bool) -> Sprite3D:
 	var s: Sprite3D = Sprite3D.new()
-	s.texture = assets._piece(id,house)
+	s.texture = image
+	s.modulate = _sun
+	s.flip_h = mirror
+	_shadow(p,w*1.24)
 	s.position = VillageArt.at(p,0.04)
 	s.rotation_degrees.x = VillageArt.ANGLE
 	s.pixel_size = w/s.texture.get_width()
@@ -154,50 +185,34 @@ func _sprite(id: int, p: Vector2, w: float, house: bool = false) -> Sprite3D:
 	s.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	s.render_priority = clampi(roundi(p.y*3),-110,110)
 	add_child(s)
-	if p.y>=-15 and w>1.45:
+	if p.y>=-15:
 		_front.append(s)
 	return s
 
 
 func _scenery() -> void:
-	var kind: String = field.area.get("kind","")
-	var island: bool = field.area.get("island",false)
-	var barren: bool = kind in ["snow","ice","stone","bare","sand","lava","ghost","frost","rift","vein","sky","chaos","wall"]
-	for a: Array in field.area.objects:
+	# 沿用碰撞基座，画面由本站逐项指定。远景位于通行边缘之外。
+	for i: int in field.area.objects.size():
+		var a: Array = field.area.objects[i]
 		var p: Vector2 = Vector2(a[1],a[2])
-		var art_id: int = int(a[0])
-		var s: Sprite3D = _sprite(3 if art_id==5 else (0 if art_id==6 else art_id),p,a[3],art_id<5)
-		_shadow(p,a[3]*1.13)
-		if field.site=="bone":
-			s.modulate = Color(1.66,1.49,1.25)
-		elif art_id>=5 and kind!="":
-			s.modulate = Color.WHITE.lerp(Color(field.area.color)*1.65,0.62)
-			if kind=="grass" or kind=="sand":
-				s.scale.y = 1.65
-		if art_id<5:
-			_sprite(8,p+Vector2(a[3]*0.39,0.25),0.56)
-	for i: int in (0 if island else 22):
-		var x: float = -37+i*3.5
-		_sprite(3 if barren or i%3==0 or field.site=="bone" else 0,Vector2(x,-17+sin(i)),6.4+sin(i))
-		_sprite(3 if barren or i%2==0 else 0,Vector2(x,21+sin(i)),4.2)
-	for side: float in [-1.0,1.0]:
-		for i: int in (0 if island else 13):
-			var z: float = -16+i*2.8
-			if not field.area.has("bridge") or absf(z)>3.5:
-				_sprite(3 if barren or i%2==0 else 0,Vector2(side*(22+sin(i)),z),4.8)
-	for i: int in 68:
-		var p: Vector2 = Vector2(19*sin(8.2*i),14*cos(13.4*i))
-		if not barren and field.walkable(p) and not field.area.get("city",false) and (not field.area.has("bridge") or absf(p.y)>3.5):
-			_sprite(5 if i%4==0 else 4,p,0.5+0.24*sin(i*3))
+		var w: float = a[3]*1.12
+		_paint(painting.anchors[i],p,w,p.x>0)
+	for detail: Array in painting.scenery:
+		_paint(detail[0],Vector2(detail[1],detail[2]),detail[3])
+	for vista: Array in painting.ridge:
+		var point: Vector2 = Vector2(vista[1],vista[2])
+		var far: Sprite3D = _paint(vista[0],point,vista[3],point.x>0)
+		far.modulate = _sun*Color(0.78,0.84,0.89)
 	for i: int in 3:
 		var p: Vector2 = field.point(i)
+		var side: float = -1.0 if p.x<0 else 1.0
+		_paint(painting.signs[i],p+Vector2(side*1.32,-0.42),1.85)
 		if field.site=="fork":
 			var colors: Array[Color] = [Color("ffcd40"),Color("53baff"),Color("ff4839")]
 			_marker(p+Vector2.UP,5.6,colors[i],0.63)
-		elif field.site=="bone":
-			_sprite(6,p+Vector2.UP,1.3)
-		else:
-			_sprite(12+i,p+Vector2.UP,0.96)
+		elif painting.ground in ["town","jade"] or field.site in ["shang","xiong","yi","bai","ink","merfolk","ore","moon","sparrow"]:
+			var person: Texture2D = assets._piece(12+i,false)
+			_place(person,p+Vector2(-side*1.24,-0.3),2.18*person.get_width()/person.get_height(),side<0)
 	if field.site=="bai":
 		var curtain: MeshInstance3D = MeshInstance3D.new()
 		var water: ShaderMaterial = ShaderMaterial.new()
@@ -214,10 +229,20 @@ func _scenery() -> void:
 
 func _pose(shift: Vector2, dt: float) -> void:
 	avatar.position = VillageArt.at(field.pos,0.05)
-	avatar.pose(field.face,shift.length(),dt,false)
+	var face: Vector2 = field.face
+	var row: int = (2 if face.y<0 else 0) if absf(face.y)>absf(face.x) else 1
+	_phase = fmod(_phase+shift.length()/0.37,4.0) if shift.length()>0.00005 else 0.0
+	var casting: bool = arts.pulse>0
+	var stride: bool = int(_phase)%2==1 and not casting
+	avatar.texture = VillageArt.WALK if stride else VillageArt.HERO
+	avatar.frame = 3 if casting or (stride and row==1 and int(_phase)==3) else row
+	avatar.flip_h = face.x<0 if casting or row==1 else int(_phase)==3
+	var feet: Vector2 = (VillageArt.WALK_FEET if stride else VillageArt.STILL_FEET)[avatar.frame]
+	avatar.offset = Vector2(313.5-feet.x,feet.y-313.5)
+	avatar.render_priority = roundi(field.pos.y*3)+1
 	_foot.position = avatar.position
-	camera.size = lerpf(camera.size,_zoom,1-exp(-10*dt))
-	camera.position = avatar.position+camera.basis.z*46+camera.basis.y*camera.size*0.12
+	camera.size = lerpf(camera.size,_zoom,1-exp(-9.5*dt))
+	camera.position = avatar.position+camera.basis.z*46+camera.basis.y*camera.size*0.19
 	if arts.pulse>0 and arts.stagger>0:
 		camera.position.x += sin(arts.pulse*60)*arts.pulse*0.27
 	for s: Sprite3D in _front:
@@ -283,8 +308,8 @@ func handle(event: InputEvent) -> void:
 			KEY_M: leave.emit("")
 	elif event is InputEventMouseButton and event.pressed:
 		match event.button_index:
-			MOUSE_BUTTON_WHEEL_UP: _zoom = maxf(9,_zoom-1.25)
-			MOUSE_BUTTON_WHEEL_DOWN: _zoom = minf(22,_zoom+1.25)
+			MOUSE_BUTTON_WHEEL_UP: _zoom = maxf(7.2,_zoom-1.4)
+			MOUSE_BUTTON_WHEEL_DOWN: _zoom = minf(24.0,_zoom+1.4)
 			MOUSE_BUTTON_RIGHT: field.trail.clear()
 			MOUSE_BUTTON_LEFT:
 				for key: String in _buttons:
