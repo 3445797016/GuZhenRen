@@ -1108,7 +1108,11 @@
   {"name":"宝珠蒙尘","effect":"hide","description":"探索按4 · 封存首栏蛊六日","source":"2113 页 · 简化","actions":[],"parts":{"heal_11":1,"hide_07":1},"outside":true,"field":"dust"},
   {"name":"明珠暗投","effect":"hide","description":"探索按4 · 蒙尘后覆茧封存十日","source":"2113、2118 页 · 简化","actions":[],"parts":{"heal_11":1,"hide_07":1,"hide_04":1},"outside":true,"field":"cocoon"},
   {"name":"翠流珠","source":"8591 页 · 简化","description":"七转定仙游 · 可载八转","parts":{"fixed_travel":1,"flight_06":1},"bead_cost":2,"carry":8,"seconds":2,"effect":"flight","outside":true,"field":"transport","actions":[]},
-  {"name":"天地游","source":"10140 页 · 简化","description":"五域合一后 · 可载九转","parts":{"fixed_travel":1,"flight_06":1,"sense_05":1},"bead_cost":3,"carry":9,"seconds":1,"era":2,"effect":"flight","outside":true,"field":"transport","actions":[]}
+  {"name":"天地游","source":"10140 页 · 简化","description":"五域合一后 · 可载九转","parts":{"fixed_travel":1,"flight_06":1,"sense_05":1},"bead_cost":3,"carry":9,"seconds":1,"era":2,"effect":"flight","outside":true,"field":"transport","actions":[]},
+  {"name":"万年剑瀑","fx":"rain","source":"10075 页 · 配方改编","description":"瞄准斩落 · 剑瀑连击","parts":{"focus_07":1,"burst_06":1,"rewind_03":1},"bead_cost":2,"effect":"burst","actions":[["hit",3],["drill",4]],"aimed":true},
+  {"name":"万蛟","fx":"swarm","source":"10075 页 · 配方改编","description":"群蛟持续围攻 · 分身迷敌","parts":{"summon_07":1,"armor_17":1,"burst_06":1,"hide_06":1},"bead_cost":2,"effect":"summon","actions":[["summon",6],["decoy",2]]},
+  {"name":"大盗鬼手","fx":"palm","source":"10075 页 · 配方改编","description":"夺蛊断招 · 巡守战可得月光蛊","parts":{"purify_soul":1,"drain_01":1,"hide_06":1},"bead_cost":2,"effect":"drain","actions":[["ghost_hand",1]],"seize":true},
+  {"name":"万剑鬼蛟","fx":"ghost","source":"10075 页 · 配方改编","description":"耗魂痕 · 剑蛟群袭","parts":{"burst_06":1,"purify_soul":1,"summon_07":1,"hide_06":1,"self_force":1},"bead_cost":2,"effect":"burst","actions":[["hit",5],["summon",5],["drill",4]],"soul_cost":4000}
  ],
  "ui": {
   "no_rain": "需春星雨生效且持有九叶生机草",

@@ -133,7 +133,8 @@ func test_burden_and_sovereign() -> void:
 	assert_eq(Arts.check_jump(v,"home"),cfg.ui.over)
 	p.rank = 8
 	_bind(p,"flight_06")
-	p.move = p.book.moves.size()-2
+	p.move = 31
+	assert_eq(p.book.moves[p.move].name,"翠流珠")
 	assert_eq(Arts.journey(p).move,p.move)
 	assert_eq(Arts.check_jump(v,"home"),"")
 	p.rank = 9

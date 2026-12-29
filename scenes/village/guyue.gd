@@ -1,5 +1,6 @@
 extends Node3D
 ## 山腰村落入口，键盘、点击和摇杆共用同一个行走状态。
+const CompoundFX = preload("res://scenes/village/compound_fx.gd")
 const SAVE: String = "user://guyue_walk_v1.json"
 @export var persist: bool = true
 var v: VillageWalk = VillageWalk.new()
@@ -345,7 +346,13 @@ func _invoke(slot: int) -> void:
 	var result: String = v.spar.invoke(v,slot)
 	if v.spar.effect!="":
 		_cooldown = v.practice.b.combo_delay if slot==3 else v.practice.b.cooldown
-		if v.spar.effect in ["miss","moon","moonpower","arc","far","bleed","frost","burn","burst","drain"]:
+		var fx: String = v.practice.book.moves[v.practice.move].get("fx","") if slot==3 else ""
+		if fx!="" and v.spar.effect!="miss":
+			art.release_blade(v.pos.direction_to(v.spar.rival))
+			var visual: Node2D = CompoundFX.new(cam,v.pos,v.spar.rival,fx)
+			hud.get_parent().add_child(visual)
+			hud.get_parent().move_child(visual,hud.get_index())
+		elif v.spar.effect in ["miss","moon","moonpower","arc","far","bleed","frost","burn","burst","drain"]:
 			var to: Vector2 = v.spar.rival if v.spar.effect!="miss" else v.pos+v.facing*v.rules.range
 			_blade(v.pos,to,slot==3,0.0,v.spar.effect)
 		_save()

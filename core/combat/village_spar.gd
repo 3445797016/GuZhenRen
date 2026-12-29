@@ -317,6 +317,7 @@ func invoke(v: VillageWalk, slot: int) -> String:
 		return ui.missing
 	if row.get("single_leaf",false) and v.hours<p.leaf_until:
 		return ui.leaf_wait
+	var info: Dictionary = p.marks.profile(row,p.sovereign) if killer else {}
 	var kind: String = row.effect
 	var cost: int = int(b.move_cost if killer else b.gu_cost)+int(row.get("extra_cost",0))
 	var refined: bool = false
@@ -334,6 +335,8 @@ func invoke(v: VillageWalk, slot: int) -> String:
 		var need: int = int(row.get("bead_cost",2)) if killer else 1
 		if p.beads<need:
 			return ui.immortal
+		if killer and not p.marks.pay_soul(info.cost):
+			return p.marks.cfg.ui.short_soul % info.cost
 		p.beads -= need
 	elif supply>=cost:
 		supply -= cost
@@ -365,7 +368,7 @@ func invoke(v: VillageWalk, slot: int) -> String:
 		damage = force
 	var path: String = p.marks.cfg.moves[row.name] if killer else p.marks.cfg.gu[p.slots[slot]]
 	if row.has("actions"):
-		return _resolve(v,row,slot,refined,path)
+		return _resolve(v,row,slot,refined,path,info.power if killer else p.marks.factor(path,p.sovereign))
 	match kind:
 		"moon","moonpower","far","arc":
 			damage = int(b.moon)
@@ -487,11 +490,14 @@ func _shift(offset: Vector2) -> void:
 	rival = (rival+offset).clamp(_ring.position+Vector2.ONE*0.15,_ring.end-Vector2.ONE*0.15)
 
 
-func _resolve(v: VillageWalk, row: Dictionary, slot: int, refined: bool, path: String) -> String:
+func _scaled(amount: int, multiplier: float) -> int:
+	return maxi(1,roundi(amount*multiplier)) if amount>0 else amount
+
+
+func _resolve(v: VillageWalk, row: Dictionary, slot: int, refined: bool, path: String, multiplier: float) -> String:
 	var p: GuPractice = v.practice
 	var b: Dictionary = p.b
 	var hit: int = 0
-	var multiplier: float = p.marks.factor(path,p.sovereign)
 	var old_shield: int = shield
 	var old_guard: int = guard
 	var healing: bool = false
@@ -515,7 +521,7 @@ func _resolve(v: VillageWalk, row: Dictionary, slot: int, refined: bool, path: S
 		if key in ["heal","selfheal","recover","leaf"]:
 			healing = true
 		if key in ["jet","wave","wing_step","forward","back","side","turn","leap","chase"]:
-			n = mini(int(p.marks.cfg.max_step),p.marks.scale(n,path,p.sovereign))
+			n = mini(int(p.marks.cfg.max_step),_scaled(n,multiplier))
 		if row.get("wooden",false) and level("wood")>0:
 			n *= 2
 		var aim: Vector2 = v.pos.direction_to(rival)
@@ -529,7 +535,7 @@ func _resolve(v: VillageWalk, row: Dictionary, slot: int, refined: bool, path: S
 			"venom":
 				dot_power = int(b.regen)+p.venom
 				dot = n*0.5
-				dot_power = p.marks.scale(dot_power,path,p.sovereign)
+				dot_power = _scaled(dot_power,multiplier)
 				pulse = 0.1
 			"invite":
 				if level("collected")>0:
@@ -538,6 +544,14 @@ func _resolve(v: VillageWalk, row: Dictionary, slot: int, refined: bool, path: S
 					status.invite = 0
 				else:
 					status.invite = n
+			"ghost_hand":
+				status.stripped = 1
+				phase = "idle"
+				energy = 0
+				timer = b.control*multiplier
+				if patrol:
+					p.capture_blade()
+				msg = p.ui.seized if patrol else p.ui.disarm
 			"seize":
 				status.seize = n
 				status.root = n
@@ -721,12 +735,12 @@ func _resolve(v: VillageWalk, row: Dictionary, slot: int, refined: bool, path: S
 				else:
 					dot_power = int(b.regen)
 					dot = n*0.5
-					dot_power = p.marks.scale(dot_power,path,p.sovereign)
+					dot_power = _scaled(dot_power,multiplier)
 					pulse = 0.1
 			"drill":
 				dot_power = unit*2
 				dot = n*0.5
-				dot_power = p.marks.scale(dot_power,path,p.sovereign)
+				dot_power = _scaled(dot_power,multiplier)
 				pulse = 0.1
 			"rebuild":
 				shield = maxi(shield,cap-guard)
@@ -742,7 +756,7 @@ func _resolve(v: VillageWalk, row: Dictionary, slot: int, refined: bool, path: S
 			"refund": _restore_power(v,n*10)
 			"refill": _restore_power(v,v.rules.capacity)
 			"leech":
-				var take: int = mini(enemy_guard,p.marks.scale(n*unit,path,p.sovereign))
+				var take: int = mini(enemy_guard,_scaled(n*unit,multiplier))
 				guard += take
 				hit += n*unit
 			"blood": guard = maxi(1,guard-n*8)
@@ -774,7 +788,7 @@ func _resolve(v: VillageWalk, row: Dictionary, slot: int, refined: bool, path: S
 				if key=="fire":
 					dot_power += level("oil")*3
 					status.oil = 0
-				dot_power = p.marks.scale(dot_power,path,p.sovereign)
+				dot_power = _scaled(dot_power,multiplier)
 			"push": _shift(aim*n)
 			"pull": _shift(-aim*minf(n,rival.distance_to(v.pos)))
 			"spin": _shift(aim.orthogonal()*n)
@@ -852,15 +866,15 @@ func _resolve(v: VillageWalk, row: Dictionary, slot: int, refined: bool, path: S
 				status[key] = n
 			_: push_error("Unknown gu action: "+key)
 	if shield>old_shield:
-		shield = old_shield+p.marks.scale(shield-old_shield,path,p.sovereign)
+		shield = old_shield+_scaled(shield-old_shield,multiplier)
 	if healing and guard>old_guard:
-		guard = old_guard+p.marks.scale(guard-old_guard,path,p.sovereign)
+		guard = old_guard+_scaled(guard-old_guard,multiplier)
 	guard = mini(cap,guard)
 	p.mind = mini(int(b.mind),p.mind)
 	if hit>0:
 		if _spend("prepare"):
 			hit *= 2
-		enemy_guard = maxi(0,enemy_guard-p.marks.scale(hit,path,p.sovereign)*(2 if refined else 1))
+		enemy_guard = maxi(0,enemy_guard-_scaled(hit,multiplier)*(2 if refined else 1))
 		recoil = _rules.stun
 	if enemy_guard==0:
 		active = false

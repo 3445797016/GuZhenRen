@@ -384,7 +384,18 @@ func _formula(row: Dictionary) -> void:
 		title = t.qty % [title,int(row.quantity)]
 	_ink(title,888,207,21 if combo else 27,INK,true)
 	var path: String = p.marks.cfg.moves[row.name] if combo else p.marks.cfg.gu[row.out]
-	_ink(t.material+"  ·  "+p.marks.cfg.ui.detail % [p.marks.cfg.names[path],p.marks.factor(path,p.sovereign)],888,238,16,JADE)
+	var hints: Dictionary = p.marks.cfg.ui
+	var detail: String = hints.detail % [p.marks.cfg.names[path],p.marks.factor(path,p.sovereign)]
+	var note: String = t.combo if combo else row.get("source",t.note)
+	if combo and p.marks.cfg.compound.has(row.name):
+		var info: Dictionary = p.marks.profile(row,p.sovereign)
+		detail = hints.mixed % [info.names,info.loss*100,info.power]
+		note = hints.mix_help
+		if info.cost>0:
+			note = hints.soul_fee % [info.cost,p.marks.counts.get(p.marks.cfg.soul,0)]
+	if row.get("field","")=="transport":
+		note = hints.actual_load % p.marks.capacity(row,p.sovereign)
+	_ink(t.material+"  ·  "+detail,888,238,16,JADE)
 	var i: int = 0
 	var tier: int = 0
 	var spacing: int = mini(55,floori(174.0/row.parts.size()))
@@ -401,7 +412,7 @@ func _formula(row: Dictionary) -> void:
 	while px>13 and ThemeDB.fallback_font.get_string_size(desc,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x>630:
 		px -= 1
 	_ink(desc,888,454,px,RED)
-	_ink(p.book.border.ui.support if row.get("field","")=="transport" else (t.combo if combo else row.get("source",t.note)),888,481,17)
+	_ink(note,888,481,17)
 	_button("combine",Rect2(678,510,420,48),t.select if combo else t.craft % p.price("craft",row.out),true)
 
 

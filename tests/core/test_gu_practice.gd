@@ -129,6 +129,7 @@ func test_every_gu_and_move_can_resolve_in_a_real_match() -> void:
 	for key: String in p.items:
 		if p.count(key)==0:
 			p.call("_add",key,true)
+	p.marks.add(p.marks.cfg.soul,4000)
 	for i: int in p.book.moves.size():
 		for part: String in p.book.moves[i].parts:
 			for j: int in maxi(0,int(p.book.moves[i].parts[part])-p.count(part)):

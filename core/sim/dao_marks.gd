@@ -56,3 +56,45 @@ func restore(raw: Variant) -> bool:
 	counts = clean
 	focus = raw.focus
 	return true
+
+
+## 只有明确的多主道杀招才另算内耗。兼修的主道相加，其余道痕仍按身体结算。
+func profile(row: Dictionary, sovereign: bool) -> Dictionary:
+	var primary: String = cfg.moves[row.name]
+	var paths: Array = cfg.compound.get(row.name,[primary])
+	var same: int = 0
+	var names: PackedStringArray = []
+	for key: String in paths:
+		same += int(counts.get(key,0))
+		names.append(cfg.names[key])
+	var foreign: int = 0 if sovereign else total()-same
+	var power: float = (1.0+same/float(cfg.unit))/(1.0+foreign/float(cfg.friction))
+	var loss: float = 0.0
+	var cost: int = int(row.get("soul_cost",0))
+	if paths.size()>1:
+		var relief: float = float(cfg.harmony)/(cfg.harmony+counts.get(cfg.heaven,0))
+		loss = cfg.internal_loss*relief
+		power *= cfg.combined_base*(1.0-loss)
+		cost = ceili(cost*relief)
+	return {"names":"＋".join(names),"loss":loss,"power":power,"cost":cost}
+
+
+## 仅在其他资源和目标都校验通过后扣除。以出招前的道痕确定本次威能。
+func pay_soul(cost: int) -> bool:
+	if cost<0 or cost>counts.get(cfg.soul,0):
+		return false
+	if cost>0:
+		counts[cfg.soul] -= cost
+	return true
+
+
+## 传送另有承载上限。复合调和只增加可承受的余量，不减免身体负担。
+func capacity(row: Dictionary, sovereign: bool) -> int:
+	var base: int = int(cfg.carry[row.name])
+	if row.name==cfg.assisted_move:
+		return base+int(counts.get(cfg.heaven,0)*cfg.assist)
+	if not cfg.compound.has(row.name):
+		return base
+	var info: Dictionary = profile(row,sovereign)
+	var gain: float = maxf(0.0,info.power-cfg.combined_base*(1.0-cfg.internal_loss))
+	return base+roundi(base*cfg.transport_bonus*minf(gain,cfg.transport_cap))

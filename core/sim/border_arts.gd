@@ -18,9 +18,7 @@ static func journey(p: GuPractice) -> Dictionary:
 	if (p.rank>p.travel_rank() or burden>capacity) and p.move>=0:
 		var move: Dictionary = p.book.moves[p.move]
 		if move.get("field","")=="transport":
-			capacity = int(rules.carry[move.name])
-			if move.name==rules.assisted_move:
-				capacity += int(p.marks.counts.get(rules.heaven,0)*rules.assist)
+			capacity = p.marks.capacity(move,p.sovereign)
 			return {"burden":burden,"capacity":capacity,"name":move.name,"move":p.move,"beads":int(move.bead_cost),"mind":int(p.b.mind_cost),"seconds":float(move.seconds)}
 	return {"burden":burden,"capacity":capacity,"name":p.items[cfg.travel].name,"move":-1,"beads":1,"mind":0,"seconds":float(cfg.seconds)}
 
@@ -126,11 +124,14 @@ func cast(v: VillageWalk, slot: int) -> String:
 		tier = row.rank
 	if tier>p.rank or row.get("outside",false) or row.get("passive",false) or row.effect in ["wine","relic"] or row.has("forge") or row.has("weighted"):
 		return ui.blocked
+	var info: Dictionary = p.marks.profile(row,p.sovereign) if killer else {}
 	var immortal: bool = tier>=p.b.immortal
 	if immortal:
 		var need: int = int(row.get("bead_cost",2)) if killer else 1
 		if p.beads<need:
 			return p.ui.immortal
+		if killer and not p.marks.pay_soul(info.cost):
+			return p.marks.cfg.ui.short_soul % info.cost
 		p.beads -= need
 	else:
 		var cost: int = int(p.b.move_cost if killer else p.b.gu_cost)+int(row.get("extra_cost",0))
@@ -165,7 +166,7 @@ func cast(v: VillageWalk, slot: int) -> String:
 			stagger = cfg.stagger
 			return ui.hurt
 	var path: String = p.marks.cfg.moves[row.name] if killer else p.marks.cfg.gu[id]
-	var power: float = p.marks.factor(path,p.sovereign)
+	var power: float = info.power if killer else p.marks.factor(path,p.sovereign)
 	var mode: int = 0
 	if row.effect in cfg.swift:
 		mode = 1
