@@ -8,6 +8,7 @@ const BANK_RECTS: Array[Rect2] = [
 	Rect2(0,0,600,584),Rect2(622,0,632,588),
 	Rect2(0,615,622,639),Rect2(640,592,614,662)
 ]
+const Relief = preload("res://scenes/village/region_relief.gd")
 const Art = preload("res://scenes/village/landmark_art.gd")
 var painting: Dictionary
 var _boats: Array[Sprite3D] = []
@@ -25,6 +26,7 @@ var camera: Camera3D
 var overlay: Control
 var ui: Dictionary
 var _front: Array[Sprite3D] = []
+var _shadows: Dictionary[Sprite3D, Sprite3D] = {}
 var _foot: Sprite3D
 var _zoom: float = 16.6
 var _msg: String = ""
@@ -85,6 +87,7 @@ func _ground() -> void:
 	floor_node.extra_cull_margin = 5
 	var mat: ShaderMaterial = ShaderMaterial.new()
 	mat.shader = FLOOR
+	Relief.apply(mat,painting,field.area.objects)
 	var channel: Array = painting.get("channel",[0,0,0])
 	mat.set_shader_parameter("channel",Vector3(channel[0],channel[1],channel[2]))
 	mat.set_shader_parameter("crescent",field.area.get("crescent",0.0))
@@ -175,16 +178,19 @@ func _place(image: Texture2D, p: Vector2, w: float, mirror: bool) -> Sprite3D:
 	s.texture = image
 	s.modulate = _sun
 	s.flip_h = mirror
-	_shadow(p,w*1.24)
+	var shade: Sprite3D = _shadow(p,w*1.24)
 	s.position = VillageArt.at(p,0.04)
 	s.rotation_degrees.x = VillageArt.ANGLE
 	s.pixel_size = w/s.texture.get_width()
 	s.offset.y = s.texture.get_height()*0.445
+	if painting.has("vista") and image is AtlasTexture:
+		s.offset.y = s.texture.get_height()*0.47
 	s.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	s.render_priority = clampi(roundi(p.y*3),-110,110)
 	add_child(s)
 	if p.y>=-15:
 		_front.append(s)
+		_shadows[s] = shade
 	return s
 
 
@@ -222,14 +228,41 @@ func _dress() -> void:
 
 func _scenery() -> void:
 	# 沿用碰撞基座，画面由本站逐项指定。远景位于通行边缘之外。
+	var grove: Dictionary = {}
+	for tree: Array in painting.get("grove",[]):
+		grove[int(tree[0])] = tree[1]
 	for i: int in field.area.objects.size():
 		var a: Array = field.area.objects[i]
 		var p: Vector2 = Vector2(a[1],a[2])
 		var w: float = a[3]*1.12
-		if i==int(painting.landmark[1]) and not painting.has("water_feature"):
-			_place(Art.piece(painting.landmark[0]),p,painting.landmark[2],false)
+		if field.site=="bladeplain":
+			w *= 0.52
+		if painting.has("vista") and not painting.has("offshore") and i==int(painting.vista[1]):
+			var subject: Sprite3D = _place(Relief.piece(painting.vista[0]),p,painting.vista[2],false)
+			if field.site=="bladeplain":
+				subject.scale.y = 0.51
+		elif grove.has(i):
+			_place(Relief.piece(painting.vista[0]),p,grove[i],i%2==0)
+		elif i==int(painting.landmark[1]) and not painting.has("water_feature"):
+			var focal: Sprite3D = _place(Art.piece(painting.landmark[0]),p,painting.landmark[2],false)
+			if field.site=="bladeplain":
+				focal.modulate *= Color(0.55,0.78,1.2)
+				focal.scale.y = 0.38
 		else:
-			_paint(painting.anchors[i],p,w,p.x>0)
+			var anchor: Sprite3D = _paint(painting.anchors[i],p,w,p.x>0)
+			if field.site=="bladeplain" and painting.anchors[i]==6:
+				anchor.scale.y = 0.42
+	if painting.has("offshore"):
+		var at_sea: Vector2 = Vector2(painting.offshore[0],painting.offshore[1])
+		var offshore: Sprite3D = _place(Relief.piece(painting.vista[0]),at_sea,painting.vista[2],false)
+		offshore.offset.y = offshore.texture.get_height()*0.37
+		if field.site=="dark_sky":
+			_moor(offshore)
+		elif field.site=="floe":
+			offshore.rotation.x = -PI/2+atan(VillageArt.SLOPE)
+			offshore.offset = Vector2.ZERO
+			offshore.scale.y = 0.82
+			_front.erase(offshore)
 	if painting.has("water_feature"):
 		var water: Array = painting.water_feature
 		var detail: Sprite3D = _place(Art.piece(painting.landmark[0]),Vector2(water[0],water[1]),water[2],false)
@@ -241,6 +274,10 @@ func _scenery() -> void:
 			detail.scale.y = 0.84
 			_front.erase(detail)
 	_dress()
+	for accent: Array in painting.get("margins",[]):
+		var prop: Sprite3D = _place(Relief.piece(accent[0]),Vector2(accent[1],accent[2]),accent[3],accent[1]>0)
+		if accent[0]==58 or accent[0]==61:
+			prop.offset.y = prop.texture.get_height()*0.36
 	for detail: Array in painting.scenery:
 		_paint(detail[0],Vector2(detail[1],detail[2]),detail[3])
 	for vista: Array in painting.ridge:
@@ -293,6 +330,7 @@ func _pose(shift: Vector2, dt: float) -> void:
 		var d: Vector3 = s.position-avatar.position
 		var hides: bool = d.z>0 and d.z*0.69<s.texture.get_height()*s.pixel_size*s.scale.y+0.45 and absf(d.x)<s.pixel_size*s.texture.get_width()*0.52
 		s.modulate.a = move_toward(s.modulate.a,0.16 if hides else 1.0,dt*6)
+		_shadows[s].modulate.a = 0.78*s.modulate.a
 
 
 ## 与村内共用手柄、键盘和存档节奏。

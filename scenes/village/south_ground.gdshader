@@ -49,9 +49,12 @@ float grain(vec2 p){
 	vec2 i=floor(p);
 	vec2 t=fract(p);
 	t=t*t*(3.-2.*t);
-	vec4 h=fract(sin(dot(i,vec2(17.13,91.7))+vec4(0.,17.13,91.7,108.83))*4375.3);
+	// 相邻格点用同一算式，避免大坐标的浮点舍入差被散列放大成方块。
+	vec4 xy=i.xxyy+vec4(0.,1.,0.,1.);
+	vec4 h=fract(sin(xy.xyxy*17.13+xy.zzww*91.7)*4375.3);
 	return mix(mix(h.x,h.y,t.x),mix(h.z,h.w,t.x),t.y);
 }
+#include "res://scenes/village/region_relief.gdshaderinc"
 void fragment(){
 	bool city=surface==3;
 	bool snow=surface==6;
@@ -99,6 +102,7 @@ void fragment(){
 	float shade=sin(p.x*.47+p.y*.2)*cos(p.y*.53+sin(p.x*.75));
 	base=mix(base,path,1.-smoothstep(.65,1.65,distance_to_path+rough*1.5+.19*shade));
 	base*=.92+.055*shade+.17*drift.x;
+	if(landform>0) base=local_ground(base,p,drift,rock,turf,paving,cloudstone,sand,frost,TIME);
 	if(has_water){
 		float shore=abs(p.y)+.08*sin(p.x*2.7)+rough*.28;
 		if(channel.x>0.) shore+=.53*(drift.y-.51)+.12*(drift.x-.5);
@@ -115,6 +119,16 @@ void fragment(){
 		float swell=sin(p.y*13.+sin(p.x*3.-TIME)+TIME*1.7)*cos(p.x*4.-TIME*2.3+sin(p.y*8.));
 		vec3 foam=brush((wind+drift*.68)/13.+.008*vec2(swell,sin(TIME+p.x)),vec2(0.,.5));
 		vec3 current=mix(water,foam,island?.61:.34)+swell*.018;
+		if(landform==SITE_GLASS){
+			float reflected=grain(p*.17+vec2(TIME*.017,0.));
+			current=mix(water,vec3(.85,.92,1.),.32+.44*smoothstep(.38,.74,reflected))+.012*swell;
+		}else if(landform==SITE_SURF || landform==SITE_REEF){
+			float wake=grain(vec2(p.x*.52+TIME*.34,p.y*2.3)+drift);
+			current=mix(current,mineral,.23)+.18*smoothstep(.74,.93,wake);
+		}else if(landform==SITE_GLACIER){
+			float streak=abs(sin(.9*p.y+sin(.42*p.x+TIME*.21)+drift.x));
+			current=mix(current,mineral,.52*(1.-smoothstep(.12,.55,streak)));
+		}
 		if(crescent>0.){
 			float glint=grain(vec2(p.x*2.,p.y*17.+TIME*.38));
 			float silver=exp(-1.4*abs(p.x-pool.x+.34*sin(12.*p.y+TIME)));
@@ -149,7 +163,7 @@ void fragment(){
 			current+=vec3(.63,.34,.055)*crack*(1.-smoothstep(1.6,3.,shore));
 		}
 		if(island) current*=.68+.32*smoothstep(-4.,3.,shore);
-		if(!lava && !abyss && !skyland && channel.x==0. && crescent==0.) current+=vec3(.14,.17,.16)*smoothstep(.78,.98,swell);
+		if(landform!=SITE_GLASS && !lava && !abyss && !skyland && channel.x==0. && crescent==0.) current+=vec3(.14,.17,.16)*smoothstep(.78,.98,swell);
 		current+=vec3(.13,.16,.12)*(1.-smoothstep(.0,.2,abs(shore-2.82+.1*swell)));
 		if(channel.x>0.) base=mix(base,rock*.74,1.-smoothstep(3.03,3.58+.64*drift.x,shore));
 		else base=mix(base,rock,1.-smoothstep(3.1,3.6,shore));
