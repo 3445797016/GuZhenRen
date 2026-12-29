@@ -34,14 +34,15 @@ func draw_map(hud: VillageHud, hot: Dictionary, frame_time: float) -> void:
 	hud._panel(panel_rect, Color("0b1815fa"), EDGE)
 	hud.draw_rect(panel_rect.grow(-5.0), Color("c9a56744"), false, 1.0)
 
-	# 2. 顶部卷首栏（标题、提示、南疆舆图切换与关闭按钮）。
+	# 2. 顶部卷首栏（标题、提示、五域舆图、南疆舆图切换与关闭按钮）。
 	var head_h: float = 62.0
 	hud.draw_rect(Rect2(left + Vector2(6, 6), Vector2(panel_sz.x - 12.0, head_h - 6.0)), Color("091513e8"))
 	hud.draw_line(left + Vector2(12, head_h), left + Vector2(panel_sz.x - 12.0, head_h), Color("c9a56766"), 1.2)
-	hud._text(ui.cave_name if v.inside else ui.map_title, left + Vector2(30, 44), 26, GOLD, false, true)
-	hud._text(ui.tips, left + Vector2(288, 42), 14, JADE)
-	_btn(hud, hot, mouse, "_map_tab_world", str(ui.get("map_tab_world", "南疆舆图 · 出寨远行")), left + Vector2(panel_sz.x - 278.0, 34), 214.0, JADE, 34.0, 15)
-	_btn(hud, hot, mouse, "_map", ui.back, left + Vector2(panel_sz.x - 88.0, 34), 124.0, IVORY, 34.0, 15)
+	hud._text(ui.cave_name if v.inside else ui.map_title, left + Vector2(28, 44), 25, GOLD, false, true)
+	hud._text(ui.tips, left + Vector2(252, 42), 13, JADE)
+	_btn(hud, hot, mouse, "_regions", str(v.roads.data.ui.open), left + Vector2(panel_sz.x - 398.0, 34), 140.0, GOLD, 34.0, 14)
+	_btn(hud, hot, mouse, "_map_tab_world", str(ui.get("map_tab_world", "南疆舆图 · 出寨远行")), left + Vector2(panel_sz.x - 224.0, 34), 188.0, JADE, 34.0, 14)
+	_btn(hud, hot, mouse, "_map", ui.back, left + Vector2(panel_sz.x - 68.0, 34), 104.0, IVORY, 34.0, 14)
 
 	# 3. 中央水墨卷轴画心区域。
 	var foot_h: float = 64.0
@@ -52,7 +53,7 @@ func draw_map(hud: VillageHud, hot: Dictionary, frame_time: float) -> void:
 	hud.draw_rect(map_rect, Color("8d754bb8"), false, 1.5)
 	_draw_corner_ornaments(hud, map_rect)
 
-	# 4. 道路、广场石板、南寨石墙、弯曲山溪与瀑布灵光。
+	# 4. 道路、广场石板、南寨石墙、弯曲山溪、山下猎径与瀑布灵光。
 	if not v.inside:
 		_draw_village_terrain(hud, v, map_rect, frame_time)
 	else:
@@ -86,9 +87,9 @@ func draw_map(hud: VillageHud, hot: Dictionary, frame_time: float) -> void:
 
 func _to_map(p: Vector2, inside: bool, map_rect: Rect2) -> Vector2:
 	var scale_x: float = map_rect.size.x / (79.0 if not inside else 34.0)
-	var scale_y: float = map_rect.size.y / (63.5 if not inside else 26.5)
-	var center: Vector2 = Vector2(1.5, 0.0) if not inside else Vector2(0.0, 80.5)
-	var offset: Vector2 = Vector2(-6.0, 20.0) if not inside else Vector2(0.0, 6.0)
+	var scale_y: float = map_rect.size.y / (73.0 if not inside else 26.5)
+	var center: Vector2 = Vector2(1.5, 6.5) if not inside else Vector2(0.0, 80.5)
+	var offset: Vector2 = Vector2(-6.0, 6.0) if not inside else Vector2(0.0, 6.0)
 	return (p - center) * Vector2(scale_x, scale_y) + map_rect.get_center() + offset
 
 
@@ -104,7 +105,7 @@ func _draw_village_terrain(hud: VillageHud, v: VillageWalk, map_rect: Rect2, fra
 	for plaza: Array in [[Vector2(0.0, 2.0), Vector2(13.0, 7.0)], [Vector2(19.0, 10.0), Vector2(11.0, 11.5)], [Vector2(-21.0, 11.0), Vector2(8.0, 5.5)]]:
 		var c: Vector2 = _to_map(plaza[0] as Vector2, false, map_rect)
 		var w: float = (plaza[1] as Vector2).x * (map_rect.size.x / 79.0)
-		var h: float = (plaza[1] as Vector2).y * (map_rect.size.y / 63.5)
+		var h: float = (plaza[1] as Vector2).y * (map_rect.size.y / 73.0)
 		var r: Rect2 = Rect2(c - Vector2(w, h) * 0.5, Vector2(w, h))
 		hud.draw_rect(r, Color("c4b68c6e"))
 		hud.draw_rect(r, Color("5a4e3688"), false, 1.2)
@@ -131,6 +132,14 @@ func _draw_village_terrain(hud: VillageHud, v: VillageWalk, map_rect: Rect2, fra
 		hud.draw_circle(p1, w_in * 0.48, Color("d4c69ed8"))
 		hud.draw_circle(p2, w_in * 0.48, Color("d4c69ed8"))
 		hud.draw_line(p1, p2, Color("efe4c25e"), maxf(1.2, w_in * 0.28), true)
+
+	# 兽皮图标记的山下猎径虚线。
+	if v.hunt >= 3:
+		var hunt_pts: PackedVector2Array = []
+		for hid: String in ["gate", "hamlet", "camp", "tracks"]:
+			hunt_pts.append(_clamp_in_map(_to_map(v.point(hid), false, map_rect), map_rect, 12.0))
+		for hi: int in range(hunt_pts.size() - 1):
+			hud.draw_dashed_line(hunt_pts[hi], hunt_pts[hi + 1], Color("e7af74e6"), 2.4, 6.0)
 
 	# 南寨门两侧石筑寨墙。
 	for blk: Array in v.world.blocks:
@@ -191,12 +200,19 @@ func _draw_miniatures(hud: VillageHud, v: VillageWalk, map_rect: Rect2, goal_id:
 		for h: Array in v.world.houses:
 			var sid: int = int(h[0])
 			var wp: Vector2 = Vector2(float(h[1]), float(h[2]))
-			var w_px: float = clampf(float(h[3]) * 7.4, 34.0, 80.0)
+			var w_px: float = clampf(float(h[3]) * 7.0, 32.0, 74.0)
 			if sid == 0:
-				w_px = 90.0
+				w_px = 84.0
 			elif sid == 6:
-				w_px = 68.0
+				w_px = 64.0
 			sprites.append({"z": wp.y, "pos": _to_map(wp, false, map_rect), "town": true, "id": sid, "w": w_px})
+
+		# 1b. 山脚猎户茅屋与林间猎营帐篷微缩图（来自 hd/hunt.png）。
+		for oh: Array in v.world.get("outskirts", []):
+			var oid: int = int(oh[0])
+			var owp: Vector2 = Vector2(float(oh[1]), float(oh[2]))
+			var ow_px: float = clampf(float(oh[3]) * 8.2, 32.0, 52.0)
+			sprites.append({"z": owp.y, "pos": _to_map(owp, false, map_rect), "hunt": true, "id": oid, "w": ow_px})
 
 		# 2. 场景内的竹丛、古树、桃花树、山石与月石碑（来自 props.png）。
 		for pr: Array in v.world.props:
@@ -204,15 +220,15 @@ func _draw_miniatures(hud: VillageHud, v: VillageWalk, map_rect: Rect2, goal_id:
 			var wp: Vector2 = Vector2(float(pr[1]), float(pr[2]))
 			if wp.y > 50.0 or pid not in [0, 1, 2, 3, 7]:
 				continue
-			var w_px: float = clampf(float(pr[3]) * 4.8, 20.0, 40.0)
+			var w_px: float = clampf(float(pr[3]) * 4.5, 18.0, 38.0)
 			sprites.append({"z": wp.y, "pos": _to_map(wp, false, map_rect), "town": false, "id": pid, "w": w_px})
 
 		# 3. 青矛竹林补充竹海意象、演武场补充草人靶微缩图。
 		for bpt: Vector2 in [Vector2(15.5, -21.0), Vector2(18.0, -21.5), Vector2(21.2, -19.8), Vector2(16.2, -18.2), Vector2(24.0, -17.5)]:
-			sprites.append({"z": bpt.y, "pos": _to_map(bpt, false, map_rect), "town": false, "id": 0, "w": 34.0})
+			sprites.append({"z": bpt.y, "pos": _to_map(bpt, false, map_rect), "town": false, "id": 0, "w": 32.0})
 		for tgt: Array in v.world.targets:
 			var tw: Vector2 = VillageWalk.vec(tgt)
-			sprites.append({"z": tw.y, "pos": _to_map(tw, false, map_rect), "town": false, "id": 10, "w": 18.0})
+			sprites.append({"z": tw.y, "pos": _to_map(tw, false, map_rect), "town": false, "id": 10, "w": 16.0})
 	else:
 		# 地下溶洞月兰花海与月石碑。
 		for ox: float in [-4.5, -2.0, 0.0, 2.2, 4.6]:
@@ -224,7 +240,7 @@ func _draw_miniatures(hud: VillageHud, v: VillageWalk, map_rect: Rect2, goal_id:
 
 	# 目标 / 悬停地点的地面金色光环。
 	for highlight_id: String in [goal_id, hovered_id]:
-		if highlight_id.is_empty() or not v.world.places.has(highlight_id) or not v.local(highlight_id):
+		if highlight_id.is_empty() or not v.world.places.has(highlight_id) or not v.local(highlight_id) or not v.revealed(highlight_id):
 			continue
 		var hp: Vector2 = _to_map(v.point(highlight_id), v.inside, map_rect)
 		var pulse: float = 0.5 + 0.5 * sin(frame_time * 4.2)
@@ -234,7 +250,7 @@ func _draw_miniatures(hud: VillageHud, v: VillageWalk, map_rect: Rect2, goal_id:
 		hud.draw_arc(hp, (22.0 if is_goal else 18.0) + pulse * 5.0, 0.0, TAU, 28, GOLD if is_goal else JADE, 2.0, true)
 
 	for item: Dictionary in sprites:
-		var tex: Texture2D = _piece(int(item["id"]), bool(item["town"]))
+		var tex: Texture2D = _hunt_piece(int(item["id"])) if bool(item.get("hunt", false)) else _piece(int(item["id"]), bool(item["town"]))
 		var pos: Vector2 = item["pos"] as Vector2
 		var w: float = float(item["w"])
 		var h: float = w * float(tex.get_height()) / maxf(1.0, float(tex.get_width()))
@@ -251,7 +267,7 @@ func _draw_miniatures(hud: VillageHud, v: VillageWalk, map_rect: Rect2, goal_id:
 
 func _draw_place_labels(hud: VillageHud, hot: Dictionary, v: VillageWalk, map_rect: Rect2, mouse: Vector2, goal_id: String, frame_time: float) -> void:
 	for id: String in v.world.places:
-		if not v.local(id):
+		if not v.local(id) or not v.revealed(id):
 			continue
 		var base: Vector2 = _to_map(v.point(id), v.inside, map_rect)
 		var name_text: String = str(v.world.places[id].name)
@@ -371,7 +387,7 @@ func _label_pos(id: String, base: Vector2, map_rect: Rect2) -> Vector2:
 
 func _find_hovered_place(v: VillageWalk, map_rect: Rect2, mouse: Vector2) -> String:
 	for id: String in v.world.places:
-		if not v.local(id):
+		if not v.local(id) or not v.revealed(id):
 			continue
 		var base: Vector2 = _to_map(v.point(id), v.inside, map_rect)
 		var label_pos: Vector2 = _label_pos(id, base, map_rect)
@@ -379,6 +395,17 @@ func _find_hovered_place(v: VillageWalk, map_rect: Rect2, mouse: Vector2) -> Str
 		if Rect2(label_pos - Vector2(w, 26.0) * 0.5, Vector2(w, 26.0)).has_point(mouse):
 			return id
 	return ""
+
+
+func _hunt_piece(id: int) -> Texture2D:
+	var key: int = 100 + id
+	if not _pieces.has(key):
+		var atlas: AtlasTexture = AtlasTexture.new()
+		atlas.atlas = VillageArt.HUNT
+		atlas.region = VillageArt.FOREST[clampi(id, 0, VillageArt.FOREST.size() - 1)]
+		atlas.filter_clip = true
+		_pieces[key] = atlas
+	return _pieces[key] as Texture2D
 
 
 func _piece(id: int, town: bool) -> Texture2D:

@@ -15,7 +15,11 @@ var last_guard: int
 var maximum: int
 var effect: String = ""
 var flash: float = 0.0
-var active: bool = false
+var active: bool = false:
+	set(value):
+		active = value
+		if not value:
+			loot = PatrolGu.new()
 var rival: Vector2
 var origin: Vector2
 var end: Vector2
@@ -35,10 +39,13 @@ var _cost: int
 
 
 ## 每次切磋使用临时架势。主角真实元海由 VillageWalk 负责。
+const PatrolGu = preload("res://core/combat/patrol_gu.gd")
+var loot: PatrolGu = PatrolGu.new()
 var patrol: bool = false
 var muscle: int = 0
 var body_guard: int = 0
 var status: Dictionary = {}
+var _resonance: Dictionary = {}
 var entry: Vector2
 var supply: int = 0
 var clock: float = 0
@@ -50,10 +57,12 @@ func begin(arena: Dictionary, rules: Dictionary, player: Vector2) -> bool:
 	var bounds: Rect2 = Rect2(b[0],b[1],b[2]-b[0],b[3]-b[1])
 	if active or not bounds.has_point(player):
 		return false
+	loot = PatrolGu.new()
 	entry = player
 	body_guard = 0
 	enemy_rank = 1
 	status.clear()
+	_resonance.clear()
 	supply = 0
 	muscle = 0
 	clock = 0
@@ -98,6 +107,7 @@ func advance(dt: float, player: Vector2) -> String:
 		active = false
 		return "leave"
 	_age(dt)
+	enemy_guard = loot.recover(enemy_guard,maximum)
 	if enemy_guard==0:
 		active = false
 		return "win"
@@ -141,6 +151,7 @@ func advance(dt: float, player: Vector2) -> String:
 			hit = false
 		if hit and invulnerable<=0 and not _spend("luck"):
 			var impact: int = int(_rules.blade if phase=="charge" else _rules.punch)
+			impact = loot.impact(impact,phase=="charge")
 			if _spend("orbit"):
 				impact = 0
 			elif _spend("blade" if phase=="charge" else "melee"):
@@ -191,7 +202,7 @@ func advance(dt: float, player: Vector2) -> String:
 		timer = _rules.jab if melee else _rules.windup
 	elif not melee and level("anchor")==0:
 		var stop: float = _rules.reach*0.8 if energy<_cost or level("stripped")>0 else _rules.approach
-		rival = rival.move_toward(player,minf(dt*_rules.pace,maxf(0,dist-stop)))
+		rival = rival.move_toward(player,minf(dt*loot.pace(_rules.pace),maxf(0,dist-stop)))
 		if level("stripped")==0 and energy>=_cost and timer>0:
 			var shift: Vector2 = rival.direction_to(player).orthogonal()*_side*dt*_rules.strafe
 			if _ring.has_point(rival+shift):
@@ -202,7 +213,7 @@ func advance(dt: float, player: Vector2) -> String:
 
 
 ## 沿出手方向发出直线月刃。只有中心投影在射程内且碰到身位才命中。
-func fire(player: Vector2, direction: Vector2, refined: bool) -> String:
+func fire(player: Vector2, direction: Vector2, refined: bool, power: float = 1.0) -> String:
 	if not active:
 		return ""
 	if direction.is_zero_approx():
@@ -211,18 +222,20 @@ func fire(player: Vector2, direction: Vector2, refined: bool) -> String:
 	var delta: Vector2 = rival-player
 	if delta.dot(axis)<0 or absf(delta.cross(axis))>_rules.radius:
 		return "wide"
-	return strike(player,false,refined)
+	return strike(player,false,refined,power)
 
 
 ## 月刃和拳脚共用一次受击结算。架势耗尽即停止切磋。
-func strike(player: Vector2, melee: bool, refined: bool = false) -> String:
+func strike(player: Vector2, melee: bool, refined: bool = false, power: float = 1.0) -> String:
 	if not active:
 		return ""
 	var dist: float = rival.distance_to(player)
 	if dist>(_rules.reach if melee else _range):
 		return "out" if melee else "wide"
 	var damage: int = int(_rules.strong if refined else _rules.blade)
-	enemy_guard = maxi(0,enemy_guard-((int(_rules.punch)+muscle)*(strength+int(level("phantom")>0)) if melee else damage))
+	if melee:
+		damage = (int(_rules.punch)+muscle)*(strength+int(level("phantom")>0))
+	enemy_guard = maxi(0,enemy_guard-maxi(1,roundi(damage*power)))
 	recoil = _rules.stun
 	if melee:
 		if level("myriad")>0 and level("mortal")==0:
@@ -240,6 +253,8 @@ func strike(player: Vector2, melee: bool, refined: bool = false) -> String:
 ## 按本次演武的境界建立对手架势上限。
 func scale_trial(p: GuPractice) -> void:
 	enemy_rank = p.rank
+	if patrol:
+		loot.prepare(p)
 	body_guard = p.toughness()
 	muscle = 0
 	for gain: int in p.physique.values():
@@ -258,6 +273,11 @@ func invoke(v: VillageWalk, slot: int) -> String:
 	if not active or slot<0 or slot>p.slots.size():
 		return ui.nobattle
 	var killer: bool = slot==p.slots.size()
+	if killer and loot.pending!="":
+		var sealed: String = loot.seal(p)
+		if loot.pending=="":
+			effect = "sealed"
+		return sealed
 	var row: Dictionary
 	var tier: int = 0
 	if killer:
@@ -303,7 +323,10 @@ func invoke(v: VillageWalk, slot: int) -> String:
 		return ui.no_year
 	if row.get("predict",false) and level("luck")<=0:
 		return ui.no_luck
-	if row.get("seize",false) and (level("seize")>0 or level("stripped")>0):
+	if row.get("ghost_hand",false):
+		if level("seize")>0 or loot.target(p,phase=="charge",level("stripped")>0)=="":
+			return ui.no_target
+	elif row.get("seize",false) and (level("seize")>0 or level("stripped")>0):
 		return ui.no_target
 	if row.get("emperor",false) and level("made")>0:
 		return ui.delay
@@ -313,6 +336,7 @@ func invoke(v: VillageWalk, slot: int) -> String:
 		return ui.missing
 	if row.get("single_leaf",false) and v.hours<p.leaf_until:
 		return ui.leaf_wait
+	var info: Dictionary = p.marks.profile(row,p.sovereign) if killer else {}
 	var kind: String = row.effect
 	var cost: int = int(b.move_cost if killer else b.gu_cost)+int(row.get("extra_cost",0))
 	var refined: bool = false
@@ -330,6 +354,8 @@ func invoke(v: VillageWalk, slot: int) -> String:
 		var need: int = int(row.get("bead_cost",2)) if killer else 1
 		if p.beads<need:
 			return ui.immortal
+		if killer and not p.marks.pay_soul(info.cost):
+			return p.marks.cfg.ui.short_soul % info.cost
 		p.beads -= need
 	elif supply>=cost:
 		supply -= cost
@@ -359,8 +385,9 @@ func invoke(v: VillageWalk, slot: int) -> String:
 			effect = "miss"
 			return ui.aim % row.name
 		damage = force
+	var path: String = p.marks.cfg.moves[row.name] if killer else p.marks.cfg.gu[p.slots[slot]]
 	if row.has("actions"):
-		return _resolve(v,row,slot,refined)
+		return _resolve(v,row,slot,refined,path,info.power if killer else p.marks.factor(path,p.sovereign))
 	match kind:
 		"moon","moonpower","far","arc":
 			damage = int(b.moon)
@@ -376,16 +403,16 @@ func invoke(v: VillageWalk, slot: int) -> String:
 			boost_time = b.span*2
 			p.mind = mini(int(b.mind),p.mind*strength)
 		"storm":
-			shield += int(b.shield)
+			shield += p.marks.scale(int(b.shield),path,p.sovereign)
 			if delta.length()<=b.storm_radius:
 				damage = force*2
-				dot_power = ceili(force/4.0)
+				dot_power = p.marks.scale(ceili(force/4.0),path,p.sovereign)
 				dot = b.span
 				pulse = 0.5
 	if damage>0:
 		if _spend("prepare"):
 			damage *= 2
-		enemy_guard = maxi(0,enemy_guard-damage*(2 if refined else 1))
+		enemy_guard = maxi(0,enemy_guard-p.marks.scale(damage,path,p.sovereign)*(2 if refined else 1))
 		recoil = _rules.stun
 	if enemy_guard==0:
 		active = false
@@ -398,12 +425,13 @@ func channel(v: VillageWalk, dt: float) -> String:
 	if not active or dt<=0:
 		return ""
 	var p: GuPractice = v.practice
+	var escaped: String = loot.tick(dt)
 	if level("canopy")>0:
 		var drain: float = minf(dt,status.canopy)*v.rules.cast_cost
 		status.canopy = maxf(0,status.canopy-dt) if v.power>=drain else 0.0
 		v.power = maxf(0,v.power-drain)
 	if level("spring")>0:
-		_restore_power(v,minf(dt,status.spring)*p.b.regen)
+		_restore_power(v,minf(dt,status.spring)*p.b.regen*float(_resonance.get("spring",1.0)))
 		status.spring = maxf(0,status.spring-dt)
 	if level("seize")>0:
 		if _spend("interrupted"):
@@ -421,7 +449,7 @@ func channel(v: VillageWalk, dt: float) -> String:
 				p.capture_blade()
 				return p.ui.seized
 			return p.ui.disarm
-	return ""
+	return escaped
 
 
 ## 剩余状态层数或持续秒数。
@@ -439,6 +467,12 @@ func _spend(key: String) -> bool:
 	return true
 
 
+func _tick_value(key: String, amount: int) -> int:
+	if amount<=0:
+		return 0
+	return maxi(1,roundi(amount*float(_resonance.get(key,1.0))))
+
+
 func _age(dt: float) -> void:
 	clock += dt
 	while clock>=0.5:
@@ -446,21 +480,21 @@ func _age(dt: float) -> void:
 		if level("straw")>0:
 			status.straw = mini(level("straw_cap"),level("straw")+1)
 		if level("watercoat")>0:
-			shield += 2
+			shield += _tick_value("watercoat",2)
 		if level("regen")>0:
-			guard = mini(_rules.guard,guard+3)
+			guard = mini(_rules.guard,guard+_tick_value("regen",3))
 		if level("myriad")>0:
 			if level("mortal")>0:
 				status.shades = maxi(0,level("shades")-1)
 			else:
 				status.shades = mini(8,level("shades")+1)
-			enemy_guard = maxi(0,enemy_guard-level("shades"))
+			enemy_guard = maxi(0,enemy_guard-_tick_value("myriad",level("shades")))
 		if level("summon")>0:
-			enemy_guard = maxi(0,enemy_guard-4)
+			enemy_guard = maxi(0,enemy_guard-_tick_value("summon",4))
 		if level("wolves")>0:
-			enemy_guard = maxi(0,enemy_guard-3-level("howl"))
+			enemy_guard = maxi(0,enemy_guard-_tick_value("wolves",3+level("howl")))
 		if _spend("doom") and level("doom")==0:
-			enemy_guard = maxi(0,enemy_guard-40)
+			enemy_guard = maxi(0,enemy_guard-_tick_value("doom",40))
 	for key: String in ["myriad","chain","crystal","root","wall","blind","haste","hide","slow","anchor","mark","regen","summon","wolves","phantom","firm","link","howl","watercoat","endurance","wood","quiet","scent"]:
 		if level(key)>0:
 			status[key] = maxf(0,float(status[key])-dt)
@@ -476,10 +510,17 @@ func _shift(offset: Vector2) -> void:
 	rival = (rival+offset).clamp(_ring.position+Vector2.ONE*0.15,_ring.end-Vector2.ONE*0.15)
 
 
-func _resolve(v: VillageWalk, row: Dictionary, slot: int, refined: bool) -> String:
+func _scaled(amount: int, multiplier: float) -> int:
+	return maxi(1,roundi(amount*multiplier)) if amount>0 else amount
+
+
+func _resolve(v: VillageWalk, row: Dictionary, slot: int, refined: bool, path: String, multiplier: float) -> String:
 	var p: GuPractice = v.practice
 	var b: Dictionary = p.b
 	var hit: int = 0
+	var old_shield: int = shield
+	var old_guard: int = guard
+	var healing: bool = false
 	var facing: Vector2 = v.facing
 	var unit: int = int(b.drain)
 	var cap: int = int(_rules.guard)
@@ -488,6 +529,19 @@ func _resolve(v: VillageWalk, row: Dictionary, slot: int, refined: bool) -> Stri
 	for op: Array in row.actions:
 		var key: String = op[0]
 		var n: int = int(op[1])
+		# 持续效果按施放时流派结算，不随下一次出招变动。
+		if key in ["regen","spring","watercoat","myriad","summon","wolves","doom"]:
+			_resonance[key] = multiplier
+		elif key=="mortal_host":
+			_resonance.myriad = multiplier
+		elif key=="call_wolves":
+			_resonance.wolves = multiplier
+		elif key=="blizzard":
+			_resonance.regen = multiplier
+		if key in ["heal","selfheal","recover","leaf"]:
+			healing = true
+		if key in ["jet","wave","wing_step","forward","back","side","turn","leap","chase"]:
+			n = mini(int(p.marks.cfg.max_step),_scaled(n,multiplier))
 		if row.get("wooden",false) and level("wood")>0:
 			n *= 2
 		var aim: Vector2 = v.pos.direction_to(rival)
@@ -501,6 +555,7 @@ func _resolve(v: VillageWalk, row: Dictionary, slot: int, refined: bool) -> Stri
 			"venom":
 				dot_power = int(b.regen)+p.venom
 				dot = n*0.5
+				dot_power = _scaled(dot_power,multiplier)
 				pulse = 0.1
 			"invite":
 				if level("collected")>0:
@@ -509,6 +564,18 @@ func _resolve(v: VillageWalk, row: Dictionary, slot: int, refined: bool) -> Stri
 					status.invite = 0
 				else:
 					status.invite = n
+			"ghost_hand":
+				var target: String = loot.target(p,phase=="charge",level("stripped")>0)
+				phase = "idle"
+				timer = b.control*multiplier
+				if target==p.book.blade:
+					status.stripped = 1
+					energy = 0
+					if patrol:
+						p.capture_blade()
+					msg = p.ui.seized if patrol else p.ui.disarm
+				else:
+					msg = loot.take(p)
 			"seize":
 				status.seize = n
 				status.root = n
@@ -565,11 +632,15 @@ func _resolve(v: VillageWalk, row: Dictionary, slot: int, refined: bool) -> Stri
 				status.preserve = n
 				msg = p.ui.deflect
 			"wolf_soul":
+				if int(p.temper.get("wolf",0))<n:
+					p.marks.add(path,int(p.marks.cfg.build))
 				p.temper.wolf = mini(n,int(p.temper.get("wolf",0))+1)
 				msg = p.ui.wolf_tip % p.temper.wolf
 			"call_wolves":
 				status.wolves = n+int(p.temper.get("wolf",0))
 			"forge":
+				if int(p.temper.get(row.forge,0))<n:
+					p.marks.add(path,int(p.marks.cfg.build))
 				p.temper[row.forge] = mini(n,int(p.temper.get(row.forge,0))+1)
 				body_guard = p.toughness()
 				msg = p.ui.forge_tip % [p.temper[row.forge],n,body_guard]
@@ -688,10 +759,12 @@ func _resolve(v: VillageWalk, row: Dictionary, slot: int, refined: bool) -> Stri
 				else:
 					dot_power = int(b.regen)
 					dot = n*0.5
+					dot_power = _scaled(dot_power,multiplier)
 					pulse = 0.1
 			"drill":
 				dot_power = unit*2
 				dot = n*0.5
+				dot_power = _scaled(dot_power,multiplier)
 				pulse = 0.1
 			"rebuild":
 				shield = maxi(shield,cap-guard)
@@ -707,9 +780,9 @@ func _resolve(v: VillageWalk, row: Dictionary, slot: int, refined: bool) -> Stri
 			"refund": _restore_power(v,n*10)
 			"refill": _restore_power(v,v.rules.capacity)
 			"leech":
-				var take: int = mini(enemy_guard,n*unit)
+				var take: int = mini(enemy_guard,_scaled(n*unit,multiplier))
 				guard += take
-				hit += take
+				hit += n*unit
 			"blood": guard = maxi(1,guard-n*8)
 			"mark":
 				status.mark = n
@@ -739,6 +812,7 @@ func _resolve(v: VillageWalk, row: Dictionary, slot: int, refined: bool) -> Stri
 				if key=="fire":
 					dot_power += level("oil")*3
 					status.oil = 0
+				dot_power = _scaled(dot_power,multiplier)
 			"push": _shift(aim*n)
 			"pull": _shift(-aim*minf(n,rival.distance_to(v.pos)))
 			"spin": _shift(aim.orthogonal()*n)
@@ -767,6 +841,8 @@ func _resolve(v: VillageWalk, row: Dictionary, slot: int, refined: bool) -> Stri
 				var old_gain: int = int(p.physique.get(id,0))
 				p.physique[id] = mini(n,old_gain+1)
 				muscle += int(p.physique[id])-old_gain
+				if p.physique[id]>old_gain:
+					p.marks.add(path,int(p.marks.cfg.build))
 			"share":
 				var portion: float = minf(v.power,v.rules.brew_cost)
 				v.power -= portion
@@ -802,6 +878,7 @@ func _resolve(v: VillageWalk, row: Dictionary, slot: int, refined: bool) -> Stri
 				timer = _rules.recover
 				dot = 0
 				status.clear()
+				_resonance.clear()
 			"exchange":
 				var old: int = floori(v.power)
 				v.power = minf(v.rules.capacity-v.middle,energy)
@@ -812,12 +889,16 @@ func _resolve(v: VillageWalk, row: Dictionary, slot: int, refined: bool) -> Stri
 			"melee","blade","root","thorn","firm","counter","blind","wall","haste","regen","shove","phantom","luck","revive","hide","slow","anchor","oil","summon","frugal","prepare","swallow","link","doom","wolves","howl":
 				status[key] = n
 			_: push_error("Unknown gu action: "+key)
+	if shield>old_shield:
+		shield = old_shield+_scaled(shield-old_shield,multiplier)
+	if healing and guard>old_guard:
+		guard = old_guard+_scaled(guard-old_guard,multiplier)
 	guard = mini(cap,guard)
 	p.mind = mini(int(b.mind),p.mind)
 	if hit>0:
 		if _spend("prepare"):
 			hit *= 2
-		enemy_guard = maxi(0,enemy_guard-hit*(2 if refined else 1))
+		enemy_guard = maxi(0,enemy_guard-_scaled(hit,multiplier)*(2 if refined else 1))
 		recoil = _rules.stun
 	if enemy_guard==0:
 		active = false

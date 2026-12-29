@@ -13,7 +13,13 @@ var move: int = -1
 var day: int = 1
 var money: int
 var rank: int = 1
+const Marks = preload("res://core/sim/dao_marks.gd")
+var marks: Marks = Marks.new()
+var sovereign: bool = false
+var shock: int = 0
 var stage: int = 0
+var wall: int = 0
+var quiet: float = 0.0
 var wins: int = 0
 var total: int = 0
 var beads: int = 0
@@ -102,7 +108,7 @@ func can_substitute(id: String) -> bool:
 	if not items.has(id) or id==book.snack:
 		return false
 	var x: Dictionary = items[id]
-	return x.rank==6 and not x.get("self_feed",false) and not x.has("storage") and not x.has("annual") and not x.get("feed_life",false)
+	return x.rank==6 and not x.get("bead_feed",false) and not x.get("self_feed",false) and not x.has("storage") and not x.has("annual") and not x.get("feed_life",false)
 
 
 ## 每份抵扣按百分之一元石累计。预览和结算共享同一算法。
@@ -125,12 +131,20 @@ func weight_limit() -> int:
 	return mini(8,3+toughness())
 
 
+## 升炼沿用原蛊的唯一编号，失蛊后新购仍从六转起。
+func travel_rank() -> int:
+	var id: String = book.border.travel
+	return int(book.border.promotion.rank) if bag.get(id,{}).get("promoted",false) else int(items[id].rank)
+
+
 ## 报价不改库存，整组喂食按只计价。
 func price(kind: String, id: String) -> int:
 	if kind=="refine":
 		var deficit: int = maxi(0,resistance(id)-reserve)
 		return ceili(deficit/b.bulk)
 	if kind=="feed":
+		if items[id].get("bead_feed",false):
+			return 0
 		if items[id].has("storage") or items[id].get("feed_life",false) or items[id].get("self_feed",false):
 			return 0
 		var row: Dictionary = bag.get(id,{"raw":0,"bound":0})
@@ -179,6 +193,22 @@ func manage(kind: String, id: String, slot: int = 0) -> String:
 	var item: Dictionary = items[id]
 	if item.rank>rank and not (kind=="feed" and bag.has(id) and item.has("legacy_rank")):
 		return ui.need % book.ranks[item.rank]
+	if kind=="promote":
+		var upgrade: Dictionary = book.border.promotion
+		if id!=book.border.travel or count(id)!=1:
+			return ui.missing
+		if rank<upgrade.rank:
+			return ui.need % book.ranks[int(upgrade.rank)]
+		if travel_rank()>=upgrade.rank:
+			return ui.unique
+		if money<upgrade.money:
+			return ui.short
+		if beads<upgrade.beads:
+			return ui.immortal
+		money -= int(upgrade.money)
+		beads -= int(upgrade.beads)
+		bag[id].promoted = true
+		return ui.ok
 	if kind=="equip":
 		if slot<0 or slot>=slots.size() or count(id)==0:
 			return ui.hungry if bag.has(id) and bag[id].food<=0 else ui.missing
@@ -196,6 +226,8 @@ func manage(kind: String, id: String, slot: int = 0) -> String:
 		return ui.short
 	match kind:
 		"buy":
+			if sovereign and id==book.border.fetus:
+				return ui.unique
 			if id==book.oath and bag.has(id):
 				return ui.brief_full
 			if item.rank>=b.immortal and bag.has(id):
@@ -216,6 +248,14 @@ func manage(kind: String, id: String, slot: int = 0) -> String:
 				return ui.special_storage
 			if item.get("self_feed",false):
 				return ui.auto
+			if item.get("bead_feed",false):
+				if bag[id].food>0:
+					return ui.busy
+				if beads<1:
+					return ui.immortal
+				beads -= 1
+				bag[id].food = int(item.days)
+				return ui.ok
 			if bag[id].food>=b.limit:
 				return ui.busy
 			if item.has("annual"):
@@ -298,8 +338,11 @@ func advance_breaths(seconds: float) -> bool:
 
 
 ## 采集与修行推进一天，断粮停用，超过宽限期饿死。
-func tick_day(harvest: bool = true) -> void:
+func tick_day(harvest: bool = true, clock_managed: bool = false) -> void:
+	if not clock_managed and crystal():
+		reset_wall()
 	day += 1
+	shock = 0
 	lost = 0
 	if harvest:
 		money += int(b.harvest)
@@ -349,6 +392,34 @@ func tick_day(harvest: bool = true) -> void:
 		grow_leaf()
 
 
+## 一至四转巅峰需要冲击晶膜。升仙仍走渡劫条件。
+func crystal() -> bool:
+	return rank<b.ascend and stage==book.stages.size()-1 and not stone
+
+
+## 当前温养目标，石窍与渡劫不走此路径。
+func wall_target() -> int:
+	if crystal():
+		return int(b.crystal_need[rank])
+	if stone or rank>=b.immortal or stage>=book.stages.size()-1:
+		return 0
+	return int(b.wall_cost[stage])
+
+
+## 变更窍壁时清除旧进度。
+func reset_wall() -> void:
+	wall = 0
+	quiet = 0.0
+
+
+## 中断按游戏内小时计时，普通温养不会丢失。
+func rest_wall(hours: float) -> void:
+	if crystal() and wall>0 and hours>0:
+		quiet += hours
+		if quiet>=b.crystal_window:
+			reset_wall()
+
+
 ## 凡人四阶，升仙和仙人渡劫抽象为本转胜场门槛。舍利只能升同转小境界。
 func train(relic: bool = false) -> String:
 	if stone:
@@ -363,19 +434,25 @@ func train(relic: bool = false) -> String:
 		for id: String in bag:
 			if items[id].effect=="relic" and items[id].rank==rank and count(id)>0:
 				_consume(id,1)
+				reset_wall()
 				stage += 1
 				return realm()
 		return ui.level
+	if crystal():
+		return ui.wall_gate
 	if money<b.train:
 		return ui.short
 	if stage==steps-1 and rank>=b.ascend and wins==0:
 		return ui.condition
+	reset_wall()
 	money -= int(b.train)
 	stage += 1
 	if stage==steps:
 		stage = 0
 		rank += 1
 		wins = 0
+	if rank>=b.immortal:
+		marks.trial(rank,stage)
 	tick_day(false)
 	return realm()
 
@@ -390,7 +467,7 @@ func reward() -> String:
 
 ## 只保存永久进度，切磋中的状态不会带入下一场。
 func snapshot() -> Dictionary:
-	return {"version":1,"slurry":slurry,"slurry_wait":slurry_wait,"credit":credit,"temper":temper.duplicate(),
+	return {"version":1,"marks":marks.snapshot(),"sovereign":sovereign,"shock":shock,"wall":wall,"quiet":quiet,"slurry":slurry,"slurry_wait":slurry_wait,"credit":credit,"temper":temper.duplicate(),
 		"breaths":breaths,"rain_days":rain_days,"frog_stones":frog_stones,"annual_days":annual_days,"gates":gates.duplicate(),"venom":venom,"blood_day":blood_day,"physique":physique.duplicate(),"stone":stone,
 		"vault":vault,"frozen":frozen.duplicate(),"years":years,"leaf_until":leaf_until,"bag":bag.duplicate(true),"slots":slots.duplicate(),"move":move,
 		"day":day,"money":money,"rank":rank,"stage":stage,"wins":wins,"total":total,
@@ -426,17 +503,36 @@ func restore(s: Variant) -> bool:
 		if not items.has(id) or items[id].get("legacy_rank",items[id].rank)>s.rank or not s.bag[id] is Dictionary:
 			return false
 		var r: Dictionary = s.bag[id]
-		if not _number(r.get("food"),1-int(b.starve),int(b.limit)) or not _number(r.get("raw"),0) or not _number(r.get("bound"),0):
+		if not _number(r.get("food"),1-int(b.starve),int(items[id].days if items[id].get("bead_feed",false) else b.limit)) or not _number(r.get("raw"),0) or not _number(r.get("bound"),0):
 			return false
 		if r.raw+r.bound<1 or (items[id].rank>=b.immortal and r.raw+r.bound>1):
 			return false
 		clean[id] = {"raw":int(r.raw),"bound":int(r.bound),"food":int(b.grain) if items[id].get("self_feed",false) or items[id].has("storage") else int(r.food)}
+		if not r.get("promoted",false) is bool:
+			return false
+		if r.get("promoted",false):
+			if id!=book.border.travel or s.rank<book.border.promotion.rank or r.bound!=1:
+				return false
+			clean[id].promoted = true
 	for id: Variant in s.slots:
 		if id!="" and (not clean.has(id) or clean[id].bound==0 or s.slots.count(id)>1):
 			return false
 	if not _number(s.get("blood_day",0),0,int(s.day)) or not _number(s.get("vault",0),0,100):
 		return false
 	if not s.get("stone",false) is bool or not s.get("physique",{}) is Dictionary or not s.get("frozen",{}) is Dictionary:
+		return false
+	var target: int = 0
+	if not s.get("stone",false) and s.rank<b.immortal:
+		if s.stage<book.stages.size()-1:
+			target = int(b.wall_cost[int(s.stage)])
+		elif s.rank<b.ascend:
+			target = int(b.crystal_need[int(s.rank)])
+	if not _number(s.get("wall",0),0,maxi(0,target-1)):
+		return false
+	var idle: Variant = s.get("quiet",0)
+	if typeof(idle) not in [TYPE_INT,TYPE_FLOAT] or not is_finite(idle) or idle<0 or idle>=b.crystal_window:
+		return false
+	if idle>0 and (s.stage!=book.stages.size()-1 or s.get("wall",0)==0):
 		return false
 	var gains: Dictionary = {}
 	for id: String in s.get("physique",{}):
@@ -475,6 +571,18 @@ func restore(s: Variant) -> bool:
 		if not caps.has(key) or not _number(s.temper[key],0,caps[key]):
 			return false
 		progress[key] = int(s.temper[key])
+	if not s.get("sovereign",false) is bool or not _number(s.get("shock",0),0,int(book.border.limit)):
+		return false
+	if s.get("sovereign",false) and (s.rank<items[book.border.fetus].rank or clean.has(book.border.fetus)):
+		return false
+	if s.get("shock",0)>0 and (s.rank<b.immortal or s.get("sovereign",false)):
+		return false
+	var ledger: Marks = Marks.new()
+	if s.has("marks") and not ledger.restore(s.marks):
+		return false
+	marks = ledger
+	sovereign = s.get("sovereign",false)
+	shock = int(s.get("shock",0))
 	temper = progress
 	credit = int(s.get("credit",0))
 	slurry = int(s.get("slurry",0))
@@ -485,6 +593,8 @@ func restore(s: Variant) -> bool:
 	frog_stones = int(s.get("frog_stones",0))
 	annual_days = int(s.get("annual_days",0))
 	venom = int(s.get("venom",0))
+	wall = int(s.get("wall",0))
+	quiet = float(idle)
 	physique = gains
 	frozen = protected
 	stone = s.get("stone",false)
@@ -537,6 +647,19 @@ func consume_leaf(now: float) -> void:
 
 func grow_leaf() -> void:
 	_add(book.leaf,true)
+
+
+## 只接收巡守副蛊表中的合法掉落。保留仙蛊唯一性及旧档境界约束。
+func claim_patrol(id: String) -> bool:
+	var cfg: Dictionary = book.patrol_gu
+	if id!=cfg.fallback and not cfg.pool.has(id):
+		return false
+	if rank<cfg.rank or items[id].rank>rank:
+		return false
+	if items[id].rank>=b.immortal and bag.has(id):
+		return false
+	_add(id,false)
+	return true
 
 
 ## 巡守夺得的蛊归入未炼库存。

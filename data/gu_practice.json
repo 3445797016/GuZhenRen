@@ -1,4 +1,118 @@
 {
+ "patrol_gu": {
+  "rank": 8,
+  "pool": [
+   "flight_08",
+   "strength_qi",
+   "heal_15"
+  ],
+  "fast": "flight_08",
+  "force": "strength_qi",
+  "heal": "heal_15",
+  "fallback": "light_01",
+  "window": 6,
+  "fee": 1,
+  "speed": 1.45,
+  "bonus": 1.5,
+  "threshold": 0.35,
+  "ui": {
+   "caught": "已抓住%s · %d息内再按4封存",
+   "escaped": "仙蛊挣脱，已回到巡守身上",
+   "stored": "%s已入库 · 尚需炼化",
+   "seal": "封存 · %d仙元",
+   "timer": "%s · 余%.1f息",
+   "target": "鬼手目标 · %s",
+   "enemy": "巡守副蛊 · %s",
+   "empty": "无可夺蛊虫",
+   "warning": "离场前封存，否则失去仙蛊"
+  }
+ },
+ "border": {
+  "travel": "fixed_travel",
+  "fetus": "energy_08",
+  "seconds": 3,
+  "width": 4,
+  "limit": 100,
+  "loss": 18,
+  "burn": 12,
+  "recovery": 10,
+  "stagger": 2.5,
+  "shock": [
+   14,
+   25,
+   30,
+   47
+  ],
+  "boost": 3.5,
+  "swift": [
+   "flight",
+   "dash",
+   "hide",
+   "storm"
+  ],
+  "ward": [
+   "ward",
+   "armor",
+   "fortune",
+   "supply",
+   "giant"
+  ],
+  "mend": [
+   "heal",
+   "clean",
+   "rewind"
+  ],
+  "ui": {
+   "feed": "喂养 · 1 仙元",
+   "jump": "F  定仙游 · 1 仙元",
+   "wait": "定仙游 · 凝神 %d 息   Esc 取消",
+   "cancel": "已收回心神，未耗仙元",
+   "seen": "需亲临过的异地，方能忆起景象",
+   "heavy": "道痕过重，六转定仙游无法载动",
+   "land": "定仙游抵达%s · 未走界壁",
+   "body": "Y  化至尊仙体",
+   "confirm": "再按 Y · 消耗仙胎与 1 仙元",
+   "changed": "已化至尊仙体，五域界壁再无阻碍",
+   "free": "至尊仙体 · 界壁无阻",
+   "stop": "仙窍受创，退到壁外静止调息",
+   "hurt": "仙窍反噬！真元与心神受损，退至壁外调息",
+   "tremor": "%s · 震荡 +%d",
+   "normal": "%s · %s",
+   "effects": [
+    "开路",
+    "疾行",
+    "护身",
+    "调息"
+   ],
+   "status": "震荡 %d/%d   心神 %d   仙元 %d",
+   "safe": "壁外 · 静止可平复震荡",
+   "inside": "壁内 · 催蛊震窍，杀招更甚",
+   "mortal": "凡窍 · 不受仙窍震荡",
+   "blocked": "此蛊无法在界壁中开路",
+   "busy": "催动未歇",
+   "prompt": "1–3 催蛊 · 4 杀招 · 离开光幕静止调息",
+   "empty": "未装配",
+   "hit": "震荡 %d · 调息中",
+   "sovereign": "至尊仙体 · 免受界壁反噬",
+   "promote": "升七转 · %d石 %d仙元",
+   "promoted": "定仙游已升七转，原有口粮与装配保留。",
+   "need_seven": "请先在养炼中升炼定仙游",
+   "require_move": "道痕过重，需选传送杀招",
+   "further": "翠流珠已不足，需改用天地游",
+   "require_era": "先在天地行记完成五域合一",
+   "fly": "F  %s · %d仙元",
+   "wait_move": "%s · 尚需 %d 息",
+   "arrived": "%s抵达%s · 不计路程日",
+   "changed_move": "引导条件改变，已停止传送",
+   "support": "传送杀招 · 辅蛊与耗时为改编",
+   "flight_ready": "%s · %d息 · 仙元%d · 心神%d"
+  },
+  "promotion": {
+   "rank": 7,
+   "money": 60,
+   "beads": 2
+  }
+ },
  "blade": "moon_01",
  "liquor": "wine_01",
  "leaf": "heal_02",
@@ -25,6 +139,12 @@
   "七",
   "八",
   "九"
+ ],
+ "walls": [
+  "光膜",
+  "水膜",
+  "石膜",
+  "晶膜"
  ],
  "stages": [
   "初阶",
@@ -1194,6 +1314,139 @@
    },
    "outside": true,
    "field": "cocoon"
+  },
+  {
+   "name": "翠流珠",
+   "source": "8591 页 · 简化",
+   "description": "七转定仙游 · 可载八转",
+   "parts": {
+    "fixed_travel": 1,
+    "flight_06": 1
+   },
+   "bead_cost": 2,
+   "carry": 8,
+   "seconds": 2,
+   "effect": "flight",
+   "outside": true,
+   "field": "transport",
+   "actions": []
+  },
+  {
+   "name": "天地游",
+   "source": "10140 页 · 简化",
+   "description": "五域合一后 · 可载九转",
+   "parts": {
+    "fixed_travel": 1,
+    "flight_06": 1,
+    "sense_05": 1
+   },
+   "bead_cost": 3,
+   "carry": 9,
+   "seconds": 1,
+   "era": 2,
+   "effect": "flight",
+   "outside": true,
+   "field": "transport",
+   "actions": []
+  },
+  {
+   "name": "万年剑瀑",
+   "fx": "rain",
+   "source": "10075 页 · 配方改编",
+   "description": "瞄准斩落 · 剑瀑连击",
+   "parts": {
+    "focus_07": 1,
+    "burst_06": 1,
+    "rewind_03": 1
+   },
+   "bead_cost": 2,
+   "effect": "burst",
+   "actions": [
+    [
+     "hit",
+     3
+    ],
+    [
+     "drill",
+     4
+    ]
+   ],
+   "aimed": true
+  },
+  {
+   "name": "万蛟",
+   "fx": "swarm",
+   "source": "10075 页 · 配方改编",
+   "description": "群蛟持续围攻 · 分身迷敌",
+   "parts": {
+    "summon_07": 1,
+    "armor_17": 1,
+    "burst_06": 1,
+    "hide_06": 1
+   },
+   "bead_cost": 2,
+   "effect": "summon",
+   "actions": [
+    [
+     "summon",
+     6
+    ],
+    [
+     "decoy",
+     2
+    ]
+   ]
+  },
+  {
+   "name": "大盗鬼手",
+   "fx": "palm",
+   "ghost_hand": true,
+   "source": "10075 页 · 配方改编",
+   "description": "蓄势夺月光蛊 · 平时夺副蛊",
+   "parts": {
+    "purify_soul": 1,
+    "drain_01": 1,
+    "hide_06": 1
+   },
+   "bead_cost": 2,
+   "effect": "drain",
+   "actions": [
+    [
+     "ghost_hand",
+     1
+    ]
+   ],
+   "seize": true
+  },
+  {
+   "name": "万剑鬼蛟",
+   "fx": "ghost",
+   "source": "10075 页 · 配方改编",
+   "description": "耗魂痕 · 剑蛟群袭",
+   "parts": {
+    "burst_06": 1,
+    "purify_soul": 1,
+    "summon_07": 1,
+    "hide_06": 1,
+    "self_force": 1
+   },
+   "bead_cost": 2,
+   "effect": "burst",
+   "actions": [
+    [
+     "hit",
+     5
+    ],
+    [
+     "summon",
+     5
+    ],
+    [
+     "drill",
+     4
+    ]
+   ],
+   "soul_cost": 4000
   }
  ],
  "ui": {
@@ -1246,7 +1499,28 @@
   "needpart": "%s   × %d     已炼 %d",
   "slot": "%d   %s",
   "material": "点原料前往蛊市",
-  "train": "温养窍壁",
+  "train": "闭关一日",
+  "wall_gate": "晶膜须持续冲击 · 请进入元海",
+  "wall_note": "丙等 · %s  %d / %d",
+  "wall_wash": "真元温养",
+  "wall_burst": "冲击晶膜",
+  "wall_stone": "续冲 −1石",
+  "wall_brew": "酒虫精炼",
+  "wall_rest": "静修回元",
+  "wall_hint": "耗10真元，或5提纯真元抵20进度",
+  "wall_need": "先冲击晶膜，再以元石维持",
+  "wall_timeout": "停冲一刻钟晶膜复原 · 静修将中断",
+  "wall_channel": "每石续冲 %d 点 · 经过 %d 小时",
+  "wall_gain": "%s · 温养 +%d",
+  "wall_crack": "裂纹 %d / %d · 中断满一刻钟复原",
+  "wall_break": "晶膜破碎 · %s · 新元初生",
+  "wall_advanced": "小境界突破 · %s",
+  "wall_open": "进入元海冲关",
+  "wall_lock": "石窍封固",
+  "wall_rested": "静修 %.1f 小时 · 元海已满",
+  "wall_brewed": "提纯真元 +5 · 温养时优先消耗",
+  "wall_full": "元海已满",
+  "wall_rate": "元海上限四成四 · 每小时回元 %d",
   "pass": "突破",
   "cost": "每次修行耗 %d 元石，经过一日。",
   "cult": "%s转 · %s",
@@ -1396,6 +1670,25 @@
  "slurry_step": 6,
  "slurry_wait": 3,
  "items": {
+  "fixed_travel": {
+   "name": "定仙游",
+   "rank": 6,
+   "effect": "flight",
+   "food": "青提仙元一颗",
+   "days": 2190,
+   "bead_feed": true,
+   "description": "在五域舆图按 F 回到曾到访地点",
+   "outside": true,
+   "actions": [
+    [
+     "fixed_travel",
+     1
+    ]
+   ],
+   "evidence": "第 3293、3350、3523、5284 页",
+   "food_pages": "2012、3322",
+   "period": "六年一餐"
+  },
   "moon_01": {
    "name": "月光蛊",
    "rank": 1,
@@ -4012,22 +4305,15 @@
    "rank": 9,
    "effect": "energy",
    "food": "同转他人仙窍",
-   "projection": true,
-   "description": "重塑躯窍",
+   "outside": true,
+   "description": "舆图按 Y 消耗此蛊，重塑至尊仙体",
    "actions": [
     [
-     "refill",
-     1
-    ],
-    [
-     "recover",
-     1
-    ],
-    [
-     "once",
+     "sovereign",
      1
     ]
    ],
+   "evidence": "第 5152、5155 页 · 成体流程改编",
    "food_pages": "6870–6871、11253",
    "period": "九转成体后，周期待核"
   },
@@ -8083,27 +8369,6 @@
     ],
     [
      "phantom",
-     4
-    ]
-   ]
-  },
-  "flight_13": {
-   "name": "定仙游",
-   "rank": 6,
-   "effect": "flight",
-   "food": "食料待核（代粮）",
-   "description": "破空瞬移 · 疾掠身位",
-   "actions": [
-    [
-     "leap",
-     5
-    ],
-    [
-     "dodge",
-     3
-    ],
-    [
-     "haste",
      4
     ]
    ]

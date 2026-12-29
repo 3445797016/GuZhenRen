@@ -1,5 +1,6 @@
 extends Node3D
 ## 山腰村落入口，键盘、点击和摇杆共用同一个行走状态。
+const CompoundFX = preload("res://scenes/village/compound_fx.gd")
 const SAVE: String = "user://guyue_walk_v1.json"
 @export var persist: bool = true
 var v: VillageWalk = VillageWalk.new()
@@ -12,18 +13,35 @@ var stick: TouchJoystick = TouchJoystick.new()
 var _cooldown: float = 0.0
 var _save_time: float = 0.0
 var _dirty: bool = false
-var _zoom: float = 18.6
+const FiveMap = preload("res://scenes/village/five_map.gd")
+var atlas: FiveMap = FiveMap.new()
+var _outbound: bool = false
+var sky_tint: ColorRect = ColorRect.new()
+const SouthStage = preload("res://scenes/village/south_stage.gd")
+var excursion: SouthStage
+var _zoom: float = 16.6
+var _wide: float = 16.6
 var _entrance_time: float = 0.0
 var _has_existing_save: bool = false
 
 
 func _ready() -> void:
+	if DisplayServer.get_name() != "headless" and OS.has_feature("pc") and not Engine.is_embedded_in_editor():
+		var win: Window = get_window()
+		var area: Rect2i = DisplayServer.screen_get_usable_rect(win.current_screen)
+		if win.mode == Window.MODE_WINDOWED and not area.encloses(Rect2i(win.position,win.size)):
+			win.size = win.size.min((area.size-Vector2i(32,80)).max(Vector2i(640,360)))
+			win.position = area.position+(area.size-win.size)/2
 	if persist and FileAccess.file_exists(SAVE):
 		if v.migrate_save(JSON.parse_string(FileAccess.get_file_as_string(SAVE))):
 			_has_existing_save = true
 		else:
 			persist = false
 			hud.say(v.world.ui.save_broken)
+	add_child(sky_tint)
+	sky_tint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sky_tint.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_sky()
 	add_child(art)
 	art.build(v.world)
 	add_child(cam)
@@ -78,10 +96,22 @@ func _ready() -> void:
 	if not reward_msg.is_empty():
 		hud.say(reward_msg)
 		_save()
+	atlas.hide()
+	layer.add_child(atlas)
+	atlas.depart.connect(_depart)
+	atlas.close_map.connect(_close_regions)
+	atlas.checkpoint.connect(_save)
+	atlas.south = v.south
+	atlas.walk = v
+	atlas.explore.connect(_enter_south)
+	get_viewport().size_changed.connect(atlas.fit)
+	hud.regions_requested.connect(_regions)
 	art.update_actor(v,Vector2.ZERO,1.0)
 	cam.position = _camera_at()
 	if persist and not GameState.village_bridge.session_started:
 		panels.open_title(_has_existing_save, v)
+	elif v.roads.at!="home":
+		_regions()
 	_sync_stick_visibility()
 
 
@@ -95,15 +125,125 @@ func _keyboard() -> Vector2:
 	return Vector2(x,z).limit_length()
 
 
+func _sky() -> void:
+	match v.south.era():
+		3: sky_tint.color = Color("64488422")
+		4: sky_tint.color = Color("1a225d4a")
+		_: sky_tint.color = Color.TRANSPARENT
+
+
+func _regions() -> void:
+	_sky()
+	if _outbound:
+		v.trail.clear()
+	_outbound = false
+	if hud.expanded:
+		_map()
+	stick.reset()
+	stick.hide()
+	hud.hide()
+	v.roads.rank = v.practice.rank
+	v.roads.sovereign = v.practice.sovereign
+	v.roads.era = v.south.era()
+	atlas.open(v.roads)
+
+
+func _close_regions() -> void:
+	atlas.hide()
+	hud.show()
+	_sync_stick_visibility()
+
+
+func _depart() -> void:
+	if v.inside or v.spar.active:
+		atlas._notice = v.roads.data.ui.unlock
+		atlas.queue_redraw()
+		return
+	if v.roads.at!="home" or v.nearest()=="gate":
+		v.trail.clear()
+		atlas.start()
+		return
+	if not v.route(v.point("gate")):
+		atlas._notice = hud.ui.blocked
+		atlas.queue_redraw()
+		return
+	_close_regions()
+	_outbound = true
+	hud.say(v.roads.data.ui.gate)
+
+
+func _enter_south() -> void:
+	var id: String = atlas.layer_id if atlas.layer_id!="" else v.roads.at
+	if atlas.layer_id!="" and v.south.layers.sites[id].gate!=v.roads.at:
+		return
+	if excursion!=null or atlas.running or v.roads.at!=atlas.selected or not v.south.enter(id):
+		return
+	atlas.hide()
+	art.hide()
+	stick.reset()
+	stick.visible = bool(GameState.meta.settings.get("village_touch_joystick", DisplayServer.is_touchscreen_available()))
+	excursion = SouthStage.new()
+	add_child(excursion)
+	excursion.leave.connect(_leave_south)
+	excursion.changed.connect(_save)
+	excursion.begin(v,art,cam)
+	_dirty = true
+
+
+func _leave_south(target: String="") -> void:
+	_save()
+	excursion.queue_free()
+	excursion = null
+	art.show()
+	cam.size = _zoom
+	cam.position = _camera_at()
+	_regions()
+	atlas._sheet(v.south.region)
+	if v.south.layers.sites.has(target):
+		atlas.select_layer(target)
+	elif target!="":
+		atlas.choose(target)
+	elif v.south.layers.sites.has(v.south.site) and v.south.available(v.south.site):
+		atlas.select_layer(v.south.site)
+
+
+func _input(event: InputEvent) -> void:
+	if excursion!=null:
+		if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_TAB:
+			_leave_south()
+			get_viewport().set_input_as_handled()
+		return
+	if atlas.visible:
+		atlas.handle(event)
+		get_viewport().set_input_as_handled()
+	elif not book.visible and not panels.is_blocking() and event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_TAB:
+		_regions()
+		get_viewport().set_input_as_handled()
+
+
 func _process(delta: float) -> void:
-	if hud.expanded or book.visible or panels.is_blocking():
+	if atlas.visible or hud.expanded or book.visible or panels.is_blocking():
 		return
 	var dt: float = minf(delta,0.08)
 	_cooldown = maxf(0,_cooldown-dt)
 	_entrance_time = maxf(0,_entrance_time-dt)
 	var input: Vector2 = stick.output_vector if stick.visible and not stick.output_vector.is_zero_approx() else _keyboard()
 	var speed: float = v.rules.speed * (v.rules.sprint if Input.is_key_pressed(KEY_SHIFT) else 1.0)
+	if excursion!=null:
+		excursion.tick(input,dt*speed,dt)
+		return
+	if _outbound and (not input.is_zero_approx() or v.trail.is_empty()):
+		_outbound = false
 	var shift: Vector2 = v.move(input,dt*speed)
+	if _outbound and v.trail.is_empty():
+		_outbound = false
+		if v.nearest()=="gate" and not v.spar.active:
+			stick.hide()
+			hud.hide()
+			atlas.show()
+			atlas.start()
+		else:
+			hud.say(hud.ui.blocked)
 	if not shift.is_zero_approx():
 		_dirty = true
 	art.update_actor(v,shift,dt)
@@ -129,7 +269,10 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if book.visible:
+	if excursion!=null:
+		excursion.handle(event)
+		return
+	if atlas.visible or book.visible:
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if panels.is_blocking():
@@ -141,10 +284,23 @@ func _unhandled_input(event: InputEvent) -> void:
 				panels.close_top()
 			get_viewport().set_input_as_handled()
 			return
+		if _outbound and event.keycode in [KEY_ESCAPE,KEY_M,KEY_E,KEY_G,KEY_H]:
+			_outbound = false
+			v.trail.clear()
 		if event.keycode==KEY_M or (event.keycode==KEY_ESCAPE and hud.expanded):
 			_map()
 		elif not hud.expanded:
 			match event.keycode:
+				KEY_F7, KEY_V:
+					if art.model.visible:
+						_zoom = _wide
+					else:
+						_wide = _zoom
+						_zoom = 8.6
+					art.set_close_up(not art.model.visible)
+				KEY_F11:
+					var win: Window = get_window()
+					win.mode = Window.MODE_WINDOWED if win.mode == Window.MODE_FULLSCREEN else Window.MODE_FULLSCREEN
 				KEY_G: _atlas()
 				KEY_H: _practice()
 				KEY_K: _journal()
@@ -176,11 +332,14 @@ func _unhandled_input(event: InputEvent) -> void:
 					_duel(false,_aim_direction(event.position))
 				else:
 					v.trail.clear()
-			MOUSE_BUTTON_WHEEL_UP: _zoom = maxf(11.5,_zoom-1.4)
+			MOUSE_BUTTON_WHEEL_UP: _zoom = maxf(7.2,_zoom-1.4)
 			MOUSE_BUTTON_WHEEL_DOWN: _zoom = minf(24.0,_zoom+1.4)
 
 
 func _click(pixel: Vector2) -> void:
+	if _outbound:
+		_outbound = false
+		v.trail.clear()
 	if hud.click(pixel):
 		return
 	var point: Variant = Plane(Vector3(0,1,VillageArt.SLOPE).normalized(),0).intersects_ray(cam.project_ray_origin(pixel),cam.project_ray_normal(pixel))
@@ -204,7 +363,7 @@ func _practice() -> void:
 	if not book.visible:
 		_atlas()
 	if book.visible:
-		book.toggle_practice()
+		book.toggle_practice(true)
 
 
 func _result(result: String) -> void:
@@ -216,7 +375,8 @@ func _result(result: String) -> void:
 
 
 func _invoke(slot: int) -> void:
-	if _cooldown>0 or book.visible or hud.expanded or panels.is_blocking():
+	var sealing: bool = v.spar.active and slot==3 and v.spar.loot.pending!=""
+	if (_cooldown>0 and not sealing) or book.visible or hud.expanded or panels.is_blocking():
 		return
 	if not v.spar.active:
 		hud.say(v.explore(slot))
@@ -225,9 +385,17 @@ func _invoke(slot: int) -> void:
 		return
 	v.trail.clear()
 	var result: String = v.spar.invoke(v,slot)
-	if v.spar.effect!="":
+	if v.spar.effect=="sealed":
+		_save()
+	elif v.spar.effect!="":
 		_cooldown = v.practice.b.combo_delay if slot==3 else v.practice.b.cooldown
-		if v.spar.effect in ["miss","moon","moonpower","arc","far","bleed","frost","burn","burst","drain"]:
+		var fx: String = v.practice.book.moves[v.practice.move].get("fx","") if slot==3 else ""
+		if fx!="" and v.spar.effect!="miss":
+			art.release_blade(v.pos.direction_to(v.spar.rival))
+			var visual: Node2D = CompoundFX.new(cam,v.pos,v.spar.rival,fx)
+			hud.get_parent().add_child(visual)
+			hud.get_parent().move_child(visual,hud.get_index())
+		elif v.spar.effect in ["miss","moon","moonpower","arc","far","bleed","frost","burn","burst","drain"]:
 			var to: Vector2 = v.spar.rival if v.spar.effect!="miss" else v.pos+v.facing*v.rules.range
 			_blade(v.pos,to,slot==3,0.0,v.spar.effect)
 		_save()
@@ -287,28 +455,42 @@ func _launch_battle_3d(chapter_id: String, mode: String, main_gu_id: String) -> 
 
 func _on_continue_life() -> void:
 	GameState.village_bridge.session_started = true
+	if v.roads.at != "home":
+		_regions()
 	_sync_stick_visibility()
 
 
 func _on_new_life() -> void:
 	GameState.village_bridge.session_started = true
+	_outbound = false
+	if atlas.visible:
+		atlas.hide()
+		hud.show()
 	v.reset_run(false, 0)
+	_sky()
 	panels.expedition.restore_from_walk(v, GameState.meta)
 	_has_existing_save = true
 	art.update_actor(v, Vector2.ZERO, 1.0)
 	cam.position = _camera_at()
 	_save()
+	_sync_stick_visibility()
 	if persist:
 		panels.play_story(v, "prologue")
 
 
 func _on_rebirth() -> void:
 	GameState.village_bridge.session_started = true
+	_outbound = false
+	if atlas.visible:
+		atlas.hide()
+		hud.show()
 	var res: Dictionary = panels.expedition.perform_rebirth(v, GameState.meta)
+	_sky()
 	SaveManager.save_meta(GameState.meta)
 	art.update_actor(v, Vector2.ZERO, 1.0)
 	cam.position = _camera_at()
 	_save()
+	_sync_stick_visibility()
 	hud.say(str(res.get("message", "春秋蝉逆流轮回")))
 	if persist:
 		panels.play_story(v, "prologue")
@@ -317,13 +499,13 @@ func _on_rebirth() -> void:
 func _sync_stick_visibility() -> void:
 	stick.reset()
 	var want_touch: bool = bool(GameState.meta.settings.get("village_touch_joystick", DisplayServer.is_touchscreen_available()))
-	stick.visible = want_touch and not hud.expanded and not book.visible and not panels.is_blocking()
+	stick.visible = want_touch and not atlas.visible and not hud.expanded and not book.visible and not panels.is_blocking()
 
 
 func _go(id: String) -> void:
 	if hud.expanded:
 		_map()
-	if not v.local(id) or not v.route(v.point(id)):
+	if not v.revealed(id) or not v.local(id) or not v.route(v.point(id)):
 		hud.say(hud.ui.blocked)
 
 
@@ -401,7 +583,9 @@ func _duel(melee: bool, direction: Vector2 = Vector2.ZERO) -> void:
 		v.facing = direction
 	v.trail.clear()
 	_cooldown = v.rules.spar.punch_delay if melee else v.rules.blade_delay
-	var result: String = v.spar.strike(v.pos,true) if melee else v.spar.fire(v.pos,v.facing,v.last_strong)
+	var path: String = v.practice.marks.cfg.strength if melee else v.practice.marks.cfg.gu[v.practice.book.blade]
+	var power: float = v.practice.marks.factor(path,v.practice.sovereign)
+	var result: String = v.spar.strike(v.pos,true,false,power) if melee else v.spar.fire(v.pos,v.facing,v.last_strong,power)
 	if melee:
 		art.punch(v.facing)
 	else:
@@ -423,6 +607,16 @@ func _attack() -> void:
 		_duel(false,v.facing)
 		return
 	var prev_passed: bool = v.passed()
+	if v.hunt in [3,4] and v.nearest()=="tracks":
+		var prey: Vector2 = v.prey()
+		if not v.hunt_blade():
+			hud.say(v.world.hunt.short)
+			return
+		_cooldown = v.rules.blade_delay
+		_blade(v.pos,prey,v.last_strong)
+		hud.say(v.clue().note)
+		_save()
+		return
 	var offset: float = v.aim()
 	var index: int = v.cast(offset)
 	if index<0:
@@ -441,6 +635,8 @@ func _attack() -> void:
 
 
 func _blade(start: Vector2, end: Vector2, strong: bool, offset: float = 0.0, effect: String = "") -> void:
+	if start.is_equal_approx(v.pos):
+		art.release_blade(start.direction_to(end))
 	var blade: Sprite3D = Sprite3D.new()
 	blade.texture = SurvivorAssetLoader.get_moonblade_fx_texture()
 	blade.position = VillageArt.at(start,1.05)
@@ -481,5 +677,5 @@ func _save() -> void:
 
 
 func _exit_tree() -> void:
-	if _dirty:
+	if _dirty or excursion!=null:
 		_save()

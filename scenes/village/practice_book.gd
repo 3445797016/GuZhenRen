@@ -1,5 +1,5 @@
 class_name PracticeBook
-extends VillageGuAtlas
+extends "res://scenes/village/essence_sea.gd"
 ## 与原图鉴共用图版和搜索框。分页只影响展示，操作通过稳定的蛊 ID 结算。
 signal changed
 var mode: bool = false
@@ -15,7 +15,7 @@ const PER_PAGE: int = 10
 
 
 ## 从选中图格进入对应蛊的管理页。
-func toggle_practice() -> void:
+func toggle_practice(inner: bool = false) -> void:
 	mode = not mode
 	search.text = ""
 	search.release_focus()
@@ -25,18 +25,30 @@ func toggle_practice() -> void:
 		t = p.ui
 		for card: Dictionary in catalog.entries:
 			art_by_id[p.ids[card.title]] = card
-		tab = 0
+		tab = 1 if inner else 0
 		notice = ""
-		_refresh(p.ids[cards[picked].title] if not cards.is_empty() else "")
+		_refresh(p.ids[cards[picked].title] if not inner and not cards.is_empty() else "")
 	else:
+		sea.hide()
 		search.show()
 		_filter("")
 	queue_redraw()
 
 
+func _limit() -> int:
+	return SEA_PAGE if tab==1 else PER_PAGE
+
+
 func _refresh(id: String = "") -> void:
 	rows.clear()
-	search.visible = tab<=1
+	sea.visible = tab==1
+	sea_detail = false
+	search.visible = tab==0 or (tab==1 and p.bag.size()>SEA_PAGE and v.step>=v.world.abilities.aperture)
+	if tab==1 and v.step<v.world.abilities.aperture:
+		index = 0
+		scroll = 0
+		queue_redraw()
+		return
 	match tab:
 		0,1:
 			for key: String in p.items:
@@ -55,7 +67,7 @@ func _refresh(id: String = "") -> void:
 		2: rows = p.book.recipes.duplicate()
 		3: rows = p.book.moves.duplicate()
 	index = maxi(0,rows.find(id)) if id!="" and tab<2 else 0
-	scroll = floori(float(index)/PER_PAGE)
+	scroll = floori(float(index)/_limit())
 	queue_redraw()
 
 
@@ -70,8 +82,9 @@ func _turn(to: int) -> void:
 	if not mode:
 		super._turn(to)
 	elif rows.size()>0:
-		scroll = clampi(scroll+signi(to-page),0,ceili(float(rows.size())/PER_PAGE)-1)
-		index = scroll*PER_PAGE
+		scroll = clampi(scroll+signi(to-page),0,ceili(float(rows.size())/_limit())-1)
+		index = scroll*_limit()
+		sea_detail = false
 		queue_redraw()
 
 
@@ -93,12 +106,15 @@ func _activate(key: String) -> void:
 	search.release_focus()
 	notice = ""
 	var id: String = rows[index] if tab<2 and not rows.is_empty() else ""
-	if key.begins_with("tab"):
+	if key=="back_sea":
+		sea_detail = false
+	elif key.begins_with("tab"):
 		tab = key.substr(3).to_int()
 		search.text = ""
 		_refresh(id)
 	elif key.begins_with("row"):
 		index = key.substr(3).to_int()
+		sea_detail = tab==1
 	elif key.begins_with("part"):
 		tab = 0
 		search.text = ""
@@ -114,14 +130,28 @@ func _activate(key: String) -> void:
 		return
 	elif v.step<v.world.abilities.blade:
 		notice = t.unlock
-	elif not v.passed() and key in ["combine","train","relic"]:
+	elif not v.passed() and key in ["combine","promote","train","relic","wash","channel","brew","rest"]:
 		notice = t.blocked
 	elif v.spar.active:
 		notice = t.locked
 	else:
 		var old_day: int = p.day
+		var old_stage: int = p.stage
 		p.reserve = floori(v.power)
 		match key:
+			"wash","channel":
+				notice = v.wash(key=="channel")
+			"brew","rest":
+				var start: float = v.hours
+				var outcome: String = v.cultivate(key)
+				if outcome=="rested":
+					notice = t.wall_rested % (v.hours-start)
+				elif outcome=="brewed":
+					notice = t.wall_brewed
+				elif outcome=="full":
+					notice = t.wall_full
+				else:
+					notice = t.wrong if outcome=="wrong_wine" else (t.stone_lock if p.stone else t.power)
 			"day":
 				var prior_money: int = p.money
 				p.tick_day()
@@ -129,9 +159,25 @@ func _activate(key: String) -> void:
 				if tab<2:
 					_refresh(id)
 			"train","relic":
+				if key=="train" and p.crystal():
+					tab = 1
+					search.text = ""
+					_refresh()
+					notice = t.wall_timeout
+					return
+				var prev_marks: int = p.marks.total()
 				notice = p.train(key=="relic")
+				if old_stage!=p.stage:
+					v.power = minf(v.rules.capacity,v.power+v.middle)
+					v.middle = 0.0
 				if key=="train" and p.lost>0 and notice==p.realm():
 					notice += "   "+t.died % p.lost
+				if p.marks.total()>prev_marks:
+					notice += p.marks.cfg.ui.gain % (p.marks.total()-prev_marks)
+			"promote":
+				notice = p.manage(key,id)
+				if notice==t.ok:
+					notice = p.book.border.ui.promoted
 			"buy","refine","feed":
 				notice = p.manage(key,id)
 				if key=="refine" and notice==t.ok:
@@ -140,7 +186,11 @@ func _activate(key: String) -> void:
 			_:
 				if key.begins_with("slot"):
 					notice = p.manage("equip",id,key.substr(4).to_int())
-		if p.day>old_day:
+		if p.day>old_day and key in ["wash","channel","rest"]:
+			if p.lost>0:
+				notice += " · "+t.died % p.lost
+			_refresh(id)
+		elif p.day>old_day:
 			v.hours += 24*(p.day-old_day)
 			if not p.stone:
 				v.power = v.rules.capacity-v.middle
@@ -158,6 +208,10 @@ func _draw() -> void:
 			_button("switch",Rect2(422,34,148,40),v.practice.ui.open)
 		return
 	_zones.clear()
+	if tab==1:
+		draw_set_transform(_origin,0,Vector2.ONE*_scale)
+		_draw_sea()
+		return
 	draw_rect(Rect2(Vector2.ZERO,size),Color("071713dc"))
 	draw_set_transform(_origin,0,Vector2.ONE*_scale)
 	draw_rect(Rect2(19,13,1242,694),JADE)
@@ -177,6 +231,8 @@ func _draw() -> void:
 	if tab==4:
 		_progression()
 	else:
+		draw_rect(Rect2(560,170,660,397),Color("fff2d5"))
+		draw_rect(Rect2(560,170,660,397),EDGE,false,1)
 		_list_rows()
 		if rows.is_empty():
 			_ink(t.none if tab==1 else _ui.blank,888,372,22)
@@ -202,7 +258,7 @@ func _list_rows() -> void:
 		var title: String
 		if tab<2:
 			var item: Dictionary = p.items[rows[i]]
-			title = p.book.ranks[item.rank]+"  "+item.name
+			title = p.book.ranks[p.travel_rank() if rows[i]==p.book.border.travel else item.rank]+"  "+item.name
 			if p.bag.has(rows[i]):
 				title += "  · "+str(p.count(rows[i]))
 		elif tab==2:
@@ -220,14 +276,34 @@ func _list_rows() -> void:
 	_button("next",Rect2(398,516,142,44),t.next,false,scroll+1<pages)
 
 
+# 无图版的项目使用题名印，不暗示物品类型或复用别的蛊图。
+func _name_seal(item: Dictionary) -> void:
+	var center: Vector2 = Vector2(703,249)
+	var ink: Color = RED if item.rank>=p.b.immortal else JADE
+	draw_circle(center,64,ink)
+	draw_arc(center,59,0,TAU,96,GOLD,1.5,true)
+	draw_arc(center,55,0,TAU,96,GOLD,0.7,true)
+	for side: float in [-1.0,1.0]:
+		var dot: Vector2 = center+Vector2(78*side,0)
+		draw_circle(dot,3,EDGE)
+		draw_line(dot,center+Vector2(108*side,0),EDGE,1)
+	var title: String = item.name.trim_suffix("仙蛊").trim_suffix("蛊")
+	if title.length()>3:
+		title = title.right(3)
+	_ink(title,center.x,center.y+10,30 if title.length()==3 else 38,PAPER,true)
+	_ink(p.book.ranks[item.rank],center.x,center.y+38,16,GOLD)
+
+
 func _item(id: String) -> void:
 	var item: Dictionary = p.items[id]
 	var owned: Dictionary = p.bag.get(id,{"raw":0,"bound":0,"food":0})
 	if art_by_id.has(id):
 		_picture(art_by_id[id],Rect2(575,174,256,150))
 	else:
-		_ink(t.fallback,700,251,26,EDGE,true)
+		_name_seal(item)
 	var label: String = t.projection if item.get("projection",false) else _ui.sections[item.rank]
+	if id==p.book.border.travel:
+		label = _ui.sections[p.travel_rank()]
 	_ink(label+"  ·  "+item.name,1018,206,25,INK,true)
 	_ink(item.get("description",p.book.types[item.effect]),1018,244,18,JADE)
 	_ink(item.get("evidence",t.model),1018,269,14,EDGE)
@@ -236,7 +312,8 @@ func _item(id: String) -> void:
 		cost = t.cost1 % int(v.rules.brew_cost)
 	if item.effect=="relic" or item.get("passive",false):
 		cost = t.passive if item.get("passive",false) else t.cost3
-	_ink(cost,1018,293,17,RED)
+	var path: String = p.marks.cfg.gu[id]
+	_ink(cost+"  ·  "+p.marks.cfg.ui.detail % [p.marks.cfg.names[path],p.marks.factor(path,p.sovereign)],1018,293,16,RED)
 	var inventory: String = t.counts % [owned.raw,owned.bound,maxi(0,owned.food)]
 	if item.has("storage"):
 		inventory = t.kept % [owned.raw,owned.bound]
@@ -285,14 +362,19 @@ func _item(id: String) -> void:
 		var enabled: bool = key=="buy" or (p.bag.has(id) and (key!="feed" or (not item.has("storage") and not item.get("self_feed",false))))
 		var price: int = p.price(key,id)
 		var caption: String = t[key] % price if price>0 else t[key].get_slice(" ",0)
+		if key=="feed" and item.get("bead_feed",false):
+			caption = p.book.border.ui.feed
 		if key=="feed" and item.get("feed_life",false):
 			var meal: String = p.lifespan_meal()
 			if meal!="":
 				caption = t.life_pay % p.items[meal].name
 			else:
 				caption = t.life_meal
+		if key=="buy" and id==p.book.border.travel and p.count(id)>0 and p.travel_rank()<p.book.border.promotion.rank:
+			key = "promote"
+			caption = p.book.border.ui.promote % [int(p.book.border.promotion.money),int(p.book.border.promotion.beads)]
 		_button(key,Rect2(584+215*i,445,198,47),caption,false,enabled)
-		_button("slot"+str(i),Rect2(584+215*i,510,198,47),t.equip % (i+1),p.slots[i]==id)
+		_button("slot"+str(i),Rect2(584+215*i,510,198,47),t.equip % (i+1),p.slots[i]==id,not item.get("passive",false) and item.effect!="relic")
 
 
 func _formula(row: Dictionary) -> void:
@@ -301,10 +383,22 @@ func _formula(row: Dictionary) -> void:
 	if not combo and row.has("quantity"):
 		title = t.qty % [title,int(row.quantity)]
 	_ink(title,888,207,21 if combo else 27,INK,true)
-	_ink(t.material,888,238,16,JADE)
+	var path: String = p.marks.cfg.moves[row.name] if combo else p.marks.cfg.gu[row.out]
+	var hints: Dictionary = p.marks.cfg.ui
+	var detail: String = hints.detail % [p.marks.cfg.names[path],p.marks.factor(path,p.sovereign)]
+	var note: String = t.combo if combo else row.get("source",t.note)
+	if combo and p.marks.cfg.compound.has(row.name):
+		var info: Dictionary = p.marks.profile(row,p.sovereign)
+		detail = hints.mixed % [info.names,info.loss*100,info.power]
+		note = hints.mix_help
+		if info.cost>0:
+			note = hints.soul_fee % [info.cost,p.marks.counts.get(p.marks.cfg.soul,0)]
+	if row.get("field","")=="transport":
+		note = hints.actual_load % p.marks.capacity(row,p.sovereign)
+	_ink(t.material+"  ·  "+detail,888,238,16,JADE)
 	var i: int = 0
 	var tier: int = 0
-	var spacing: int = mini(55,floori(180.0/row.parts.size()))
+	var spacing: int = mini(55,floori(174.0/row.parts.size()))
 	for id: String in row.parts:
 		tier = maxi(tier,p.items[id].rank)
 		_button("part"+id,Rect2(655,254+i*spacing,474,spacing-4),t.needpart % [p.items[id].name,int(row.parts[id]),p.count(id)],p.count(id)>=row.parts[id])
@@ -314,8 +408,11 @@ func _formula(row: Dictionary) -> void:
 		desc += "   ·   "+(t.cost2 % int(row.get("bead_cost",2)) if tier>=p.b.immortal else t.cost1 % int(p.b.move_cost))+"   "+t.cost4 % int(p.b.mind_cost)
 	elif row.material!="":
 		desc += "   ·   "+t.support % row.material
-	_ink(desc,888,446,18,RED)
-	_ink(t.combo if combo else row.get("source",t.note),888,481,17)
+	var px: int = 18
+	while px>13 and ThemeDB.fallback_font.get_string_size(desc,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x>630:
+		px -= 1
+	_ink(desc,888,454,px,RED)
+	_ink(note,888,481,17)
 	_button("combine",Rect2(678,510,420,48),t.select if combo else t.craft % p.price("craft",row.out),true)
 
 
@@ -330,10 +427,61 @@ func _progression() -> void:
 	var steps: int = p.book.stages.size() if p.rank<p.b.immortal else int(p.b.immortal_steps)
 	_ink(p.realm()+"   "+(str(p.stage+1)+" / "+str(steps) if p.rank<p.b.max_rank else t.end),329,337,23,JADE)
 	_ink(t.ess % [p.book.essence[p.rank],p.beads,p.mind],329,378,19)
-	_ink(t.victory % [p.wins,p.total],329,417,18)
-	_ink(t.cost % int(p.b.train),329,461,16,RED)
-	_button("train",Rect2(93,490,225,54),t.train if p.stage<steps-1 else t.pass,true)
+	_ink(t.victory % [p.wins,p.total],329,410,17)
+	_ink(p.marks.cfg.ui.level % [p.marks.cfg.names[p.marks.focus],p.marks.total()],329,436,16,JADE)
+	_ink(t.wall_gate if p.crystal() else t.cost % int(p.b.train),329,461,16,RED)
+	_button("train",Rect2(93,490,225,54),t.wall_open if p.crystal() else (t.train if p.stage<steps-1 else t.pass),true)
 	_button("relic",Rect2(335,490,225,54),t.relic)
 	for i: int in 6:
 		var line: String = [t.intro,t.time2,t.intro2,t.challenge,t.foodhelp,t.warning][i]
 		_ink(line,905,335+i*41,17,INK)
+
+
+func _draw_sea() -> void:
+	_sea_background(p)
+	if not sea_detail and v.passed() and p.wall_target()>0 and not v.spar.active:
+		_sea_key("wash",Rect2(36,102,148,40),t.wall_burst if p.crystal() else t.wall_wash)
+		if p.crystal():
+			_sea_key("channel",Rect2(196,102,148,40),t.wall_stone)
+		else:
+			_sea_key("brew",Rect2(196,102,148,40),t.wall_brew)
+		_sea_key("rest",Rect2(1096,102,148,40),t.wall_rest)
+		var tip: String = t.wall_hint
+		if p.crystal():
+			tip = t.wall_channel % [p.b.channel_gain,p.b.channel_hours]
+		_ink(tip,192,165,15,PAPER)
+	if rows.is_empty():
+		var message: String = t.none if search.text.is_empty() else _ui.blank
+		if v.step<v.world.abilities.aperture:
+			message = "尚未开窍 · 完成开窍大典后内视元海"
+		_ink(message,640,332,28,PAPER,true)
+	elif sea_detail:
+		draw_rect(Rect2(560,170,660,397),Color("fff2d5"))
+		draw_rect(Rect2(560,170,660,397),GOLD,false,2)
+		draw_set_transform(_origin+Vector2(-326,0)*_scale,0,Vector2.ONE*_scale)
+		_float_gu(p,art_by_id,rows[index],0,1)
+		_zones.erase("row0")
+		draw_set_transform(_origin,0,Vector2.ONE*_scale)
+		_item(rows[index])
+		var equipped: int = p.slots.find(rows[index])
+		if equipped>=0:
+			_ink(t.slot % [equipped+1,p.items[rows[index]].name],314,489,19,GOLD)
+		_sea_key("back_sea",Rect2(230,514,168,42),"返回元海")
+	else:
+		var count: int = mini(SEA_PAGE,rows.size()-scroll*SEA_PAGE)
+		for j: int in count:
+			var idx: int = scroll*SEA_PAGE+j
+			_float_gu(p,art_by_id,rows[idx],idx,count)
+		if rows.size()>SEA_PAGE:
+			_sea_key("prev",Rect2(24,334,70,44),t.prev)
+			_sea_key("next",Rect2(1186,334,70,44),t.next)
+			_ink(_ui.page % [scroll+1,ceili(float(rows.size())/SEA_PAGE)],640,582,18,PAPER)
+	var hint: String = notice
+	if hint=="" and not rows.is_empty():
+		hint = t.locked if v.spar.active else ("点选蛊虫 · 查看养炼" if not sea_detail else "")
+	if p.crystal() and p.wall>0 and notice=="":
+		hint = t.wall_timeout
+	var px: int = 16
+	while px>11 and ThemeDB.fallback_font.get_string_size(hint,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x>435:
+		px -= 1
+	_ink(hint,644,628,px,GOLD)

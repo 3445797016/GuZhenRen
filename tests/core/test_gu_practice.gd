@@ -50,9 +50,18 @@ func test_all_formulas_and_combos() -> void:
 
 func test_realms_save_and_rank_gate() -> void:
 	assert_ne(p.manage("buy",p.ids["春秋蝉"]),p.ui.ok)
+	var walk: VillageWalk = _inner_walk()
 	p.money = 9999
 	for i: int in 40:
-		if p.train()==p.ui.condition:
+		if p.crystal():
+			walk.power = 44
+			walk.wash()
+			for pulse: int in 8:
+				if not p.crystal():
+					break
+				walk.wash(true)
+			assert_eq(p.stage,0)
+		elif p.train()==p.ui.condition:
 			p.reward()
 		if p.rank==9:
 			break
@@ -120,6 +129,7 @@ func test_every_gu_and_move_can_resolve_in_a_real_match() -> void:
 	for key: String in p.items:
 		if p.count(key)==0:
 			p.call("_add",key,true)
+	p.marks.add(p.marks.cfg.soul,4000)
 	for i: int in p.book.moves.size():
 		for part: String in p.book.moves[i].parts:
 			for j: int in maxi(0,int(p.book.moves[i].parts[part])-p.count(part)):
@@ -177,6 +187,8 @@ func test_market_from_empty_query_to_live_killer() -> void:
 	var panel: PracticeBook = scene.get("book")
 	scene.call("_practice")
 	assert_true(panel.mode)
+	assert_eq(panel.tab,1)
+	panel.call("_activate","tab0")
 	assert_eq(panel.rows.size(),v.practice.items.size())
 	panel.call("_activate","tab2")
 	panel.call("_activate","part"+str(v.practice.ids["小光蛊"]))
@@ -1043,3 +1055,177 @@ func test_orbiting_shields_stop_three_attacks() -> void:
 	assert_eq(v.spar.level("orbit"),0)
 	assert_lt(v.spar.guard,initial)
 
+
+
+func test_aperture_uses_only_owned_gu_and_tracks_pages() -> void:
+	var scene: Node3D = load("res://scenes/village/guyue.tscn").instantiate()
+	scene.set("persist",false)
+	add_child_autofree(scene)
+	var v: VillageWalk = scene.get("v")
+	var panel: PracticeBook = scene.get("book")
+	scene.call("_practice")
+	assert_true(panel.rows.is_empty())
+	assert_true(panel.sea.visible)
+	v.step = 9
+	v.strikes = 3
+	v.power = 30
+	v.middle = 4
+	var prev: Dictionary = v.practice.snapshot()
+	panel.call("_activate","tab1")
+	assert_eq(panel.rows.size(),2)
+	assert_true(panel.rows.has(v.practice.book.blade))
+	panel.call("_activate","row0")
+	assert_true(panel.sea_detail)
+	panel.call("_activate","back_sea")
+	assert_false(panel.sea_detail)
+	assert_eq(v.practice.snapshot(),prev)
+	for id: String in ["armor_01","armor_02","armor_03","armor_04","armor_05"]:
+		v.practice.call("_add",id,false)
+	panel.call("_activate","tab1")
+	panel.call("_activate","next")
+	assert_eq(panel.index,6)
+	panel.call("_activate","row6")
+	assert_true(panel.sea_detail)
+	panel.call("_activate","tab0")
+	assert_false(panel.sea.visible)
+	assert_eq(panel.rows.size(),v.practice.items.size())
+
+
+func test_no_paid_shortcut_through_crystal() -> void:
+	p.stage = 3
+	p.money = 20
+	var before: Dictionary = p.snapshot()
+	p.train()
+	assert_true(before==p.snapshot())
+
+
+func _inner_walk() -> VillageWalk:
+	var v: VillageWalk = VillageWalk.new()
+	v.practice = p
+	v.step = int(v.world.abilities.trial)
+	v.strikes = int(v.rules.hits)
+	v.power = 44
+	p.money = 60
+	return v
+
+
+func test_liquor_and_washing_share_essence() -> void:
+	var v: VillageWalk = _inner_walk()
+	assert_eq(v.cultivate("brew"),"brewed")
+	assert_eq(v.power,24.0)
+	assert_eq(v.middle,5.0)
+	v.wash()
+	assert_eq(v.power,24.0)
+	assert_eq(v.middle,0.0)
+	assert_eq(p.wall,20)
+	v.wash()
+	assert_eq(p.wall,30)
+	assert_eq(v.power,14.0)
+	p.call("_add",p.ids["青铜舍利蛊"],true)
+	p.train(true)
+	assert_eq(p.stage,1)
+	assert_eq(p.wall,0)
+	p.rank = 2
+	assert_eq(v.cultivate("brew"),"wrong_wine")
+	p.call("_add","wine_02",true)
+	v.power = 44
+	assert_eq(v.cultivate("brew"),"brewed")
+
+
+func test_crystal_window_and_continuous_stone_channel() -> void:
+	var v: VillageWalk = _inner_walk()
+	p.stage = 3
+	v.wash()
+	assert_eq(p.wall,44)
+	assert_eq(v.power,0.0)
+	var copy: GuPractice = GuPractice.new()
+	assert_true(copy.restore(JSON.parse_string(JSON.stringify(p.snapshot()))))
+	assert_eq(copy.wall,44)
+	v.advance(v.rules.seconds_per_hour*0.24)
+	assert_eq(p.wall,44)
+	v.advance(v.rules.seconds_per_hour*0.011)
+	assert_eq(p.wall,0)
+	v.power = 44
+	v.wash()
+	p.money = 0
+	var before: Dictionary = v.snapshot()
+	assert_eq(v.wash(true),p.ui.short)
+	assert_eq(v.snapshot(),before)
+	p.money = 3
+	v.hours = 23
+	for i: int in 3:
+		v.wash(true)
+	assert_eq(p.money,0)
+	assert_eq(p.rank,2)
+	assert_eq(p.stage,0)
+	assert_eq(p.wall,0)
+	assert_eq(p.day,2)
+	assert_eq(v.hours,41.0)
+	assert_eq(v.power,1.0)
+
+
+func test_wall_save_validation_and_lotus_rest() -> void:
+	var v: VillageWalk = _inner_walk()
+	var old: Dictionary = p.snapshot()
+	old.erase("wall")
+	old.erase("quiet")
+	assert_true(p.restore(old))
+	var before: Dictionary = p.snapshot()
+	for field: String in ["wall","quiet"]:
+		var invalid: Dictionary = before.duplicate(true)
+		invalid[field] = 999
+		assert_false(p.restore(invalid))
+		assert_eq(p.snapshot(),before)
+	p.rank = p.items[p.book.lotus].rank
+	v.power = 4
+	p.call("_add",p.book.lotus,true)
+	assert_eq(v.cultivate("rest"),"rested")
+	assert_eq(v.hours,5.0)
+	p.stone = true
+	var locked: Dictionary = v.snapshot()
+	assert_eq(v.wash(),p.ui.stone_lock)
+	assert_eq(locked,v.snapshot())
+
+
+func test_sea_controls_no_double_charge_at_midnight() -> void:
+	var v: VillageWalk = _inner_walk()
+	v.hours = 23
+	p.stage = 3
+	var panel: PracticeBook = PracticeBook.new()
+	panel.v = v
+	add_child_autofree(panel)
+	panel.toggle_practice(true)
+	panel.call("_activate","wash")
+	panel.call("_activate","channel")
+	assert_eq(v.hours,29.0)
+	assert_eq(p.day,2)
+	assert_eq(v.power,0.0)
+	assert_eq(p.wall,48)
+	assert_eq(p.money,59)
+
+
+func test_rest_rechecks_lotus_after_midnight() -> void:
+	var v: VillageWalk = _inner_walk()
+	p.rank = 3
+	p.call("_add",p.book.lotus,true)
+	p.bag[p.book.lotus].food = 1
+	v.hours = 23
+	v.power = 4
+	assert_eq(v.cultivate("rest"),"rested")
+	assert_eq(p.day,2)
+	assert_eq(v.hours,32.0)
+	assert_eq(v.power,44.0)
+	assert_eq(p.count(p.book.lotus),0)
+
+
+func test_crystal_keeps_short_pause_over_midnight_and_save() -> void:
+	var v: VillageWalk = _inner_walk()
+	p.stage = 3
+	v.hours = 23.95
+	v.wash()
+	v.advance(v.rules.seconds_per_hour*0.1)
+	assert_eq(p.wall,44)
+	var copy: VillageWalk = VillageWalk.new()
+	assert_true(copy.migrate_save(JSON.parse_string(JSON.stringify(v.snapshot()))))
+	copy.advance(v.rules.seconds_per_hour*0.16)
+	assert_eq(copy.practice.wall,0)

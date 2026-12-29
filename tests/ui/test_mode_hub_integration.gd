@@ -30,7 +30,7 @@ func test_village_hud_unified_tools_and_no_mode_clutter() -> void:
 	# 旧割裂多模式切换按钮已彻底移除。
 	for legacy_key: String in ["_go_story", "_go_trial", "_go_world"]:
 		assert_false(hot.has(legacy_key), "统一主界面不应再出现割裂模式按钮：%s" % legacy_key)
-	for unified_key: String in ["_map", "_atlas", "_practice", "_journal", "_menu"]:
+	for unified_key: String in ["_map", "_atlas", "_practice", "_regions", "_journal", "_menu"]:
 		assert_true(hot.has(unified_key), "统一主界面右上应存在：%s" % unified_key)
 
 	# 点击前世卷宗打开统一记忆与轮回面板。
@@ -48,22 +48,24 @@ func test_village_hud_unified_tools_and_no_mode_clutter() -> void:
 		assert_false(bt.contains("重生剧情") or bt.contains("南疆大地图") or bt.contains("旧版回合制"))
 	panels.title_overlay.visible = false
 
-	# 展开舆图只有「南疆舆图 · 出寨远行」标签页，无底部割裂模式栏；且全部室外地标铭牌互不重叠。
+	# 展开舆图含「五域舆图」与「南疆舆图 · 出寨远行」标签页，无底部割裂模式栏；且全部已显露室外地标铭牌互不重叠。
 	scene.call("_map")
 	await get_tree().process_frame
 	await get_tree().process_frame
 	var map_hot: Dictionary = hud.get("_hot") as Dictionary
+	assert_true(map_hot.has("_regions"), "展开舆图顶栏应提供五域舆图入口")
 	assert_true(map_hot.has("_map_tab_world"), "展开舆图顶栏应提供南疆舆图切换页签")
 	for legacy_key: String in ["_go_story", "_go_trial", "_go_world"]:
 		assert_false(map_hot.has(legacy_key), "展开舆图底栏不应再出现割裂模式按钮：%s" % legacy_key)
 	var place_rects: Array[Rect2] = []
 	for pid: String in walk.world.places:
-		if walk.local(pid):
-			assert_true(map_hot.has(pid), "展开水墨舆图应包含室外地标：%s" % pid)
+		if walk.local(pid) and walk.revealed(pid):
+			assert_true(map_hot.has(pid), "展开水墨舆图应包含已显露室外地标：%s" % pid)
 			var pr: Rect2 = map_hot[pid] as Rect2
 			for other: Rect2 in place_rects:
 				assert_false(pr.intersects(other), "水墨舆图地标铭牌不应重叠：%s" % pid)
 			place_rects.append(pr)
+	assert_false(map_hot.has("red_soil"), "花酒遗藏甬道尽头未探查前不应提前暴露在舆图上")
 	assert_true(hud.click((map_hot["_map_tab_world"] as Rect2).get_center()))
 	assert_true(panels.expedition_overlay.visible)
 	panels.close_top()
@@ -159,7 +161,7 @@ func test_village_atlas_button_and_modal_input() -> void:
 	var atlas: VillageGuAtlas = scene.get("book")
 	var buttons: Dictionary = hud.get("_hot")
 	var button: Rect2 = buttons["_atlas"]
-	for key: String in ["_map","_practice","_journal","_menu"]:
+	for key: String in ["_map","_practice","_regions","_journal","_menu"]:
 		assert_false(button.intersects(buttons[key]), "右上按钮不应与图鉴按钮重叠：%s" % key)
 	assert_false(atlas.visible)
 	assert_true(hud.click(button.get_center()))

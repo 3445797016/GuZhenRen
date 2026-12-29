@@ -5,6 +5,7 @@ signal navigate(id: String)
 signal use
 signal blade
 signal action(kind: String)
+signal regions_requested
 signal map_toggle
 signal atlas_toggle
 signal practice_toggle
@@ -29,7 +30,7 @@ var timer: float = 0.0
 var _hot: Dictionary = {}
 var _brush: SystemFont = SystemFont.new()
 var _font: Font
-var _texture: Texture2D = preload("res://assets/art/village/fang.png")
+var _texture: Texture2D = preload("res://assets/art/village/hd/hero.png")
 var _map_view: VillageMapView = VillageMapView.new()
 var _frame_time: float = 0.0
 
@@ -75,6 +76,7 @@ func click(p: Vector2) -> bool:
 			continue
 		match id:
 			"_map": map_toggle.emit()
+			"_regions": regions_requested.emit()
 			"_atlas": atlas_toggle.emit()
 			"_practice": practice_toggle.emit()
 			"_journal": journal_toggle.emit()
@@ -83,7 +85,7 @@ func click(p: Vector2) -> bool:
 			"_beast_tide": beast_tide_requested.emit()
 			"_expedition", "_map_tab_world": expedition_requested.emit()
 			"_cast0","_cast1","_cast2","_cast3": invoke.emit(id.right(1).to_int())
-			"_goal": navigate.emit(("patrol" if v.paid else v.world.arena.school) if v.passed() and not v.inside else ("yard" if v.goal().is_empty() else v.goal()))
+			"_goal": navigate.emit(v.destination())
 			"_use": use.emit()
 			"_blade": blade.emit()
 			"_spar","_punch","_stone","_rest","_brew": action.emit(id.substr(1))
@@ -108,7 +110,7 @@ func _screen(p: Vector2, height: float = 0.0) -> Vector2:
 
 
 func _draw() -> void:
-	if not is_instance_valid(cam) or not cam.is_inside_tree():
+	if not is_instance_valid(cam) or not cam.is_inside_tree() or size.x<124 or size.y<185:
 		return
 	_hot.clear()
 	if expanded:
@@ -118,9 +120,9 @@ func _draw() -> void:
 	var near: String = v.nearest()
 	var stats: bool = v.step >= v.world.abilities.aperture
 	_draw_route()
-	_markers(goal,near)
+	_markers(v.destination(),near)
 	_panel(Rect2(20,18,253,85))
-	draw_texture_rect_region(_texture,Rect2(26,21,73,79),Rect2(125,0,122,133))
+	draw_texture_rect_region(_texture,Rect2(26,21,73,79),Rect2(251,3,137,148))
 	_text(ui.player,Vector2(105,51),24,GOLD,false,true)
 	var realm_line: String = v.practice.realm() if stats else ui.young
 	if v.rebirth_count > 0:
@@ -132,11 +134,12 @@ func _draw() -> void:
 		_text(ui.money % v.stones,Vector2(177,130),15)
 	_panel(Rect2(size.x-237,18,215,92))
 	_text(ui.cave if v.inside else ui.title,Vector2(size.x-130,51),27,GOLD,true,true)
-	_tag("_map",ui.map,Vector2(size.x-130,84),179,IVORY,34)
-	_tag("_atlas",ui.atlas,Vector2(size.x-130,136),179,GOLD,34,16)
-	_tag("_practice",v.practice.ui.enter,Vector2(size.x-130,178),179,JADE,34,16)
-	_tag("_journal",str(ui.get("journal","前世卷宗    K")),Vector2(size.x-130,220),179,IVORY,34,16)
-	_tag("_menu",str(ui.get("menu","菜单    Esc")),Vector2(size.x-130,262),179,IVORY,32,15)
+	_tag("_map",ui.map,Vector2(size.x-130,84),179,IVORY,32,16)
+	_tag("_atlas",ui.atlas,Vector2(size.x-130,132),179,GOLD,32,16)
+	_tag("_practice",v.practice.ui.enter,Vector2(size.x-130,170),179,JADE,32,16)
+	_tag("_regions",v.roads.data.ui.open,Vector2(size.x-130,208),179,GOLD,32,15)
+	_tag("_journal",str(ui.get("journal","前世卷宗    K")),Vector2(size.x-130,246),179,IVORY,32,15)
+	_tag("_menu",str(ui.get("menu","菜单    Esc")),Vector2(size.x-130,284),179,IVORY,30,15)
 	var target: String = ui.done
 	var detail: String = ui.site % [v.seen.size(),v.world.places.size()]
 	if goal!="":
@@ -151,6 +154,8 @@ func _draw() -> void:
 		target = v.world.combat.guard % v.spar.guard
 		detail = v.world.combat[v.spar.phase]
 		goal = ""
+	elif not v.inside and not v.clue().is_empty():
+		target = v.clue().title
 	elif v.passed() and not v.inside:
 		target = v.world.combat.practice
 		detail = v.world.combat.guide if not v.paid else v.world.combat.patrol
@@ -167,6 +172,10 @@ func _draw() -> void:
 		var verb: String = ui.action + " · " + str(v.world.places[near].name)
 		if v.step<v.world.tasks.size() and v.world.tasks[v.step].id==near:
 			verb = v.world.tasks[v.step].verb
+		elif near=="gate" and v.relic==v.world.inheritance.size() and v.hunt==0:
+			verb = v.world.hunt.offer
+		elif near == v.clue().get("id"):
+			verb = v.clue().verb
 		elif near==v.world.arena.school and v.passed() and not v.paid:
 			verb = v.world.combat.allow
 		elif v.world.places[near].get("entrance",false):
@@ -195,6 +204,15 @@ func _draw_route() -> void:
 		draw_circle(s,3.1,Color("f9e29bd9"))
 	if not v.trail.is_empty():
 		draw_arc(_screen(v.trail[-1]),12,0,TAU,20,GOLD,2,true)
+	if not v.inside and v.relic in [2,3]:
+		var flower: Vector2 = _screen(v.point("red_soil"),0.18)
+		draw_circle(flower,23+3*sin(_frame_time*3),Color("ebaa4038"))
+		for i: int in 9:
+			var axis: Vector2 = Vector2.RIGHT.rotated(TAU*i/9)
+			if v.relic == 3:
+				draw_colored_polygon(PackedVector2Array([flower,flower+axis.rotated(-0.46)*11,flower+axis*19,flower+axis.rotated(0.46)*11]),Color("d59135"))
+			draw_circle(flower+axis*(9+5*sin(_frame_time*2+i)),2,GOLD)
+		draw_circle(flower,5,IVORY)
 	if v.step==v.world.abilities.trail and not v.inside:
 		var u: float = fmod(_frame_time*0.48, float(v.world.trail.size()-1))
 		var p: Vector2 = VillageWalk.vec(v.world.trail[int(u)]).lerp(VillageWalk.vec(v.world.trail[int(u)+1]),fmod(u,1.0))
@@ -211,7 +229,7 @@ func _draw_route() -> void:
 
 func _markers(goal: String, near: String) -> void:
 	for id: String in v.world.places:
-		if not v.local(id):
+		if not v.local(id) or not v.revealed(id):
 			continue
 		var p: Vector2 = v.point(id)
 		var s: Vector2 = _screen(p)+Vector2(0,-72)
@@ -219,7 +237,7 @@ func _markers(goal: String, near: String) -> void:
 			continue
 		if not Rect2(62,65,size.x-124,size.y-185).has_point(s):
 			continue
-		if s.x<300 and s.y<275 or s.x>size.x-265 and s.y<305:
+		if s.x<300 and s.y<275 or s.x>size.x-300 and s.y<320:
 			continue
 		if id==goal:
 			var t: Vector2 = s+Vector2(0,32+3*sin(_frame_time*3))
@@ -300,8 +318,33 @@ func _combat(near: String) -> void:
 	draw_line(Vector2(x,62),Vector2(x,91),JADE,4)
 
 
+func _patrol_panel(fight: VillageSpar, p: GuPractice) -> void:
+	var cfg: Dictionary = p.book.patrol_gu
+	if not fight.patrol or fight.enemy_rank<cfg.rank:
+		return
+	var t: Dictionary = cfg.ui
+	if fight.loot.pending!="":
+		_panel(Rect2(20,309,253,68))
+		_text(t.timer % [p.items[fight.loot.pending].name,fight.loot.seconds],Vector2(34,332),16,GOLD)
+		_text(t.warning,Vector2(34,354),14)
+		draw_rect(Rect2(32,362,229,5),EDGE)
+		draw_rect(Rect2(32,362,229*fight.loot.seconds/cfg.window,5),GOLD)
+		return
+	var lines: Array[String] = []
+	if fight.loot.held!="":
+		lines.append(t.enemy % p.items[fight.loot.held].name)
+	if p.move>=0 and p.book.moves[p.move].get("ghost_hand",false):
+		var target: String = fight.loot.target(p,fight.phase=="charge",fight.level("stripped")>0)
+		lines.append(t.empty if target=="" else t.target % p.items[target].name)
+	if not lines.is_empty():
+		_panel(Rect2(20,309,253,10+24*lines.size()))
+		for i: int in lines.size():
+			_text(lines[i],Vector2(34,332+24*i),16,GOLD if i>0 else IVORY)
+
+
 func _skills(fight: VillageSpar) -> void:
 	var p: GuPractice = v.practice
+	_patrol_panel(fight,p)
 	_panel(Rect2(20,268,253,37))
 	_text(p.ui.bar % [fight.shield,p.mind,p.beads],Vector2(34,293),16,JADE)
 	for i: int in 4:
@@ -310,6 +353,8 @@ func _skills(fight: VillageSpar) -> void:
 			name_text = p.items[p.slots[i]].name
 		if i==3 and p.move>=0:
 			name_text = p.book.moves[p.move].name
+		if i==3 and fight.loot.pending!="":
+			name_text = p.book.patrol_gu.ui.seal % int(p.book.patrol_gu.fee)
 		_tag("_cast"+str(i),p.ui.slot % [i+1,name_text],Vector2(size.x/2+(i-1.5)*161,size.y-86),154,GOLD if i==3 else IVORY,48,16)
 	var point: Vector2 = _screen(v.pos)
 	if fight.shield>0 or fight.armor>0 or fight.invulnerable>0:
