@@ -130,7 +130,7 @@ func _activate(key: String) -> void:
 		return
 	elif v.step<v.world.abilities.blade:
 		notice = t.unlock
-	elif not v.passed() and key in ["combine","train","relic","wash","channel","brew","rest"]:
+	elif not v.passed() and key in ["combine","promote","train","relic","wash","channel","brew","rest"]:
 		notice = t.blocked
 	elif v.spar.active:
 		notice = t.locked
@@ -171,6 +171,10 @@ func _activate(key: String) -> void:
 					v.middle = 0.0
 				if key=="train" and p.lost>0 and notice==p.realm():
 					notice += "   "+t.died % p.lost
+			"promote":
+				notice = p.manage(key,id)
+				if notice==t.ok:
+					notice = p.book.border.ui.promoted
 			"buy","refine","feed":
 				notice = p.manage(key,id)
 				if key=="refine" and notice==t.ok:
@@ -251,7 +255,7 @@ func _list_rows() -> void:
 		var title: String
 		if tab<2:
 			var item: Dictionary = p.items[rows[i]]
-			title = p.book.ranks[item.rank]+"  "+item.name
+			title = p.book.ranks[p.travel_rank() if rows[i]==p.book.border.travel else item.rank]+"  "+item.name
 			if p.bag.has(rows[i]):
 				title += "  · "+str(p.count(rows[i]))
 		elif tab==2:
@@ -295,6 +299,8 @@ func _item(id: String) -> void:
 	else:
 		_name_seal(item)
 	var label: String = t.projection if item.get("projection",false) else _ui.sections[item.rank]
+	if id==p.book.border.travel:
+		label = _ui.sections[p.travel_rank()]
 	_ink(label+"  ·  "+item.name,1018,206,25,INK,true)
 	_ink(item.get("description",p.book.types[item.effect]),1018,244,18,JADE)
 	_ink(item.get("evidence",t.model),1018,269,14,EDGE)
@@ -360,6 +366,9 @@ func _item(id: String) -> void:
 				caption = t.life_pay % p.items[meal].name
 			else:
 				caption = t.life_meal
+		if key=="buy" and id==p.book.border.travel and p.count(id)>0 and p.travel_rank()<p.book.border.promotion.rank:
+			key = "promote"
+			caption = p.book.border.ui.promote % [int(p.book.border.promotion.money),int(p.book.border.promotion.beads)]
 		_button(key,Rect2(584+215*i,445,198,47),caption,false,enabled)
 		_button("slot"+str(i),Rect2(584+215*i,510,198,47),t.equip % (i+1),p.slots[i]==id,not item.get("passive",false) and item.effect!="relic")
 
@@ -387,7 +396,7 @@ func _formula(row: Dictionary) -> void:
 	while px>13 and ThemeDB.fallback_font.get_string_size(desc,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x>630:
 		px -= 1
 	_ink(desc,888,454,px,RED)
-	_ink(t.combo if combo else row.get("source",t.note),888,481,17)
+	_ink(p.book.border.ui.support if row.get("field","")=="transport" else (t.combo if combo else row.get("source",t.note)),888,481,17)
 	_button("combine",Rect2(678,510,420,48),t.select if combo else t.craft % p.price("craft",row.out),true)
 
 

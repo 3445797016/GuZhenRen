@@ -9,7 +9,17 @@ var calm: float = 0
 var pulse: float = 0
 
 
-## 只允许从地面舆图回到亲历过的地点。三息结束时重新校验。
+## 低转优先用单蛊。载不动时改用当前装配的传送杀招。
+static func journey(p: GuPractice) -> Dictionary:
+	var cfg: Dictionary = p.book.border
+	if p.rank>p.travel_rank() and p.move>=0:
+		var move: Dictionary = p.book.moves[p.move]
+		if move.get("field","")=="transport":
+			return {"name":move.name,"move":p.move,"beads":int(move.bead_cost),"mind":int(p.b.mind_cost),"seconds":float(move.seconds)}
+	return {"name":p.items[cfg.travel].name,"move":-1,"beads":1,"mind":0,"seconds":float(cfg.seconds)}
+
+
+## 只允许从地面舆图回到亲历过的地点。引导结束时重新校验。
 static func check_jump(v: VillageWalk, target: String) -> String:
 	var p: GuPractice = v.practice
 	var cfg: Dictionary = p.book.border
@@ -19,9 +29,22 @@ static func check_jump(v: VillageWalk, target: String) -> String:
 		return cfg.ui.seen
 	if p.count(cfg.travel)==0:
 		return p.ui.missing
-	if p.rank!=p.items[cfg.travel].rank:
-		return cfg.ui.heavy
-	if p.beads<1:
+	var trip: Dictionary = journey(p)
+	if p.travel_rank()<cfg.promotion.rank and p.rank>p.travel_rank():
+		return cfg.ui.heavy if trip.move<0 else cfg.ui.need_seven
+	if trip.move>=0:
+		var row: Dictionary = p.book.moves[trip.move]
+		if p.rank>row.carry:
+			return cfg.ui.further
+		if v.south.era()<row.get("era",0):
+			return cfg.ui.require_era
+		if not p.meets(row.parts):
+			return p.ui.missing
+		if p.mind<trip.mind:
+			return p.ui.focus
+	elif p.rank!=p.travel_rank():
+		return cfg.ui.require_move
+	if p.beads<trip.beads:
 		return p.ui.immortal
 	return ""
 
@@ -31,7 +54,9 @@ static func land(v: VillageWalk, target: String) -> String:
 	var error: String = check_jump(v,target)
 	if error!="":
 		return error
-	v.practice.beads -= 1
+	var trip: Dictionary = journey(v.practice)
+	v.practice.beads -= int(trip.beads)
+	v.practice.mind -= int(trip.mind)
 	v.trail.clear()
 	v.pos = v.point("gate")
 	v.roads.at = target

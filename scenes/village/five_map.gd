@@ -39,6 +39,7 @@ const Arts = preload("res://core/sim/border_arts.gd")
 var walk: VillageWalk
 var _focus: float = 0.0
 var _destination: String = ""
+var _trip: Dictionary = {}
 var _confirm: bool = false
 
 
@@ -51,8 +52,9 @@ func _special(key: String) -> void:
 		_notice = Arts.check_jump(walk,selected)
 		if _notice=="":
 			_destination = selected
-			_focus = cfg.seconds
-			_notice = cfg.ui.wait % ceili(_focus)
+			_trip = Arts.journey(walk.practice)
+			_focus = _trip.seconds
+			_notice = cfg.ui.wait_move % [_trip.name,ceili(_focus)]
 	elif key=="body":
 		if not _confirm:
 			_confirm = true
@@ -71,13 +73,13 @@ func _channel(dt: float) -> void:
 	var info: Dictionary = walk.practice.book.border.ui
 	_focus = maxf(0,_focus-dt)
 	if _focus>0:
-		_notice = info.wait % ceili(_focus)
+		_notice = info.wait_move % [_trip.name,ceili(_focus)]
 	else:
-		var error: String = Arts.land(walk,_destination)
+		var error: String = Arts.land(walk,_destination) if Arts.journey(walk.practice)==_trip else info.changed_move
 		if error=="":
 			route = roads.plan(selected)
 			_sheet(roads.data.sites[selected][0])
-			_notice = info.land % _name(selected)
+			_notice = info.arrived % [_trip.name,_name(selected)]
 			checkpoint.emit()
 		else:
 			_notice = error
@@ -92,10 +94,11 @@ func _special_bar() -> void:
 	var p: GuPractice = walk.practice
 	var cfg: Dictionary = p.book.border
 	if _focus>0:
-		_label(cfg.ui.wait % ceili(_focus),Vector2(571,699),16,JADE)
+		_label(cfg.ui.flight_ready % [_trip.name,ceili(_focus),_trip.beads,_trip.mind],Vector2(571,699),16,JADE)
 		return
 	if p.bag.has(cfg.travel):
-		_box("jump",cfg.ui.jump,Rect2(571,671,194,40),p.rank==p.items[cfg.travel].rank)
+		var trip: Dictionary = Arts.journey(p)
+		_box("jump",cfg.ui.fly % [trip.name,trip.beads],Rect2(571,671,194,40),Arts.check_jump(walk,selected)=="")
 	if p.sovereign:
 		_label(cfg.ui.free,Vector2(786,698),15,JADE)
 	elif p.bag.has(cfg.fetus):
@@ -553,7 +556,7 @@ func _draw() -> void:
 	if south!=null and not running:
 		_layers()
 	if _focus>0:
-		var ratio: float = 1.0-_focus/walk.practice.book.border.seconds
+		var ratio: float = 1.0-_focus/float(_trip.seconds)
 		var center: Vector2 = marker(selected)
 		if MAP.grow(-58).has_point(center) and _local_site(selected):
 			draw_arc(center,48-18*ratio,0,TAU,64,JADE,2.0,true)

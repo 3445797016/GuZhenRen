@@ -129,6 +129,12 @@ func weight_limit() -> int:
 	return mini(8,3+toughness())
 
 
+## 升炼沿用原蛊的唯一编号，失蛊后新购仍从六转起。
+func travel_rank() -> int:
+	var id: String = book.border.travel
+	return int(book.border.promotion.rank) if bag.get(id,{}).get("promoted",false) else int(items[id].rank)
+
+
 ## 报价不改库存，整组喂食按只计价。
 func price(kind: String, id: String) -> int:
 	if kind=="refine":
@@ -185,6 +191,22 @@ func manage(kind: String, id: String, slot: int = 0) -> String:
 	var item: Dictionary = items[id]
 	if item.rank>rank and not (kind=="feed" and bag.has(id) and item.has("legacy_rank")):
 		return ui.need % book.ranks[item.rank]
+	if kind=="promote":
+		var upgrade: Dictionary = book.border.promotion
+		if id!=book.border.travel or count(id)!=1:
+			return ui.missing
+		if rank<upgrade.rank:
+			return ui.need % book.ranks[int(upgrade.rank)]
+		if travel_rank()>=upgrade.rank:
+			return ui.unique
+		if money<upgrade.money:
+			return ui.short
+		if beads<upgrade.beads:
+			return ui.immortal
+		money -= int(upgrade.money)
+		beads -= int(upgrade.beads)
+		bag[id].promoted = true
+		return ui.ok
 	if kind=="equip":
 		if slot<0 or slot>=slots.size() or count(id)==0:
 			return ui.hungry if bag.has(id) and bag[id].food<=0 else ui.missing
@@ -482,6 +504,12 @@ func restore(s: Variant) -> bool:
 		if r.raw+r.bound<1 or (items[id].rank>=b.immortal and r.raw+r.bound>1):
 			return false
 		clean[id] = {"raw":int(r.raw),"bound":int(r.bound),"food":int(b.grain) if items[id].get("self_feed",false) or items[id].has("storage") else int(r.food)}
+		if not r.get("promoted",false) is bool:
+			return false
+		if r.get("promoted",false):
+			if id!=book.border.travel or s.rank<book.border.promotion.rank or r.bound!=1:
+				return false
+			clean[id].promoted = true
 	for id: Variant in s.slots:
 		if id!="" and (not clean.has(id) or clean[id].bound==0 or s.slots.count(id)>1):
 			return false
