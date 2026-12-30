@@ -18,6 +18,7 @@
     "hits": 3, "prize": 10, "allowance": 3, "brew_cost": 20, "brew_yield": 5,
     "blade_delay": 0.30, "heal": 1.48, "aim_speed": 2.7, "neck_band": 0.25,
     "miss_band": 0.82, "stone_hours": 0.5,
+    "midyear": {"lift":2,"session":0.25,"reach":2.1,"throw":1.65,"pair":2,"cache":20,"late":4,"price":10,"best":16,"bonus":30},
     "boar": {"warn":1.15,"rush":0.44,"hit":0.8,"open":2.4,"radius":0.74,"leash":5.0,"past":1.65,"step":0.12},
     "spar": {
       "power": 40, "guard": 100, "strafe": 1.48, "pace": 2.65, "reach": 1.85,

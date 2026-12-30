@@ -214,6 +214,17 @@ func _draw_miniatures(hud: VillageHud, v: VillageWalk, map_rect: Rect2, goal_id:
 			var ow_px: float = clampf(float(oh[3]) * 8.2, 32.0, 52.0)
 			sprites.append({"z": owp.y, "pos": _to_map(owp, false, map_rect), "hunt": true, "id": oid, "w": ow_px})
 
+		# 1c. 年中考核阶段显露的树屋/猪王/藏袋/考棚微缩图（来自 hd/midyear.webp）。
+		for mp: Array in v.world.get("midyear", {}).get("props", []):
+			var mid: String = str(mp[0])
+			if not v.revealed(mid) or not v.world.places.has(mid):
+				continue
+			var mwp: Vector2 = v.point(mid) - Vector2(0.0, float(mp[6]) * 0.4)
+			if mp.size() > 7:
+				mwp.x += float(mp[7]) * 0.5
+			var mw_px: float = clampf(float(mp[5]) * 7.8, 28.0, 58.0)
+			sprites.append({"z": mwp.y, "pos": _to_map(mwp, false, map_rect), "midyear": true, "rect": Rect2(mp[1], mp[2], mp[3], mp[4]), "key": "mid_" + mid, "w": mw_px})
+
 		# 2. 场景内的竹丛、古树、桃花树、山石与月石碑（来自 props.png）。
 		for pr: Array in v.world.props:
 			var pid: int = int(pr[0])
@@ -250,7 +261,13 @@ func _draw_miniatures(hud: VillageHud, v: VillageWalk, map_rect: Rect2, goal_id:
 		hud.draw_arc(hp, (22.0 if is_goal else 18.0) + pulse * 5.0, 0.0, TAU, 28, GOLD if is_goal else JADE, 2.0, true)
 
 	for item: Dictionary in sprites:
-		var tex: Texture2D = _hunt_piece(int(item["id"])) if bool(item.get("hunt", false)) else _piece(int(item["id"]), bool(item["town"]))
+		var tex: Texture2D
+		if bool(item.get("midyear", false)):
+			tex = _midyear_piece(str(item["key"]), item["rect"] as Rect2)
+		elif bool(item.get("hunt", false)):
+			tex = _hunt_piece(int(item["id"]))
+		else:
+			tex = _piece(int(item["id"]), bool(item["town"]))
 		var pos: Vector2 = item["pos"] as Vector2
 		var w: float = float(item["w"])
 		var h: float = w * float(tex.get_height()) / maxf(1.0, float(tex.get_width()))
@@ -380,6 +397,10 @@ func _label_pos(id: String, base: Vector2, map_rect: Rect2) -> Vector2:
 		label_pos += Vector2(10.0, 8.0)
 	elif id == "grotto":
 		label_pos += Vector2(-18.0, 10.0)
+	elif id == "king_pass":
+		label_pos += Vector2(0.0, -24.0)
+	elif id == "red_circle":
+		label_pos += Vector2(0.0, -10.0)
 	label_pos.x = clampf(label_pos.x, map_rect.position.x + 48.0, map_rect.end.x - 48.0)
 	label_pos.y = clampf(label_pos.y, map_rect.position.y + 20.0, map_rect.end.y - 18.0)
 	return label_pos
@@ -403,6 +424,16 @@ func _hunt_piece(id: int) -> Texture2D:
 		var atlas: AtlasTexture = AtlasTexture.new()
 		atlas.atlas = VillageArt.HUNT
 		atlas.region = VillageArt.FOREST[clampi(id, 0, VillageArt.FOREST.size() - 1)]
+		atlas.filter_clip = true
+		_pieces[key] = atlas
+	return _pieces[key] as Texture2D
+
+
+func _midyear_piece(key: String, region: Rect2) -> Texture2D:
+	if not _pieces.has(key):
+		var atlas: AtlasTexture = AtlasTexture.new()
+		atlas.atlas = VillageArt.MIDYEAR
+		atlas.region = region
 		atlas.filter_clip = true
 		_pieces[key] = atlas
 	return _pieces[key] as Texture2D

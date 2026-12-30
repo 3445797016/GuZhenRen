@@ -8,6 +8,8 @@ const WALK: Texture2D = preload("res://assets/art/village/hd/walk.png")
 const TOWN: Texture2D = preload("res://assets/art/village/hd/town.png")
 const LAND: Texture2D = preload("res://assets/art/village/hd/land.png")
 const HUNT: Texture2D = preload("res://assets/art/village/hd/hunt.png")
+const MIDYEAR: Texture2D = preload("res://assets/art/village/hd/midyear.webp")
+const TOSS_TIME: float = 0.5
 const ROOFS: Dictionary = {0:Rect2(3,42,617,553),1:Rect2(624,118,630,420),2:Rect2(0,681,616,517),3:Rect2(625,658,629,554)}
 const WILD: Dictionary = {0:Rect2(8,0,599,610),1:Rect2(620,0,634,604),3:Rect2(0,627,609,608),6:Rect2(628,685,626,477)}
 const FOREST: Array[Rect2] = [Rect2(52,91,552,514),Rect2(681,161,521,376),Rect2(83,722,488,419),Rect2(691,755,501,372)]
@@ -15,6 +17,9 @@ const STILL_FEET: Array[Vector2] = [Vector2(320,612),Vector2(300,612),Vector2(31
 const WALK_FEET: Array[Vector2] = [Vector2(317,615),Vector2(323,599),Vector2(315,615),Vector2(325,603)]
 var boar: Sprite3D
 var _boar_shadow: Sprite3D
+var _season: Dictionary = {}
+var _throw_from: Vector2
+var _throw_time: float = 0.0
 var _casting: float = 0.0
 var _west: bool = false
 const GROUND: Shader = preload("res://scenes/village/ground.gdshader")
@@ -181,6 +186,20 @@ func _wilds() -> void:
 
 
 func _foothills(w: Dictionary) -> void:
+	for row: Array in w.midyear.props:
+		var part: AtlasTexture = AtlasTexture.new()
+		part.atlas = MIDYEAR
+		part.region = Rect2(row[1],row[2],row[3],row[4])
+		part.filter_clip = true
+		var base: Vector2 = VillageWalk.vec(w.places[row[0]].at)-Vector2(0,row[6])
+		if row.size()>7:
+			base.x += row[7]
+		var picture: Sprite3D = _billboard(part,base,row[5])
+		var shade: Sprite3D = _shadow(base,row[5]*0.95)
+		_season[row[0]] = [picture,shade]
+		occluders.append(picture)
+		picture.hide()
+		shade.hide()
 	var parts: Array[AtlasTexture] = []
 	for rect: Rect2 in FOREST:
 		var atlas: AtlasTexture = AtlasTexture.new()
@@ -318,14 +337,23 @@ func update_actor(v: VillageWalk, shift: Vector2, dt: float) -> void:
 	# 两张图集逐帧对齐靴底，偏移以各格中心为原点。
 	var feet: Vector2 = (WALK_FEET if stride else STILL_FEET)[hero.frame]
 	hero.offset = Vector2(313.5-feet.x,feet.y-313.5)
+	for id: String in _season:
+		for item: Sprite3D in _season[id]:
+			item.visible = not v.inside and v.revealed(id)
 	boar.visible = not v.inside and v.hunt in [3,4,5]
 	_boar_shadow.visible = boar.visible
 	if boar.visible:
 		var phase: String = v.rush.phase
 		var spot: Vector2 = v.prey()
-		boar.position = at(spot,0.04)
+		var arc: float = 0.0
+		if _throw_time>0 and v.hunt==5:
+			_throw_time = maxf(0.0,_throw_time-dt)
+			var t: float = 1.0-_throw_time/TOSS_TIME
+			spot = _throw_from.lerp(spot,t)
+			arc = 4.0*t*(1.0-t)
+		boar.position = at(spot,0.04+arc*2.3)
 		boar.render_priority = _order(spot.y)
-		_boar_shadow.position = boar.position
+		_boar_shadow.position = at(spot,0.045)
 		if v.hunt!=5:
 			boar.flip_h = v.rush.target.x>v.rush.origin.x if phase!="" else spot.x<v.pos.x
 		var scale_y: float = 1.0+0.025*sin(Time.get_ticks_msec()*0.005)
@@ -333,9 +361,12 @@ func update_actor(v: VillageWalk, shift: Vector2, dt: float) -> void:
 			scale_y = 0.86
 		elif phase=="rush":
 			scale_y = 0.96+0.08*sin(v.rush.remaining*32)
-		boar.scale.y = 0.5 if v.hunt==5 else scale_y
+		boar.scale.y = lerpf(0.5,1.0,minf(1.0,_throw_time*12)) if v.hunt==5 else scale_y
 		boar.modulate = Color("ffbb93") if phase=="warn" else (Color("bf9380") if v.hunt==5 else Color.WHITE)
-		boar.rotation.z = move_toward(boar.rotation.z,-0.25 if v.hunt==5 else 0.0,dt*2.0)
+		if arc>0:
+			boar.rotation.z = arc*signf(_throw_from.x-v.prey().x)*0.85
+		else:
+			boar.rotation.z = move_toward(boar.rotation.z,-0.25 if v.hunt==5 else 0.0,dt*2.0)
 	for s: Sprite3D in occluders:
 		var diff: Vector3 = s.position-hero.position
 		var width: float = s.pixel_size*s.texture.get_width()
@@ -402,3 +433,9 @@ func hit_target(index: int, broken: bool) -> void:
 		tween.tween_property(target,"rotation:z",-1.3,0.20)
 		tween.tween_interval(0.45)
 		tween.tween_property(target,"rotation:z",0.0,0.16)
+
+
+## 抛物线只改变画面位置。交互点与存档从出手时起使用已验过的落点。
+func toss(origin: Vector2) -> void:
+	_throw_from = origin
+	_throw_time = TOSS_TIME
