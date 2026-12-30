@@ -417,8 +417,22 @@ func _action(kind: String) -> void:
 		art.sync_spar(v)
 		return
 	if kind=="punch":
-		if v.spar.active and _cooldown<=0:
+		if _cooldown>0:
+			return
+		if v.spar.active:
 			_duel(true)
+		elif v.hunting() and v.exam.stage=="field":
+			var origin: Vector2 = v.prey()
+			var phase: int = v.hunt
+			var message: String = v.exam.grapple(v)
+			if message!="":
+				hud.say(message)
+				if v.hunt==5:
+					art.punch(v.facing)
+					art.toss(origin)
+					_cooldown = v.rules.spar.punch_delay
+				if v.hunt!=phase:
+					_save()
 		return
 	var start: float = v.hours
 	var result: String = v.cultivate(kind)
@@ -488,7 +502,7 @@ func _hunt_attack(assisted: bool) -> void:
 	hud.get_parent().add_child(visual)
 	hud.get_parent().move_child(visual,hud.get_index())
 	if v.hunt==5:
-		hud.say(info.boost if assisted else v.clue().note)
+		hud.say(info.boost if assisted and v.exam.stage!="field" else v.clue().note)
 	else:
 		hud.timer = 0
 	_save()

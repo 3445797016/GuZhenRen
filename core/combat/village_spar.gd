@@ -316,6 +316,10 @@ func invoke(v: VillageWalk, slot: int) -> String:
 			return ui.hungry
 		row = p.items[id]
 		tier = row.rank
+	if not killer and p.slots[slot]==v.world.hunt.gu:
+		var reason: String = v.exam.limit_reason(v)
+		if reason!="":
+			return reason
 	if row.get("passive",false):
 		return ui.passive
 	if row.get("outside",false):
@@ -885,6 +889,8 @@ func _resolve(v: VillageWalk, row: Dictionary, slot: int, refined: bool, path: S
 				p.physique[id] = mini(n,old_gain+1)
 				muscle += int(p.physique[id])-old_gain
 				if p.physique[id]>old_gain:
+					if id==v.world.hunt.gu:
+						v.exam.trained_day = p.day
 					p.marks.add(path,int(p.marks.cfg.build))
 			"share":
 				var portion: float = minf(v.power,v.rules.brew_cost)

@@ -20,6 +20,8 @@ var spent: int = 0
 var paid: bool = false
 var relic: int = 0
 var hunt: int = 0
+const Midyear = preload("res://core/sim/midyear.gd")
+var exam: Midyear = Midyear.new()
 const BoarRush = preload("res://core/combat/boar_rush.gd")
 var rush: BoarRush = BoarRush.new()
 var _carcass: Vector2 = Vector2.INF
@@ -52,6 +54,12 @@ func _init() -> void:
 			push_error(FILE+".hunt."+key)
 	if not practice.items.has(world.hunt.gu):
 		push_error(FILE+".hunt.gu")
+	for key: String in world.midyear.leads:
+		if not world.places.has(world.midyear.leads[key].id):
+			push_error(FILE+".midyear.leads."+key+".id")
+	for prop: Array in world.midyear.props:
+		if not world.places.has(prop[0]):
+			push_error(FILE+".midyear.props."+str(prop[0]))
 	pos = vec(world.spawn)
 	_town = _bounds(world.bounds)
 	_cave = _bounds(world.cavern)
@@ -175,6 +183,10 @@ func local(id: String) -> bool:
 
 ## 花酒线只在领过补贴后出现，不锁定巡守及切磋。
 func clue() -> Dictionary:
+	if exam.stage=="field" and hunt in [3,4,5]:
+		var clue_data: Dictionary = world.midyear.field[hunt-3].duplicate()
+		clue_data.id = world.hunt.site
+		return clue_data
 	if hunt>=1 and hunt<=world.hunt.steps.size():
 		return world.hunt.steps[hunt-1]
 	return world.inheritance[relic] if paid and relic < world.inheritance.size() else {}
@@ -182,6 +194,8 @@ func clue() -> Dictionary:
 
 ## 发现石壁后的甬道之前不显示入口。
 func revealed(id: String) -> bool:
+	if world.places.has(id) and world.places[id].has("season"):
+		return exam.stage in world.places[id].season
 	return id != "red_soil" or relic >= 2
 
 
@@ -244,6 +258,8 @@ func light_slot() -> int:
 func hunt_blade(assisted: bool = false) -> bool:
 	if not hunting() or pos.distance_to(prey())>rules.range:
 		return false
+	if exam.stage=="field" and hunt==4 and rush.phase=="":
+		return false
 	if rush.phase in ["rush","hit"] or (rush.phase=="warn" and not assisted):
 		return false
 	var extra: float = practice.b.gu_cost if assisted else 0.0
@@ -256,13 +272,19 @@ func hunt_blade(assisted: bool = false) -> bool:
 	trail.clear()
 	facing = pos.direction_to(prey())
 	if hunt==4 or assisted:
-		if rush.phase!="" or assisted:
-			_carcass = prey()
-		hunt = 5
-		rush = BoarRush.new()
+		down_boar(prey() if rush.phase!="" or assisted else Vector2.INF)
 	else:
 		hunt = 4
 	return true
+
+
+## 近身和远攻共用猎物落点。旧档没有落点时沿用兽径的交互范围。
+func down_boar(spot: Vector2) -> void:
+	if hunt not in [3,4]:
+		return
+	_carcass = spot
+	hunt = 5
+	rush = BoarRush.new()
 
 
 func _advance_hunt(dt: float) -> void:
@@ -277,6 +299,11 @@ func _hunting(lead: Dictionary) -> String:
 	if hunt in [3,4]:
 		return lead.note
 	if hunt==5:
+		if exam.stage=="field":
+			hunt = 6
+			exam.stage = "tree"
+			_carcass = Vector2.INF
+			return world.midyear.ui.found
 		var id: String = world.hunt.gu
 		if not practice.bag.has(id):
 			return world.hunt.absent
@@ -301,6 +328,9 @@ func interact() -> String:
 		seen.append(id)
 	var place: Dictionary = world.places[id]
 	var message: String = place.desc
+	var note: String = exam.interact(self)
+	if note!="":
+		return note
 	if passed() and id==world.arena.school and not paid:
 		paid = true
 		stones += int(rules.allowance)
@@ -522,8 +552,8 @@ func cast(offset: float = 0.0) -> int:
 		return -1
 	facing = pos.direction_to(vec(world.targets[index]))
 	outcome = "wide" if absf(offset)>rules.miss_band else "body"
-	var exam: bool = step==world.abilities.trial and not passed()
-	if exam and strikes==0:
+	var straw_trial: bool = step==world.abilities.trial and not passed()
+	if straw_trial and strikes==0:
 		_missed = outcome=="wide"
 	if index==severed:
 		outcome = "wide"
@@ -537,7 +567,7 @@ func cast(offset: float = 0.0) -> int:
 			cut_target = index
 			healing = rules.heal
 			outcome = "neck"
-	if exam:
+	if straw_trial:
 		strikes += 1
 		if strikes==int(rules.hits):
 			if severed>=0:
@@ -557,7 +587,7 @@ func cast(offset: float = 0.0) -> int:
 
 ## 只持久化已经消耗的资源与已结算的奖励，重进场景重新开考或约战。
 func snapshot() -> Dictionary:
-	var saved: Dictionary = {"save_version":2,"mainline":true,"practice":practice.snapshot(), "pos":[pos.x,pos.y], "step":step,"seen":seen.duplicate(),
+	var saved: Dictionary = {"save_version":2,"mainline":true,"midyear":exam.snapshot(),"practice":practice.snapshot(), "pos":[pos.x,pos.y], "step":step,"seen":seen.duplicate(),
 		"power":power,"strikes":strikes if passed() else 0,"inside":inside,
 		"middle":middle,"spent":spent,"south":south.snapshot(),"roads":roads.snapshot(),"hunt":hunt,"relic":relic,"paid":paid,"hours":hours}
 	if hunt==5 and _carcass.is_finite():
@@ -632,6 +662,13 @@ func migrate_save(value: Variant) -> bool:
 	if value.has("practice") and (not next.restore(value.practice) or (next.wall>0 and not completed)):
 		inside = prior
 		return false
+	var next_exam: Midyear = Midyear.new()
+	if not next_exam.restore(value.get("midyear",{}),int(track),next.day):
+		inside = prior
+		return false
+	if next_exam.stage!="prepare" and next.physique.get(world.hunt.gu,0)<rules.midyear.lift:
+		inside = prior
+		return false
 	inside = false
 	var drop: Vector2 = Vector2.INF
 	if value.has("carcass"):
@@ -652,6 +689,7 @@ func migrate_save(value: Variant) -> bool:
 			inside = prior
 			return false
 	inside = value.inside
+	exam = next_exam
 	practice = next
 	roads = itinerary
 	south = field

@@ -79,6 +79,7 @@ func click(p: Vector2) -> bool:
 			"_practice": practice_toggle.emit()
 			"_cast0","_cast1","_cast2","_cast3": invoke.emit(id.right(1).to_int())
 			"_goal": navigate.emit(_focus_site())
+			"_direct": navigate.emit(v.world.midyear.leads.king.id)
 			"_use": use.emit()
 			"_blade": blade.emit()
 			"_spar","_punch","_stone","_rest","_brew": action.emit(id.substr(1))
@@ -106,6 +107,9 @@ func _screen(p: Vector2, height: float = 0.0) -> Vector2:
 
 
 func _focus_site() -> String:
+	var task: Dictionary = v.exam.lead(v)
+	if not task.is_empty():
+		return task.id
 	if not v.inside and v.hunt==0 and v.relic==v.world.inheritance.size():
 		return v.world.hunt.entry
 	return v.destination()
@@ -118,6 +122,8 @@ func _draw() -> void:
 	if expanded:
 		_draw_map()
 		return
+	var mid: Dictionary = v.exam.lead(v)
+	var field: bool = v.exam.stage=="field" and v.hunting()
 	var goal: String = v.goal()
 	var near: String = v.nearest()
 	var stats: bool = v.step >= v.world.abilities.aperture
@@ -154,12 +160,26 @@ func _draw() -> void:
 		target = v.world.combat.guard % v.spar.guard
 		detail = v.world.combat[v.spar.phase]
 		goal = ""
+	elif not mid.is_empty():
+		goal = mid.id
+		target = mid.title
+		detail = v.world.places[goal].name+"    "+ui.distance % ceili(v.pos.distance_to(v.point(goal)))
+		if goal==v.world.midyear.leads.prepare.id:
+			target = v.world.midyear.ui.progress % [v.exam.force(v),int(v.rules.midyear.lift)]
+		elif v.exam.stage=="choice":
+			_tag("_direct",v.world.midyear.ui.alternate,Vector2(146,289),252,JADE)
+		if v.exam.stage in ["king","judge"]:
+			var b: Dictionary = v.rules.midyear
+			var amounts: Array = [int(b.pair),int(b.cache) if v.exam.collected else 0,int(b.late) if v.exam.collected else 0]
+			_panel(Rect2(20,269,253,36))
+			_text(v.world.midyear.ui.score % amounts,Vector2(32,293),16,JADE)
 	elif not v.inside and not v.clue().is_empty():
 		target = v.clue().title
 		if v.hunting():
-			detail = v.world.hunt.stance
+			detail = v.world.midyear.ui.bait if field else v.world.hunt.stance
 			if v.rush.phase!="":
-				detail = v.world.hunt.distance % (ui.distance % ceili(v.pos.distance_to(v.prey())))
+				var gap: String = ui.distance % ceili(v.pos.distance_to(v.prey()))
+				detail = v.world.midyear.ui.exam+"    "+gap if field else v.world.hunt.distance % gap
 			goal = ""
 		elif v.hunt==5:
 			detail = v.world.hunt.drop+"    "+ui.distance % ceili(v.pos.distance_to(v.prey()))
@@ -179,9 +199,12 @@ func _draw() -> void:
 	if goal!="":
 		_hot["_goal"]=objective
 	var cx: float = size.x/2
-	if near!="" and v.rush.phase=="" and not v.spar.active and not (near==v.world.arena.field and v.passed()):
+	if near!="" and not field and v.rush.phase=="" and not v.spar.active and not (near==v.world.arena.field and v.passed()):
 		var verb: String = ui.action + " · " + str(v.world.places[near].name)
-		if v.step<v.world.tasks.size() and v.world.tasks[v.step].id==near:
+		var exam_verb: String = v.exam.verb(v,near)
+		if exam_verb!="":
+			verb = exam_verb
+		elif v.step<v.world.tasks.size() and v.world.tasks[v.step].id==near:
 			verb = v.world.tasks[v.step].verb
 		elif near==v.world.hunt.entry and v.relic==v.world.inheritance.size() and v.hunt==0:
 			verb = v.world.hunt.offer
@@ -203,7 +226,9 @@ func _draw() -> void:
 	var hint: String = v.world.combat.tactics if v.spar.active else ui.arrows
 	if v.hunting():
 		hint = v.world.hunt.hint
-		if v.rush.phase!="" and maxf(v.power,v.middle)<v.rules.cast_cost:
+		if field:
+			hint = v.world.midyear.ui.tip
+		elif v.rush.phase!="" and maxf(v.power,v.middle)<v.rules.cast_cost:
 			hint = v.world.hunt.retreat
 		_panel(Rect2(cx-236,size.y-46,472,36))
 	_text(hint,Vector2(cx,size.y-20),16,IVORY,true)
@@ -244,19 +269,23 @@ func _draw_route() -> void:
 
 func _markers(goal: String, near: String) -> void:
 	for id: String in v.world.places:
-		if id==v.world.hunt.site and v.rush.phase!="":
+		if id==v.world.hunt.site and (v.rush.phase!="" or v.exam.stage in ["tree","choice","king","judge"]):
 			continue
 		if not v.local(id) or not v.revealed(id):
 			continue
 		var p: Vector2 = v.point(id)
 		var s: Vector2 = _screen(p)+Vector2(0,-72)
 		if id==v.world.hunt.site and v.hunt==5:
-			s = _screen(p,1.15)+Vector2(0,-64)
+			s = _screen(p,1.15)+Vector2(0,-118 if v.exam.stage=="field" else -64)
+		elif id==v.world.midyear.leads.choice.id:
+			s += Vector2(48,-78)
 		if (id==v.world.arena.field and v.spar.active) or id==near or (absf(s.x-size.x*0.5)<54 and absf(s.y-_screen(v.pos).y+45)<68):
 			continue
 		if not Rect2(62,65,size.x-124,size.y-185).has_point(s):
 			continue
-		if s.x<300 and s.y<275 or s.x>size.x-300 and s.y<288:
+		if s.x<310 and s.y<328 or s.x>size.x-310 and s.y<290:
+			continue
+		if s.x>size.x-255 and s.y>size.y-300:
 			continue
 		if id==goal:
 			var t: Vector2 = s+Vector2(0,32+3*sin(_frame_time*3))
@@ -329,11 +358,17 @@ func _draw_map() -> void:
 	for id: String in v.world.places:
 		if v.local(id) and v.revealed(id):
 			var at: Vector2 = _map_pos(v.point(id))
+			if id==v.world.midyear.leads.king.id:
+				at.y -= 16
 			var name_text: String = v.world.places[id].name
 			_tag(id,name_text,at,name_text.length()*18+18,GOLD if id==_focus_site() else (JADE if v.seen.has(id) else IVORY))
 	var player: Vector2 = _map_pos(v.pos)
-	draw_circle(player,10,Color("0b352f"))
-	draw_circle(player,6,JADE)
+	var near: String = v.nearest()
+	if _hot.has(near) and _hot[near].has_point(player):
+		draw_rect(_hot[near],JADE,false,1.5)
+		player.x = _hot[near].position.x-8
+	draw_circle(player,8,Color("0b352f"))
+	draw_circle(player,5,JADE)
 	_text(ui.site % [v.seen.size(),v.world.places.size()],left+Vector2(33,624),16,JADE)
 	_tag("_regions",v.roads.data.ui.open,left+Vector2(442,616),182,GOLD,34,16)
 	_tag("_go_story",str(ui.get("mode_story_full","青茅山重生篇")),left+Vector2(676,616),148,JADE,34,15)
@@ -413,6 +448,12 @@ func _combat(near: String) -> void:
 func _boar_hud(cx: float) -> void:
 	var info: Dictionary = v.world.hunt
 	var phase: String = v.rush.phase
+	var field: bool = v.exam.stage=="field"
+	if field and (v.hunt==3 or phase=="open"):
+		var prompt: String = v.world.midyear.ui.bait
+		if phase=="open":
+			prompt = v.world.midyear.ui.strike if v.pos.distance_to(v.prey())<=v.rules.midyear.reach else v.world.midyear.ui.near
+		_tag("_punch",prompt,Vector2(cx,size.y-88),254,GOLD,48)
 	var slot: int = v.light_slot()
 	if slot>=0 and phase in ["","warn","open"]:
 		var offset: float = 277 if phase=="" else 147
@@ -425,7 +466,8 @@ func _boar_hud(cx: float) -> void:
 		w = 288
 	var top: float = 22 if size.x>=840 else 114
 	_panel(Rect2(cx-w/2,top,w,57))
-	_text(info.modes[phase],Vector2(cx-w/2+14,top+29),16,accent)
+	var warning: String = v.world.midyear.ui.expose if field and phase=="open" else info.modes[phase]
+	_text(warning,Vector2(cx-w/2+14,top+29),16,accent)
 	_text(info.remain % v.rush.remaining,Vector2(cx+w/2-47,top+29),16,IVORY,true)
 	var bar: Rect2 = Rect2(cx-w/2+14,top+41,w-28,4)
 	draw_rect(bar,Color("644c37"))
