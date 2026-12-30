@@ -2029,6 +2029,7 @@
   },
   "armor_04": {
    "name": "玉皮蛊",
+   "jade_eyes": 2,
    "rank": 1,
    "effect": "armor",
    "food": "玉石 · 二两",

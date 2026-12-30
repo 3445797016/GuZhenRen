@@ -25,7 +25,7 @@ void vertex(){
 	for(int i=0;i<6;i++){
 		water=min(water,strip(p,stream[i],stream[i+1]));
 	}
-	if(p.y>50.){
+	if(p.y>50. && p.x<16.){
 		water=abs(p.y-79.0+sin(p.x*.36)*.75);
 		paving=max(paving,1.8-water);
 	}
@@ -72,7 +72,19 @@ void fragment(){
 	float rings=1.-smoothstep(.0,.035,min(abs(radius-2.98),abs(radius-3.14)));
 	float moon=max(length(p-vec2(0.,3.35))-1.62,1.67-length(p-vec2(.52,2.95)));
 	base=mix(base,vec3(.93,.77,.45),.48*max(rings,1.-smoothstep(-.01,.02,moon)));
-	if(p.y>50.){
+	if(p.y>50. && p.x>16.){
+		vec2 q=p-vec2(40.,72.);
+		vec2 curl=vec2(sin(q.y*.97+noise),sin(q.x*.77+wash));
+		float vein=sin(dot(q,vec2(.74,1.2))+noise*5.+curl.x+wash*2.);
+		float wet_edge=smoothstep(.58,1.,vein+.2*wash);
+		float shaft=1.-smoothstep(.7,7.,abs(q.x+q.y*.38+curl.y));
+		float reach=1.-smoothstep(.83,1.3,length((q+curl)/vec2(16.,17.)));
+		vec3 shale=rock*.46+earth*.18+stone*.12;
+		base=shale*mix(vec3(.47,.68,.72),vec3(.86,1.,.94),shaft);
+		base+=vec3(.015,.058,.058)*wet_edge*(.88+.12*sin(2.*TIME+q.y*3.));
+		base+=vec3(.15,.084,.018)*(1.-smoothstep(.4,5.5,length(q-vec2(-5.,9.))));
+		base*=.16+.84*reach;
+	}else if(p.y>50.){
 		float pool=1.-smoothstep(0.,4.3,abs(p.y-75.+sin(p.x*.92)));
 		base+=pool*vec3(.04,.095,.17)*(.83+.17*sin(TIME*1.7+p.x));
 		base*=1.-.78*smoothstep(.69,1.3,length((p-vec2(0.,79.))/vec2(11.,13.)));

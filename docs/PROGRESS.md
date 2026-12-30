@@ -1,5 +1,18 @@
 # 开发进度（PROGRESS）
 
+## 2026-12-30 合并 `origin/feat/guyue-mainline-gu`（`4b88847`）并发布 `v0.5.0-alpha`
+
+- **合并内容（4 笔提交 `50e8f2d..4b88847`）**：接续年中考核新增地下石林推石/玉皮护身/猎猴取玉（`stone_forest.gd`、`jade_pack.gd`、`stone_forest.webp`）、冬季温养/学堂验窍/年考观擂、年末兄弟决战两拳破玉与角三小组冻土任务、分家受阻/江鹤处冲关二转/赤山队小兽潮协战（`village_team.gd`）。
+- **冲突消解与顺手修复**：
+  1. [data/gu_practice.json](../data/gu_practice.json)：保留全卷 439 项库存并合入 `armor_04.jade_eyes = 2`。
+  2. [scenes/village/village_hud.gd](../scenes/village/village_hud.gd) 与 [scenes/village/guyue.gd](../scenes/village/guyue.gd)：保留统一功能列、`F1` 速查、思源宋体、水墨舆图、纯视觉顿帧与浮字，并合入石林地图渲染（`_map_pos` / `StoneHud.draw_map`）、队伍协战 HUD、年考/石林提示与 `_stone_attack`。
+  3. 补齐 [`VillageWalk.reset_run()`](../core/sim/village_walk.gd) 对 `forest` 的跨世复位，并修复 [stone_forest.gd](../core/sim/stone_forest.gd) 第 205 行对无 `%s` 占位符的 `academy` 文案强行执行格式化导致的引擎报错（改为 `note.contains("%s")` 保护）。
+  4. 重跑 [subset_font.py](../tools/subset_font.py) 覆盖全部新增剧情字形并执行 `godot --headless --path . --import`。
+- **验收数据（Godot `4.7.2-stable` + GUT `v9.7.1`）**：
+  - 全量 GUT 回归：**49 个测试脚本、285/285 项测试、28,291 条断言全绿（55.319s），0 失败、0 警告、0 孤儿节点**。
+  - 6 场景无头冒烟全部 `exit 0`（`guyue.tscn`、`qingmao.tscn`、`lobby_3d.tscn`、`survivor_lobby.tscn`、`ui/main.tscn` 零警告；`battle_3d.tscn` 保留强退极端时序下的 2 条 `ObjectDB` 提示）。
+  - 本地导出 `build/GuZhenRen_v0.5.exe`：**`215,834,968` 字节（`205.84 MiB`）**（较 `v0.1.0-alpha` 仍缩减 **`30.88 MiB`**），PCK 约 **`102 MiB`**（含 `27/27` `data/*.json`、`8/8` 着色器、`stone_forest.webp` 与更新后的双中文字体子集）；`/tmp` 无源码 PCK 冒烟（无头 25 帧与 OpenGL3 兼容模式 1280×720 30 帧）均 **`exit 0` 且零 `ObjectDB` 泄漏**。
+
 ## 2026-12-30 `v0.4.0-alpha` 第三轮 P2 优化（氛围微尘 / 顿帧模块抽离 / 退出清理 / 文档收口）
 
 - **三态水墨微尘氛围**：在 [VillageFxOverlay](../scenes/village/village_fx_overlay.gd) 新增 `set_atmosphere(mode)`（单 pass 26 颗确定性微尘，`village` 暖竹粉与灵光 / `cavern` 青赤微光孢子 / `wild` 旷野风尘，支持 `1280×720`、`1920×1080`、`2400×1080` 宽屏无缝回绕及可选设置 `village_atmosphere`），与 [guyue.gd](../scenes/village/guyue.gd) 的 `_sync_ambience()` 实时联动。
@@ -38,6 +51,24 @@
 - 安装 Godot `4.7.2-stable` 官方导出模板，新增本地忽略的 `export_presets.cfg`（`Embed PCK` 单文件绿色包、`x86_64`、`include_filter="*.json,*.gdshaderinc"`、排除 `tests/*,tools/*,addons/gut/*,docs/*,build/*,*.md`），并将 `build/` 加入 [.gitignore](../.gitignore)、同步更新 [EXPORT_GUIDE.md](EXPORT_GUIDE.md) 默认主场景为 `guyue.tscn`。
 - 导出产物 `build/GuZhenRen_v0.1.exe`（约 `237 MB`，PE32+ x86-64 GUI 可执行文件，SHA-256 `ad20c09fecf113c95d3463f86ef818893c672db1bf2d1646327ca864c4c090ab`）：导出日志 0 报错 0 警告，核对 27/27 `data/*.json` 与 8/8 `.gdshader`/`.gdshaderinc` 均已打入 PCK。
 - 在 `/tmp` 无源码环境下以 Godot `4.7.2` 发布模板实测导出 PCK：无头运行（25 帧）与 OpenGL3 兼容模式渲染（1280×720，30 帧）均 `exit 0` 且零脚本/着色器/资源报错。
+
+## 2026-12-30 分家受阻、江鹤处冲关与小兽潮
+
+冻土交差后由舅父家到家主阁，再经客栈下山到江鹤处。按 E 冲晶膜、接续元石。二转后回南门，经猎营到兽径，等队伍困住猪王，按 E 压牙、收力、藏身，再回阁前申请分家。此处尚未得到家产。
+
+## 2026-12-30 年末决战与角三小组
+
+旧档观擂后重返演武场，E 或 F 登擂。侧移避开月刃，方正催动玉皮后近身按 J 命中两次。退场、落败和中途读档重新登擂。胜后去学堂选角三，再经南门、猎营、兽径、猎营回阁前领一块元石。
+
+## 2026-12-30 年末验窍与观擂
+
+石林腹地调查后出洞，按任务卡依次前往南寨门、宿舍、学堂和演武场。宿舍按 E 使用已有静修和温养，验窍报出实际境界。当前到方正对漠尘唱名，尚未实现正式擂台对战。
+
+## 2026-12-30 花酒遗藏与地下石林
+
+- 年中考核两条结局都能接到白豕圆满。跟随任务卡回宿舍增力，进入红泥秘洞推石，在第二朵地藏花取玉皮蛊。按 H 炼化，过灰石门。
+- 空格发月刃引猴，避开红圈，落地后按 J 反击。F 催动玉皮护身。石身碎裂后按 E 拾玉眼，可用于喂蛊。探到腹地后可原路回寨。
+- 已接入存档、地图和战斗提示。石猴王、年末考核尚未接入。
 
 ## 2026-12-30 白豕映体、借势掀猪与年中考核
 

@@ -8,6 +8,8 @@ const WALK: Texture2D = preload("res://assets/art/village/hd/walk.png")
 const TOWN: Texture2D = preload("res://assets/art/village/hd/town.png")
 const LAND: Texture2D = preload("res://assets/art/village/hd/land.png")
 const HUNT: Texture2D = preload("res://assets/art/village/hd/hunt.png")
+const StoneArt = preload("res://scenes/village/stone_art.gd")
+var stone_art: StoneArt = StoneArt.new()
 const MIDYEAR: Texture2D = preload("res://assets/art/village/hd/midyear.webp")
 const TOSS_TIME: float = 0.5
 const ROOFS: Dictionary = {0:Rect2(3,42,617,553),1:Rect2(624,118,630,420),2:Rect2(0,681,616,517),3:Rect2(625,658,629,554)}
@@ -15,6 +17,8 @@ const WILD: Dictionary = {0:Rect2(8,0,599,610),1:Rect2(620,0,634,604),3:Rect2(0,
 const FOREST: Array[Rect2] = [Rect2(52,91,552,514),Rect2(681,161,521,376),Rect2(83,722,488,419),Rect2(691,755,501,372)]
 const STILL_FEET: Array[Vector2] = [Vector2(320,612),Vector2(300,612),Vector2(316,610),Vector2(284,605)]
 const WALK_FEET: Array[Vector2] = [Vector2(317,615),Vector2(323,599),Vector2(315,615),Vector2(325,603)]
+var _allies: Array[Sprite3D] = []
+var _feet: Array[Sprite3D] = []
 var boar: Sprite3D
 var _boar_shadow: Sprite3D
 var _season: Dictionary = {}
@@ -271,6 +275,7 @@ func build(w: Dictionary) -> void:
 	_wilds()
 	_wall(w)
 	_foothills(w)
+	stone_art.build(self,w)
 	for a: Array in w.houses:
 		var p: Vector2 = Vector2(a[1],a[2])
 		var s: Sprite3D = _billboard(_piece(int(a[0]),true),p,a[3])
@@ -317,6 +322,7 @@ func build(w: Dictionary) -> void:
 
 ## 根据实际移动量计步，角色进入建筑背面后降低遮挡物的不透明度。
 func update_actor(v: VillageWalk, shift: Vector2, dt: float) -> void:
+	stone_art.sync(self,v)
 	hero.position = at(v.pos,0.045)
 	model.position = hero.position
 	if model.visible:
@@ -382,11 +388,50 @@ func _process(_delta: float) -> void:
 
 
 ## 切磋双方保留真实地面坐标，蓄势和受击用不同色调提示。
+func _sync_team(v: VillageWalk) -> void:
+	var squad := v.forest.team
+	if _allies.is_empty() and not squad.members.is_empty():
+		for id: int in v.forest.cfg.squad.actors:
+			_allies.append(_prop(id,0,0,1.78,false))
+			_feet.append(_shadow(Vector2.ZERO,1.05))
+	for i: int in range(_allies.size()):
+		var actor: Sprite3D = _allies[i]
+		actor.visible = not v.inside and i<squad.members.size()
+		_feet[i].visible = actor.visible
+		if not actor.visible:
+			continue
+		var p: Vector2 = squad.members[i]
+		var delta_x: float = p.x-actor.position.x
+		if absf(delta_x)>0.001:
+			actor.flip_h = delta_x<0
+		actor.position = at(p,0.04)
+		_feet[i].position = at(p,0.02)
+		actor.render_priority = 111 if p.y>v.pos.y else 109
+		actor.modulate = Color("9feac9") if squad.actions[i]=="heal" else Color.WHITE
+	if squad.engaged:
+		var spot: Vector2 = v.point("tracks")
+		boar.show()
+		_boar_shadow.show()
+		boar.position = at(spot,0.04)
+		_boar_shadow.position = at(spot,0.045)
+		boar.render_priority = _order(spot.y)
+		boar.scale = Vector3.ONE*(1.24 if squad.holding else 1.55)
+		boar.modulate = Color("ffc89b") if squad.ready() else Color.WHITE
+	elif v.hunt==6:
+		boar.hide()
+		_boar_shadow.hide()
+
+
 func sync_spar(v: VillageWalk) -> void:
+	_sync_team(v)
 	var fight: VillageSpar = v.spar
 	rival.visible = fight.active
 	rival_shadow.visible = fight.active
 	hero.modulate = Color(1.10,1.06,1.02)
+	if v.forest.shield>0:
+		hero.modulate = Color(1.05,1.8,1.36)
+	elif v.forest.stagger>0:
+		hero.modulate = Color("ff957a")
 	if not fight.active:
 		return
 	rival.position = at(fight.rival,0.04)

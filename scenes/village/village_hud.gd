@@ -17,6 +17,7 @@ signal beast_tide_requested
 signal expedition_requested
 signal invoke(slot: int)
 
+const StoneHud = preload("res://scenes/village/stone_hud.gd")
 const GOLD: Color = Color("ffda8e")
 const IVORY: Color = Color("fff6d9")
 const JADE: Color = Color("99e9ce")
@@ -80,7 +81,7 @@ func click(p: Vector2) -> bool:
 			"_map": map_toggle.emit()
 			"_regions": regions_requested.emit()
 			"_atlas": atlas_toggle.emit()
-			"_practice": practice_toggle.emit()
+			"_practice","_practice_skin": practice_toggle.emit()
 			"_journal": journal_toggle.emit()
 			"_menu": menu_toggle.emit()
 			"_keys": key_guide_toggle.emit()
@@ -129,6 +130,7 @@ func _draw() -> void:
 	if expanded:
 		_draw_map()
 		return
+	var stone: Dictionary = v.forest.task(v)
 	var mid: Dictionary = v.exam.lead(v)
 	var field: bool = v.exam.stage=="field" and v.hunting()
 	var goal: String = v.goal()
@@ -148,7 +150,7 @@ func _draw() -> void:
 		_text(ui.sea % int(v.power+v.middle),Vector2(32,130),15,JADE)
 		_text(ui.money % v.stones,Vector2(177,130),15)
 	_panel(Rect2(size.x-237,18,215,92))
-	_text(ui.cave if v.inside else ui.title,Vector2(size.x-130,51),27,GOLD,true,true)
+	_text(v.forest.cfg.ui.name if v.in_forest() else (ui.cave if v.inside else ui.title),Vector2(size.x-130,51),27,GOLD,true,true)
 	_tag("_map",ui.map,Vector2(size.x-130,84),179,IVORY,32,16)
 	_tag("_atlas",ui.atlas,Vector2(size.x-130,132),179,GOLD,32,16)
 	_tag("_practice",v.practice.ui.enter,Vector2(size.x-130,170),179,JADE,32,16)
@@ -170,6 +172,12 @@ func _draw() -> void:
 		target = v.world.combat.guard % v.spar.guard
 		detail = v.world.combat[v.spar.phase]
 		goal = ""
+	elif not stone.is_empty():
+		goal = stone.id
+		target = stone.title
+		detail = v.world.places[goal].name+"    "+ui.distance % ceili(v.pos.distance_to(v.point(goal)))
+		if stone.key=="build":
+			target = v.world.midyear.ui.progress % [v.exam.force(v),int(v.practice.items[v.world.hunt.gu].limit)]
 	elif not mid.is_empty():
 		goal = mid.id
 		target = mid.title
@@ -212,7 +220,10 @@ func _draw() -> void:
 	if near!="" and not field and v.rush.phase=="" and not v.spar.active and not (near==v.world.arena.field and v.passed()):
 		var verb: String = ui.action + " · " + str(v.world.places[near].name)
 		var exam_verb: String = v.exam.verb(v,near)
-		if exam_verb!="":
+		var forest_verb: String = v.forest.verb(v,near)
+		if forest_verb!="":
+			verb = forest_verb
+		elif exam_verb!="":
 			verb = exam_verb
 		elif v.step<v.world.tasks.size() and v.world.tasks[v.step].id==near:
 			verb = v.world.tasks[v.step].verb
@@ -232,14 +243,20 @@ func _draw() -> void:
 	if v.passed() and not v.spar.active and v.rush.phase=="" and near in ["gate", "patrol"]:
 		_tag("_beast_tide",str(ui.get("beast_btn","出寨兽潮")),Vector2(cx-108,size.y-142),192,GOLD,40,16)
 		_tag("_expedition",str(ui.get("expedition_btn","南疆远行")),Vector2(cx+108,size.y-142),192,JADE,40,16)
+	_team_hud(cx)
 	if timer>0 and not (v.spar.active and timer<2.7):
 		var width: float = minf(size.x-50,_font.get_string_size(toast,HORIZONTAL_ALIGNMENT_LEFT,-1,18).x+54)
 		_panel(Rect2(cx-width/2,size.y-204,width,46))
 		_text(toast,Vector2(cx,size.y-174),18,IVORY,true)
 	var hint: String = v.world.combat.tactics if v.spar.active else ui.arrows
-	if not v.spar.active and not v.hunting() and v.step < 3:
+	if v.spar.active and v.spar.final_exam:
+		hint = v.world.combat.jade_hint if v.spar.jade_hits>0 else v.world.combat.final_hint
+	elif not v.spar.active and not v.hunting() and not v.in_forest() and v.step < 3:
 		hint = "新手提示：点击左上金色目标卡自动寻路 · E 交互 · F1 查看键位"
-	if v.hunting():
+	if v.in_forest():
+		hint = v.forest.cfg.ui.help if v.forest.stage>=StoneHud.Forest.Step.OPEN else ui.arrows
+		_panel(Rect2(cx-236,size.y-46,472,36))
+	elif v.hunting():
 		hint = v.world.hunt.hint
 		if field:
 			hint = v.world.midyear.ui.tip
@@ -294,6 +311,8 @@ func _markers(goal: String, near: String) -> void:
 			s = _screen(p,1.15)+Vector2(0,-118 if v.exam.stage=="field" else -64)
 		elif id==v.world.midyear.leads.choice.id:
 			s += Vector2(48,-78)
+		if v.in_forest() and id==v.forest.cfg.scout and (not v.forest.active.is_empty() or v.forest.closest(v.pos)>=0):
+			continue
 		if (id==v.world.arena.field and v.spar.active) or id==near or (absf(s.x-size.x*0.5)<54 and absf(s.y-_screen(v.pos).y+45)<68):
 			continue
 		if not Rect2(62,65,size.x-124,size.y-185).has_point(s):
@@ -309,8 +328,43 @@ func _markers(goal: String, near: String) -> void:
 		_tag(id,text,s,26+text.length()*19,GOLD if goal==id else IVORY,32)
 
 
+func _map_pos(p: Vector2) -> Vector2:
+	return (p-v.forest.bounds.get_center())*Vector2(33,17)+size*0.5+Vector2(0,10)
+
+
 func _draw_map() -> void:
-	_map_view.draw_map(self, _hot, _frame_time)
+	if not v.in_forest():
+		_map_view.draw_map(self, _hot, _frame_time)
+		return
+	draw_rect(Rect2(Vector2.ZERO,size), Color("061513bb"))
+	var left: Vector2 = size*0.5-Vector2(574,325)
+	_panel(Rect2(left,Vector2(1148,650)),Color("10241ffa"))
+	_text(v.forest.cfg.ui.map,left+Vector2(37,49),28,GOLD,false,true)
+	_text(v.forest.cfg.ui.tip,left+Vector2(369,47),16,JADE)
+	_tag("_map",ui.back,left+Vector2(1048,40),128)
+	StoneHud.draw_map(self)
+	if not v.trail.is_empty():
+		var path: PackedVector2Array = [_map_pos(v.pos)]
+		for p: Vector2 in v.trail:
+			path.append(_map_pos(p))
+		draw_polyline(path,Color("132825"),6,true)
+		draw_polyline(path,GOLD,2.5,true)
+	for id: String in v.world.places:
+		if v.local(id) and v.revealed(id):
+			var at: Vector2 = _map_pos(v.point(id))
+			if id==v.forest.cfg.drop:
+				at.x += 96
+			var name_text: String = v.world.places[id].name
+			_tag(id,name_text,at,name_text.length()*18+18,GOLD if id==_focus_site() else (JADE if v.seen.has(id) else IVORY))
+	var player: Vector2 = _map_pos(v.pos)
+	var near: String = v.nearest()
+	if _hot.has(near) and _hot[near].has_point(player):
+		draw_rect(_hot[near],JADE,false,1.5)
+		player.x = _hot[near].position.x-8
+	draw_circle(player,8,Color("0b352f"))
+	draw_circle(player,5,JADE)
+	_text(ui.site % [v.seen.size(),v.world.places.size()],left+Vector2(33,624),16,JADE)
+	_tag("_regions",v.roads.data.ui.open,left+Vector2(980,616),182,GOLD,34,16)
 
 
 ## 当前元海、出刃时机与切磋预警都从本帧的战斗状态读取。
@@ -324,8 +378,12 @@ func _combat(near: String) -> void:
 	draw_rect(Rect2(32,170,v.power*width,6),Color("58bf8d"))
 	draw_rect(Rect2(32+v.power*width,170,v.middle*width,6),Color("bfe6e4"))
 	var cx: float = size.x*0.5
+	if v.in_forest():
+		StoneHud.draw_combat(self)
+		return
 	if fight.active:
-		_skills(fight)
+		if not fight.final_exam:
+			_skills(fight)
 		_tag("_punch",c.punch,Vector2(size.x-113,size.y-147),168,GOLD,44)
 		_tag("_spar",c.stop,Vector2(94,size.y-210),139)
 		var a: Array = v.world.patrol.bounds if fight.patrol else v.world.arena.bounds
@@ -339,8 +397,15 @@ func _combat(near: String) -> void:
 		draw_circle(front,3,GOLD)
 		var enemy: Vector2 = _screen(fight.rival)+Vector2(0,-maxf(94,2*size.y/cam.size+15))
 		_panel(Rect2(enemy-Vector2(98,25),Vector2(196,42)))
-		_text((c.raider if fight.patrol else c.rival) % [fight.enemy_guard,fight.energy],enemy,16,GOLD,true)
-		draw_rect(Rect2(enemy.x-88,enemy.y+6,176.0*fight.enemy_guard/fight.maximum,4),GOLD)
+		_text((c.brother if fight.final_exam else (c.raider if fight.patrol else c.rival)) % [fight.enemy_guard,fight.energy],enemy,16,GOLD,true)
+		if fight.jade_hits>0:
+			var center_jade: Vector2 = _screen(fight.rival)+Vector2.UP*42
+			draw_circle(center_jade,48,Color("66ffbd28"))
+			draw_arc(center_jade,48,0,TAU,64,JADE,2.0,true)
+			for layer: int in range(fight.jade_hits):
+				draw_rect(Rect2(enemy.x-88+layer*90,enemy.y+6,86,4),JADE)
+		else:
+			draw_rect(Rect2(enemy.x-88,enemy.y+6,176.0*fight.enemy_guard/fight.maximum,4),GOLD)
 		if fight.phase=="charge" or fight.phase=="palm":
 			var blade: bool = fight.phase=="charge"
 			var origin: Vector2 = _screen(fight.origin)
@@ -359,8 +424,9 @@ func _combat(near: String) -> void:
 	if v.passed():
 		_tag("_brew",c.brew,Vector2(size.x-113,size.y-233),168,GOLD)
 		if near==v.world.arena.field:
-			_tag("_spar",c.start,Vector2(cx-118,size.y-88),216,GOLD,46)
-			_tag("_range",str(ui.get("range_btn","试蛊靶场")),Vector2(cx+118,size.y-88),188,JADE,46)
+			var spar_label: String = c.final_start if v.forest.final_ready() else (v.forest.verb(v,near) if v.forest.task(v).get("id","")==near else c.start)
+			_tag("_spar",spar_label,Vector2(cx-118,size.y-88),226,GOLD,46)
+			_tag("_range",str(ui.get("range_btn","试蛊靶场")),Vector2(cx+122,size.y-88),188,JADE,46)
 	elif near==v.world.arena.field:
 		_tag("_range",str(ui.get("range_btn","试蛊靶场")),Vector2(cx,size.y-142),188,JADE,40,16)
 	var index: int = v.target_index()
@@ -438,6 +504,29 @@ func _boar_hud(cx: float) -> void:
 		var at: Vector2 = start.lerp(finish,t)
 		for sign_side: int in [-1,1]:
 			draw_line(_screen(at),_screen(at-axis*0.24+axis.orthogonal()*0.23*sign_side),Color("ffe5ab"),2.0,true)
+
+
+func _team_hud(cx: float) -> void:
+	var squad := v.forest.team
+	if squad.group=="" or v.inside or v.spar.active:
+		return
+	var labels: Dictionary = v.forest.cfg.squad
+	var beast: Vector2 = _screen(v.point("tracks"))+Vector2.UP*34
+	for i: int in range(squad.members.size()):
+		var head: Vector2 = _screen(squad.members[i])+Vector2.UP*74
+		var caption: String = labels[squad.group][i]
+		var action: String = squad.actions[i]
+		if action!="":
+			caption += " · "+str(labels[action])
+			var end: Vector2 = _screen(squad.members[0])+Vector2.UP*35 if action=="heal" else beast
+			draw_line(head+Vector2.DOWN*35,end,JADE if action=="heal" else GOLD,2,true)
+		_text(caption,head,14,IVORY,true,true)
+	if squad.engaged:
+		var status: String = labels.rush % [squad.pressure,int(v.rules.escort.resolve)]
+		if squad.holding or squad.ready():
+			status = labels.hold if squad.holding else labels.ready
+		_panel(Rect2(cx-198,20,396,40))
+		_text(status,Vector2(cx,45),16,GOLD,true,true)
 
 
 func _patrol_panel(fight: VillageSpar, p: GuPractice) -> void:

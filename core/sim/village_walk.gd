@@ -20,6 +20,8 @@ var spent: int = 0
 var paid: bool = false
 var relic: int = 0
 var hunt: int = 0
+const Forest = preload("res://core/sim/stone_forest.gd")
+var forest: Forest = Forest.new(world,rules)
 const Midyear = preload("res://core/sim/midyear.gd")
 var exam: Midyear = Midyear.new()
 const BoarRush = preload("res://core/combat/boar_rush.gd")
@@ -63,6 +65,13 @@ func _init() -> void:
 	for prop: Array in world.midyear.props:
 		if not world.places.has(prop[0]):
 			push_error(FILE+".midyear.props."+str(prop[0]))
+	if not practice.items.has(forest.cfg.skin):
+		push_error(FILE+".stone_forest.skin")
+	for center: Vector2 in forest.nests:
+		var radius: float = rules.forest.column_radius
+		blocks.append(Rect2(center-Vector2.ONE*radius,Vector2.ONE*radius*2))
+	for row: Array in forest.cfg.ridges:
+		blocks.append(Rect2(row[0],row[1],row[2],row[3]))
 	pos = vec(world.spawn)
 	_town = _bounds(world.bounds)
 	_cave = _bounds(world.cavern)
@@ -91,9 +100,24 @@ func _bounds(a: Array) -> Rect2:
 	return Rect2(vec(a), Vector2(a[2],a[3])-vec(a))
 
 
+## 月兰花海与石林各有独立边界，不能从地下直接走回山寨。
+func in_forest() -> bool:
+	return inside and forest.bounds.has_point(pos)
+
+
+func _area() -> Rect2:
+	if in_forest():
+		return forest.area(forest.stage)
+	return _cave if inside else _town
+
+
 ## 边界和障碍由步行与寻路共用。
 func walkable(p: Vector2) -> bool:
-	if not (_cave if inside else _town).has_point(p):
+	return _on_floor(p,_area())
+
+
+func _on_floor(p: Vector2, region: Rect2) -> bool:
+	if not region.has_point(p):
 		return false
 	for box: Rect2 in blocks:
 		if box.has_point(p):
@@ -102,7 +126,7 @@ func walkable(p: Vector2) -> bool:
 
 
 func _build_grid() -> void:
-	var area: Rect2 = _cave if inside else _town
+	var area: Rect2 = _area()
 	grid.region = Rect2i(area.position*2,area.size*2)
 	grid.cell_size = Vector2(0.5,0.5)
 	grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
@@ -143,6 +167,8 @@ func route(p: Vector2) -> bool:
 
 ## 以实际位移推进动画。手动输入接管自动寻路，逐轴滑动并细分防穿墙。
 func move(input: Vector2, distance: float) -> Vector2:
+	if forest.stagger>0:
+		return Vector2.ZERO
 	var start: Vector2 = pos
 	if spar.active:
 		if spar.level("root")>0:
@@ -175,13 +201,17 @@ func move(input: Vector2, distance: float) -> Vector2:
 
 
 func point(id: String) -> Vector2:
+	if id==forest.cfg.drop:
+		var nearest_eye: int = forest.closest(pos)
+		if nearest_eye>=0:
+			return forest.loot[nearest_eye].at
 	if hunt==5 and id==world.hunt.site and _carcass.is_finite():
 		return _carcass
 	return vec(world.places[id].at)
 
 
 func local(id: String) -> bool:
-	return _cave.has_point(point(id)) == inside
+	return _area().has_point(point(id))
 
 
 ## 花酒线只在领过补贴后出现，不锁定巡守及切磋。
@@ -197,6 +227,8 @@ func clue() -> Dictionary:
 
 ## 发现石壁后的甬道之前不显示入口。
 func revealed(id: String) -> bool:
+	if world.places.has(id) and forest.bounds.has_point(vec(world.places[id].at)):
+		return forest.revealed(self,id)
 	if world.places.has(id) and world.places[id].has("season"):
 		return exam.stage in world.places[id].season
 	return id != "red_soil" or relic >= 2
@@ -204,6 +236,9 @@ func revealed(id: String) -> bool:
 
 ## 跨区时指向石梯，任务本身不推进。
 func goal() -> String:
+	var task: Dictionary = forest.task(self)
+	if not task.is_empty():
+		return task.id
 	if step >= world.tasks.size():
 		return world.exit if inside else str(clue().get("id",""))
 	var id: String = world.tasks[step].id
@@ -221,6 +256,8 @@ func destination() -> String:
 
 
 func nearest() -> String:
+	if in_forest() and forest.closest(pos)>=0 and pos.distance_to(point(forest.cfg.drop))<rules.reach:
+		return forest.cfg.drop
 	var best: String = ""
 	var d: float = rules.reach
 	for id: String in world.places:
@@ -331,7 +368,10 @@ func interact() -> String:
 		seen.append(id)
 	var place: Dictionary = world.places[id]
 	var message: String = place.desc
-	var note: String = exam.interact(self)
+	var note: String = forest.interact(self,id)
+	if note!="":
+		return note
+	note = exam.interact(self)
 	if note!="":
 		return note
 	if passed() and id==world.arena.school and not paid:
@@ -391,6 +431,9 @@ func advance(dt: float) -> String:
 			cut_target = -1
 	if step>=world.abilities.blade and target_index()>=0:
 		aim_time += dt
+	var warning: String = forest.advance(self,dt)
+	if warning!="":
+		return warning
 	var result: String = spar.advance(dt,pos)
 	if not spar.active:
 		return practice.ui.brief_gone if expired and result=="" else result
@@ -464,7 +507,7 @@ func wash(channel: bool = false) -> String:
 
 ## 炼化后再按学堂考核、客栈修行的先后顺序开启精炼。
 func cultivate(action: String) -> String:
-	if spar.active or rush.phase!="":
+	if spar.active or rush.phase!="" or not forest.active.is_empty():
 		return "locked"
 	if step<world.abilities.blade:
 		return ""
@@ -590,7 +633,7 @@ func cast(offset: float = 0.0) -> int:
 
 ## 只持久化已经消耗的资源与已结算的奖励，重进场景重新开考或约战。
 func snapshot() -> Dictionary:
-	var saved: Dictionary = {"save_version":2,"mainline":true,"midyear":exam.snapshot(),"practice":practice.snapshot(), "pos":[pos.x,pos.y], "step":step,"seen":seen.duplicate(),
+	var saved: Dictionary = {"save_version":2,"mainline":true,"midyear":exam.snapshot(),"forest":forest.snapshot(),"practice":practice.snapshot(), "pos":[pos.x,pos.y], "step":step,"seen":seen.duplicate(),
 		"power":power,"strikes":strikes if passed() else 0,"inside":inside,
 		"middle":middle,"spent":spent,"south":south.snapshot(),"roads":roads.snapshot(),"hunt":hunt,"relic":relic,"paid":paid,"hours":hours,
 		"rebirth_count":rebirth_count,"seen_stories":seen_stories.duplicate(),"expedition":expedition_data.duplicate(true)}
@@ -659,7 +702,8 @@ func migrate_save(value: Variant) -> bool:
 			if restored.distance_to(vec(target))<0.60:
 				restored = vec(target)+Vector2.DOWN
 				break
-	if not walkable(restored):
+	var underground: bool = inside and forest.bounds.has_point(restored)
+	if not _on_floor(restored,forest.bounds if underground else (_cave if inside else _town)):
 		inside = prior
 		return false
 	var next: GuPractice = GuPractice.new()
@@ -671,6 +715,18 @@ func migrate_save(value: Variant) -> bool:
 		inside = prior
 		return false
 	if next_exam.stage!="prepare" and next.physique.get(world.hunt.gu,0)<rules.midyear.lift:
+		inside = prior
+		return false
+	var next_forest: Forest = Forest.new(world,rules)
+	var valid: bool = next_forest.restore(value.get("forest",{}),next.day,blocks)
+	for index: int in range(next_forest.winter):
+		if next_forest.cfg.winter[index].get("breakthrough",false) and next.rank<2:
+			return false
+	if next_forest.stage>Forest.Step.SEALED:
+		valid = valid and next_exam.stage=="done" and next.physique.get(world.hunt.gu,0)>=next.items[world.hunt.gu].limit
+	if underground:
+		valid = valid and next_forest.stage>=Forest.Step.CHAMBER and next_forest.area(next_forest.stage).has_point(restored)
+	if not valid:
 		inside = prior
 		return false
 	inside = false
@@ -693,6 +749,7 @@ func migrate_save(value: Variant) -> bool:
 			inside = prior
 			return false
 	inside = value.inside
+	forest = next_forest
 	exam = next_exam
 	practice = next
 	roads = itinerary
@@ -756,6 +813,7 @@ func reset_run(keep_intel: bool = false, next_rebirth: int = 0) -> void:
 	relic = 0
 	hunt = 0
 	exam = Midyear.new()
+	forest = Forest.new(world,rules)
 	_carcass = Vector2.INF
 	rush = BoarRush.new()
 	roads = Roads.new()

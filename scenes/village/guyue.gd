@@ -278,6 +278,8 @@ func _process(delta: float) -> void:
 	var before: float = v.power
 	var shots: int = v.spar.blades
 	var result: String = v.advance(dt)
+	if v.in_forest() and result!="":
+		_dirty = true
 	if not visual_freeze:
 		art.update_actor(v,shift,dt)
 	if v.rush.phase == "warn" and _last_rush_phase != "warn":
@@ -423,8 +425,10 @@ func _practice() -> void:
 
 func _result(result: String) -> void:
 	if result=="win":
-		hud.say(v.practice.reward())
+		hud.say(v.forest.finish_final(v) if v.spar.final_exam else v.practice.reward())
 		_save()
+	elif v.spar.final_exam and result in ["lose","leave"]:
+		hud.say(v.forest.cfg.ui.retry)
 	elif result!="":
 		hud.say(v.world.combat.get(result,result))
 
@@ -678,6 +682,8 @@ func _interact() -> void:
 	var prev_step: int = v.step
 	var prev_passed: bool = v.passed()
 	var msg: String = v.interact()
+	if v.spar.active:
+		art.sync_spar(v)
 	if msg.is_empty():
 		return
 	AudioManager.play("interact")
@@ -700,10 +706,26 @@ func _action(kind: String) -> void:
 	if hud.expanded or book.visible or panels.is_blocking() or v.step<v.world.abilities.blade:
 		return
 	var labels: Dictionary = v.world.combat
+	if v.in_forest():
+		if kind=="spar":
+			var note: String = v.forest.protect(v)
+			if note!="":
+				hud.say(note)
+				_save()
+			return
+		if kind=="punch":
+			if _cooldown<=0:
+				_stone_attack(true)
+			return
+		if not v.forest.active.is_empty():
+			hud.say(v.forest.cfg.ui.rest)
+			return
 	if kind=="spar":
 		if v.spar.active:
 			v.spar.active = false
 			hud.say(labels.leave)
+		elif v.nearest()==v.world.arena.field and v.forest.task(v).get("id","")==v.world.arena.field:
+			_interact()
 		elif v.passed() and v.nearest()==v.world.arena.field and v.spar.begin(v.world.arena,v.rules,v.pos):
 			v.trail.clear()
 			v.spar.scale_trial(v.practice)
@@ -836,6 +858,21 @@ func _hunt_attack(assisted: bool) -> void:
 	_save()
 
 
+func _stone_attack(melee: bool) -> void:
+	var note: String = v.forest.attack(v,melee)
+	if note!="":
+		hud.say(note)
+	if not v.forest.fired:
+		return
+	if melee:
+		art.punch(v.facing)
+		_cooldown = v.rules.spar.punch_delay
+	else:
+		_blade(v.pos,v.forest.aim,v.last_strong)
+		_cooldown = v.rules.blade_delay
+	_save()
+
+
 func _attack() -> void:
 	if book.visible or hud.expanded or panels.is_blocking() or _cooldown>0 or v.step<v.world.abilities.blade:
 		return
@@ -847,6 +884,9 @@ func _attack() -> void:
 		_duel(false,v.facing)
 		return
 	var prev_passed: bool = v.passed()
+	if v.in_forest():
+		_stone_attack(false)
+		return
 	if v.hunting():
 		_hunt_attack(false)
 		return
