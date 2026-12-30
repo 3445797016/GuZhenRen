@@ -164,6 +164,56 @@ func test_scout_two_dodges_crack_pickup_and_real_food() -> void:
 		assert_ne(v.interact(),"")
 		_load_copy()
 	assert_eq(v.stones,purse+1)
+	for waypoint: String in ["family","hall","inn","hamlet"]:
+		assert_eq(v.destination(),waypoint)
+		_go(waypoint)
+		v.interact()
+		_load_copy()
+	assert_eq(v.destination(),"hamlet")
+	v.power = 44
+	v.middle = 0
+	v.practice.reset_wall()
+	v.stones += 4
+	v.interact()
+	assert_eq(v.practice.rank,1)
+	assert_gt(v.practice.wall,0)
+	_load_copy()
+	var reserve: int = v.stones
+	for channel: int in range(4):
+		v.interact()
+		if v.practice.rank==2:
+			break
+	assert_lt(v.stones,reserve)
+	assert_eq(v.practice.rank,2)
+	_load_copy()
+	_go("gate")
+	v.interact()
+	v.advance(0.1)
+	assert_eq(v.forest.team.members.size(),4)
+	_go("camp")
+	v.interact()
+	_go("tracks")
+	v.advance(0.1)
+	assert_eq(v.destination(),"tracks")
+	v.interact()
+	assert_false(v.forest.team.holding)
+	for tick: int in range(180):
+		v.advance(0.1)
+		if v.forest.team.ready():
+			break
+	assert_true(v.forest.team.ready())
+	for at: Vector2 in v.forest.team.members:
+		assert_true(v.walkable(at))
+	v.interact()
+	assert_true(v.forest.team.holding)
+	v.interact()
+	_load_copy()
+	assert_eq(v.destination(),"tracks")
+	v.interact()
+	assert_eq(v.destination(),"hall")
+	_go("hall")
+	v.interact()
+	_load_copy()
 	assert_eq(v.destination(),"patrol")
 	var corrupt: Dictionary = v.snapshot()
 	corrupt.forest.winter = 99

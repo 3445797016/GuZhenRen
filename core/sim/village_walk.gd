@@ -715,6 +715,9 @@ func migrate_save(value: Variant) -> bool:
 		return false
 	var next_forest: Forest = Forest.new(world,rules)
 	var valid: bool = next_forest.restore(value.get("forest",{}),next.day,blocks)
+	for index: int in range(next_forest.winter):
+		if next_forest.cfg.winter[index].get("breakthrough",false) and next.rank<2:
+			return false
 	if next_forest.stage>Forest.Step.SEALED:
 		valid = valid and next_exam.stage=="done" and next.physique.get(world.hunt.gu,0)>=next.items[world.hunt.gu].limit
 	if underground:

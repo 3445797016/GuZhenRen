@@ -230,6 +230,7 @@ func _draw() -> void:
 		_combat(near)
 		if v.rush.phase in ["","open"]:
 			_tag("_blade",ui.attack,Vector2(size.x-113,size.y-90),168,JADE,48)
+	_team_hud(cx)
 	if timer>0 and not (v.spar.active and timer<2.7):
 		var width: float = minf(size.x-50,_font.get_string_size(toast,HORIZONTAL_ALIGNMENT_LEFT,-1,18).x+54)
 		_panel(Rect2(cx-width/2,size.y-182,width,46))
@@ -534,6 +535,29 @@ func _boar_hud(cx: float) -> void:
 		var at: Vector2 = start.lerp(finish,t)
 		for sign_side: int in [-1,1]:
 			draw_line(_screen(at),_screen(at-axis*0.24+axis.orthogonal()*0.23*sign_side),Color("ffe5ab"),2.0,true)
+
+
+func _team_hud(cx: float) -> void:
+	var squad := v.forest.team
+	if squad.group=="" or v.inside or v.spar.active:
+		return
+	var labels: Dictionary = v.forest.cfg.squad
+	var beast: Vector2 = _screen(v.point("tracks"))+Vector2.UP*34
+	for i: int in range(squad.members.size()):
+		var head: Vector2 = _screen(squad.members[i])+Vector2.UP*74
+		var caption: String = labels[squad.group][i]
+		var action: String = squad.actions[i]
+		if action!="":
+			caption += " · "+str(labels[action])
+			var end: Vector2 = _screen(squad.members[0])+Vector2.UP*35 if action=="heal" else beast
+			draw_line(head+Vector2.DOWN*35,end,JADE if action=="heal" else GOLD,2,true)
+		_text(caption,head,14,IVORY,true,true)
+	if squad.engaged:
+		var status: String = labels.rush % [squad.pressure,int(v.rules.escort.resolve)]
+		if squad.holding or squad.ready():
+			status = labels.hold if squad.holding else labels.ready
+		_panel(Rect2(cx-198,20,396,40))
+		_text(status,Vector2(cx,45),16,GOLD,true,true)
 
 
 func _patrol_panel(fight: VillageSpar, p: GuPractice) -> void:

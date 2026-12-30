@@ -2,6 +2,8 @@ extends RefCounted
 ## 花酒遗藏第二段。村落仍拥有角色、空窍和时钟。仅场内追击在退出或读档时重置。
 const Pack = preload("res://core/combat/jade_pack.gd")
 enum Step { SEALED, CHAMBER, OPEN, JADE, TRACED }
+const Team = preload("res://core/combat/village_team.gd")
+var team: Team = Team.new()
 var winter: int = 0
 var stage: int = Step.SEALED
 var cfg: Dictionary
@@ -117,7 +119,10 @@ func verb(v: VillageWalk, id: String) -> String:
 			if lead.key=="winter":
 				if id=="dorm" and _needs_training(v):
 					return cfg.ui.recover if not _can_wash(v) else cfg.ui.wash
-				return cfg.winter[winter].verb
+				var stop: Dictionary = cfg.winter[winter]
+				if stop.get("breakthrough",false) and v.practice.rank<2 and v.practice.wall>0 and v.power<v.practice.wall_target()-v.practice.wall and v.stones>0 and v.practice.crystal():
+					return cfg.squad.channel
+				return stop.verb
 			return v.exam.training_verb(v) if lead.key=="build" else cfg.ui[lead.key]
 	return ""
 
@@ -163,6 +168,31 @@ func interact(v: VillageWalk, id: String) -> String:
 				var result: String = v.cultivate("rest")
 				return ui.rested if result=="rested" else v.practice.ui.power
 			var stop: Dictionary = cfg.winter[winter]
+			if stop.get("breakthrough",false) and v.practice.rank<2:
+				if v.practice.stone:
+					return cfg.squad.locked
+				var msg: String
+				if v.practice.crystal() and v.practice.wall>0 and v.power<v.practice.wall_target()-v.practice.wall:
+					if v.stones<1:
+						return v.practice.ui.short
+					msg = v.wash(true)
+				elif (v.practice.crystal() and v.power>=1) or (not v.practice.crystal() and _can_wash(v)):
+					msg = v.wash()
+				else:
+					v.cultivate("rest")
+					return cfg.squad.recover
+				if v.practice.rank<2:
+					return msg
+				winter += 1
+				return msg+" "+stop.note
+			if stop.get("claim",false) and v.practice.rank<2:
+				return v.practice.ui.condition
+			if stop.get("battle",false):
+				if not team.ready():
+					return cfg.squad.wait
+				team.holding = true
+			if stop.get("release",false):
+				team.clear()
 			if final_ready():
 				if not v.spar.begin(v.world.arena,v.rules,v.pos):
 					return ui.retry
@@ -224,6 +254,12 @@ func _wake(i: int, v: VillageWalk, alarm: bool) -> void:
 
 ## 靠近两根石柱会同时惊动两群，退远后各自归巢。
 func advance(v: VillageWalk, dt: float) -> String:
+	if stage==Step.TRACED:
+		if v.inside or v.spar.active or winter>=cfg.winter.size():
+			if team.group!="":
+				team.clear()
+		else:
+			team.advance(v,cfg.winter[winter],dt)
 	if stage<Step.OPEN or not v.in_forest():
 		return ""
 	var ui: Dictionary = cfg.ui
