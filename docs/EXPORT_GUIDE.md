@@ -15,7 +15,7 @@
    godot --headless --path . --import
    godot --headless --path . -s res://addons/gut/gut_cmdln.gd -gdir=res://tests -ginclude_subdirs -gexit
    ```
-4. 确认 `project.godot` 主场景为 `res://scenes/render3d/lobby_3d.tscn`（真 2.5D 透视大厅；玩家进入后亦可一键切换至 `2D 俯视大厅` 或 `旧版回合制模式（归档）`）。
+4. 确认 `project.godot` 主场景为 `res://scenes/village/guyue.tscn`（统一融合版 2.5D 古月山寨）。
 
 ---
 
@@ -25,9 +25,9 @@
 2. 推荐设置：
    - **Embed PCK**：开启（生成单个绿色免安装 `.exe`，方便玩家直接下载游玩）。
    - **Architecture**：`x86_64`。
-   - **Include Filters**：`*.json`（**非常重要！** 确保 `data/*.json` 全部打入 PCK 包）。
-   - **Exclude Filters**：`tests/*,tools/*,addons/gut/*,docs/*`（减小成品体积）。
-3. 点击 `导出项目 (Export Project)` 生成 `GuZhenRen.exe`。
+   - **Include Filters**：`*.json,*.gdshaderinc`（**非常重要！** 确保 `data/*.json` 与着色器公共头文件全部打入 PCK 包）。
+   - **Exclude Filters**：`tests/*,tools/*,addons/gut/*,docs/*,build/*,*.md`（减小成品体积）。
+3. 点击 `导出项目 (Export Project)` 生成 `GuZhenRen_v0.1.exe`。
 
 ---
 

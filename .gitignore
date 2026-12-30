@@ -14,6 +14,7 @@ mono_crash.*.json
 
 # 平衡模拟输出与本地调试产物
 tools/output/
+build/
 *.log
 
 # 编辑器与系统临时文件

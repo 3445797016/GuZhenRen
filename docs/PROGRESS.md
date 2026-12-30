@@ -1,5 +1,11 @@
 # 开发进度（PROGRESS）
 
+## 2026-12-30 打包第一版 Windows 绿色测试版 `GuZhenRen_v0.1.exe`（`v0.1.0-alpha`）
+
+- 安装 Godot `4.7.2-stable` 官方导出模板，新增本地忽略的 `export_presets.cfg`（`Embed PCK` 单文件绿色包、`x86_64`、`include_filter="*.json,*.gdshaderinc"`、排除 `tests/*,tools/*,addons/gut/*,docs/*,build/*,*.md`），并将 `build/` 加入 [.gitignore](../.gitignore)、同步更新 [EXPORT_GUIDE.md](EXPORT_GUIDE.md) 默认主场景为 `guyue.tscn`。
+- 导出产物 `build/GuZhenRen_v0.1.exe`（约 `237 MB`，PE32+ x86-64 GUI 可执行文件，SHA-256 `ad20c09fecf113c95d3463f86ef818893c672db1bf2d1646327ca864c4c090ab`）：导出日志 0 报错 0 警告，核对 27/27 `data/*.json` 与 8/8 `.gdshader`/`.gdshaderinc` 均已打入 PCK。
+- 在 `/tmp` 无源码环境下以 Godot `4.7.2` 发布模板实测导出 PCK：无头运行（25 帧）与 OpenGL3 兼容模式渲染（1280×720，30 帧）均 `exit 0` 且零脚本/着色器/资源报错。
+
 ## 2026-12-30 白豕映体、借势掀猪与年中考核
 
 - 结束首猎、取肉喂蛊后，点左上任务卡回学堂宿舍。按 E 炼化未收服的白豕蛊，再按 E 映照筋骨。当天练过会先显示歇宿的口粮消耗。两次增力后去学堂听考规，已练过的旧档沿用身体积累。
