@@ -125,7 +125,24 @@ func test_scout_two_dodges_crack_pickup_and_real_food() -> void:
 	assert_eq(v.destination(),"stone_exit")
 	_go("stone_exit")
 	v.interact()
+	_load_copy()
+	for stop: String in ["gate","dorm","academy","yard"]:
+		assert_eq(v.destination(),stop)
+		_go(stop)
+		if stop=="dorm":
+			v.power = 44
+			var before: int = v.practice.wall
+			v.interact()
+			assert_gt(v.practice.wall,before)
+			assert_eq(v.destination(),"dorm")
+			v.practice.stage = v.practice.book.stages.size()-1
+			v.practice.reset_wall()
+		assert_ne(v.interact(),"")
+		_load_copy()
 	assert_eq(v.destination(),"patrol")
+	var corrupt: Dictionary = v.snapshot()
+	corrupt.forest.winter = 5
+	assert_false(VillageWalk.new().migrate_save(corrupt))
 
 
 func test_guard_blocks_once_and_opens_a_melee_window() -> void:

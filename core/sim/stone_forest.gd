@@ -2,6 +2,7 @@ extends RefCounted
 ## 花酒遗藏第二段。村落仍拥有角色、空窍和时钟。仅场内追击在退出或读档时重置。
 const Pack = preload("res://core/combat/jade_pack.gd")
 enum Step { SEALED, CHAMBER, OPEN, JADE, TRACED }
+var winter: int = 0
 var stage: int = Step.SEALED
 var cfg: Dictionary
 var rules: Dictionary
@@ -69,8 +70,13 @@ func task(v: VillageWalk) -> Dictionary:
 		else:
 			key = "exit"
 		id = cfg[key]
-	elif v.inside or stage==Step.TRACED:
+	elif v.inside:
 		return {}
+	elif stage==Step.TRACED:
+		if winter>=cfg.winter.size():
+			return {}
+		var stop: Dictionary = cfg.winter[winter]
+		return {"id":stop.id,"title":stop.title,"key":"winter"}
 	elif v.exam.force(v)<v.practice.items[v.world.hunt.gu].limit:
 		key = "build"
 		id = v.world.midyear.leads.prepare.id
@@ -108,8 +114,20 @@ func verb(v: VillageWalk, id: String) -> String:
 		if id==cfg.entrance and stage>=Step.CHAMBER:
 			return cfg.ui.enter
 		if lead.get("id","")==id and not lead.is_empty():
+			if lead.key=="winter":
+				if id=="dorm" and _needs_training(v):
+					return cfg.ui.recover if not _can_wash(v) else cfg.ui.wash
+				return cfg.winter[winter].verb
 			return v.exam.training_verb(v) if lead.key=="build" else cfg.ui[lead.key]
 	return ""
+
+
+func _needs_training(v: VillageWalk) -> bool:
+	return v.practice.rank==1 and not v.practice.stone and v.practice.stage<v.practice.book.stages.size()-1
+
+
+func _can_wash(v: VillageWalk) -> bool:
+	return v.middle>=v.rules.brew_yield or v.power>=v.rules.cast_cost
 
 
 func _reset() -> void:
@@ -125,6 +143,15 @@ func interact(v: VillageWalk, id: String) -> String:
 		return ""
 	var ui: Dictionary = cfg.ui
 	if not v.in_forest():
+		if stage==Step.TRACED and id!=cfg.entrance:
+			if id=="dorm" and _needs_training(v):
+				if _can_wash(v):
+					return v.wash()
+				var result: String = v.cultivate("rest")
+				return ui.rested if result=="rested" else v.practice.ui.power
+			var note: String = cfg.winter[winter].note
+			winter += 1
+			return note % v.practice.realm() if id=="academy" else note
 		if id!=cfg.entrance:
 			return v.exam.train(v)
 		var first: bool = stage==Step.SEALED
@@ -300,7 +327,7 @@ func snapshot() -> Dictionary:
 	var days: Dictionary = {}
 	for i: int in cleared:
 		days[str(i)] = cleared[i]
-	return {"stage":stage,"taken":taken,"days":days,"drops":drops,"guard":guard}
+	return {"winter":winter,"stage":stage,"taken":taken,"days":days,"drops":drops,"guard":guard}
 
 
 func _integer(x: Variant, low: int, high: int) -> bool:
@@ -316,6 +343,11 @@ func restore(data: Variant, day: int, blocked: Array[Rect2]) -> bool:
 	if not data.get("days",{}) is Dictionary or not data.get("drops",{}) is Dictionary:
 		return false
 	stage = int(data.get("stage",0))
+	if not _integer(data.get("winter",0),0,cfg.winter.size()):
+		return false
+	winter = int(data.get("winter",0))
+	if winter>0 and stage!=Step.TRACED:
+		return false
 	guard = int(data.get("guard",rules.guard))
 	taken = data.get("taken",false)
 	if stage==Step.SEALED and taken or stage>=Step.OPEN and not taken:
