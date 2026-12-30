@@ -717,11 +717,15 @@ func migrate_save(value: Variant) -> bool:
 	var valid: bool = next_forest.restore(value.get("forest",{}),next.day,blocks)
 	for index: int in range(next_forest.winter):
 		if next_forest.cfg.winter[index].get("breakthrough",false) and next.rank<2:
-			return false
+			valid = false
 	if next_forest.stage>Forest.Step.SEALED:
 		valid = valid and next_exam.stage=="done" and next.physique.get(world.hunt.gu,0)>=next.items[world.hunt.gu].limit
 	if underground:
 		valid = valid and next_forest.stage>=Forest.Step.CHAMBER and next_forest.area(next_forest.stage).has_point(restored)
+	if next_forest.volume.recall>0 and (inside or not extras.paid or track in [3,4,5]):
+		valid = false
+	if next_forest.volume.chapter>152 and next.rank<3 and not next.stone:
+		valid = false
 	if not valid:
 		inside = prior
 		return false

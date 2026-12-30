@@ -25,6 +25,7 @@ var v: VillageWalk
 var ui: Dictionary
 var cam: Camera3D
 var expanded: bool = false
+var folio: int = 0
 var toast: String
 var timer: float = 0.0
 var _hot: Dictionary = {}
@@ -74,6 +75,17 @@ func click(p: Vector2) -> bool:
 		if not _hot[id].has_point(p):
 			continue
 		match id:
+			"_recall":
+				v.forest.volume.recall = 0 if v.forest.volume.recall>0 else 24
+				v.trail.clear()
+				turn_page(0)
+			"_journal": turn_page(0)
+			"_previous": turn_page(-1)
+			"_next": turn_page(1)
+			"_visit":
+				var place: String = v.world.volume.rows[folio-1].id
+				folio = 0
+				navigate.emit(place)
 			"_map": map_toggle.emit()
 			"_regions": regions_requested.emit()
 			"_atlas": atlas_toggle.emit()
@@ -89,7 +101,7 @@ func click(p: Vector2) -> bool:
 			"_go_world": scene_requested.emit(SCENE_WORLD)
 			_: navigate.emit(id)
 		return true
-	return expanded
+	return expanded or folio>0
 
 
 func say(msg: String) -> void:
@@ -108,6 +120,8 @@ func _screen(p: Vector2, height: float = 0.0) -> Vector2:
 
 
 func _focus_site() -> String:
+	if v.forest.volume.recall>0:
+		return v.destination()
 	var task: Dictionary = v.exam.lead(v)
 	if not task.is_empty():
 		return task.id
@@ -120,6 +134,9 @@ func _draw() -> void:
 	if not is_instance_valid(cam) or not cam.is_inside_tree() or size.x<124 or size.y<185:
 		return
 	_hot.clear()
+	if folio>0:
+		_journal()
+		return
 	if expanded:
 		_draw_map()
 		return
@@ -140,7 +157,7 @@ func _draw() -> void:
 		_text(ui.sea % int(v.power+v.middle),Vector2(32,130),15,JADE)
 		_text(ui.money % v.stones,Vector2(177,130),15)
 	_panel(Rect2(size.x-237,18,215,92))
-	_text(v.forest.cfg.ui.name if v.in_forest() else (ui.cave if v.inside else ui.title),Vector2(size.x-130,51),27,GOLD,true,true)
+	_text(v.forest.cfg.ui.name if v.in_forest() else (ui.cave if v.inside else (v.world.volume.ui.ice if v.forest.volume.chapter>=199 else ui.title)),Vector2(size.x-130,51),27,GOLD,true,true)
 	_tag("_map",ui.map,Vector2(size.x-130,84),179,IVORY,34)
 	_tag("_atlas",ui.atlas,Vector2(size.x-130,171),179,GOLD,36)
 	_tag("_practice",v.practice.ui.enter,Vector2(size.x-130,214),179,JADE,36)
@@ -207,7 +224,7 @@ func _draw() -> void:
 	if goal!="":
 		_hot["_goal"]=objective
 	var cx: float = size.x/2
-	if near!="" and not field and v.rush.phase=="" and not v.spar.active and not (near==v.world.arena.field and v.passed()):
+	if not v.forest.volume.running and near!="" and not field and v.rush.phase=="" and not v.spar.active and not (near==v.world.arena.field and v.passed()):
 		var verb: String = ui.action + " · " + str(v.world.places[near].name)
 		var exam_verb: String = v.exam.verb(v,near)
 		var forest_verb: String = v.forest.verb(v,near)
@@ -231,10 +248,17 @@ func _draw() -> void:
 		if v.rush.phase in ["","open"]:
 			_tag("_blade",ui.attack,Vector2(size.x-113,size.y-90),168,JADE,48)
 	_team_hud(cx)
+	if v.forest.volume.running:
+		_warnings(cx)
+	elif not v.spar.active:
+		_tag("_journal",v.world.volume.ui.read,Vector2(size.x-130,298),179,GOLD,32,15)
 	if timer>0 and not (v.spar.active and timer<2.7):
 		var width: float = minf(size.x-50,_font.get_string_size(toast,HORIZONTAL_ALIGNMENT_LEFT,-1,18).x+54)
-		_panel(Rect2(cx-width/2,size.y-182,width,46))
-		_text(toast,Vector2(cx,size.y-152),18,IVORY,true)
+		var limit: int = maxi(10,int((size.x-104)/19))
+		var lines: int = maxi(1,ceili(float(toast.length())/limit))
+		_panel(Rect2(cx-width/2,size.y-182-24*(lines-1),width,46+24*(lines-1)))
+		for i: int in range(lines):
+			_text(toast.substr(i*limit,limit),Vector2(cx,size.y-152-24*(lines-1-i)),18,IVORY,true)
 	var hint: String = v.world.combat.tactics if v.spar.active else ui.arrows
 	if v.spar.active and v.spar.final_exam:
 		hint = v.world.combat.jade_hint if v.spar.jade_hits>0 else v.world.combat.final_hint
@@ -248,7 +272,86 @@ func _draw() -> void:
 		elif v.rush.phase!="" and maxf(v.power,v.middle)<v.rules.cast_cost:
 			hint = v.world.hunt.retreat
 		_panel(Rect2(cx-236,size.y-46,472,36))
+	if v.forest.volume.running:
+		hint = v.world.volume.ui.counter if v.forest.volume.opening else v.world.volume.ui.dodge
+		if not v.forest.volume.opening and v.forest.volume.event.shape=="ring":
+			hint = v.world.volume.ui.safe
+	elif v.paid and v.relic==0 and v.forest.volume.recall==0:
+		hint = v.world.volume.ui.hint
+	elif v.forest.volume.departed():
+		hint = v.world.volume.ui.done
 	_text(hint,Vector2(cx,size.y-20),16,IVORY,true)
+
+
+## 纪事页只读，回访不会发放章节奖励。
+func turn_page(delta: int) -> void:
+	if delta==0:
+		if folio>0:
+			folio = 0
+		elif v.forest.volume.recall>0:
+			folio = v.forest.volume.recall
+		elif v.forest.winter==v.forest.cfg.winter.size():
+			folio = mini(199,v.forest.volume.chapter)
+		else:
+			folio = 1
+	else:
+		folio = clampi(folio+delta,1,199)
+	_hot.clear()
+	queue_redraw()
+
+
+func _journal() -> void:
+	var row: Dictionary = v.world.volume.rows[folio-1]
+	var labels: Dictionary = v.world.volume.ui
+	var middle: Vector2 = size*0.5
+	var w: float = minf(size.x-40,730)
+	draw_rect(Rect2(Vector2.ZERO,size),Color("020c0dcc"))
+	_panel(Rect2(middle-Vector2(w/2,165),Vector2(w,330)))
+	_text(labels.book % [folio,row.title],middle+Vector2.UP*113,24,GOLD,true,true)
+	if v.paid and not v.inside and v.hunt in [0,6] and not v.forest.volume.running and not v.spar.active:
+		_tag("_recall",labels.cancel if v.forest.volume.recall>0 else labels.resume,middle+Vector2.UP*73,258,GOLD,32,15)
+	else:
+		_text(labels.page % [v.world.places[row.id].name,int(row.page)],middle+Vector2.UP*73,16,JADE,true)
+	var line: int = maxi(10,int((w-64)/19))
+	var note: String = row.note
+	for i: int in range(0,note.length(),line):
+		_text(note.substr(i,line),middle+Vector2(-w/2+32,-29+28*floori(float(i)/line)),18)
+	_tag("_previous","‹",middle+Vector2(-w*0.32,78),62)
+	_tag("_next","›",middle+Vector2(w*0.32,78),62)
+	if v.revealed(row.id) and v.local(row.id):
+		_tag("_visit",v.world.places[row.id].name,middle+Vector2(0,78),170,JADE)
+	_tag("_journal",labels.guide,middle+Vector2(0,132),minf(w-10,440),GOLD,34,14)
+
+
+func _warnings(cx: float) -> void:
+	var fight := v.forest.volume
+	var style: Dictionary = fight.event
+	var tint: Color = Color(style.color)
+	var center: Vector2 = _screen(fight.target)
+	if not fight.opening:
+		var r: float = fight.rules.radius
+		var span: float = fight.rules.line
+		var points: PackedVector2Array = []
+		if style.shape=="line":
+			var forward: Vector2 = fight.axis*span
+			var side: Vector2 = fight.axis.orthogonal()*r
+			for corner: Vector2 in [forward+side,forward-side,-forward-side,-forward+side]:
+				points.append(_screen(fight.target+corner))
+		else:
+			for i: int in range(48):
+				var dir: Vector2 = Vector2.RIGHT.rotated(TAU*i/48)
+				points.append(_screen(fight.target+dir*r))
+				if style.shape=="ring":
+					draw_circle(_screen(fight.target+dir*float(fight.rules.outer)),2,JADE)
+		draw_colored_polygon(points,Color(tint,0.34))
+		points.append(points[0])
+		draw_polyline(points,tint,2.0,true)
+		draw_arc(center,15,0,TAU*fight.time_left/fight.rules.windup,32,tint,3,true)
+	else:
+		draw_circle(center,16,JADE,false,3,true)
+		_tag("_punch",v.world.combat.punch,Vector2(size.x-114,size.y-150),162,GOLD)
+	_panel(Rect2(cx-184,15,368,46))
+	_text(v.world.volume.ui.summary % [style.name,fight.turns,int(style.turns),fight.guard],Vector2(cx,44),17,tint,true,true)
 
 
 func _draw_route() -> void:
@@ -413,6 +516,8 @@ func _combat(near: String) -> void:
 	draw_rect(Rect2(32,170,v.power*width,6),Color("58bf8d"))
 	draw_rect(Rect2(32+v.power*width,170,v.middle*width,6),Color("bfe6e4"))
 	var cx: float = size.x*0.5
+	if v.forest.volume.running:
+		return
 	if v.in_forest():
 		StoneHud.draw_combat(self)
 		return

@@ -101,6 +101,14 @@ func _keyboard() -> Vector2:
 
 
 func _sky() -> void:
+	if v.south.era()<3 and not v.inside and v.forest.volume.recall==0:
+		match v.forest.volume.chapter:
+			194,195,197,198:
+				sky_tint.color = Color("a50e2330")
+				return
+			196,199,200:
+				sky_tint.color = Color("9eeaff47")
+				return
 	match v.south.era():
 		3: sky_tint.color = Color("64488422")
 		4: sky_tint.color = Color("1a225d4a")
@@ -183,6 +191,21 @@ func _leave_south(target: String="") -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if is_instance_valid(hud) and hud.folio>0:
+		if event is InputEventKey and event.pressed and not event.echo:
+			match event.keycode:
+				KEY_LEFT: hud.turn_page(-1)
+				KEY_RIGHT: hud.turn_page(1)
+				KEY_UP: hud.turn_page(-10)
+				KEY_DOWN: hud.turn_page(10)
+				KEY_ESCAPE, KEY_B: hud.turn_page(0)
+		elif event is InputEventMouseButton and event.pressed:
+			if event.button_index==MOUSE_BUTTON_LEFT:
+				hud.click(event.position)
+			elif event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
+				hud.turn_page(1 if event.button_index==MOUSE_BUTTON_WHEEL_DOWN else -1)
+		get_viewport().set_input_as_handled()
+		return
 	if excursion!=null:
 		if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_TAB:
 			_leave_south()
@@ -197,7 +220,7 @@ func _input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
-	if atlas.visible or hud.expanded or book.visible:
+	if hud.folio>0 or atlas.visible or hud.expanded or book.visible:
 		return
 	var dt: float = minf(delta,0.08)
 	_cooldown = maxf(0,_cooldown-dt)
@@ -223,7 +246,10 @@ func _process(delta: float) -> void:
 		_dirty = true
 	var before: float = v.power
 	var shots: int = v.spar.blades
+	var old_chapter: int = v.forest.volume.chapter
 	var result: String = v.advance(dt)
+	if old_chapter!=v.forest.volume.chapter:
+		_save()
 	if v.in_forest() and result!="":
 		_dirty = true
 	art.update_actor(v,shift,dt)
@@ -269,6 +295,9 @@ func _unhandled_input(event: InputEvent) -> void:
 				KEY_F11:
 					var win: Window = get_window()
 					win.mode = Window.MODE_WINDOWED if win.mode == Window.MODE_FULLSCREEN else Window.MODE_FULLSCREEN
+				KEY_B:
+					if not v.spar.active and not v.forest.volume.running:
+						hud.turn_page(0)
 				KEY_G: _atlas()
 				KEY_H: _practice()
 				KEY_1: _invoke(0)
@@ -388,6 +417,11 @@ func _go(id: String) -> void:
 func _interact() -> void:
 	if hud.expanded or _entrance_time>0 or v.spar.active:
 		return
+	if v.forest.volume.running:
+		return
+	if v.forest.volume.departed() and not v.inside and v.nearest()=="gate":
+		_regions()
+		return
 	if v.passed() and v.nearest()=="patrol" and v.spar.begin(v.world.patrol,v.rules,v.pos):
 		v.trail.clear()
 		v.spar.scale_trial(v.practice)
@@ -412,6 +446,10 @@ func _action(kind: String) -> void:
 	if hud.expanded or book.visible or v.step<v.world.abilities.blade:
 		return
 	var labels: Dictionary = v.world.combat
+	if v.forest.volume.running:
+		if kind=="punch":
+			_volume_hit(true)
+		return
 	if v.in_forest():
 		if kind=="spar":
 			var note: String = v.forest.protect(v)
@@ -545,8 +583,29 @@ func _stone_attack(melee: bool) -> void:
 	_save()
 
 
+func _volume_hit(melee: bool) -> void:
+	var story := v.forest.volume
+	if not story.opening or _cooldown>0:
+		return
+	var mark: Vector2 = story.target
+	var note: String = story.counter(v,melee)
+	hud.say(note)
+	if note==story.cfg.ui.short:
+		return
+	v.facing = v.pos.direction_to(mark)
+	if melee:
+		art.punch(v.facing)
+	else:
+		_blade(v.pos,mark,v.last_strong)
+	_cooldown = v.rules.spar.punch_delay
+	_save()
+
+
 func _attack() -> void:
 	if book.visible or hud.expanded or _cooldown>0 or v.step<v.world.abilities.blade:
+		return
+	if v.forest.volume.running:
+		_volume_hit(false)
 		return
 	if v.practice.count(v.practice.book.blade)==0:
 		hud.say(v.practice.ui.missing)
@@ -601,6 +660,7 @@ func _blade(start: Vector2, end: Vector2, strong: bool, offset: float = 0.0, eff
 
 
 func _save() -> void:
+	_sky()
 	_save_time = 0.0
 	_dirty = false
 	if not persist:
