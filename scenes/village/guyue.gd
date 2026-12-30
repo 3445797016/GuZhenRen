@@ -28,9 +28,17 @@ var active_slot: int = 0
 var _last_save_err: String = ""
 var _last_rush_phase: String = ""
 var _last_spar_hurt: float = 0.0
-var _hitstop: float = 0.0
-var _shake: float = 0.0
-var _shake_rng: RandomNumberGenerator = RandomNumberGenerator.new()
+var juice: VillageJuice = VillageJuice.new()
+var _hitstop: float:
+	get:
+		return juice.hitstop
+	set(val):
+		juice.hitstop = val
+var _shake: float:
+	get:
+		return juice.shake
+	set(val):
+		juice.shake = val
 
 
 func _ready() -> void:
@@ -57,7 +65,6 @@ func _ready() -> void:
 	cam.current = true
 	var layer: CanvasLayer = CanvasLayer.new()
 	add_child(layer)
-	_shake_rng.seed = 20261230
 	fx.cam = cam
 	layer.add_child(fx)
 	hud.cam = cam
@@ -245,9 +252,7 @@ func _process(delta: float) -> void:
 		return
 	var dt: float = minf(delta,0.08)
 	_step_camera_shake(dt)
-	var visual_freeze: bool = _hitstop > 0.0
-	if visual_freeze:
-		_hitstop = maxf(0.0, _hitstop - dt)
+	var visual_freeze: bool = juice.consume_hitstop(dt)
 	_cooldown = maxf(0,_cooldown-dt)
 	_entrance_time = maxf(0,_entrance_time-dt)
 	var input: Vector2 = stick.output_vector if stick.visible and not stick.output_vector.is_zero_approx() else _keyboard()
@@ -584,14 +589,12 @@ func _on_rebirth() -> void:
 
 
 func _sync_ambience() -> void:
-	if not is_instance_valid(AudioManager):
-		return
-	if excursion != null:
-		AudioManager.set_ambience("wild")
-	elif v.inside:
-		AudioManager.set_ambience("cavern")
-	else:
-		AudioManager.set_ambience("village")
+	var mode: String = "wild" if excursion != null else ("cavern" if v.inside else "village")
+	if is_instance_valid(AudioManager):
+		AudioManager.set_ambience(mode)
+	if fx != null:
+		fx.atmosphere_enabled = bool(GameState.meta.settings.get("village_atmosphere", true)) if GameState != null and GameState.meta != null else true
+		fx.set_atmosphere(mode)
 
 
 func _load_slot(slot: int, refresh_ui: bool = true) -> void:
@@ -913,31 +916,21 @@ func _save() -> void:
 
 
 func _add_juice(shake: float, hitstop: float = 0.0) -> void:
-	_shake = clampf(maxf(_shake, shake), 0.0, 1.0)
-	_hitstop = clampf(maxf(_hitstop, hitstop), 0.0, 0.09)
+	juice.trigger(shake, hitstop)
 
 
 func _step_camera_shake(dt: float) -> void:
-	if _shake <= 0.005:
-		_reset_camera_shake()
-		return
-	var amp: float = _shake * _shake * 0.42
-	cam.h_offset = _shake_rng.randf_range(-amp, amp)
-	cam.v_offset = _shake_rng.randf_range(-amp, amp)
-	_shake = maxf(0.0, _shake - dt * 3.8)
+	juice.step_shake(cam, dt)
 
 
 func _reset_camera_shake() -> void:
-	_shake = 0.0
-	_hitstop = 0.0
-	if cam != null:
-		cam.h_offset = 0.0
-		cam.v_offset = 0.0
+	juice.reset(cam)
 
 
 func _exit_tree() -> void:
 	_reset_camera_shake()
 	if fx != null:
+		fx.set_atmosphere("")
 		fx.clear_all()
 	if _dirty or excursion!=null:
 		_save()

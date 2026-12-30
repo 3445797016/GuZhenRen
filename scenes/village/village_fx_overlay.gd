@@ -4,17 +4,57 @@ extends Control
 
 const MAX_POPUPS: int = 24
 const OUTLINE_COL: Color = Color(0.03, 0.06, 0.05, 0.90)
+const MOTE_COUNT: int = 26
 
 var cam: Camera3D = null
+var atmosphere_mode: String = ""
+var atmosphere_enabled: bool = true
 var _popups: Array[Dictionary] = []
+var _motes: Array[Dictionary] = []
 var _hurt_flash: float = 0.0
 var _font: Font = null
+var _mote_time: float = 0.0
 
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_font = ThemeDB.fallback_font
+	_init_motes()
+
+
+func _init_motes() -> void:
+	_motes.clear()
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 20261231
+	for i: int in range(MOTE_COUNT):
+		_motes.append({
+			"nx": rng.randf(),
+			"ny": rng.randf(),
+			"speed_x": rng.randf_range(0.008, 0.026),
+			"speed_y": rng.randf_range(-0.022, 0.018),
+			"phase": rng.randf_range(0.0, TAU),
+			"radius": rng.randf_range(1.6, 4.2),
+			"alpha": rng.randf_range(0.18, 0.48),
+			"warm": i % 3 == 0,
+		})
+
+
+## 切换水墨氛围微尘模式（"" / "village" / "cavern" / "wild"）。
+func set_atmosphere(mode: String) -> void:
+	if atmosphere_mode == mode:
+		return
+	atmosphere_mode = mode
+	if _motes.is_empty():
+		_init_motes()
+	queue_redraw()
+
+
+## 返回当前活跃微尘数量（便于单元测试核验）。
+func get_mote_count() -> int:
+	if not atmosphere_enabled or atmosphere_mode.is_empty():
+		return 0
+	return _motes.size()
 
 
 ## 在 3D 世界坐标上方弹出一条描边浮字（支持暴击弹性放大与背面剔除）。
@@ -54,9 +94,26 @@ func get_popup_count() -> int:
 	return _popups.size()
 
 
-## 推进飘字动画与受击红闪（独立于 hitstop，确保画面流畅）。
+## 推进飘字动画、微尘飘动与受击红闪（独立于 hitstop，确保画面流畅）。
 func step(dt: float) -> void:
 	var dirty: bool = false
+	if atmosphere_enabled and not atmosphere_mode.is_empty() and not _motes.is_empty():
+		_mote_time += dt
+		for m: Dictionary in _motes:
+			var nx: float = float(m["nx"]) + float(m["speed_x"]) * dt
+			var ny: float = float(m["ny"]) + float(m["speed_y"]) * dt
+			if atmosphere_mode == "wild":
+				nx += 0.018 * dt
+				ny += 0.008 * sin(_mote_time * 1.4 + float(m["phase"])) * dt
+			elif atmosphere_mode == "cavern":
+				ny -= 0.012 * dt
+				nx += 0.006 * sin(_mote_time * 0.9 + float(m["phase"])) * dt
+			else:
+				ny += 0.009 * dt
+				nx += 0.008 * sin(_mote_time * 1.1 + float(m["phase"])) * dt
+			m["nx"] = fposmod(nx, 1.0)
+			m["ny"] = fposmod(ny, 1.0)
+		dirty = true
 	if _hurt_flash > 0.0:
 		_hurt_flash = maxf(0.0, _hurt_flash - dt * 2.6)
 		dirty = true
@@ -78,6 +135,19 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
+	if atmosphere_enabled and not atmosphere_mode.is_empty() and size.x > 1.0 and size.y > 1.0:
+		var cool: Color = Color("99e9ce") if atmosphere_mode == "village" else (Color("67c7b4") if atmosphere_mode == "cavern" else Color("e4efd9"))
+		var warm: Color = Color("f4d898") if atmosphere_mode == "village" else (Color("ff926b") if atmosphere_mode == "cavern" else Color("d8c599"))
+		for m: Dictionary in _motes:
+			var col: Color = warm if bool(m["warm"]) else cool
+			var pulse: float = 0.72 + 0.28 * sin(_mote_time * 1.6 + float(m["phase"]))
+			col.a = float(m["alpha"]) * pulse
+			var p: Vector2 = Vector2(float(m["nx"]) * size.x, float(m["ny"]) * size.y)
+			var r: float = float(m["radius"])
+			if atmosphere_mode == "village" and bool(m["warm"]):
+				draw_circle(p, r * 1.75, Color(col.r, col.g, col.b, col.a * 0.25))
+			draw_circle(p, r, col)
+
 	if _hurt_flash > 0.005:
 		var a: float = _hurt_flash * 0.28
 		var edge: float = 52.0

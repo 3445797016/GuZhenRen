@@ -43,11 +43,22 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	for p: AudioStreamPlayer in _players:
 		if is_instance_valid(p):
+			p.stream_paused = true
 			p.stop()
 			p.stream = null
+	_players.clear()
 	if _ambience_player != null and is_instance_valid(_ambience_player):
+		_ambience_player.stream_paused = true
 		_ambience_player.stop()
 		_ambience_player.stream = null
+	_ambience_player = null
+	for k: Variant in _ambience_streams.keys():
+		var w: AudioStreamWAV = _ambience_streams[k] as AudioStreamWAV
+		if w != null:
+			w.loop_mode = AudioStreamWAV.LOOP_DISABLED
+	_ambience_streams.clear()
+	_streams.clear()
+	current_ambience = ""
 
 
 ## 更新主音量（0.0 静音，1.0 满音量）并可同步至 MetaProgress 与环境音。

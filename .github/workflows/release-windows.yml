@@ -94,8 +94,8 @@ jobs:
           application/icon=""
           application/console_wrapper_icon=""
           application/icon_interpolation=4
-          application/file_version="0.3.0.0"
-          application/product_version="0.3.0.0"
+          application/file_version="0.4.0.0"
+          application/product_version="0.4.0.0"
           application/company_name="GuZhenRen"
           application/product_name="蛊途"
           application/file_description="蛊途 · 青茅山古月山寨 测试版"
@@ -149,6 +149,7 @@ jobs:
           > **提示**：首次启动因未购置代码签名证书，Windows Defender SmartScreen 可能弹出「未知发布者」提示，点击 **「更多信息」→「仍要运行」** 即可。
 
           ### 本版包含内容
+          - **收口与氛围精修（P2）**：新增山寨/溶洞/荒野三态水墨微尘氛围（单 pass 26 颗，支持宽屏无接缝回绕）；抽离 \`VillageJuice\` 独立震屏顿帧模块；收紧 \`AudioManager\` 退出清理（关闭循环标志并释放流字典，无源码 PCK 无头与 OpenGL3 冒烟零泄漏）；同步更新 \`README.md\` 与 \`docs/EXPORT_GUIDE.md\`
           - **体验精修（P1）**：内嵌开源思源黑体/宋体精简子集（约 \`2.4 MB\`，告别缺字与字体漂移）；统一「五域舆图」与「南疆 16 站远行详图」8 处互通节点口径并打通双向一键切图；新增 3D 投影飘字、受击红闪、纯视觉顿帧、衰减震屏与野猪/角色受击闪白
           - **音画瘦身与内测护航（P0）**：程序化山寨/溶洞/荒野循环环境音与 10 项关键音效；窗口图标；大图 Lossy WebP 瘦身与图集懒加载；3 存档槽位（槽 1 兼容原档）+ \`.bak1/.bak2\` 滚动备份恢复 + 一键复制诊断摘要；\`F1\`/\`?\` 键位速查卡
           - **统一主世界**：2.5D 古月山寨（开窍大典、月刃考核、花酒遗藏、山下猎径野猪冲撞与小光蛊合击、白豕映体与年中考核两条路线）

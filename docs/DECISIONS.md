@@ -1,5 +1,14 @@
 # 设计与架构决策记录（DECISIONS）
 
+## 2026-12-30 `v0.4.0-alpha` P2 优化（微尘氛围 / `VillageJuice` 抽离 / 退出清理边界）
+
+- **问题**：山寨与地下溶洞切换时缺少轻量视觉氛围呼应；`guyue.gd` 承载了内联的震屏/顿帧状态字段；强制退出偶现 2 条 `AudioStreamWAV`/`AudioStreamPlaybackWAV` 的 `ObjectDB` 提示；`README.md` 与 `EXPORT_GUIDE.md` 尚未同步前两轮新增功能。
+- **决定**：
+  1. **单 pass 2D 微尘而非 3D 粒子节点**：复用 [VillageFxOverlay](../scenes/village/village_fx_overlay.gd) 绘制 26 颗确定性微尘（`village`/`cavern`/`wild`），零 `GPUParticles3D` 着色器兼容风险且天然适配任意宽屏比例。
+  2. **低风险抽离**：新建 [VillageJuice](../scenes/village/village_juice.gd) 承接纯视觉顿帧与震屏计算，在 `guyue.gd` 通过 `_hitstop` / `_shake` 属性代理保留 100% 既有测试契约；暂不强拆高耦合且全绿的 `village_walk.gd` 与 `village_spar.gd`，避免引入回归风险。
+  3. **如实记录音频退出边界**：[audio_manager.gd](../autoload/audio_manager.gd) 已完整停播、关闭循环标志并释放字典，但在 `--quit-after 15` 极端短帧强退时 Godot `4.7.2` dummy 音频线程仍可能保留一帧播放引用；该现象不属于运行时泄漏，记录于文档而不添加 hack 延时退出。
+- **理由**：在严控改动风险的前提下提升画面氛围、代码整洁度与文档一致性，让对外测试包（`v0.4.0-alpha`）收口稳定。
+
 ## 2026-12-30 `v0.3.0-alpha` P1 优化（内嵌字体子集 / 双图映射 / 纯视觉顿帧）
 
 - **问题**：游戏默认依赖宿主系统的 `KaiTi` 与 Godot 拉丁回退字体，跨机渲染不稳定；「五域舆图 (`Tab`)」与「南疆 16 站远行详图」虽共存但缺少口径说明与双向快捷跳转；古月山寨内的草人考核、演武场切磋与猎径野猪战缺少飘字、震屏与受击顿帧反馈。

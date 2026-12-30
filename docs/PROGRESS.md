@@ -1,5 +1,16 @@
 # 开发进度（PROGRESS）
 
+## 2026-12-30 `v0.4.0-alpha` 第三轮 P2 优化（氛围微尘 / 顿帧模块抽离 / 退出清理 / 文档收口）
+
+- **三态水墨微尘氛围**：在 [VillageFxOverlay](../scenes/village/village_fx_overlay.gd) 新增 `set_atmosphere(mode)`（单 pass 26 颗确定性微尘，`village` 暖竹粉与灵光 / `cavern` 青赤微光孢子 / `wild` 旷野风尘，支持 `1280×720`、`1920×1080`、`2400×1080` 宽屏无缝回绕及可选设置 `village_atmosphere`），与 [guyue.gd](../scenes/village/guyue.gd) 的 `_sync_ambience()` 实时联动。
+- **模块抽离与兼容代理**：新增 [VillageJuice](../scenes/village/village_juice.gd) 封装相机震屏强度/衰减、纯视觉顿帧消费与安全归零逻辑；`guyue.gd` 保留 `_hitstop` / `_shake` 属性代理与原有回调入口，零破坏兼容已有测试。
+- **音频退出清理排查与收紧**：经 `--verbose` 定位此前强退时的 2 条 `ObjectDB` 提示源于 `AudioStreamWAV` / `AudioStreamPlaybackWAV`（Godot `4.7.2` dummy 音频线程与循环流退出竞争）；已在 [audio_manager.gd](../autoload/audio_manager.gd) `_exit_tree()` 中增加 `stream_paused = true`、停止清空全部播放器、关闭 `LOOP_FORWARD` 并清空流字典，无源码 PCK 无头与 OpenGL3 冒烟均零泄漏退出（极短 `--quit-after 15` 强退时偶有 dummy 音频线程竞争提示，非运行时内存泄漏）。
+- **文档与打包指引更新**：全面更新 [README.md](../README.md) 与 [EXPORT_GUIDE.md](EXPORT_GUIDE.md)（补全 `F1` 速查、3 槽位 `.bak1`/`.bak2`、双中文字体子集重建、`*.json,*.gdshaderinc` 导出过滤与 GitHub Actions 标签发布流程）。
+- **验收数据（Godot `4.7.2-stable` + GUT `v9.7.1`）**：
+  - 新增 [test_p2_polish.gd](../tests/core/test_p2_polish.gd)（3 项测试），全量 GUT 回归：**48 个测试脚本、278/278 项测试、27,901 条断言全绿（54.023s），0 失败、0 警告、0 孤儿节点**。
+  - 6 场景无头冒烟全部 `exit 0`（`qingmao.tscn`、`lobby_3d.tscn`、`survivor_lobby.tscn`、`ui/main.tscn` 零警告；`guyue.tscn` 与 `battle_3d.tscn` 在 `--quit-after 15` 强退竞争下偶现既有 2 条 `ObjectDB` 提示）。
+  - 本地导出 `build/GuZhenRen_v0.4.exe`：**`214,141,624` 字节（`204.22 MiB`）**，PCK 约 **`101 MiB`**（含 `27/27` `data/*.json`、`8/8` 着色器与两份思源中文字体子集）；`/tmp` 无源码 PCK 冒烟（无头 25 帧与 OpenGL3 兼容模式 1280×720 30 帧）均 **`exit 0` 且零 `ObjectDB` 泄漏**。
+
 ## 2026-12-30 `v0.3.0-alpha` 第二轮 P1 体验精修（内嵌中文字体 / 双图互通 / 战斗打击感）
 
 - **内嵌开源中文字体（零缺字 / 跨平台一致排版）**：新增可复现子集化脚本 [subset_font.py](../tools/subset_font.py)，从思源黑体与思源宋体（SIL OFL-1.1，附 `assets/fonts/OFL.txt`）提取覆盖全仓库 `data/`、`core/`、`scenes/`、`ui/`、`autoload/` 与文档的全部唯一字符生成 `noto_sans_sc_subset.otf`（约 `1.0 MiB`）与 `noto_serif_sc_subset.otf`（约 `1.4 MiB`）；在 [project.godot](../project.godot) 配置 `gui/theme/custom_font`，并在 [village_hud.gd](../scenes/village/village_hud.gd)、[region_guide.gd](../scenes/village/region_guide.gd)、[village_title_overlay.gd](../scenes/village/village_title_overlay.gd) 接入宋体标题/铭牌。
