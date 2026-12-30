@@ -1,0 +1,165 @@
+name: Release Windows EXE
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        description: "Release tag name (e.g. v0.1.0-alpha)"
+        required: true
+        default: "v0.1.0-alpha"
+
+permissions:
+  contents: write
+
+env:
+  GODOT_VERSION: "4.7.2-stable"
+  GODOT_TEMPLATE_DIR: "4.7.2.stable"
+
+jobs:
+  build-windows:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Godot 4.7.2-stable and Windows export template
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.local/bin" "$HOME/.local/share/godot/export_templates/$GODOT_TEMPLATE_DIR"
+          curl -fsSL -o /tmp/godot.zip \
+            "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+          unzip -q -o /tmp/godot.zip -d /tmp/godot_bin
+          GODOT_EXE="$(find /tmp/godot_bin -maxdepth 1 -type f -name 'Godot_v*_linux.x86_64' | head -n 1)"
+          cp "$GODOT_EXE" "$HOME/.local/bin/godot"
+          chmod +x "$HOME/.local/bin/godot"
+          rm -rf /tmp/godot.zip /tmp/godot_bin
+
+          curl -fsSL -o /tmp/templates.tpz \
+            "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_export_templates.tpz"
+          unzip -j -q -o /tmp/templates.tpz \
+            templates/version.txt \
+            templates/windows_release_x86_64.exe \
+            templates/windows_release_x86_64_console.exe \
+            -d "$HOME/.local/share/godot/export_templates/$GODOT_TEMPLATE_DIR"
+          rm -f /tmp/templates.tpz
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Write export preset and import resources
+        run: |
+          set -euo pipefail
+          TAG="${GITHUB_REF_NAME}"
+          if [ "${GITHUB_EVENT_NAME}" = "workflow_dispatch" ]; then
+            TAG="${{ github.event.inputs.tag_name }}"
+          fi
+          SAFE_TAG="$(echo "$TAG" | tr -cd 'A-Za-z0-9._-')"
+          EXE_NAME="GuZhenRen_${SAFE_TAG}.exe"
+          echo "RELEASE_TAG=$TAG" >> "$GITHUB_ENV"
+          echo "EXE_NAME=$EXE_NAME" >> "$GITHUB_ENV"
+
+          cat > export_presets.cfg <<EOF
+          [preset.0]
+
+          name="Windows Desktop"
+          platform="Windows Desktop"
+          runnable=true
+          advanced_options=false
+          dedicated_server=false
+          custom_features=""
+          export_filter="all_resources"
+          include_filter="*.json,*.gdshaderinc"
+          exclude_filter="tests/*,tools/*,addons/gut/*,docs/*,build/*,*.md"
+          export_path="build/${EXE_NAME}"
+          encryption_include_filters=""
+          encryption_exclude_filters=""
+          encrypt_pck=false
+          encrypt_directory=false
+          script_export_mode=2
+
+          [preset.0.options]
+
+          custom_template/debug=""
+          custom_template/release=""
+          debug/export_console_wrapper=0
+          binary_format/embed_pck=true
+          texture_format/s3tc_bptc=true
+          texture_format/etc2_astc=false
+          binary_format/architecture="x86_64"
+          codesign/enable=false
+          application/modify_resources=false
+          application/icon=""
+          application/console_wrapper_icon=""
+          application/icon_interpolation=4
+          application/file_version="0.1.0.0"
+          application/product_version="0.1.0.0"
+          application/company_name="GuZhenRen"
+          application/product_name="蛊途"
+          application/file_description="蛊途 · 青茅山古月山寨 测试版"
+          application/copyright=""
+          application/trademarks=""
+          application/export_angle=0
+          application/export_d3d12=0
+          application/d3d12_agility_sdk_multiarch=true
+          ssh_remote_deploy/enabled=false
+          EOF
+
+          mkdir -p build
+          godot --headless --path . --import
+
+      - name: Export Windows standalone EXE
+        run: |
+          set -euo pipefail
+          godot --headless --path . --export-release "Windows Desktop" "build/${EXE_NAME}"
+          ls -lh "build/${EXE_NAME}"
+          file "build/${EXE_NAME}"
+          SHA256="$(sha256sum "build/${EXE_NAME}" | awk '{print $1}')"
+          SIZE_MB="$(du -m "build/${EXE_NAME}" | awk '{print $1}')"
+          echo "SHA256=$SHA256" >> "$GITHUB_ENV"
+          echo "SIZE_MB=$SIZE_MB" >> "$GITHUB_ENV"
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          PRERELEASE_FLAG=""
+          case "$RELEASE_TAG" in
+            *alpha*|*beta*|*rc*) PRERELEASE_FLAG="--prerelease" ;;
+          esac
+
+          cat > /tmp/release_notes.md <<EOF
+          ## 《蛊途》${RELEASE_TAG} Windows 绿色测试版
+
+          免安装、无需 Godot 引擎，**Windows 10/11（64 位）下载 \`${EXE_NAME}\` 后直接双击即可游玩**。
+
+          > **提示**：首次启动因未购置代码签名证书，Windows Defender SmartScreen 可能弹出「未知发布者」提示，点击 **「更多信息」→「仍要运行」** 即可。
+
+          ### 本版包含内容
+          - **统一主世界**：2.5D 古月山寨（开窍大典、月刃考核、花酒遗藏、山下猎径野猪冲撞与小光蛊合击、白豕映体与年中考核两条路线）
+          - **图鉴与空窍养炼**：16 张图谱 360 格原画、439 项库存、60 条炼方、38 项杀招/联用（含运道夺蛊、阎帝、小南疆封天山镇压炼化）、1–9 转境界与晶膜冲关
+          - **五域舆图 · 天地行记 · 南疆全境**：50 处五域地标（62 处独立外景与小地图点击寻路）、13 处界壁/天域外景、40 道道痕谱、定仙游/翠流珠/天地游，以及 16 处南疆工笔水墨详图远行
+          - **3D 实战融合**：演武场「试蛊靶场」与南寨门「出寨兽潮」双向回流山寨存档
+          - **原画剧情、前世卷宗与春秋蝉轮回**
+
+          ### 校验信息
+          - **构建版本**：Godot \`4.7.2-stable\` / \`gl_compatibility\`（Embed PCK 单文件绿色包，含全部 27 份 \`data/*.json\` 与 8 份着色器）
+          - **文件大小**：约 \`${SIZE_MB} MB\`
+          - **SHA-256**：\`${SHA256}\`
+          - **存档位置**：\`%APPDATA%\\Godot\\app_userdata\\蛊途\\guyue_walk_v1.json\`
+
+          ### 常用按键
+          - \`WASD\` / 方向键 / 左键点击地面：移动与寻路（\`Shift\` 疾跑）
+          - \`E\`：交互 / \`空格\`：月刃 / \`J\`：拳脚·引猪·掀猪 / \`1-4\`：催蛊与杀招
+          - \`G\`：图鉴 / \`H\`：空窍养炼 / \`M\`：山寨舆图 / \`Tab\`：五域舆图 / \`K\`：前世卷宗 / \`F11\`：全屏 / \`Esc\`：菜单
+          EOF
+
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" "build/${EXE_NAME}" --clobber
+          else
+            gh release create "$RELEASE_TAG" "build/${EXE_NAME}" \
+              --title "《蛊途》${RELEASE_TAG} Windows 绿色测试版（x64）" \
+              --notes-file /tmp/release_notes.md \
+              $PRERELEASE_FLAG
+          fi
