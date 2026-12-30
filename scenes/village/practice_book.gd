@@ -126,7 +126,7 @@ func _activate(key: String) -> void:
 			return
 		toggle_practice()
 		closed.emit()
-		navigate.emit(("patrol" if v.passed() else v.world.arena.field) if not v.inside else v.world.exit)
+		navigate.emit(v.forest.cfg.exit if v.in_forest() else (v.world.exit if v.inside else ("patrol" if v.passed() else v.world.arena.field)))
 		return
 	elif v.step<v.world.abilities.blade:
 		notice = t.unlock
@@ -366,6 +366,8 @@ func _item(id: String) -> void:
 		var enabled: bool = key=="buy" or (p.bag.has(id) and (key!="feed" or (not item.has("storage") and not item.get("self_feed",false))))
 		var price: int = p.price(key,id)
 		var caption: String = t[key] % price if price>0 else t[key].get_slice(" ",0)
+		if key=="feed" and p.eye_cost(id)>0 and p.jade>=p.eye_cost(id):
+			caption = v.world.stone_forest.ui.jade % [p.jade,p.eye_cost(id)]
 		if key=="feed" and item.get("bead_feed",false):
 			caption = p.book.border.ui.feed
 		if key=="feed" and item.get("feed_life",false):

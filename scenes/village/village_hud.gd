@@ -12,6 +12,7 @@ signal practice_toggle
 signal invoke(slot: int)
 signal scene_requested(scene_path: String)
 
+const StoneHud = preload("res://scenes/village/stone_hud.gd")
 const SCENE_STORY: String = "res://scenes/qingmao/qingmao.tscn"
 const SCENE_TRIAL: String = "res://scenes/render3d/lobby_3d.tscn"
 const SCENE_WORLD: String = "res://ui/main.tscn"
@@ -76,7 +77,7 @@ func click(p: Vector2) -> bool:
 			"_map": map_toggle.emit()
 			"_regions": regions_requested.emit()
 			"_atlas": atlas_toggle.emit()
-			"_practice": practice_toggle.emit()
+			"_practice","_practice_skin": practice_toggle.emit()
 			"_cast0","_cast1","_cast2","_cast3": invoke.emit(id.right(1).to_int())
 			"_goal": navigate.emit(_focus_site())
 			"_direct": navigate.emit(v.world.midyear.leads.king.id)
@@ -122,6 +123,7 @@ func _draw() -> void:
 	if expanded:
 		_draw_map()
 		return
+	var stone: Dictionary = v.forest.task(v)
 	var mid: Dictionary = v.exam.lead(v)
 	var field: bool = v.exam.stage=="field" and v.hunting()
 	var goal: String = v.goal()
@@ -138,7 +140,7 @@ func _draw() -> void:
 		_text(ui.sea % int(v.power+v.middle),Vector2(32,130),15,JADE)
 		_text(ui.money % v.stones,Vector2(177,130),15)
 	_panel(Rect2(size.x-237,18,215,92))
-	_text(ui.cave if v.inside else ui.title,Vector2(size.x-130,51),27,GOLD,true,true)
+	_text(v.forest.cfg.ui.name if v.in_forest() else (ui.cave if v.inside else ui.title),Vector2(size.x-130,51),27,GOLD,true,true)
 	_tag("_map",ui.map,Vector2(size.x-130,84),179,IVORY,34)
 	_tag("_atlas",ui.atlas,Vector2(size.x-130,171),179,GOLD,36)
 	_tag("_practice",v.practice.ui.enter,Vector2(size.x-130,214),179,JADE,36)
@@ -160,6 +162,12 @@ func _draw() -> void:
 		target = v.world.combat.guard % v.spar.guard
 		detail = v.world.combat[v.spar.phase]
 		goal = ""
+	elif not stone.is_empty():
+		goal = stone.id
+		target = stone.title
+		detail = v.world.places[goal].name+"    "+ui.distance % ceili(v.pos.distance_to(v.point(goal)))
+		if stone.key=="build":
+			target = v.world.midyear.ui.progress % [v.exam.force(v),int(v.practice.items[v.world.hunt.gu].limit)]
 	elif not mid.is_empty():
 		goal = mid.id
 		target = mid.title
@@ -202,7 +210,10 @@ func _draw() -> void:
 	if near!="" and not field and v.rush.phase=="" and not v.spar.active and not (near==v.world.arena.field and v.passed()):
 		var verb: String = ui.action + " · " + str(v.world.places[near].name)
 		var exam_verb: String = v.exam.verb(v,near)
-		if exam_verb!="":
+		var forest_verb: String = v.forest.verb(v,near)
+		if forest_verb!="":
+			verb = forest_verb
+		elif exam_verb!="":
 			verb = exam_verb
 		elif v.step<v.world.tasks.size() and v.world.tasks[v.step].id==near:
 			verb = v.world.tasks[v.step].verb
@@ -224,7 +235,10 @@ func _draw() -> void:
 		_panel(Rect2(cx-width/2,size.y-182,width,46))
 		_text(toast,Vector2(cx,size.y-152),18,IVORY,true)
 	var hint: String = v.world.combat.tactics if v.spar.active else ui.arrows
-	if v.hunting():
+	if v.in_forest():
+		hint = v.forest.cfg.ui.help if v.forest.stage>=StoneHud.Forest.Step.OPEN else ui.arrows
+		_panel(Rect2(cx-236,size.y-46,472,36))
+	elif v.hunting():
 		hint = v.world.hunt.hint
 		if field:
 			hint = v.world.midyear.ui.tip
@@ -279,6 +293,8 @@ func _markers(goal: String, near: String) -> void:
 			s = _screen(p,1.15)+Vector2(0,-118 if v.exam.stage=="field" else -64)
 		elif id==v.world.midyear.leads.choice.id:
 			s += Vector2(48,-78)
+		if v.in_forest() and id==v.forest.cfg.scout and (not v.forest.active.is_empty() or v.forest.closest(v.pos)>=0):
+			continue
 		if (id==v.world.arena.field and v.spar.active) or id==near or (absf(s.x-size.x*0.5)<54 and absf(s.y-_screen(v.pos).y+45)<68):
 			continue
 		if not Rect2(62,65,size.x-124,size.y-185).has_point(s):
@@ -295,12 +311,17 @@ func _markers(goal: String, near: String) -> void:
 
 
 func _map_pos(p: Vector2) -> Vector2:
+	if v.in_forest():
+		return (p-v.forest.bounds.get_center())*Vector2(33,17)+size*0.5+Vector2(0,10)
 	var scale_xy: Vector2 = Vector2(13.3,7.15) if not v.inside else Vector2(32,24)
 	var center: Vector2 = Vector2(2,7) if not v.inside else Vector2(0,79.5)
 	return (p-center)*scale_xy+size*.5+Vector2(0,15)
 
 
 func _landmarks() -> void:
+	if v.in_forest():
+		StoneHud.draw_map(self)
+		return
 	var river: PackedVector2Array = []
 	if v.inside:
 		for i: int in range(-36,37):
@@ -327,12 +348,12 @@ func _draw_map() -> void:
 	draw_rect(Rect2(Vector2.ZERO,size), Color("061513bb"))
 	var left: Vector2 = size*0.5-Vector2(574,325)
 	_panel(Rect2(left,Vector2(1148,650)),Color("10241ffa"))
-	_text(ui.cave_name if v.inside else ui.map_title,left+Vector2(37,49),28,GOLD,false,true)
-	_text(ui.tips,left+Vector2(369,47),16,JADE)
+	_text(v.forest.cfg.ui.map if v.in_forest() else (ui.cave_name if v.inside else ui.map_title),left+Vector2(37,49),28,GOLD,false,true)
+	_text(v.forest.cfg.ui.tip if v.in_forest() else ui.tips,left+Vector2(369,47),16,JADE)
 	_tag("_map",ui.back,left+Vector2(1048,40),128)
 	_landmarks()
 	for a: Array in v.world.paths:
-		if (a[1]>50) == v.inside:
+		if not v.in_forest() and (a[1]>50) == v.inside:
 			draw_line(_map_pos(Vector2(a[0],a[1])),_map_pos(Vector2(a[2],a[3])),Color("82765980"),a[4]*3,true)
 	if not v.inside:
 		for a: Array in v.world.houses:
@@ -358,6 +379,8 @@ func _draw_map() -> void:
 	for id: String in v.world.places:
 		if v.local(id) and v.revealed(id):
 			var at: Vector2 = _map_pos(v.point(id))
+			if v.in_forest() and id==v.forest.cfg.drop:
+				at.x += 96
 			if id==v.world.midyear.leads.king.id:
 				at.y -= 16
 			var name_text: String = v.world.places[id].name
@@ -387,6 +410,9 @@ func _combat(near: String) -> void:
 	draw_rect(Rect2(32,170,v.power*width,6),Color("58bf8d"))
 	draw_rect(Rect2(32+v.power*width,170,v.middle*width,6),Color("bfe6e4"))
 	var cx: float = size.x*0.5
+	if v.in_forest():
+		StoneHud.draw_combat(self)
+		return
 	if fight.active:
 		_skills(fight)
 		_tag("_punch",c.punch,Vector2(size.x-113,size.y-147),168,GOLD,44)

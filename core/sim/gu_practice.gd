@@ -29,6 +29,7 @@ var wins: int = 0
 var total: int = 0
 var beads: int = 0
 var physique: Dictionary = {}
+var jade: int = 0
 var annual_days: int = 0
 var gates: Array = []
 var venom: int = 0
@@ -148,6 +149,9 @@ func price(kind: String, id: String) -> int:
 		var deficit: int = maxi(0,resistance(id)-reserve)
 		return ceili(deficit/b.bulk)
 	if kind=="feed":
+		var need: int = eye_cost(id)
+		if need>0 and jade>=need:
+			return 0
 		if items[id].get("bead_feed",false):
 			return 0
 		if items[id].has("storage") or items[id].get("feed_life",false) or items[id].get("self_feed",false):
@@ -272,7 +276,10 @@ func manage(kind: String, id: String, slot: int = 0) -> String:
 				if meal=="":
 					return ui.need_life
 				_consume(meal,1)
-			if slurry>0 and can_substitute(id):
+			var need: int = eye_cost(id)
+			if need>0 and jade>=need:
+				jade -= need
+			elif slurry>0 and can_substitute(id):
 				var base: int = int(b.feed*(bag[id].raw+bag[id].bound)*item.get("ration_cost",1))
 				credit = _discount(id,base)%100
 				slurry = 0
@@ -484,7 +491,7 @@ func reward() -> String:
 ## 只保存永久进度，切磋中的状态不会带入下一场。
 func snapshot() -> Dictionary:
 	return {"version":1,"soul":soul,"formation":formation,"prisoner":prisoner,"holding_days":holding_days,"marks":marks.snapshot(),"sovereign":sovereign,"shock":shock,"wall":wall,"quiet":quiet,"slurry":slurry,"slurry_wait":slurry_wait,"credit":credit,"temper":temper.duplicate(),
-		"breaths":breaths,"rain_days":rain_days,"frog_stones":frog_stones,"annual_days":annual_days,"gates":gates.duplicate(),"venom":venom,"blood_day":blood_day,"physique":physique.duplicate(),"stone":stone,
+		"breaths":breaths,"rain_days":rain_days,"frog_stones":frog_stones,"jade":jade,"annual_days":annual_days,"gates":gates.duplicate(),"venom":venom,"blood_day":blood_day,"physique":physique.duplicate(),"stone":stone,
 		"vault":vault,"frozen":frozen.duplicate(),"years":years,"leaf_until":leaf_until,"bag":bag.duplicate(true),"slots":slots.duplicate(),"move":move,
 		"day":day,"money":money,"rank":rank,"stage":stage,"wins":wins,"total":total,
 		"beads":beads,"mind":mind,"reserve":reserve}
@@ -566,6 +573,8 @@ func restore(s: Variant) -> bool:
 		return false
 	if s.get("frog_stones",0)>0 and not clean.has(book.frog):
 		return false
+	if not _number(s.get("jade",0),0):
+		return false
 	if not _number(s.get("annual_days",0),0,364):
 		return false
 	var ends: Variant = s.get("gates",[])
@@ -615,6 +624,7 @@ func restore(s: Variant) -> bool:
 	shock = int(s.get("shock",0))
 	temper = progress
 	credit = int(s.get("credit",0))
+	jade = int(s.get("jade",0))
 	slurry = int(s.get("slurry",0))
 	slurry_wait = int(s.get("slurry_wait",0))
 	breaths = float(remaining)
@@ -712,3 +722,10 @@ func claim_patrol(id: String) -> bool:
 ## 巡守夺得的蛊归入未炼库存。
 func capture_blade() -> void:
 	_add(book.blade,false)
+
+
+## 玉眼按整组蛊虫备料。数量不足时保持原来的元石报价。
+func eye_cost(id: String) -> int:
+	if not bag.has(id):
+		return 0
+	return int(items[id].get("jade_eyes",0))*int(bag[id].raw+bag[id].bound)

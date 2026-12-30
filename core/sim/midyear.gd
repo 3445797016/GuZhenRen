@@ -39,21 +39,27 @@ func verb(v: VillageWalk, site: String) -> String:
 	var task: Dictionary = lead(v)
 	if task.is_empty() or task.id!=site:
 		return ""
-	if site==cfg.leads.prepare.id:
-		if trained_day==v.practice.day:
-			return cfg.ui.night
-		var id: String = v.world.hunt.gu
-		if not v.practice.bag.has(id) or v.practice.bag[id].food<=0 or v.practice.frozen.has(id):
-			return cfg.ui.check
-		if v.practice.count(id)==0:
-			return cfg.ui.refine
-	return task.verb
+	return training_verb(v) if site==cfg.leads.prepare.id else task.verb
 
 
-func _practice(v: VillageWalk) -> String:
+## 考前与考后共用同一套宿舍交互。
+func training_verb(v: VillageWalk) -> String:
+	var cfg: Dictionary = v.world.midyear
+	if trained_day==v.practice.day:
+		return cfg.ui.night
+	var id: String = v.world.hunt.gu
+	if not v.practice.bag.has(id) or v.practice.bag[id].food<=0 or v.practice.frozen.has(id):
+		return cfg.ui.check
+	return cfg.ui.refine if v.practice.count(id)==0 else cfg.leads.prepare.verb
+
+
+## 练至一猪之力后封顶，不能靠重访宿舍继续增长。
+func train(v: VillageWalk) -> String:
 	var p: GuPractice = v.practice
 	var id: String = v.world.hunt.gu
 	var ui: Dictionary = v.world.midyear.ui
+	if force(v)>=p.items[id].limit:
+		return ui.cap
 	if trained_day==p.day:
 		var hours: float = 24.0-fmod(v.hours,24.0)
 		var gain: float = v.recovery_rate()*hours
@@ -81,6 +87,8 @@ func _practice(v: VillageWalk) -> String:
 	p.physique[id] = force(v)+1
 	p.marks.add(p.marks.cfg.gu[id],int(p.marks.cfg.build))
 	v._elapse(v.rules.midyear.session)
+	if force(v)>=p.items[id].limit:
+		return v.world.stone_forest.ui.fit
 	return ui.ready if force(v)>=v.rules.midyear.lift else ui.trained
 
 
@@ -101,7 +109,7 @@ func interact(v: VillageWalk) -> String:
 	match stage:
 		"prepare":
 			if site==cfg.leads.prepare.id:
-				return _practice(v)
+				return train(v)
 			stage = "field"
 			v.hunt = 3
 			return ui.notice

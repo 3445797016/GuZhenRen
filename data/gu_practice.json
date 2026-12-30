@@ -1364,7 +1364,7 @@
   "armor_01": {"name":"铜皮蛊","rank":1,"effect":"armor","food":"食料待核（代粮）","description":"铜皮抵拳","actions":[["melee",3]],"evidence":"第 107 页 · 机制改编"},
   "armor_02": {"name":"石皮蛊","rank":1,"effect":"armor","food":"食料待核（代粮）","description":"石皮抗击难行","actions":[["armor",2],["root",2]]},
   "armor_03": {"name":"铁皮蛊","rank":1,"effect":"armor","food":"食料待核（代粮）","description":"铁皮挡刃","actions":[["blade",4]]},
-  "armor_04": {"name":"玉皮蛊","rank":1,"effect":"armor","food":"玉石 · 二两","description":"玉皮护身清伤","actions":[["armor",2],["clean",1]],"ration_cost":4,"days":10,"food_pages":"349、443","period":"每十日"},
+  "armor_04": {"name":"玉皮蛊","jade_eyes":2,"rank":1,"effect":"armor","food":"玉石 · 二两","description":"玉皮护身清伤","actions":[["armor",2],["clean",1]],"ration_cost":4,"days":10,"food_pages":"349、443","period":"每十日"},
   "armor_05": {"name":"兽皮蛊","rank":1,"effect":"armor","food":"食料待核（代粮）","description":"兽皮抗拳蓄力","actions":[["melee",2],["power",1]]},
   "armor_06": {"name":"黑鬃蛊","rank":2,"effect":"armor","food":"食料待核（代粮）","description":"黑鬃扎伤近敌","actions":[["thorn",3]]},
   "armor_07": {"name":"白玉蛊","rank":2,"effect":"armor","food":"玉石 · 八两","description":"白玉护体","actions":[["armor",4],["shield",1]],"food_pages":"443","period":"每二十日","days":20,"ration_cost":8},

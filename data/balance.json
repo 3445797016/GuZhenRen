@@ -18,6 +18,7 @@
     "hits": 3, "prize": 10, "allowance": 3, "brew_cost": 20, "brew_yield": 5,
     "blade_delay": 0.30, "heal": 1.48, "aim_speed": 2.7, "neck_band": 0.25,
     "miss_band": 0.82, "stone_hours": 0.5,
+    "forest":{"alert":3.8,"chase":8.8,"probe":8.5,"warn":1.05,"leap":0.37,"open":1.55,"sweep":1.25,"ward":2.5,"stun":0.42,"guard":3,"dodges":2,"crack":1.15,"eyes":2,"step":0.15,"tick":0.05,"spread":0.95,"column_radius":0.85},
     "midyear": {"lift":2,"session":0.25,"reach":2.1,"throw":1.65,"pair":2,"cache":20,"late":4,"price":10,"best":16,"bonus":30},
     "boar": {"warn":1.15,"rush":0.44,"hit":0.8,"open":2.4,"radius":0.74,"leash":5.0,"past":1.65,"step":0.12},
     "spar": {

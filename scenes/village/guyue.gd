@@ -224,6 +224,8 @@ func _process(delta: float) -> void:
 	var before: float = v.power
 	var shots: int = v.spar.blades
 	var result: String = v.advance(dt)
+	if v.in_forest() and result!="":
+		_dirty = true
 	art.update_actor(v,shift,dt)
 	if shots!=v.spar.blades:
 		_blade(v.spar.origin,v.spar.end,false)
@@ -406,6 +408,20 @@ func _action(kind: String) -> void:
 	if hud.expanded or book.visible or v.step<v.world.abilities.blade:
 		return
 	var labels: Dictionary = v.world.combat
+	if v.in_forest():
+		if kind=="spar":
+			var note: String = v.forest.protect(v)
+			if note!="":
+				hud.say(note)
+				_save()
+			return
+		if kind=="punch":
+			if _cooldown<=0:
+				_stone_attack(true)
+			return
+		if not v.forest.active.is_empty():
+			hud.say(v.forest.cfg.ui.rest)
+			return
 	if kind=="spar":
 		if v.spar.active:
 			v.spar.active = false
@@ -508,6 +524,21 @@ func _hunt_attack(assisted: bool) -> void:
 	_save()
 
 
+func _stone_attack(melee: bool) -> void:
+	var note: String = v.forest.attack(v,melee)
+	if note!="":
+		hud.say(note)
+	if not v.forest.fired:
+		return
+	if melee:
+		art.punch(v.facing)
+		_cooldown = v.rules.spar.punch_delay
+	else:
+		_blade(v.pos,v.forest.aim,v.last_strong)
+		_cooldown = v.rules.blade_delay
+	_save()
+
+
 func _attack() -> void:
 	if book.visible or hud.expanded or _cooldown>0 or v.step<v.world.abilities.blade:
 		return
@@ -516,6 +547,9 @@ func _attack() -> void:
 		return
 	if v.spar.active:
 		_duel(false,v.facing)
+		return
+	if v.in_forest():
+		_stone_attack(false)
 		return
 	if v.hunting():
 		_hunt_attack(false)

@@ -8,6 +8,8 @@ const WALK: Texture2D = preload("res://assets/art/village/hd/walk.png")
 const TOWN: Texture2D = preload("res://assets/art/village/hd/town.png")
 const LAND: Texture2D = preload("res://assets/art/village/hd/land.png")
 const HUNT: Texture2D = preload("res://assets/art/village/hd/hunt.png")
+const StoneArt = preload("res://scenes/village/stone_art.gd")
+var stone_art: StoneArt = StoneArt.new()
 const MIDYEAR: Texture2D = preload("res://assets/art/village/hd/midyear.webp")
 const TOSS_TIME: float = 0.5
 const ROOFS: Dictionary = {0:Rect2(3,42,617,553),1:Rect2(624,118,630,420),2:Rect2(0,681,616,517),3:Rect2(625,658,629,554)}
@@ -271,6 +273,7 @@ func build(w: Dictionary) -> void:
 	_wilds()
 	_wall(w)
 	_foothills(w)
+	stone_art.build(self,w)
 	for a: Array in w.houses:
 		var p: Vector2 = Vector2(a[1],a[2])
 		var s: Sprite3D = _billboard(_piece(int(a[0]),true),p,a[3])
@@ -317,6 +320,7 @@ func build(w: Dictionary) -> void:
 
 ## 根据实际移动量计步，角色进入建筑背面后降低遮挡物的不透明度。
 func update_actor(v: VillageWalk, shift: Vector2, dt: float) -> void:
+	stone_art.sync(self,v)
 	hero.position = at(v.pos,0.045)
 	model.position = hero.position
 	if model.visible:
@@ -387,6 +391,10 @@ func sync_spar(v: VillageWalk) -> void:
 	rival.visible = fight.active
 	rival_shadow.visible = fight.active
 	hero.modulate = Color(1.10,1.06,1.02)
+	if v.forest.shield>0:
+		hero.modulate = Color(1.05,1.8,1.36)
+	elif v.forest.stagger>0:
+		hero.modulate = Color("ff957a")
 	if not fight.active:
 		return
 	rival.position = at(fight.rival,0.04)
