@@ -98,16 +98,22 @@ func footprints() -> Array[Rect2]:
 	return _blocks
 
 
+## 月牙湖的内弧与外弧等径。普通池塘只判断外弧。
+static func in_pool(area_data: Dictionary, p: Vector2) -> bool:
+	var lake: Array = area_data.pool
+	var q: Vector2 = (p-Vector2(lake[0],lake[1]))/Vector2(lake[2],lake[3])
+	var cut: float = area_data.get("crescent",0.0)
+	return q.length_squared()<1.0 and (cut<=0.0 or (q-Vector2(0,cut)).length_squared()>=1.0)
+
+
 ## 河道只允许从桥上通过。
 func walkable(p: Vector2) -> bool:
 	if not BOUNDS.has_point(p):
 		return false
 	if area.get("island",false) and absf(p.y)>=3.0 and Vector2(p.x/19.0,(absf(p.y)-9.0)/7.0).length_squared()>1.0:
 		return false
-	if area.has("pool"):
-		var lake: Array = area.pool
-		if ((p-Vector2(lake[0],lake[1]))/Vector2(lake[2],lake[3])).length_squared()<1.0:
-			return false
+	if area.has("pool") and in_pool(area,p):
+		return false
 	if area.has("bridge") and absf(p.y)<3.0 and absf(p.x-area.bridge[0])>1.2 and absf(p.x-area.bridge[1])>1.2:
 		return false
 	for box: Rect2 in _blocks:
@@ -116,11 +122,10 @@ func walkable(p: Vector2) -> bool:
 	return true
 
 
-## 点击地面及任务提示共用半米网格。
-func path_to(p: Vector2) -> bool:
-	trail.clear()
-	if not walkable(p):
-		return false
+## 按半米网格预览可行走路线，不改变正在行走的目的地。
+func preview(p: Vector2) -> PackedVector2Array:
+	if not walkable(p) or not _grid.region.has_area():
+		return PackedVector2Array()
 	var a: Vector2i = Vector2i((pos*2).round()).clamp(Vector2i(-40,-30),Vector2i(39,29))
 	var b: Vector2i = Vector2i((p*2).round()).clamp(Vector2i(-40,-30),Vector2i(39,29))
 	if _grid.is_point_solid(a):
@@ -129,9 +134,17 @@ func path_to(p: Vector2) -> bool:
 				a += neighbor
 				break
 	if _grid.is_point_solid(a) or _grid.is_point_solid(b):
+		return PackedVector2Array()
+	return _grid.get_point_path(a,b)
+
+
+## 仅在新路线可达时切换目的地，避免误触河面中断寻路。
+func path_to(p: Vector2) -> bool:
+	var route: PackedVector2Array = preview(p)
+	if route.is_empty():
 		return false
-	trail = _grid.get_point_path(a,b)
-	return not trail.is_empty()
+	trail = route
+	return true
 
 
 ## 手动移动取消导航。分步检测，避免疾跑穿墙。

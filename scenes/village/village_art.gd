@@ -14,7 +14,7 @@ const FOREST: Array[Rect2] = [Rect2(52,91,552,514),Rect2(681,161,521,376),Rect2(
 const STILL_FEET: Array[Vector2] = [Vector2(320,612),Vector2(300,612),Vector2(316,610),Vector2(284,605)]
 const WALK_FEET: Array[Vector2] = [Vector2(317,615),Vector2(323,599),Vector2(315,615),Vector2(325,603)]
 var boar: Sprite3D
-var _last_hunt: int = -1
+var _boar_shadow: Sprite3D
 var _casting: float = 0.0
 var _west: bool = false
 const GROUND: Shader = preload("res://scenes/village/ground.gdshader")
@@ -194,6 +194,8 @@ func _foothills(w: Dictionary) -> void:
 		_shadow(p,a[3]*1.15)
 	boar = _billboard(parts[1],VillageWalk.vec(w.hunt.prey),2.15)
 	boar.hide()
+	_boar_shadow = _shadow(VillageWalk.vec(w.hunt.prey),2.35)
+	_boar_shadow.hide()
 	for i: int in 36:
 		var x: float = -33.0+fmod(13.74*i,69.0)
 		var z: float = 29.2+fmod(i*5.24,13.0)
@@ -316,19 +318,24 @@ func update_actor(v: VillageWalk, shift: Vector2, dt: float) -> void:
 	# 两张图集逐帧对齐靴底，偏移以各格中心为原点。
 	var feet: Vector2 = (WALK_FEET if stride else STILL_FEET)[hero.frame]
 	hero.offset = Vector2(313.5-feet.x,feet.y-313.5)
-	boar.visible = v.hunt in [3,4,5]
+	boar.visible = not v.inside and v.hunt in [3,4,5]
+	_boar_shadow.visible = boar.visible
 	if boar.visible:
-		var target: Vector3 = at(v.prey(),0.04)
-		if _last_hunt == 3 and v.hunt==4:
-			boar.flip_h = true
-		if _last_hunt not in [3,4,5] or v.hunt==3:
-			boar.position = target
-			boar.flip_h = false
-		boar.position = boar.position.move_toward(target,dt*5.0)
-		boar.scale.y = 1.0 if v.hunt==5 else 1.0+0.025*sin(Time.get_ticks_msec()*0.005)
-		boar.modulate = Color("eaa17f") if v.hunt==4 else Color.WHITE
+		var phase: String = v.rush.phase
+		var spot: Vector2 = v.prey()
+		boar.position = at(spot,0.04)
+		boar.render_priority = _order(spot.y)
+		_boar_shadow.position = boar.position
+		if v.hunt!=5:
+			boar.flip_h = v.rush.target.x>v.rush.origin.x if phase!="" else spot.x<v.pos.x
+		var scale_y: float = 1.0+0.025*sin(Time.get_ticks_msec()*0.005)
+		if phase=="warn":
+			scale_y = 0.86
+		elif phase=="rush":
+			scale_y = 0.96+0.08*sin(v.rush.remaining*32)
+		boar.scale.y = 0.5 if v.hunt==5 else scale_y
+		boar.modulate = Color("ffbb93") if phase=="warn" else (Color("bf9380") if v.hunt==5 else Color.WHITE)
 		boar.rotation.z = move_toward(boar.rotation.z,-0.25 if v.hunt==5 else 0.0,dt*2.0)
-	_last_hunt = v.hunt
 	for s: Sprite3D in occluders:
 		var diff: Vector3 = s.position-hero.position
 		var width: float = s.pixel_size*s.texture.get_width()

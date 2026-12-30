@@ -15,6 +15,11 @@ var money: int
 var rank: int = 1
 const Marks = preload("res://core/sim/dao_marks.gd")
 var marks: Marks = Marks.new()
+var soul: int = int(book.theft.soul)
+var formation: bool = false
+var prisoner: String = ""
+var holding_days: int = 0
+var mountain_news: String = ""
 var sovereign: bool = false
 var shock: int = 0
 var stage: int = 0
@@ -230,7 +235,7 @@ func manage(kind: String, id: String, slot: int = 0) -> String:
 				return ui.unique
 			if id==book.oath and bag.has(id):
 				return ui.brief_full
-			if item.rank>=b.immortal and bag.has(id):
+			if item.rank>=b.immortal and (bag.has(id) or prisoner==id):
 				return ui.unique
 			_add(id,false)
 		"refine":
@@ -306,7 +311,7 @@ func combine(index: int, killer: bool) -> String:
 		return ui.short
 	if row.out==book.oath and bag.has(row.out):
 		return ui.brief_full
-	if item.rank>=b.immortal and bag.has(row.out):
+	if item.rank>=b.immortal and (bag.has(row.out) or prisoner==row.out):
 		return ui.unique
 	if bag.has(row.out) and bag[row.out].food<=0:
 		return ui.hungry
@@ -342,6 +347,7 @@ func tick_day(harvest: bool = true, clock_managed: bool = false) -> void:
 	if not clock_managed and crystal():
 		reset_wall()
 	day += 1
+	mountain_news = ""
 	shock = 0
 	lost = 0
 	if harvest:
@@ -390,6 +396,16 @@ func tick_day(harvest: bool = true, clock_managed: bool = false) -> void:
 			_consume(id,bag[id].bound)
 	if grow:
 		grow_leaf()
+	if prisoner!="":
+		holding_days -= 1
+		if formation:
+			_add(prisoner,true)
+			mountain_news = book.theft.ui.done % items[prisoner].name
+		elif holding_days<=0:
+			mountain_news = book.theft.ui.lost % items[prisoner].name
+		if formation or holding_days<=0:
+			prisoner = ""
+			holding_days = 0
 
 
 ## 一至四转巅峰需要冲击晶膜。升仙仍走渡劫条件。
@@ -467,7 +483,7 @@ func reward() -> String:
 
 ## 只保存永久进度，切磋中的状态不会带入下一场。
 func snapshot() -> Dictionary:
-	return {"version":1,"marks":marks.snapshot(),"sovereign":sovereign,"shock":shock,"wall":wall,"quiet":quiet,"slurry":slurry,"slurry_wait":slurry_wait,"credit":credit,"temper":temper.duplicate(),
+	return {"version":1,"soul":soul,"formation":formation,"prisoner":prisoner,"holding_days":holding_days,"marks":marks.snapshot(),"sovereign":sovereign,"shock":shock,"wall":wall,"quiet":quiet,"slurry":slurry,"slurry_wait":slurry_wait,"credit":credit,"temper":temper.duplicate(),
 		"breaths":breaths,"rain_days":rain_days,"frog_stones":frog_stones,"annual_days":annual_days,"gates":gates.duplicate(),"venom":venom,"blood_day":blood_day,"physique":physique.duplicate(),"stone":stone,
 		"vault":vault,"frozen":frozen.duplicate(),"years":years,"leaf_until":leaf_until,"bag":bag.duplicate(true),"slots":slots.duplicate(),"move":move,
 		"day":day,"money":money,"rank":rank,"stage":stage,"wins":wins,"total":total,
@@ -580,6 +596,20 @@ func restore(s: Variant) -> bool:
 	var ledger: Marks = Marks.new()
 	if s.has("marks") and not ledger.restore(s.marks):
 		return false
+	var captive: Variant = s.get("prisoner","")
+	if not captive is String or not s.get("formation",false) is bool:
+		return false
+	if not _number(s.get("soul",book.theft.soul),0,int(book.theft.limit)) or not _number(s.get("holding_days",0),0,int(book.theft.days)):
+		return false
+	if (captive!="")!=(s.get("holding_days",0)>0) or ((captive!="" or s.get("formation",false)) and not s.get("sovereign",false)):
+		return false
+	if captive!="" and (not book.patrol_gu.pool.has(captive) or clean.has(captive)):
+		return false
+	soul = int(s.get("soul",book.theft.soul))
+	prisoner = captive
+	holding_days = int(s.get("holding_days",0))
+	formation = s.get("formation",false)
+	mountain_news = ""
 	marks = ledger
 	sovereign = s.get("sovereign",false)
 	shock = int(s.get("shock",0))
@@ -649,6 +679,23 @@ func grow_leaf() -> void:
 	_add(book.leaf,true)
 
 
+## 在至尊仙窍小南疆布设自爱、爱意仙阵。两枚阵芯用一次性布阵成本折算。
+func build_peak() -> String:
+	var cfg: Dictionary = book.theft
+	if not sovereign:
+		return ui.missing
+	if formation:
+		return cfg.ui.built
+	if money<cfg.stones:
+		return ui.short
+	if beads<cfg.beads:
+		return ui.immortal
+	money -= int(cfg.stones)
+	beads -= int(cfg.beads)
+	formation = true
+	return cfg.ui.built
+
+
 ## 只接收巡守副蛊表中的合法掉落。保留仙蛊唯一性及旧档境界约束。
 func claim_patrol(id: String) -> bool:
 	var cfg: Dictionary = book.patrol_gu
@@ -656,7 +703,7 @@ func claim_patrol(id: String) -> bool:
 		return false
 	if rank<cfg.rank or items[id].rank>rank:
 		return false
-	if items[id].rank>=b.immortal and bag.has(id):
+	if items[id].rank>=b.immortal and (bag.has(id) or prisoner==id):
 		return false
 	_add(id,false)
 	return true

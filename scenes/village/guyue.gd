@@ -246,10 +246,10 @@ func _process(delta: float) -> void:
 			hud.say(hud.ui.blocked)
 	if not shift.is_zero_approx():
 		_dirty = true
-	art.update_actor(v,shift,dt)
 	var before: float = v.power
 	var shots: int = v.spar.blades
 	var result: String = v.advance(dt)
+	art.update_actor(v,shift,dt)
 	if shots!=v.spar.blades:
 		_blade(v.spar.origin,v.spar.end,false)
 	art.sync_spar(v)
@@ -378,6 +378,9 @@ func _invoke(slot: int) -> void:
 	var sealing: bool = v.spar.active and slot==3 and v.spar.loot.pending!=""
 	if (_cooldown>0 and not sealing) or book.visible or hud.expanded or panels.is_blocking():
 		return
+	if v.hunting() and slot>=0 and slot==v.light_slot():
+		_hunt_attack(true)
+		return
 	if not v.spar.active:
 		hud.say(v.explore(slot))
 		_cooldown = v.practice.b.cooldown
@@ -390,6 +393,8 @@ func _invoke(slot: int) -> void:
 	elif v.spar.effect!="":
 		_cooldown = v.practice.b.combo_delay if slot==3 else v.practice.b.cooldown
 		var fx: String = v.practice.book.moves[v.practice.move].get("fx","") if slot==3 else ""
+		if slot==3 and v.spar.effect=="drain" and v.practice.book.moves[v.practice.move].get("yama",false):
+			fx = "palm"
 		if fx!="" and v.spar.effect!="miss":
 			art.release_blade(v.pos.direction_to(v.spar.rival))
 			var visual: Node2D = CompoundFX.new(cam,v.pos,v.spar.rival,fx)
@@ -597,6 +602,34 @@ func _duel(melee: bool, direction: Vector2 = Vector2.ZERO) -> void:
 	art.sync_spar(v)
 
 
+func _hunt_attack(assisted: bool) -> void:
+	var other: Vector2 = v.prey()
+	var info: Dictionary = v.world.hunt
+	var phase: String = v.rush.phase
+	if v.practice.count(v.practice.book.blade)==0:
+		hud.say(v.practice.ui.missing)
+		return
+	if not v.hunt_blade(assisted):
+		if phase in ["rush","hit"] or (phase=="warn" and not assisted):
+			return
+		if assisted and maxf(v.power,v.middle)>=v.rules.cast_cost:
+			hud.say(info.extra)
+		else:
+			hud.say(info.retreat if phase!="" else info.short)
+		return
+	_cooldown = v.rules.blade_delay
+	art.release_blade(v.facing)
+	var kind: String = "hunt_light" if assisted else ("hunt_refined" if v.last_strong else "hunt")
+	var visual: Node2D = CompoundFX.new(cam,v.pos,other,kind)
+	hud.get_parent().add_child(visual)
+	hud.get_parent().move_child(visual,hud.get_index())
+	if v.hunt==5:
+		hud.say(info.boost if assisted else v.clue().note)
+	else:
+		hud.timer = 0
+	_save()
+
+
 func _attack() -> void:
 	if book.visible or hud.expanded or panels.is_blocking() or _cooldown>0 or v.step<v.world.abilities.blade:
 		return
@@ -607,15 +640,8 @@ func _attack() -> void:
 		_duel(false,v.facing)
 		return
 	var prev_passed: bool = v.passed()
-	if v.hunt in [3,4] and v.nearest()=="tracks":
-		var prey: Vector2 = v.prey()
-		if not v.hunt_blade():
-			hud.say(v.world.hunt.short)
-			return
-		_cooldown = v.rules.blade_delay
-		_blade(v.pos,prey,v.last_strong)
-		hud.say(v.clue().note)
-		_save()
+	if v.hunting():
+		_hunt_attack(false)
 		return
 	var offset: float = v.aim()
 	var index: int = v.cast(offset)

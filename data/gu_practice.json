@@ -1447,6 +1447,26 @@
     ]
    ],
    "soul_cost": 4000
+  },
+  {
+   "name": "阎帝",
+   "source": "7631 页 · 核心替代",
+   "description": "护体遣子 · 再按4出鬼手",
+   "parts": {
+    "purify_soul": 1,
+    "drain_01": 1,
+    "hide_06": 1,
+    "summon_13": 1
+   },
+   "bead_cost": 0,
+   "effect": "hide",
+   "actions": [
+    [
+     "yama",
+     1
+    ]
+   ],
+   "yama": true
   }
  ],
  "ui": {
@@ -9278,6 +9298,56 @@
      2
     ]
    ]
+  }
+ },
+ "theft": {
+  "base": 68,
+  "opponents": [
+   4,
+   10,
+   16
+  ],
+  "per_luck": 6,
+  "mark_unit": 250,
+  "mark_cap": 18,
+  "low": 10,
+  "high": 96,
+  "fortune": "运",
+  "hand": 35,
+  "yama": 16,
+  "shield": 0.45,
+  "window": 6,
+  "soul": 60,
+  "limit": 100,
+  "raise_soul": 25,
+  "soul_fee": 15,
+  "drain": 2,
+  "stones": 60,
+  "beads": 2,
+  "days": 3,
+  "ui": {
+   "miss": "鬼手落空 · 夺取率 %d%%",
+   "chance": "%s · 成功率 %d%%",
+   "yama": "阎帝 · 魂魄 %d",
+   "start": "阎帝护体 · 再按4催动大盗鬼手",
+   "low": "魂魄底蕴不足，可用胆识蛊壮魂",
+   "hand": "大盗鬼手",
+   "empty": "小南疆 · 封天山",
+   "busy": "封天山已有仙蛊，先完成炼化",
+   "caught": "%s已镇压于封天山 · 空窍内查看",
+   "wait": "封天山 · %s · 余%d日",
+   "ready": "封天山 · %s · 次日炼成",
+   "built": "自爱、爱意仙阵已布成",
+   "build": "布阵 · %d石 %d仙元",
+   "array": "自爱、爱意仙阵 · 已启",
+   "soul": "魂魄底蕴 %d / %d",
+   "guide": "自爱、爱意双核仙阵 · 过日炼化",
+   "suppress": "镇压入山",
+   "fee": "魂魄 −%d · 每息 −%d",
+   "lost": "封天山失守 · %s脱困",
+   "done": "封天山炼成 · %s",
+   "title": "阎帝 · 魂魄%d",
+   "ward": "阎帝护体 · 魂魄 %d"
   }
  }
 }

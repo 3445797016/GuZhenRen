@@ -40,6 +40,7 @@ var _cost: int
 
 ## 每次切磋使用临时架势。主角真实元海由 VillageWalk 负责。
 const PatrolGu = preload("res://core/combat/patrol_gu.gd")
+var theft_rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var loot: PatrolGu = PatrolGu.new()
 var patrol: bool = false
 var muscle: int = 0
@@ -166,6 +167,8 @@ func advance(dt: float, player: Vector2) -> String:
 			if armor>0 or weaken>0:
 				impact = ceili(impact*0.5)
 				armor = maxi(0,armor-1)
+			if level("yama")>0:
+				impact = ceili(impact*(1.0-status.yama_shield))
 			impact = maxi(0,impact-body_guard)
 			var blocked: int = mini(shield,impact)
 			shield -= blocked
@@ -250,6 +253,19 @@ func strike(player: Vector2, melee: bool, refined: bool = false, power: float = 
 	return ""
 
 
+## 只对巡守仙蛊掷一次。使用本场运势、永久道痕与对手运势，预览不推进随机序列。
+func theft_rate(p: GuPractice) -> int:
+	var id: String = loot.target(p,phase=="charge",level("stripped")>0)
+	if id=="":
+		return 0
+	if p.items[id].rank<p.b.immortal:
+		return 100
+	var cfg: Dictionary = p.book.theft
+	var rival_luck: int = cfg.opponents[p.book.patrol_gu.pool.find(id)]
+	var gain: int = mini(int(cfg.mark_cap),floori(float(p.marks.counts.get(cfg.fortune,0))/cfg.mark_unit))
+	return clampi(int(cfg.base+gain+level("luck")*cfg.per_luck-rival_luck+cfg.yama*int(level("yama")>0)),int(cfg.low),int(cfg.high))
+
+
 ## 按本次演武的境界建立对手架势上限。
 func scale_trial(p: GuPractice) -> void:
 	enemy_rank = p.rank
@@ -284,6 +300,8 @@ func invoke(v: VillageWalk, slot: int) -> String:
 		if p.move<0:
 			return ui.noitem
 		row = p.book.moves[p.move]
+		if row.get("yama",false) and level("yama")>0:
+			row = p.book.moves[p.book.theft.hand]
 		if not p.meets(row.parts):
 			return ui.missing
 		if p.mind<b.mind_cost:
@@ -323,7 +341,12 @@ func invoke(v: VillageWalk, slot: int) -> String:
 		return ui.no_year
 	if row.get("predict",false) and level("luck")<=0:
 		return ui.no_luck
+	if row.get("yama",false) and p.soul<p.book.theft.soul_fee:
+		return p.book.theft.ui.low
 	if row.get("ghost_hand",false):
+		var desired: String = loot.target(p,phase=="charge",level("stripped")>0)
+		if p.sovereign and p.prisoner!="" and desired!="" and p.items[desired].rank>=b.immortal:
+			return p.book.theft.ui.busy
 		if level("seize")>0 or loot.target(p,phase=="charge",level("stripped")>0)=="":
 			return ui.no_target
 	elif row.get("seize",false) and (level("seize")>0 or level("stripped")>0):
@@ -425,6 +448,15 @@ func channel(v: VillageWalk, dt: float) -> String:
 	if not active or dt<=0:
 		return ""
 	var p: GuPractice = v.practice
+	if level("yama")>0:
+		status.yama_clock += minf(dt,status.yama)
+		var elapsed: int = floori(status.yama_clock)
+		status.yama_clock -= elapsed
+		p.soul = maxi(0,p.soul-elapsed*int(p.book.theft.drain))
+		status.yama = maxf(0,status.yama-dt)
+		if p.soul==0 or status.yama<=0:
+			status.yama = 0
+			status.summon = 0
 	var escaped: String = loot.tick(dt)
 	if level("canopy")>0:
 		var drain: float = minf(dt,status.canopy)*v.rules.cast_cost
@@ -564,7 +596,18 @@ func _resolve(v: VillageWalk, row: Dictionary, slot: int, refined: bool, path: S
 					status.invite = 0
 				else:
 					status.invite = n
+			"yama":
+				p.soul -= int(p.book.theft.soul_fee)
+				status.yama = p.book.theft.window
+				status.yama_clock = 0.0
+				status.yama_shield = p.book.theft.shield
+				status.summon = n*int(p.book.theft.window)
+				_resonance.summon = multiplier
+				msg = p.book.theft.ui.start
 			"ghost_hand":
+				var rate: int = theft_rate(p)
+				if rate<100 and theft_rng.randi_range(1,100)>rate:
+					return p.book.theft.ui.miss % rate
 				var target: String = loot.target(p,phase=="charge",level("stripped")>0)
 				phase = "idle"
 				timer = b.control*multiplier
@@ -856,6 +899,7 @@ func _resolve(v: VillageWalk, row: Dictionary, slot: int, refined: bool, path: S
 				msg = p.ui.inspect % [last_guard,blades]
 				weaken = n
 			"soul":
+				p.soul = mini(int(p.book.theft.limit),p.soul+int(p.book.theft.raise_soul))
 				p.mind = int(b.mind)
 				status.prepare = 1
 			"wisdom":

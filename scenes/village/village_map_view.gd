@@ -67,7 +67,7 @@ func draw_map(hud: VillageHud, hot: Dictionary, frame_time: float) -> void:
 		hud.draw_arc(_to_map(v.trail[-1], v.inside, map_rect), 9.0, 0.0, TAU, 20, GOLD, 2.0, true)
 
 	# 6. 深度排序的手绘微缩建筑、竹林、古木、草人靶与月兰花海。
-	var goal_id: String = v.goal()
+	var goal_id: String = hud._focus_site()
 	var hovered_id: String = _find_hovered_place(v, map_rect, mouse)
 	_draw_miniatures(hud, v, map_rect, goal_id, hovered_id, frame_time)
 

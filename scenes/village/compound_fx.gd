@@ -31,7 +31,9 @@ func _draw() -> void:
 	var b: Vector2 = camera.unproject_position(target)
 	var unit: float = maxf(1,b.distance_to(camera.unproject_position(target+camera.basis.x)))
 	var fade: float = 1.0-smoothstep(0.6,1.0,t)
-	if style=="palm":
+	if style in ["hunt","hunt_light","hunt_refined"]:
+		_crescent(a,b,unit,age)
+	elif style=="palm":
 		_hand(a,b,unit,t,fade)
 	else:
 		if style!="rain":
@@ -92,3 +94,35 @@ func _swarm(unit: float, t: float, fade: float) -> void:
 				draw_circle(point,unit*0.12,glow)
 				draw_circle(point,unit*0.05,Color("fff5c9",fade))
 			last = point
+
+
+# 刀身和余辉取同一个弧面。小光蛊加宽弧面，提纯真元只改变色泽。
+func _crescent(a: Vector2, b: Vector2, unit: float, seconds: float) -> void:
+	var travel: float = clampf(seconds/0.2,0.0,1.0)
+	var rest: float = clampf((seconds-0.2)/0.22,0,1)
+	if rest>=1.0:
+		return
+	var axis: Vector2 = a.direction_to(b) if a!=b else Vector2.UP
+	var side: Vector2 = axis.orthogonal()
+	var tip: Vector2 = a.lerp(b,travel)
+	var tone: Color = Color("84ffce" if style=="hunt_refined" else "79dfff")
+	var radius: float = unit*(1.05 if style=="hunt_light" else 0.56)
+	var fade: float = 1.0-rest
+	var bow: PackedVector2Array = []
+	for j: int in range(-16,17):
+		var t: float = j/16.0
+		bow.append(tip+radius*(side*t-axis*t*t*0.68))
+	for i: int in [3,2,1]:
+		draw_polyline(bow,Color(tone,fade*0.11),radius*0.19*i,true)
+	for j: int in 32:
+		var width: float = 1.0-pow((j-15.5)/16.0,2)
+		var current: Vector2 = bow[j]
+		var tail: Vector2 = current-axis*radius*width*0.65
+		draw_line(tail,current,Color(tone,0.28*fade),radius*0.07,true)
+		draw_line(current,bow[j+1],Color(tone,fade),1.0+width*radius*0.21,true)
+	draw_polyline(bow,Color("f4ffff",fade),2.0,true)
+	if rest>0:
+		for i: int in 9:
+			var ray: Vector2 = Vector2.from_angle(i*TAU/9.0)
+			var edge: Vector2 = b+ray*rest*radius*(1.1+0.4*sin(i*5))
+			draw_line(edge,edge+ray*radius*fade*0.3,Color(tone,fade),2.0,true)
