@@ -8,6 +8,7 @@ signal settings_updated
 signal battle_launch_requested(chapter_id: String, mode: String, main_gu_id: String)
 signal rebirth_requested
 signal switch_to_village_map
+signal switch_to_five_map(five_site_id: String)
 signal toast_requested(msg: String)
 signal save_requested
 signal overlay_changed
@@ -35,6 +36,10 @@ func _ready() -> void:
 	expedition_overlay.switch_to_village_map.connect(func() -> void:
 		overlay_changed.emit()
 		switch_to_village_map.emit()
+	)
+	expedition_overlay.switch_to_five_map.connect(func(fid: String) -> void:
+		overlay_changed.emit()
+		switch_to_five_map.emit(fid)
 	)
 	expedition_overlay.beast_tide_requested.connect(func(ch_id: String) -> void:
 		overlay_changed.emit()
@@ -158,10 +163,12 @@ func open_journal(walk: VillageWalk, tab: int = 0) -> void:
 	overlay_changed.emit()
 
 
-## 打开南疆舆图与出寨远行面板。
-func open_expedition(walk: VillageWalk) -> void:
+## 打开南疆舆图与出寨远行面板（可选预选对应五域站点）。
+func open_expedition(walk: VillageWalk, preselect_id: String = "") -> void:
 	expedition.restore_from_walk(walk, GameState.meta)
-	expedition_overlay.open(expedition, walk)
+	if walk != null and walk.roads != null:
+		expedition.sync_from_five_roads(walk.roads)
+	expedition_overlay.open(expedition, walk, preselect_id)
 	overlay_changed.emit()
 
 

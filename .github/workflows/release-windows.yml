@@ -94,8 +94,8 @@ jobs:
           application/icon=""
           application/console_wrapper_icon=""
           application/icon_interpolation=4
-          application/file_version="0.2.0.0"
-          application/product_version="0.2.0.0"
+          application/file_version="0.3.0.0"
+          application/product_version="0.3.0.0"
           application/company_name="GuZhenRen"
           application/product_name="蛊途"
           application/file_description="蛊途 · 青茅山古月山寨 测试版"
@@ -149,8 +149,8 @@ jobs:
           > **提示**：首次启动因未购置代码签名证书，Windows Defender SmartScreen 可能弹出「未知发布者」提示，点击 **「更多信息」→「仍要运行」** 即可。
 
           ### 本版包含内容
-          - **体验与音画升级（P0）**：新增程序化山寨/溶洞/荒野循环环境音与 10 项关键音效（脚步/翻页/炼蛊/突破/野猪蓄势与掀翻/低真元提示）；新增游戏窗口图标；大图转 Lossy WebP 瘦身并改为图集懒加载
-          - **内测护航**：标题页支持 3 存档槽位（槽 1 兼容原档）、写入前 \`.bak1/.bak2\` 滚动备份与一键恢复、一键复制内测诊断摘要；右上角及 \`F1\`/\`?\` 可呼出键位速查卡，开局 \`step < 3\` 显示新手操作提示
+          - **体验精修（P1）**：内嵌开源思源黑体/宋体精简子集（约 \`2.4 MB\`，告别缺字与字体漂移）；统一「五域舆图」与「南疆 16 站远行详图」8 处互通节点口径并打通双向一键切图；新增 3D 投影飘字、受击红闪、纯视觉顿帧、衰减震屏与野猪/角色受击闪白
+          - **音画瘦身与内测护航（P0）**：程序化山寨/溶洞/荒野循环环境音与 10 项关键音效；窗口图标；大图 Lossy WebP 瘦身与图集懒加载；3 存档槽位（槽 1 兼容原档）+ \`.bak1/.bak2\` 滚动备份恢复 + 一键复制诊断摘要；\`F1\`/\`?\` 键位速查卡
           - **统一主世界**：2.5D 古月山寨（开窍大典、月刃考核、花酒遗藏、山下猎径野猪冲撞与小光蛊合击、白豕映体与年中考核两条路线）
           - **图鉴与空窍养炼**：16 张图谱 360 格原画、439 项库存、60 条炼方、38 项杀招/联用（含运道夺蛊、阎帝、小南疆封天山镇压炼化）、1–9 转境界与晶膜冲关
           - **五域舆图 · 天地行记 · 南疆全境**：50 处五域地标（62 处独立外景与小地图点击寻路）、13 处界壁/天域外景、40 道道痕谱、定仙游/翠流珠/天地游，以及 16 处南疆工笔水墨详图远行
@@ -158,7 +158,7 @@ jobs:
           - **原画剧情、前世卷宗与春秋蝉轮回**
 
           ### 校验信息
-          - **构建版本**：Godot \`4.7.2-stable\` / \`gl_compatibility\`（Embed PCK 单文件绿色包，含全部 27 份 \`data/*.json\` 与 8 份着色器）
+          - **构建版本**：Godot \`4.7.2-stable\` / \`gl_compatibility\`（Embed PCK 单文件绿色包，含全部 27 份 \`data/*.json\`、8 份着色器与内嵌中文字体）
           - **文件大小**：约 \`${SIZE_MB} MB\`
           - **SHA-256**：\`${SHA256}\`
           - **存档位置**：\`%APPDATA%\\Godot\\app_userdata\\蛊途\\guyue_walk_v1.json\`（槽 2/3 为 \`guyue_walk_slot2.json\` / \`slot3.json\`，自动保留 \`.bak1\` / \`.bak2\`）

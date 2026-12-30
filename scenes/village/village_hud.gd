@@ -29,7 +29,7 @@ var expanded: bool = false
 var toast: String
 var timer: float = 0.0
 var _hot: Dictionary = {}
-var _brush: SystemFont = SystemFont.new()
+var _brush: Font
 var _font: Font
 var _texture: Texture2D = preload("res://assets/art/village/hd/hero.png")
 var _map_view: VillageMapView = VillageMapView.new()
@@ -38,8 +38,8 @@ var _frame_time: float = 0.0
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_brush.font_names = PackedStringArray(["KaiTi","STKaiti","Kaiti SC","FangSong","SimSun"])
 	_font = ThemeDB.fallback_font
+	_brush = load("res://assets/fonts/noto_serif_sc_subset.otf") as Font if ResourceLoader.exists("res://assets/fonts/noto_serif_sc_subset.otf") else _font
 	ui = v.world.ui
 
 

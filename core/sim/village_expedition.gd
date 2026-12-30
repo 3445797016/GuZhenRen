@@ -109,6 +109,44 @@ func is_discovered(location_id: String) -> bool:
 	return discovered_locations.has(location_id)
 
 
+## 返回南疆远行地点对应的五域舆图节点 ID（青茅细部地点返回空串）。
+func get_five_site_id(location_id: String) -> String:
+	var loc: Dictionary = get_location(location_id)
+	return str(loc.get("five_site_id", ""))
+
+
+## 按五域舆图节点 ID 反查对应的南疆 16 站远行地点 ID（不存在返回空串）。
+func find_by_five_site(five_site_id: String) -> String:
+	if five_site_id.is_empty():
+		return ""
+	for lid: String in _ordered_ids:
+		if get_five_site_id(lid) == five_site_id:
+			return lid
+	return ""
+
+
+## 返回统一口径提示文案，帮助玩家理解南疆 16 站与五域舆图南疆节点的对应关系。
+func get_linked_region_label(location_id: String) -> String:
+	var loc: Dictionary = get_location(location_id)
+	if loc.is_empty():
+		return ""
+	var fid: String = str(loc.get("five_site_id", ""))
+	if not fid.is_empty():
+		return "互通五域节点：%s（可切至五域外景）" % str(loc.get("name", fid))
+	return "属五域「青茅山」周边细部秘地"
+
+
+## 若五域舆图已抵达南疆某互通节点，则同步记入远行已探明清单（不越权跳过境界锁）。
+func sync_from_five_roads(roads: RefCounted) -> String:
+	if roads == null:
+		return ""
+	var cur_at: String = str(roads.get("at"))
+	var exp_id: String = find_by_five_site(cur_at)
+	if not exp_id.is_empty() and not discovered_locations.has(exp_id):
+		discovered_locations.append(exp_id)
+	return exp_id
+
+
 ## 校验当前修为是否满足进入某地点的境界门槛（如二转出山北上、三转闯三叉山、四转登义天山）。
 func can_enter(location_id: String, walk: VillageWalk) -> Dictionary:
 	var loc: Dictionary = get_location(location_id)

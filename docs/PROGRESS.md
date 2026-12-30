@@ -1,5 +1,15 @@
 # 开发进度（PROGRESS）
 
+## 2026-12-30 `v0.3.0-alpha` 第二轮 P1 体验精修（内嵌中文字体 / 双图互通 / 战斗打击感）
+
+- **内嵌开源中文字体（零缺字 / 跨平台一致排版）**：新增可复现子集化脚本 [subset_font.py](../tools/subset_font.py)，从思源黑体与思源宋体（SIL OFL-1.1，附 `assets/fonts/OFL.txt`）提取覆盖全仓库 `data/`、`core/`、`scenes/`、`ui/`、`autoload/` 与文档的全部唯一字符生成 `noto_sans_sc_subset.otf`（约 `1.0 MiB`）与 `noto_serif_sc_subset.otf`（约 `1.4 MiB`）；在 [project.godot](../project.godot) 配置 `gui/theme/custom_font`，并在 [village_hud.gd](../scenes/village/village_hud.gd)、[region_guide.gd](../scenes/village/region_guide.gd)、[village_title_overlay.gd](../scenes/village/village_title_overlay.gd) 接入宋体标题/铭牌。
+- **统一五域舆图 ↔ 南疆 16 站远行详图口径**：在 [southern_border.json](../data/southern_border.json) 为 8 处核心互通节点补充可选字段 `five_site_id`（`home`/`bai`/`xiong`/`yellow`/`bone`/`shang`/`fork`/`yi`），在 [VillageExpedition](../core/sim/village_expedition.gd) 新增 `get_five_site_id()`、`find_by_five_site()`、`get_linked_region_label()`、`sync_from_five_roads()`；打通 [five_map.gd](../scenes/village/five_map.gd)（`南疆16站详图` 按钮）与 [expedition_map_overlay.gd](../scenes/village/expedition_map_overlay.gd)（`五域舆图 (Tab)` / `五域外景 · 切图` 与口径提示）双向一键跳转。
+- **战斗打击感精修**：新增 [VillageFxOverlay](../scenes/village/village_fx_overlay.gd)（3D 世界坐标投影描边浮字、暴击弹出缩放、上限 24 自动复用、背面剔除保护与受击边缘红闪）；在 [village_art.gd](../scenes/village/village_art.gd) 新增 `flash_boar()` / `flash_hero()`；在 [guyue.gd](../scenes/village/guyue.gd) 为草人考核、演武场切磋/杀招、野猪冲撞/合击/掀翻、开窍突破全面接入 **纯视觉顿帧**（`hitstop` 仅冻结角色视觉姿态，不延迟 `v.advance(dt)` 逻辑判定）、衰减震屏（仅写入 `cam.h_offset`/`v_offset`，弹窗或退出自动归零）与浮字反馈。
+- **验收数据（Godot `4.7.2-stable` + GUT `v9.7.1`）**：
+  - 新增 [test_p1_polish.gd](../tests/core/test_p1_polish.gd)（3 项测试 / 115 条断言），全量 GUT 回归：**47 个测试脚本、275/275 项测试、27,810 条断言全绿，0 失败、0 警告、0 孤儿节点**。
+  - 6 场景无头冒烟全部 `exit 0`（`qingmao.tscn`、`lobby_3d.tscn`、`battle_3d.tscn`、`survivor_lobby.tscn`、`ui/main.tscn` 零警告；`guyue.tscn` 保留强退时 2 条 `ObjectDB` 提示）。
+  - 本地导出 `build/GuZhenRen_v0.3.exe`：**`214,137,680` 字节（`204.22 MiB`）**，内嵌双中文字体后仅较 `v0.2.0-alpha` 增加 **`+1.96 MiB`**，仍较 `v0.1.0-alpha` 缩减 **`32.50 MiB`**；PCK 约 **`101 MiB`**（含 `27/27` `data/*.json`、`8/8` 着色器与两份中文字体子集）；`/tmp` 无源码 PCK 冒烟（无头 25 帧 + OpenGL3 兼容模式 1280×720 30 帧）均 `exit 0`。
+
 ## 2026-12-30 `v0.2.0-alpha` 第一轮 P0 体验急修包（音画 / 瘦身 / 容错 / 引导 / CI 门禁）
 
 - **程序化音效与循环环境音**：在 [audio_manager.gd](../autoload/audio_manager.gd) 新增 10 项山寨与五域音效（`footstep_grass`、`footstep_stone`、`page_flip`、`interact`、`refine_ok`、`refine_fail`、`breakthrough`、`boar_roar`、`boar_throw`、`essence_low`）及三套循环环境底声（`village` / `cavern` / `wild`），并补充 `_exit_tree()` 释放清理；已接入 [guyue.gd](../scenes/village/guyue.gd)、[village_hud.gd](../scenes/village/village_hud.gd)、[practice_book.gd](../scenes/village/practice_book.gd)、[gu_atlas.gd](../scenes/village/gu_atlas.gd)、[five_map.gd](../scenes/village/five_map.gd)、[south_stage.gd](../scenes/village/south_stage.gd)。

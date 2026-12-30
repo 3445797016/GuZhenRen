@@ -4,6 +4,7 @@ signal depart
 signal close_map
 signal explore
 signal checkpoint
+signal open_expedition(exp_location_id: String)
 const Roads = preload("res://core/sim/five_roads.gd")
 const INK: Color = Color("102622")
 const GOLD: Color = Color("f3d498")
@@ -38,6 +39,7 @@ var reading: bool = false
 var browsing: bool = false
 const Arts = preload("res://core/sim/border_arts.gd")
 var walk: VillageWalk
+var expedition: VillageExpedition
 var _focus: float = 0.0
 var _destination: String = ""
 var _trip: Dictionary = {}
@@ -355,6 +357,10 @@ func _action(key: String) -> void:
 		_buttons.clear()
 		queue_redraw()
 		return
+	if key=="south_exp" and not running:
+		var exp_id: String = expedition.find_by_five_site(selected) if expedition!=null else ""
+		open_expedition.emit(exp_id)
+		return
 	if browsing:
 		if key.begins_with("realm_"):
 			select_layer(key.substr(6))
@@ -574,6 +580,8 @@ func _draw() -> void:
 	_special_bar()
 	_label(ui.now % _name(roads.at),Vector2(994,94),18,JADE)
 	var site: Array = roads.data.sites[selected]
+	if expedition!=null and not running and not browsing and _focus<=0 and (region=="south" or site[0]=="south"):
+		_box("south_exp","南疆16站详图",Rect2(1134,72,128,30))
 	_label(roads.data.regions[site[0]]+"  /  "+site[1],Vector2(994,136),23,GOLD)
 	_label(ui.source % [int(roads.data.pages[selected]),ui.known if roads.seen.has(selected) else ui.unknown],Vector2(994,158),14,JADE)
 	draw_multiline_string(_font,Vector2(994,181),site[6],HORIZONTAL_ALIGNMENT_LEFT,266,15,3,PAPER)

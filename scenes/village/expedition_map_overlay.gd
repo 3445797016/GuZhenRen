@@ -4,6 +4,7 @@ extends Control
 
 signal closed
 signal switch_to_village_map
+signal switch_to_five_map(five_site_id: String)
 signal beast_tide_requested(chapter_id: String)
 signal state_changed(toast_message: String)
 
@@ -29,6 +30,7 @@ var _explore_btn: Button = null
 var _beast_btn: Button = null
 var _return_btn: Button = null
 var _log_lbl: Label = null
+var _five_btn: Button = null
 
 
 func _ready() -> void:
@@ -39,10 +41,13 @@ func _ready() -> void:
 
 
 ## 打开南疆全境舆图面板并刷新 16 处节点、最短路线、境界锁与专属奇遇。
-func open(expedition: VillageExpedition, walk: VillageWalk) -> void:
+func open(expedition: VillageExpedition, walk: VillageWalk, preselect_id: String = "") -> void:
 	_exp = expedition
 	_walk = walk
-	_selected_id = _exp.current_location_id if _exp != null else VillageExpedition.HOME_ID
+	if _exp != null and not preselect_id.is_empty() and not _exp.get_location(preselect_id).is_empty():
+		_selected_id = preselect_id
+	else:
+		_selected_id = _exp.current_location_id if _exp != null else VillageExpedition.HOME_ID
 	if _exp != null and ResourceLoader.exists(_exp.map_bg_path):
 		_bg_tex = load(_exp.map_bg_path) as Texture2D
 	visible = true
@@ -81,7 +86,7 @@ func _build_ui() -> void:
 	head.add_child(title)
 
 	var tab_v: Button = _make_action_btn("切回古月山寨舆图", false)
-	tab_v.custom_minimum_size = Vector2(156, 34)
+	tab_v.custom_minimum_size = Vector2(150, 34)
 	tab_v.pressed.connect(func() -> void:
 		AudioManager.play("ui_click")
 		visible = false
@@ -89,8 +94,18 @@ func _build_ui() -> void:
 	)
 	head.add_child(tab_v)
 
+	_five_btn = _make_action_btn("五域舆图 (Tab)", false)
+	_five_btn.custom_minimum_size = Vector2(128, 34)
+	_five_btn.pressed.connect(func() -> void:
+		AudioManager.play("ui_click")
+		var fid: String = _exp.get_five_site_id(_selected_id) if _exp != null else ""
+		visible = false
+		switch_to_five_map.emit(fid)
+	)
+	head.add_child(_five_btn)
+
 	var close_btn: Button = _make_action_btn("关闭 (M)", false)
-	close_btn.custom_minimum_size = Vector2(100, 34)
+	close_btn.custom_minimum_size = Vector2(96, 34)
 	close_btn.pressed.connect(func() -> void:
 		AudioManager.play("ui_click")
 		visible = false
@@ -368,12 +383,16 @@ func _refresh_detail() -> void:
 		_preview_tex.texture = load(img_path) as Texture2D if ResourceLoader.exists(img_path) else _bg_tex
 		var min_r: int = int(sel_loc.get("min_rank", 1))
 		_loc_title.text = str(sel_loc.get("name", _selected_id))
-		_loc_meta.text = "%s  ·  %s  ·  危度 %d  ·  %s" % [
+		_loc_meta.text = "%s · %s · 危度 %d · %s\n%s" % [
 			str(sel_loc.get("region", "南疆")),
 			str(sel_loc.get("volume", "")),
 			int(sel_loc.get("danger_level", 1)),
 			("已开放" if rank_now >= min_r else "需 %d 转解锁" % min_r),
+			_exp.get_linked_region_label(_selected_id),
 		]
+		if _five_btn != null:
+			var fid: String = _exp.get_five_site_id(_selected_id)
+			_five_btn.text = "五域外景 · 切图" if not fid.is_empty() else "五域舆图 (Tab)"
 		_loc_desc.text = str(sel_loc.get("description", ""))
 		var hint_txt: String = str(sel_loc.get("lore_hint", ""))
 		_lore_lbl.text = "前世记忆：%s" % hint_txt if not hint_txt.is_empty() else "南疆十万大山，步步杀机亦藏机缘。"

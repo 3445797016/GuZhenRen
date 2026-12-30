@@ -5,6 +5,7 @@ const SAVE: String = "user://guyue_walk_v1.json"
 @export var persist: bool = true
 var v: VillageWalk = VillageWalk.new()
 var art: VillageArt = VillageArt.new()
+var fx: VillageFxOverlay = VillageFxOverlay.new()
 var hud: VillageHud = VillageHud.new()
 var book: PracticeBook = PracticeBook.new()
 var panels: VillagePanels = VillagePanels.new()
@@ -26,6 +27,10 @@ var _has_existing_save: bool = false
 var active_slot: int = 0
 var _last_save_err: String = ""
 var _last_rush_phase: String = ""
+var _last_spar_hurt: float = 0.0
+var _hitstop: float = 0.0
+var _shake: float = 0.0
+var _shake_rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 
 func _ready() -> void:
@@ -52,6 +57,9 @@ func _ready() -> void:
 	cam.current = true
 	var layer: CanvasLayer = CanvasLayer.new()
 	add_child(layer)
+	_shake_rng.seed = 20261230
+	fx.cam = cam
+	layer.add_child(fx)
 	hud.cam = cam
 	hud.v = v
 	layer.add_child(hud)
@@ -89,6 +97,7 @@ func _ready() -> void:
 	panels.battle_launch_requested.connect(_launch_battle_3d)
 	panels.rebirth_requested.connect(_on_rebirth)
 	panels.switch_to_village_map.connect(_open_village_map)
+	panels.switch_to_five_map.connect(_open_five_map_at)
 	panels.toast_requested.connect(func(msg: String) -> void: hud.say(msg))
 	panels.save_requested.connect(_save)
 	panels.overlay_changed.connect(_sync_stick_visibility)
@@ -105,8 +114,10 @@ func _ready() -> void:
 	atlas.depart.connect(_depart)
 	atlas.close_map.connect(_close_regions)
 	atlas.checkpoint.connect(_save)
+	atlas.open_expedition.connect(_open_expedition_from_five)
 	atlas.south = v.south
 	atlas.walk = v
+	atlas.expedition = panels.expedition
 	atlas.explore.connect(_enter_south)
 	get_viewport().size_changed.connect(atlas.fit)
 	hud.regions_requested.connect(_regions)
@@ -230,8 +241,13 @@ func _input(event: InputEvent) -> void:
 
 func _process(delta: float) -> void:
 	if atlas.visible or hud.expanded or book.visible or panels.is_blocking():
+		_reset_camera_shake()
 		return
 	var dt: float = minf(delta,0.08)
+	_step_camera_shake(dt)
+	var visual_freeze: bool = _hitstop > 0.0
+	if visual_freeze:
+		_hitstop = maxf(0.0, _hitstop - dt)
 	_cooldown = maxf(0,_cooldown-dt)
 	_entrance_time = maxf(0,_entrance_time-dt)
 	var input: Vector2 = stick.output_vector if stick.visible and not stick.output_vector.is_zero_approx() else _keyboard()
@@ -241,7 +257,7 @@ func _process(delta: float) -> void:
 		return
 	if _outbound and (not input.is_zero_approx() or v.trail.is_empty()):
 		_outbound = false
-	var shift: Vector2 = v.move(input,dt*speed)
+	var shift: Vector2 = Vector2.ZERO if visual_freeze else v.move(input,dt*speed)
 	if _outbound and v.trail.is_empty():
 		_outbound = false
 		if v.nearest()=="gate" and not v.spar.active:
@@ -257,10 +273,25 @@ func _process(delta: float) -> void:
 	var before: float = v.power
 	var shots: int = v.spar.blades
 	var result: String = v.advance(dt)
-	art.update_actor(v,shift,dt)
+	if not visual_freeze:
+		art.update_actor(v,shift,dt)
 	if v.rush.phase == "warn" and _last_rush_phase != "warn":
 		AudioManager.play("boar_roar")
+		fx.spawn_world(VillageArt.at(v.prey(), 1.9), "蓄势!", Color("ffb97c"), false, 0.65)
+	elif v.rush.phase == "hit" and _last_rush_phase != "hit":
+		AudioManager.play("player_hurt")
+		_add_juice(0.55, 0.05)
+		fx.flash_hurt(0.68)
+		art.flash_hero()
+		fx.spawn_world(VillageArt.at(v.pos, 2.2), "撞创!", Color("ff6b5a"), true, 0.8)
 	_last_rush_phase = v.rush.phase
+	if v.spar.active and v.spar.hurt > _last_spar_hurt + 0.05:
+		AudioManager.play("player_hurt")
+		_add_juice(0.45, 0.04)
+		fx.flash_hurt(0.55)
+		art.flash_hero()
+		fx.spawn_world(VillageArt.at(v.pos, 2.2), "受创!", Color("ff6b5a"), true, 0.72)
+	_last_spar_hurt = v.spar.hurt if v.spar.active else 0.0
 	if shots!=v.spar.blades:
 		_blade(v.spar.origin,v.spar.end,false)
 		AudioManager.play("cast_moon")
@@ -406,22 +437,34 @@ func _invoke(slot: int) -> void:
 		_save()
 		return
 	v.trail.clear()
+	var prev_guard: int = v.spar.enemy_guard
 	var result: String = v.spar.invoke(v,slot)
 	if v.spar.effect=="sealed":
+		_add_juice(0.32, 0.045)
+		fx.spawn_world(VillageArt.at(v.spar.rival, 2.2), "封!", Color("ffda8e"), true)
 		_save()
 	elif v.spar.effect!="":
 		_cooldown = v.practice.b.combo_delay if slot==3 else v.practice.b.cooldown
-		var fx: String = v.practice.book.moves[v.practice.move].get("fx","") if slot==3 else ""
+		var fx_kind: String = v.practice.book.moves[v.practice.move].get("fx","") if slot==3 else ""
 		if slot==3 and v.spar.effect=="drain" and v.practice.book.moves[v.practice.move].get("yama",false):
-			fx = "palm"
-		if fx!="" and v.spar.effect!="miss":
+			fx_kind = "palm"
+		if fx_kind!="" and v.spar.effect!="miss":
 			art.release_blade(v.pos.direction_to(v.spar.rival))
-			var visual: Node2D = CompoundFX.new(cam,v.pos,v.spar.rival,fx)
+			var visual: Node2D = CompoundFX.new(cam,v.pos,v.spar.rival,fx_kind)
 			hud.get_parent().add_child(visual)
 			hud.get_parent().move_child(visual,hud.get_index())
 		elif v.spar.effect in ["miss","moon","moonpower","arc","far","bleed","frost","burn","burst","drain"]:
 			var to: Vector2 = v.spar.rival if v.spar.effect!="miss" else v.pos+v.facing*v.rules.range
 			_blade(v.pos,to,slot==3,0.0,v.spar.effect)
+		var dmg: int = maxi(0, prev_guard - v.spar.enemy_guard)
+		if v.spar.effect == "miss":
+			fx.spawn_world(VillageArt.at(v.spar.rival, 2.0), "落空", Color("b4ad9d"), false, 0.55)
+		elif slot == 3:
+			_add_juice(0.45, 0.048)
+			fx.spawn_world(VillageArt.at(v.spar.rival, 2.3), "杀招 -%d" % dmg if dmg > 0 else "杀招!", Color("ffcf70"), true)
+		elif dmg > 0:
+			_add_juice(0.24, 0.028)
+			fx.spawn_world(VillageArt.at(v.spar.rival, 2.1), "-%d" % dmg, Color("99e9ce"), false)
 		_save()
 	_result(result)
 	art.sync_spar(v)
@@ -434,6 +477,22 @@ func _map() -> void:
 
 func _open_village_map() -> void:
 	hud.expanded = true
+	_sync_stick_visibility()
+
+
+func _open_five_map_at(five_site_id: String) -> void:
+	if panels.expedition_overlay.visible:
+		panels.expedition_overlay.visible = false
+	_regions()
+	if not five_site_id.is_empty() and atlas.roads != null and atlas.roads.links.has(five_site_id):
+		atlas._sheet("south")
+		atlas.choose(five_site_id)
+
+
+func _open_expedition_from_five(exp_location_id: String) -> void:
+	atlas.hide()
+	hud.show()
+	panels.open_expedition(v, exp_location_id)
 	_sync_stick_visibility()
 
 
@@ -627,6 +686,9 @@ func _interact() -> void:
 	hud.say(msg)
 	if v.step > prev_step and v.step == v.world.abilities.aperture:
 		AudioManager.play("breakthrough")
+		art.flash_hero(Color(2.0, 1.85, 1.15))
+		_add_juice(0.28, 0.03)
+		fx.spawn_world(VillageArt.at(v.pos, 2.3), "开窍!", Color("ffda8e"), true, 0.9)
 	panels.play_milestone_if_new(prev_step, prev_passed, v, persist)
 	_save()
 
@@ -661,6 +723,9 @@ func _action(kind: String) -> void:
 					AudioManager.play("boar_throw")
 					art.punch(v.facing)
 					art.toss(origin)
+					art.flash_boar(true)
+					_add_juice(0.62, 0.055)
+					fx.spawn_world(VillageArt.at(origin, 2.1), "掀翻!", Color("ffda8e"), true, 0.9)
 					_cooldown = v.rules.spar.punch_delay
 				else:
 					AudioManager.play("boar_roar")
@@ -705,14 +770,26 @@ func _duel(melee: bool, direction: Vector2 = Vector2.ZERO) -> void:
 	_cooldown = v.rules.spar.punch_delay if melee else v.rules.blade_delay
 	var path: String = v.practice.marks.cfg.strength if melee else v.practice.marks.cfg.gu[v.practice.book.blade]
 	var power: float = v.practice.marks.factor(path,v.practice.sovereign)
+	var prev_guard: int = v.spar.enemy_guard
 	var result: String = v.spar.strike(v.pos,true,false,power) if melee else v.spar.fire(v.pos,v.facing,v.last_strong,power)
+	var dmg: int = maxi(0, prev_guard - v.spar.enemy_guard)
 	if melee:
 		AudioManager.play("hit")
 		art.punch(v.facing)
+		if dmg > 0:
+			_add_juice(0.28, 0.03)
+			fx.spawn_world(VillageArt.at(other, 2.1), "拳 -%d" % dmg, Color("ffcf70"), false)
+		else:
+			fx.spawn_world(VillageArt.at(other, 2.0), "架开", Color("b4ad9d"), false, 0.52)
 	else:
 		AudioManager.play("cast_moon")
 		var length: float = v.rules.range if result=="wide" else v.pos.distance_to(other)
 		_blade(v.pos,v.pos+v.facing*length,v.last_strong)
+		if result == "wide":
+			fx.spawn_world(VillageArt.at(other, 2.0), "偏", Color("b4ad9d"), false, 0.52)
+		elif dmg > 0:
+			_add_juice(0.36 if v.last_strong else 0.22, 0.04 if v.last_strong else 0.024)
+			fx.spawn_world(VillageArt.at(other, 2.2), "-%d" % dmg, Color("99e9ce") if v.last_strong else Color("fff6d9"), v.last_strong)
 		_save()
 	if result!="":
 		_result(result)
@@ -739,14 +816,19 @@ func _hunt_attack(assisted: bool) -> void:
 	_cooldown = v.rules.blade_delay
 	AudioManager.play("crit_hit" if assisted else "cast_moon")
 	art.release_blade(v.facing)
+	art.flash_boar(assisted or v.last_strong)
 	var kind: String = "hunt_light" if assisted else ("hunt_refined" if v.last_strong else "hunt")
 	var visual: Node2D = CompoundFX.new(cam,v.pos,other,kind)
 	hud.get_parent().add_child(visual)
 	hud.get_parent().move_child(visual,hud.get_index())
 	if v.hunt==5:
 		AudioManager.play("victory")
+		_add_juice(0.58, 0.055)
+		fx.spawn_world(VillageArt.at(other, 2.2), "击倒!", Color("ffda8e"), true, 0.9)
 		hud.say(info.boost if assisted and v.exam.stage!="field" else v.clue().note)
 	else:
+		_add_juice(0.45 if assisted else 0.28, 0.048 if assisted else 0.028)
+		fx.spawn_world(VillageArt.at(other, 2.1), "合击!" if assisted else ("重创!" if v.last_strong else "斩!"), Color("ffcf70") if assisted else Color("99e9ce"), assisted)
 		hud.timer = 0
 	_save()
 
@@ -778,8 +860,14 @@ func _attack() -> void:
 	AudioManager.play("cast_moon")
 	_blade(v.pos,to if not wide else v.pos+v.facing*v.rules.range,v.last_strong,absf(offset) if wide else -absf(offset))
 	if not wide:
-		AudioManager.play("crit_hit" if v.outcome in ["cut","severed","perfect","finish"] else "hit")
-		art.hit_target(index,v.outcome in ["cut","severed","perfect","finish"])
+		var is_crit: bool = v.outcome in ["cut","severed","perfect","finish"]
+		AudioManager.play("crit_hit" if is_crit else "hit")
+		art.hit_target(index, is_crit)
+		_add_juice(0.36 if is_crit else 0.16, 0.042 if is_crit else 0.0)
+		var tag: String = "收官!" if v.outcome == "finish" else ("完美!" if v.outcome == "perfect" else ("断首!" if v.outcome in ["cut","severed"] else "斩!"))
+		fx.spawn_world(VillageArt.at(to, 2.1), tag, Color("ffda8e") if is_crit else Color("99e9ce"), is_crit)
+	else:
+		fx.spawn_world(VillageArt.at(to, 2.0), "偏", Color("b4ad9d"), false, 0.5)
 	if v.passed() and not prev_passed:
 		AudioManager.play("victory")
 	hud.say(v.world.combat[v.outcome])
@@ -824,7 +912,33 @@ func _save() -> void:
 	hud.say(hud.ui.save_failed)
 
 
+func _add_juice(shake: float, hitstop: float = 0.0) -> void:
+	_shake = clampf(maxf(_shake, shake), 0.0, 1.0)
+	_hitstop = clampf(maxf(_hitstop, hitstop), 0.0, 0.09)
+
+
+func _step_camera_shake(dt: float) -> void:
+	if _shake <= 0.005:
+		_reset_camera_shake()
+		return
+	var amp: float = _shake * _shake * 0.42
+	cam.h_offset = _shake_rng.randf_range(-amp, amp)
+	cam.v_offset = _shake_rng.randf_range(-amp, amp)
+	_shake = maxf(0.0, _shake - dt * 3.8)
+
+
+func _reset_camera_shake() -> void:
+	_shake = 0.0
+	_hitstop = 0.0
+	if cam != null:
+		cam.h_offset = 0.0
+		cam.v_offset = 0.0
+
+
 func _exit_tree() -> void:
+	_reset_camera_shake()
+	if fx != null:
+		fx.clear_all()
 	if _dirty or excursion!=null:
 		_save()
 	if is_instance_valid(AudioManager):

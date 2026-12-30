@@ -5,6 +5,7 @@
   "locations": [
     {
       "id": "stone_reed_village",
+      "five_site_id": "home",
       "name": "古月山寨",
       "region": "青茅山脉",
       "volume": "卷一 · 魔性不改",
@@ -28,6 +29,7 @@
     },
     {
       "id": "bai_clan_village",
+      "five_site_id": "bai",
       "name": "白家寨",
       "region": "青茅山脉",
       "volume": "卷一 · 青茅三寨",
@@ -59,6 +61,7 @@
     },
     {
       "id": "xiong_clan_village",
+      "five_site_id": "xiong",
       "name": "熊家寨",
       "region": "青茅山脉",
       "volume": "卷一 · 青茅三寨",
@@ -251,6 +254,7 @@
     },
     {
       "id": "yellow_dragon_river",
+      "five_site_id": "yellow",
       "name": "黄龙河渡口",
       "region": "黄龙河道",
       "volume": "卷二 · 魔头离山",
@@ -282,6 +286,7 @@
     },
     {
       "id": "bai_gu_mountain",
+      "five_site_id": "bone",
       "name": "白骨山",
       "region": "白骨与商道",
       "volume": "卷二 · 灰骨传承",
@@ -313,6 +318,7 @@
     },
     {
       "id": "shang_clan_city",
+      "five_site_id": "shang",
       "name": "商家城",
       "region": "白骨与商道",
       "volume": "卷二 · 南疆第一城",
@@ -346,6 +352,7 @@
     },
     {
       "id": "san_cha_mountain",
+      "five_site_id": "fork",
       "name": "三叉山",
       "region": "三叉与义天",
       "volume": "卷二 · 三王传承",
@@ -377,6 +384,7 @@
     },
     {
       "id": "yi_tian_mountain",
+      "five_site_id": "yi",
       "name": "义天山",
       "region": "三叉与义天",
       "volume": "卷四 · 正魔大战",

@@ -32,6 +32,10 @@ window/size/window_height_override=1080
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 
+[gui]
+
+theme/custom_font="res://assets/fonts/noto_sans_sc_subset.otf"
+
 [rendering]
 
 anti_aliasing/quality/msaa_3d=1

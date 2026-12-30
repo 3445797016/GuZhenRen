@@ -105,6 +105,8 @@ func _build_ui() -> void:
 	title.text = "蛊 途 · 蛊真人"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 42)
+	if ResourceLoader.exists("res://assets/fonts/noto_serif_sc_subset.otf"):
+		title.add_theme_font_override("font", load("res://assets/fonts/noto_serif_sc_subset.otf") as Font)
 	title.add_theme_color_override("font_color", UiTheme.TEXT_GOLD)
 	hv.add_child(title)
 

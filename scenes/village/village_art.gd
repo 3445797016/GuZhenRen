@@ -439,3 +439,21 @@ func hit_target(index: int, broken: bool) -> void:
 func toss(origin: Vector2) -> void:
 	_throw_from = origin
 	_throw_time = TOSS_TIME
+
+
+## 野猪受击闪白反馈（纯视觉）。
+func flash_boar(strong: bool = false) -> void:
+	if boar == null or not boar.visible:
+		return
+	var tw: Tween = create_tween()
+	tw.tween_property(boar, "modulate", Color(2.4, 2.0, 1.6) if strong else Color(1.9, 1.7, 1.5), 0.05)
+	tw.tween_property(boar, "modulate", Color.WHITE, 0.12)
+
+
+## 角色受击或突破闪色反馈（纯视觉）。
+func flash_hero(tint: Color = Color(2.0, 1.15, 1.0)) -> void:
+	if hero == null:
+		return
+	var tw: Tween = create_tween()
+	tw.tween_property(hero, "modulate", tint, 0.05)
+	tw.tween_property(hero, "modulate", Color(1.10, 1.06, 1.02), 0.14)

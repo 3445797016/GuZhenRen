@@ -7,7 +7,7 @@ const INK = Color("101c1bf2")
 const EDGE = Color("ae9565d0")
 const IVORY = Color("fff6d9")
 const SCALE: float = 4.6
-var brush: SystemFont = SystemFont.new()
+var brush: Font
 var _boxes: Dictionary = {}
 var _last: Vector2 = Vector2.INF
 var _target: Vector2 = Vector2.INF
@@ -15,7 +15,7 @@ var _preview: PackedVector2Array = []
 
 
 func _init() -> void:
-	brush.font_names = PackedStringArray(["KaiTi","STKaiti","Kaiti SC","FangSong","SimSun"])
+	brush = load("res://assets/fonts/noto_serif_sc_subset.otf") as Font if ResourceLoader.exists("res://assets/fonts/noto_serif_sc_subset.otf") else ThemeDB.fallback_font
 
 
 ## 按底色和描边缓存圆角面板。
