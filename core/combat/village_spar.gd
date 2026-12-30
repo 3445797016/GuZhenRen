@@ -1,6 +1,8 @@
 class_name VillageSpar
 extends RefCounted
 ## 演武场切磋。出招先锁定方向，玩家能以走位避让或在近身时打断。
+var final_exam: bool = false
+var jade_hits: int = 0
 var shield: int = 0
 var armor: int = 0
 var strength: int = 1
@@ -59,6 +61,8 @@ func begin(arena: Dictionary, rules: Dictionary, player: Vector2) -> bool:
 	if active or not bounds.has_point(player):
 		return false
 	loot = PatrolGu.new()
+	final_exam = false
+	jade_hits = 0
 	entry = player
 	body_guard = 0
 	enemy_rank = 1
@@ -235,6 +239,18 @@ func strike(player: Vector2, melee: bool, refined: bool = false, power: float = 
 	var dist: float = rival.distance_to(player)
 	if dist>(_rules.reach if melee else _range):
 		return "out" if melee else "wide"
+	if final_exam and jade_hits>0:
+		if not melee:
+			return "jade_block"
+		jade_hits -= 1
+		enemy_guard = jade_hits
+		recoil = _rules.stun
+		phase = "flinch"
+		timer = _rules.break_time
+		if jade_hits==0:
+			active = false
+			return "win"
+		return "jade_crack"
 	var damage: int = int(_rules.strong if refined else _rules.blade)
 	if melee:
 		damage = (int(_rules.punch)+muscle)*(strength+int(level("phantom")>0))
@@ -248,6 +264,12 @@ func strike(player: Vector2, melee: bool, refined: bool = false, power: float = 
 		var pushed: Vector2 = rival + player.direction_to(rival)*(_rules.radius+level("shove"))
 		rival = pushed.clamp(_ring.position,_ring.end-Vector2.ONE*0.01)
 	if enemy_guard==0:
+		if final_exam:
+			jade_hits = 2
+			enemy_guard = jade_hits
+			phase = "idle"
+			timer = _rules.recover
+			return "jade_up"
 		active = false
 		return "win"
 	return ""
@@ -282,6 +304,9 @@ func scale_trial(p: GuPractice) -> void:
 
 ## 检查阵容、心神与真元。攻防与其他切磋动作使用同一条时间线。
 func invoke(v: VillageWalk, slot: int) -> String:
+	if active and final_exam:
+		effect = ""
+		return v.world.combat.final_only
 	var p: GuPractice = v.practice
 	var ui: Dictionary = p.ui
 	var b: Dictionary = p.b

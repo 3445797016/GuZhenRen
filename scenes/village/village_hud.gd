@@ -235,6 +235,8 @@ func _draw() -> void:
 		_panel(Rect2(cx-width/2,size.y-182,width,46))
 		_text(toast,Vector2(cx,size.y-152),18,IVORY,true)
 	var hint: String = v.world.combat.tactics if v.spar.active else ui.arrows
+	if v.spar.active and v.spar.final_exam:
+		hint = v.world.combat.jade_hint if v.spar.jade_hits>0 else v.world.combat.final_hint
 	if v.in_forest():
 		hint = v.forest.cfg.ui.help if v.forest.stage>=StoneHud.Forest.Step.OPEN else ui.arrows
 		_panel(Rect2(cx-236,size.y-46,472,36))
@@ -414,7 +416,8 @@ func _combat(near: String) -> void:
 		StoneHud.draw_combat(self)
 		return
 	if fight.active:
-		_skills(fight)
+		if not fight.final_exam:
+			_skills(fight)
 		_tag("_punch",c.punch,Vector2(size.x-113,size.y-147),168,GOLD,44)
 		_tag("_spar",c.stop,Vector2(94,size.y-210),139)
 		var a: Array = v.world.patrol.bounds if fight.patrol else v.world.arena.bounds
@@ -428,8 +431,15 @@ func _combat(near: String) -> void:
 		draw_circle(front,3,GOLD)
 		var enemy: Vector2 = _screen(fight.rival)+Vector2(0,-maxf(94,2*size.y/cam.size+15))
 		_panel(Rect2(enemy-Vector2(98,25),Vector2(196,42)))
-		_text((c.raider if fight.patrol else c.rival) % [fight.enemy_guard,fight.energy],enemy,16,GOLD,true)
-		draw_rect(Rect2(enemy.x-88,enemy.y+6,176.0*fight.enemy_guard/fight.maximum,4),GOLD)
+		_text((c.brother if fight.final_exam else (c.raider if fight.patrol else c.rival)) % [fight.enemy_guard,fight.energy],enemy,16,GOLD,true)
+		if fight.jade_hits>0:
+			var center_jade: Vector2 = _screen(fight.rival)+Vector2.UP*42
+			draw_circle(center_jade,48,Color("66ffbd28"))
+			draw_arc(center_jade,48,0,TAU,64,JADE,2.0,true)
+			for layer: int in range(fight.jade_hits):
+				draw_rect(Rect2(enemy.x-88+layer*90,enemy.y+6,86,4),JADE)
+		else:
+			draw_rect(Rect2(enemy.x-88,enemy.y+6,176.0*fight.enemy_guard/fight.maximum,4),GOLD)
 		if fight.phase=="charge" or fight.phase=="palm":
 			var blade: bool = fight.phase=="charge"
 			var origin: Vector2 = _screen(fight.origin)
@@ -448,7 +458,7 @@ func _combat(near: String) -> void:
 	if v.passed():
 		_tag("_brew",c.brew,Vector2(size.x-113,size.y-233),168,GOLD)
 		if near==v.world.arena.field:
-			_tag("_spar",c.start,Vector2(cx,size.y-88),245,GOLD,46)
+			_tag("_spar",c.final_start if v.forest.final_ready() else (v.forest.verb(v,near) if v.forest.task(v).get("id","")==near else c.start),Vector2(cx,size.y-88),245,GOLD,46)
 	var index: int = v.target_index()
 	if index<0:
 		return

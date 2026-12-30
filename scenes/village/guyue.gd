@@ -330,8 +330,10 @@ func _practice() -> void:
 
 func _result(result: String) -> void:
 	if result=="win":
-		hud.say(v.practice.reward())
+		hud.say(v.forest.finish_final(v) if v.spar.final_exam else v.practice.reward())
 		_save()
+	elif v.spar.final_exam and result in ["lose","leave"]:
+		hud.say(v.forest.cfg.ui.retry)
 	elif result!="":
 		hud.say(v.world.combat.get(result,result))
 
@@ -394,6 +396,8 @@ func _interact() -> void:
 		return
 	var prior: bool = v.inside
 	var msg: String = v.interact()
+	if v.spar.active:
+		art.sync_spar(v)
 	if msg.is_empty():
 		return
 	if prior!=v.inside:
@@ -426,6 +430,8 @@ func _action(kind: String) -> void:
 		if v.spar.active:
 			v.spar.active = false
 			hud.say(labels.leave)
+		elif v.nearest()==v.world.arena.field and v.forest.task(v).get("id","")==v.world.arena.field:
+			_interact()
 		elif v.passed() and v.nearest()==v.world.arena.field and v.spar.begin(v.world.arena,v.rules,v.pos):
 			v.trail.clear()
 			v.spar.scale_trial(v.practice)

@@ -139,9 +139,34 @@ func test_scout_two_dodges_crack_pickup_and_real_food() -> void:
 			v.practice.reset_wall()
 		assert_ne(v.interact(),"")
 		_load_copy()
+	assert_eq(v.destination(),"yard")
+	_go("yard")
+	v.interact()
+	assert_true(v.spar.final_exam)
+	v.spar.active = false
+	_load_copy()
+	assert_eq(v.destination(),"yard")
+	v.interact()
+	var fight: VillageSpar = v.spar
+	assert_true(fight.active)
+	fight.enemy_guard = 1
+	assert_eq(fight.strike(fight.rival,true),"jade_up")
+	assert_eq(fight.strike(fight.rival,false),"jade_block")
+	assert_eq(fight.strike(fight.rival,true),"jade_crack")
+	assert_eq(fight.strike(fight.rival,true),"win")
+	assert_ne(v.forest.finish_final(v),"")
+	assert_eq(v.forest.finish_final(v),"")
+	_load_copy()
+	var purse: int = v.stones
+	for stop: String in ["academy","gate","camp","tracks","camp","hall"]:
+		assert_eq(v.destination(),stop)
+		_go(stop)
+		assert_ne(v.interact(),"")
+		_load_copy()
+	assert_eq(v.stones,purse+1)
 	assert_eq(v.destination(),"patrol")
 	var corrupt: Dictionary = v.snapshot()
-	corrupt.forest.winter = 5
+	corrupt.forest.winter = 99
 	assert_false(VillageWalk.new().migrate_save(corrupt))
 
 

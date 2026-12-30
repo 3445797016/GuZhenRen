@@ -122,6 +122,19 @@ func verb(v: VillageWalk, id: String) -> String:
 	return ""
 
 
+func final_ready() -> bool:
+	return stage==Step.TRACED and winter<cfg.winter.size() and cfg.winter[winter].get("duel",false)
+
+
+## 决战只推进一次，不套用日常切磋的奖励。
+func finish_final(v: VillageWalk) -> String:
+	if not final_ready() or not v.spar.final_exam or v.spar.active or v.spar.enemy_guard!=0:
+		return ""
+	v.spar.final_exam = false
+	winter += 1
+	return cfg.ui.victory
+
+
 func _needs_training(v: VillageWalk) -> bool:
 	return v.practice.rank==1 and not v.practice.stone and v.practice.stage<v.practice.book.stages.size()-1
 
@@ -149,7 +162,15 @@ func interact(v: VillageWalk, id: String) -> String:
 					return v.wash()
 				var result: String = v.cultivate("rest")
 				return ui.rested if result=="rested" else v.practice.ui.power
-			var note: String = cfg.winter[winter].note
+			var stop: Dictionary = cfg.winter[winter]
+			if final_ready():
+				if not v.spar.begin(v.world.arena,v.rules,v.pos):
+					return ui.retry
+				v.spar.final_exam = true
+				v.spar.enemy_rank = 2
+				return stop.note
+			v.stones += int(stop.get("share",0))
+			var note: String = stop.note
 			winter += 1
 			return note % v.practice.realm() if id=="academy" else note
 		if id!=cfg.entrance:
