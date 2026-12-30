@@ -5,6 +5,7 @@ extends RefCounted
 const FILE: String = "res://data/guyue.json"
 var world: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(FILE))
 var rules: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/balance.json")).village
+var opening_chapter: int = 1
 var pos: Vector2
 var facing: Vector2 = Vector2.DOWN
 var inside: bool = false
@@ -630,7 +631,7 @@ func cast(offset: float = 0.0) -> int:
 
 ## 只持久化已经消耗的资源与已结算的奖励，重进场景重新开考或约战。
 func snapshot() -> Dictionary:
-	var saved: Dictionary = {"save_version":2,"mainline":true,"midyear":exam.snapshot(),"forest":forest.snapshot(),"practice":practice.snapshot(), "pos":[pos.x,pos.y], "step":step,"seen":seen.duplicate(),
+	var saved: Dictionary = {"opening_chapter":opening_chapter,"save_version":2,"mainline":true,"midyear":exam.snapshot(),"forest":forest.snapshot(),"practice":practice.snapshot(), "pos":[pos.x,pos.y], "step":step,"seen":seen.duplicate(),
 		"power":power,"strikes":strikes if passed() else 0,"inside":inside,
 		"middle":middle,"spent":spent,"south":south.snapshot(),"roads":roads.snapshot(),"hunt":hunt,"relic":relic,"paid":paid,"hours":hours}
 	if hunt==5 and _carcass.is_finite():
@@ -641,6 +642,9 @@ func snapshot() -> Dictionary:
 ## 从进度重算元石，拒绝非法区域及障碍物内的坐标。
 func migrate_save(value: Variant) -> bool:
 	if not value is Dictionary or (value.get("save_version")!=1 and value.get("save_version")!=2):
+		return false
+	var intro_value: Variant = value.get("opening_chapter",4)
+	if typeof(intro_value) not in [TYPE_INT,TYPE_FLOAT] or not is_finite(intro_value) or intro_value<1 or intro_value>4 or int(intro_value)!=intro_value:
 		return false
 	var pair: Variant = value.get("pos")
 	if not pair is Array or pair.size()!=2 or not value.get("seen") is Array or not value.get("inside") is bool:
@@ -749,6 +753,7 @@ func migrate_save(value: Variant) -> bool:
 			inside = prior
 			return false
 	inside = value.inside
+	opening_chapter = 4 if int(value.step)>0 else int(intro_value)
 	forest = next_forest
 	exam = next_exam
 	practice = next

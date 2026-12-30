@@ -1,5 +1,8 @@
 extends Node3D
 ## 山腰村落入口，键盘、点击和摇杆共用同一个行走状态。
+const Opening = preload("res://scenes/village/opening.gd")
+var opening: Opening
+var _replaying: bool = false
 const CompoundFX = preload("res://scenes/village/compound_fx.gd")
 const SAVE: String = "user://guyue_walk_v1.json"
 @export var persist: bool = true
@@ -52,6 +55,7 @@ func _ready() -> void:
 	hud.v = v
 	layer.add_child(hud)
 	hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	hud.revisit.connect(_revisit)
 	hud.map_toggle.connect(_map)
 	hud.atlas_toggle.connect(_atlas)
 	hud.use.connect(_interact)
@@ -88,6 +92,62 @@ func _ready() -> void:
 		_regions()
 	art.update_actor(v,Vector2.ZERO,1.0)
 	cam.position = _camera_at()
+	if persist and v.step==0 and v.opening_chapter<=3 and v.roads.at=="home":
+		_begin_opening(v.opening_chapter,false)
+
+
+func _revisit(index: int) -> void:
+	hud.folio = 0
+	_begin_opening(index,true)
+
+
+func _begin_opening(index: int, replay: bool) -> void:
+	if is_instance_valid(opening):
+		opening.set_process_input(false)
+		opening.set_process(false)
+		opening.hide()
+		opening.queue_free()
+	_replaying = replay
+	stick.reset()
+	stick.hide()
+	hud.hide()
+	opening = Opening.new()
+	opening.setup(index,v,art)
+	hud.get_parent().add_child(opening)
+	opening.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	opening.finished.connect(_opening_next)
+	opening.leave.connect(_opening_end)
+
+
+func _opening_next() -> void:
+	var index: int = opening.chapter+1
+	if index==6 and not _replaying:
+		_begin_opening(6,false)
+		return
+	if index>3 or _replaying:
+		_opening_end()
+		return
+	v.opening_chapter = index
+	_save()
+	_begin_opening(index,false)
+
+
+func _opening_end() -> void:
+	var ritual: bool = not _replaying and opening.chapter>=4
+	opening.set_process_input(false)
+	opening.set_process(false)
+	opening.hide()
+	opening.queue_free()
+	opening = null
+	if not _replaying:
+		v.opening_chapter = 4
+		if ritual:
+			_apply_interaction()
+		else:
+			_save()
+	_replaying = false
+	hud.show()
+	stick.visible = DisplayServer.is_touchscreen_available()
 
 
 func _camera_at() -> Vector3:
@@ -191,6 +251,8 @@ func _leave_south(target: String="") -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if opening!=null:
+		return
 	if is_instance_valid(hud) and hud.folio>0:
 		if event is InputEventKey and event.pressed and not event.echo:
 			match event.keycode:
@@ -220,6 +282,8 @@ func _input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
+	if opening!=null:
+		return
 	if hud.folio>0 or atlas.visible or hud.expanded or book.visible:
 		return
 	var dt: float = minf(delta,0.08)
@@ -272,6 +336,8 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if opening!=null:
+		return
 	if excursion!=null:
 		excursion.handle(event)
 		return
@@ -428,6 +494,13 @@ func _interact() -> void:
 		hud.say(v.world.combat.alert)
 		art.sync_spar(v)
 		return
+	if persist and v.step<2 and v.nearest()==v.world.tasks[v.step].id:
+		_begin_opening(4+v.step,false)
+		return
+	_apply_interaction()
+
+
+func _apply_interaction() -> void:
 	var prior: bool = v.inside
 	var msg: String = v.interact()
 	if v.spar.active:
