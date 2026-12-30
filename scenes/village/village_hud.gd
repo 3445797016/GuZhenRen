@@ -11,6 +11,7 @@ signal atlas_toggle
 signal practice_toggle
 signal journal_toggle
 signal menu_toggle
+signal key_guide_toggle
 signal range_requested
 signal beast_tide_requested
 signal expedition_requested
@@ -74,6 +75,7 @@ func click(p: Vector2) -> bool:
 	for id: String in ids:
 		if not _hot[id].has_point(p):
 			continue
+		AudioManager.play("ui_click")
 		match id:
 			"_map": map_toggle.emit()
 			"_regions": regions_requested.emit()
@@ -81,6 +83,7 @@ func click(p: Vector2) -> bool:
 			"_practice": practice_toggle.emit()
 			"_journal": journal_toggle.emit()
 			"_menu": menu_toggle.emit()
+			"_keys": key_guide_toggle.emit()
 			"_range": range_requested.emit()
 			"_beast_tide": beast_tide_requested.emit()
 			"_expedition", "_map_tab_world": expedition_requested.emit()
@@ -150,8 +153,9 @@ func _draw() -> void:
 	_tag("_atlas",ui.atlas,Vector2(size.x-130,132),179,GOLD,32,16)
 	_tag("_practice",v.practice.ui.enter,Vector2(size.x-130,170),179,JADE,32,16)
 	_tag("_regions",v.roads.data.ui.open,Vector2(size.x-130,208),179,GOLD,32,15)
-	_tag("_journal",str(ui.get("journal","前世卷宗    K")),Vector2(size.x-130,246),179,IVORY,32,15)
-	_tag("_menu",str(ui.get("menu","菜单    Esc")),Vector2(size.x-130,284),179,IVORY,30,15)
+	_tag("_journal",str(ui.get("journal","前世卷宗    K")),Vector2(size.x-130,246),179,IVORY,30,15)
+	_tag("_menu",str(ui.get("menu","菜单    Esc")),Vector2(size.x-130,280),179,IVORY,28,15)
+	_tag("_keys","键位速查    F1",Vector2(size.x-130,312),179,JADE,26,14)
 	var target: String = ui.done
 	var detail: String = ui.site % [v.seen.size(),v.world.places.size()]
 	if goal!="":
@@ -233,6 +237,8 @@ func _draw() -> void:
 		_panel(Rect2(cx-width/2,size.y-204,width,46))
 		_text(toast,Vector2(cx,size.y-174),18,IVORY,true)
 	var hint: String = v.world.combat.tactics if v.spar.active else ui.arrows
+	if not v.spar.active and not v.hunting() and v.step < 3:
+		hint = "新手提示：点击左上金色目标卡自动寻路 · E 交互 · F1 查看键位"
 	if v.hunting():
 		hint = v.world.hunt.hint
 		if field:

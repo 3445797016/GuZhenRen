@@ -70,6 +70,7 @@ func open() -> void:
 		_filter("")
 	_zoom(false)
 	show()
+	AudioManager.play("page_flip")
 	queue_redraw()
 
 
@@ -79,8 +80,11 @@ func _filter(term: String) -> void:
 
 
 func _turn(to: int) -> void:
+	var prev_page: int = page
 	page = clampi(to,0,maxi(0,ceili(float(cards.size())/CAPACITY)-1))
 	picked = page*CAPACITY
+	if visible and page != prev_page:
+		AudioManager.play("page_flip")
 	queue_redraw()
 
 

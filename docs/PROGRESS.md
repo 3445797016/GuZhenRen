@@ -1,5 +1,17 @@
 # 开发进度（PROGRESS）
 
+## 2026-12-30 `v0.2.0-alpha` 第一轮 P0 体验急修包（音画 / 瘦身 / 容错 / 引导 / CI 门禁）
+
+- **程序化音效与循环环境音**：在 [audio_manager.gd](../autoload/audio_manager.gd) 新增 10 项山寨与五域音效（`footstep_grass`、`footstep_stone`、`page_flip`、`interact`、`refine_ok`、`refine_fail`、`breakthrough`、`boar_roar`、`boar_throw`、`essence_low`）及三套循环环境底声（`village` / `cavern` / `wild`），并补充 `_exit_tree()` 释放清理；已接入 [guyue.gd](../scenes/village/guyue.gd)、[village_hud.gd](../scenes/village/village_hud.gd)、[practice_book.gd](../scenes/village/practice_book.gd)、[gu_atlas.gd](../scenes/village/gu_atlas.gd)、[five_map.gd](../scenes/village/five_map.gd)、[south_stage.gd](../scenes/village/south_stage.gd)。
+- **资源瘦身与图集懒加载**：移除未使用的 `assets/art/village/terrain.png`（`3.37 MB`）；将 28 张大尺寸不透明背景 `.png.import` 切换为 Lossy WebP（`compress/mode=1`、`compress/lossy_quality=0.86`，`/regions/` 与 `/local_maps/` 增加 `process/size_limit=2048`）；将 [landmark_art.gd](../scenes/village/landmark_art.gd)、[region_relief.gd](../scenes/village/region_relief.gd)、[region_studio.gd](../scenes/village/region_studio.gd) 由启动期 `preload()` 改为按需 `load()` 缓存（新增 `cell_from()` 并同步更新调用方与测试）。
+- **多存档槽位、滚动备份与诊断摘要**：新增纯逻辑 [VillageSaveStore](../core/save/village_save_store.gd)（3 槽位，槽 1 兼容原 `guyue_walk_v1.json`；写入前校验主档为合法 JSON 后滚动 `.bak1`/`.bak2`；解析使用 `JSON.new().parse()` 避免损坏档产生引擎报错日志；支持恢复备份、槽位摘要与一键复制内测诊断摘要），接入 [village_title_overlay.gd](../scenes/village/village_title_overlay.gd)、[village_panels.gd](../scenes/village/village_panels.gd) 与 [guyue.gd](../scenes/village/guyue.gd)。
+- **键位速查卡、新手提示与图标**：新增 [VillageKeyGuide](../scenes/village/village_key_guide.gd)（`F1` / `?` 呼出），右上角功能列新增 `键位速查 F1` 按钮，`v.step < 3` 时显示新手操作提示；新增 `assets/art/app_icon.png` 并配置到 [project.godot](../project.godot)。
+- **CI 门禁升级**：[.github/workflows/release-windows.yml](../.github/workflows/release-windows.yml) 升级至 `actions/checkout@v5`，在构建发布前强制执行全量 GUT 测试与 `/tmp` 无源码 PCK 冒烟（并同步更新发行说明至 `0.2.0.0`）。
+- **验收数据（Godot `4.7.2-stable` + GUT `v9.7.1`）**：
+  - 新增 [test_p0_polish.gd](../tests/core/test_p0_polish.gd)（3 项测试 / 48 条断言），全量 GUT 回归：**46 个测试脚本、272/272 项测试、27,695 条断言全绿（79.638s），0 失败、0 警告、0 孤儿节点**。
+  - 6 场景无头冒烟全部 `exit 0`（默认 `guyue.tscn`、`qingmao.tscn`、`lobby_3d.tscn`、`survivor_lobby.tscn`、`ui/main.tscn` 零警告；`battle_3d.tscn` 保留既有 2 个强退 `ObjectDB` 提示）。
+  - 本地导出 `build/GuZhenRen_v0.2.exe`：**`212,082,656` 字节（`202.26 MiB`）**，较 `v0.1.0-alpha`（`248,219,056` 字节 / `236.72 MiB`）缩减 **`36,136,400` 字节（约 `34.46 MiB` / `-14.6%`）**；PCK 体积 **`98.05 MiB`**（含 `27/27` `data/*.json`、`8/8` 着色器与 `app_icon.png`，已排除 `terrain.png`）；`/tmp` 无源码 PCK 冒烟（无头 25 帧 + OpenGL3 兼容模式 1280×720 30 帧）均 `exit 0`。
+
 ## 2026-12-30 打包第一版 Windows 绿色测试版 `GuZhenRen_v0.1.exe`（`v0.1.0-alpha`）
 
 - 安装 Godot `4.7.2-stable` 官方导出模板，新增本地忽略的 `export_presets.cfg`（`Embed PCK` 单文件绿色包、`x86_64`、`include_filter="*.json,*.gdshaderinc"`、排除 `tests/*,tools/*,addons/gut/*,docs/*,build/*,*.md`），并将 `build/` 加入 [.gitignore](../.gitignore)、同步更新 [EXPORT_GUIDE.md](EXPORT_GUIDE.md) 默认主场景为 `guyue.tscn`。

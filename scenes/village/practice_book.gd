@@ -186,10 +186,22 @@ func _activate(key: String) -> void:
 				notice = p.manage(key,id)
 				if key=="refine" and notice==t.ok:
 					v.power = minf(v.rules.capacity-v.middle,p.reserve+fmod(v.power,1.0))
-			"combine": notice = p.combine(index,tab==3)
+					AudioManager.play("refine_ok")
+				elif notice == t.ok:
+					AudioManager.play("ui_click")
+				else:
+					AudioManager.play("refine_fail")
+			"combine":
+				notice = p.combine(index,tab==3)
+				AudioManager.play("refine_ok" if notice == t.ok else "refine_fail")
 			_:
 				if key.begins_with("slot"):
 					notice = p.manage("equip",id,key.substr(4).to_int())
+					AudioManager.play("ui_click")
+		if key in ["train", "relic", "promote"] and (old_stage != p.stage or notice == p.book.border.ui.promoted or notice == p.realm()):
+			AudioManager.play("breakthrough")
+		elif key in ["day", "rest", "brew", "wash", "channel", "peak"]:
+			AudioManager.play("ui_click")
 		if p.day>old_day and key in ["wash","channel","rest"]:
 			if p.lost>0:
 				notice += " · "+t.died % p.lost

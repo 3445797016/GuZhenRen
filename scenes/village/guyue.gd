@@ -23,6 +23,9 @@ var _zoom: float = 16.6
 var _wide: float = 16.6
 var _entrance_time: float = 0.0
 var _has_existing_save: bool = false
+var active_slot: int = 0
+var _last_save_err: String = ""
+var _last_rush_phase: String = ""
 
 
 func _ready() -> void:
@@ -32,12 +35,9 @@ func _ready() -> void:
 		if win.mode == Window.MODE_WINDOWED and not area.encloses(Rect2i(win.position,win.size)):
 			win.size = win.size.min((area.size-Vector2i(32,80)).max(Vector2i(640,360)))
 			win.position = area.position+(area.size-win.size)/2
-	if persist and FileAccess.file_exists(SAVE):
-		if v.migrate_save(JSON.parse_string(FileAccess.get_file_as_string(SAVE))):
-			_has_existing_save = true
-		else:
-			persist = false
-			hud.say(v.world.ui.save_broken)
+	if persist:
+		active_slot = clampi(int(GameState.meta.settings.get("village_save_slot", 0)), 0, VillageSaveStore.SLOT_COUNT - 1)
+		_load_slot(active_slot, false)
 	add_child(sky_tint)
 	sky_tint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	sky_tint.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -61,6 +61,7 @@ func _ready() -> void:
 	hud.practice_toggle.connect(_practice)
 	hud.journal_toggle.connect(_journal)
 	hud.menu_toggle.connect(_menu)
+	hud.key_guide_toggle.connect(func() -> void: panels.toggle_key_guide())
 	hud.range_requested.connect(_launch_range)
 	hud.beast_tide_requested.connect(_open_beast_tide)
 	hud.expedition_requested.connect(_open_expedition)
@@ -91,6 +92,9 @@ func _ready() -> void:
 	panels.toast_requested.connect(func(msg: String) -> void: hud.say(msg))
 	panels.save_requested.connect(_save)
 	panels.overlay_changed.connect(_sync_stick_visibility)
+	panels.slot_selected.connect(_on_slot_selected)
+	panels.restore_backup_requested.connect(_on_restore_backup)
+	panels.copy_diag_requested.connect(_on_copy_diag)
 	panels.expedition.restore_from_walk(v, GameState.meta)
 	var reward_msg: String = GameState.village_bridge.consume_battle_reward(v)
 	if not reward_msg.is_empty():
@@ -108,8 +112,9 @@ func _ready() -> void:
 	hud.regions_requested.connect(_regions)
 	art.update_actor(v,Vector2.ZERO,1.0)
 	cam.position = _camera_at()
+	_sync_ambience()
 	if persist and not GameState.village_bridge.session_started:
-		panels.open_title(_has_existing_save, v)
+		panels.open_title(_has_existing_save, v, active_slot)
 	elif v.roads.at!="home":
 		_regions()
 	_sync_stick_visibility()
@@ -187,6 +192,7 @@ func _enter_south() -> void:
 	excursion.leave.connect(_leave_south)
 	excursion.changed.connect(_save)
 	excursion.begin(v,art,cam)
+	_sync_ambience()
 	_dirty = true
 
 
@@ -197,6 +203,7 @@ func _leave_south(target: String="") -> void:
 	art.show()
 	cam.size = _zoom
 	cam.position = _camera_at()
+	_sync_ambience()
 	_regions()
 	atlas._sheet(v.south.region)
 	if v.south.layers.sites.has(target):
@@ -246,12 +253,17 @@ func _process(delta: float) -> void:
 			hud.say(hud.ui.blocked)
 	if not shift.is_zero_approx():
 		_dirty = true
+		AudioManager.play("footstep_stone" if v.inside else "footstep_grass", 0.08)
 	var before: float = v.power
 	var shots: int = v.spar.blades
 	var result: String = v.advance(dt)
 	art.update_actor(v,shift,dt)
+	if v.rush.phase == "warn" and _last_rush_phase != "warn":
+		AudioManager.play("boar_roar")
+	_last_rush_phase = v.rush.phase
 	if shots!=v.spar.blades:
 		_blade(v.spar.origin,v.spar.end,false)
+		AudioManager.play("cast_moon")
 	art.sync_spar(v)
 	if not result.is_empty():
 		_result(result)
@@ -282,6 +294,13 @@ func _unhandled_input(event: InputEvent) -> void:
 				_journal()
 			elif event.keycode == KEY_M and panels.expedition_overlay.visible:
 				panels.close_top()
+			elif (event.keycode == KEY_F1 or event.unicode == 63) and panels.key_guide.visible:
+				panels.toggle_key_guide()
+			get_viewport().set_input_as_handled()
+			return
+		if event.keycode == KEY_F1 or event.unicode == 63:
+			AudioManager.play("ui_click")
+			panels.toggle_key_guide()
 			get_viewport().set_input_as_handled()
 			return
 		if _outbound and event.keycode in [KEY_ESCAPE,KEY_M,KEY_E,KEY_G,KEY_H]:
@@ -427,7 +446,7 @@ func _journal() -> void:
 func _menu() -> void:
 	if hud.expanded:
 		hud.expanded = false
-	panels.open_title(_has_existing_save or FileAccess.file_exists(SAVE) or v.step > 0 or v.stones > 0, v)
+	panels.open_title(_has_existing_save or VillageSaveStore.has_save(active_slot) or v.step > 0 or v.stones > 0, v, active_slot)
 
 
 func _open_beast_tide() -> void:
@@ -460,6 +479,7 @@ func _launch_battle_3d(chapter_id: String, mode: String, main_gu_id: String) -> 
 
 func _on_continue_life() -> void:
 	GameState.village_bridge.session_started = true
+	_sync_ambience()
 	if v.roads.at != "home":
 		_regions()
 	_sync_stick_visibility()
@@ -473,6 +493,7 @@ func _on_new_life() -> void:
 		hud.show()
 	v.reset_run(false, 0)
 	_sky()
+	_sync_ambience()
 	panels.expedition.restore_from_walk(v, GameState.meta)
 	_has_existing_save = true
 	art.update_actor(v, Vector2.ZERO, 1.0)
@@ -491,14 +512,81 @@ func _on_rebirth() -> void:
 		hud.show()
 	var res: Dictionary = panels.expedition.perform_rebirth(v, GameState.meta)
 	_sky()
+	_sync_ambience()
 	SaveManager.save_meta(GameState.meta)
 	art.update_actor(v, Vector2.ZERO, 1.0)
 	cam.position = _camera_at()
 	_save()
 	_sync_stick_visibility()
+	AudioManager.play("breakthrough")
 	hud.say(str(res.get("message", "春秋蝉逆流轮回")))
 	if persist:
 		panels.play_story(v, "prologue")
+
+
+func _sync_ambience() -> void:
+	if not is_instance_valid(AudioManager):
+		return
+	if excursion != null:
+		AudioManager.set_ambience("wild")
+	elif v.inside:
+		AudioManager.set_ambience("cavern")
+	else:
+		AudioManager.set_ambience("village")
+
+
+func _load_slot(slot: int, refresh_ui: bool = true) -> void:
+	active_slot = clampi(slot, 0, VillageSaveStore.SLOT_COUNT - 1)
+	_has_existing_save = false
+	_last_save_err = ""
+	var res: Dictionary = VillageSaveStore.load_slot(active_slot)
+	if not bool(res.get("ok", false)):
+		var err: String = str(res.get("error", ""))
+		if err == "corrupt_json":
+			_last_save_err = "槽 %d 主存档损坏" % (active_slot + 1)
+			persist = false
+			hud.say(v.world.ui.save_broken)
+		elif refresh_ui:
+			v.reset_run(false, 0)
+	else:
+		if v.migrate_save(res["data"]):
+			_has_existing_save = true
+		else:
+			_last_save_err = "槽 %d 存档校验未通过" % (active_slot + 1)
+			persist = false
+			hud.say(v.world.ui.save_broken)
+	if refresh_ui:
+		_sky()
+		_sync_ambience()
+		panels.expedition.restore_from_walk(v, GameState.meta)
+		art.update_actor(v, Vector2.ZERO, 1.0)
+		cam.position = _camera_at()
+		panels.open_title(_has_existing_save, v, active_slot)
+
+
+func _on_slot_selected(slot: int) -> void:
+	if slot == active_slot:
+		return
+	GameState.meta.settings["village_save_slot"] = slot
+	SaveManager.save_meta(GameState.meta)
+	persist = true
+	_load_slot(slot, true)
+
+
+func _on_restore_backup(slot: int) -> void:
+	if VillageSaveStore.restore_backup(slot, 1):
+		persist = true
+		_load_slot(slot, true)
+		hud.say("已从备份 (.bak1) 恢复槽 %d" % (slot + 1))
+	else:
+		hud.say("备份文件不可用或已损坏")
+
+
+func _on_copy_diag(slot: int) -> void:
+	var text: String = VillageSaveStore.build_diagnostic_text(slot, v, _last_save_err)
+	if DisplayServer.get_name() != "headless":
+		DisplayServer.clipboard_set(text)
+	hud.say("已复制内测诊断摘要")
 
 
 func _sync_stick_visibility() -> void:
@@ -520,6 +608,7 @@ func _interact() -> void:
 	if v.passed() and v.nearest()=="patrol" and v.spar.begin(v.world.patrol,v.rules,v.pos):
 		v.trail.clear()
 		v.spar.scale_trial(v.practice)
+		AudioManager.play("boar_roar")
 		hud.say(v.world.combat.alert)
 		art.sync_spar(v)
 		return
@@ -529,11 +618,15 @@ func _interact() -> void:
 	var msg: String = v.interact()
 	if msg.is_empty():
 		return
+	AudioManager.play("interact")
 	if prior!=v.inside:
 		_entrance_time = 0.4
 		cam.position = _camera_at()
 		art.update_actor(v,Vector2.ZERO,1.0)
+		_sync_ambience()
 	hud.say(msg)
+	if v.step > prev_step and v.step == v.world.abilities.aperture:
+		AudioManager.play("breakthrough")
 	panels.play_milestone_if_new(prev_step, prev_passed, v, persist)
 	_save()
 
@@ -549,6 +642,7 @@ func _action(kind: String) -> void:
 		elif v.passed() and v.nearest()==v.world.arena.field and v.spar.begin(v.world.arena,v.rules,v.pos):
 			v.trail.clear()
 			v.spar.scale_trial(v.practice)
+			AudioManager.play("interact")
 			hud.say(labels.ready)
 		art.sync_spar(v)
 		return
@@ -564,9 +658,12 @@ func _action(kind: String) -> void:
 			if message!="":
 				hud.say(message)
 				if v.hunt==5:
+					AudioManager.play("boar_throw")
 					art.punch(v.facing)
 					art.toss(origin)
 					_cooldown = v.rules.spar.punch_delay
+				else:
+					AudioManager.play("boar_roar")
 				if v.hunt!=phase:
 					_save()
 		return
@@ -574,8 +671,11 @@ func _action(kind: String) -> void:
 	var result: String = v.cultivate(kind)
 	if result!="":
 		if result=="rested":
+			AudioManager.play("pickup_xp")
 			hud.say(labels.rested % (v.hours-start))
 		else:
+			if result == "brewed":
+				AudioManager.play("refine_ok")
 			hud.say(labels[result])
 		if v.hours!=start or result=="brewed":
 			v.trail.clear()
@@ -594,6 +694,7 @@ func _aim_direction(pixel: Vector2) -> Vector2:
 func _duel(melee: bool, direction: Vector2 = Vector2.ZERO) -> void:
 	var other: Vector2 = v.spar.rival
 	if not melee and not v.spend_blade():
+		AudioManager.play("essence_low")
 		hud.say(v.world.combat.no_power)
 		return
 	if melee:
@@ -606,8 +707,10 @@ func _duel(melee: bool, direction: Vector2 = Vector2.ZERO) -> void:
 	var power: float = v.practice.marks.factor(path,v.practice.sovereign)
 	var result: String = v.spar.strike(v.pos,true,false,power) if melee else v.spar.fire(v.pos,v.facing,v.last_strong,power)
 	if melee:
+		AudioManager.play("hit")
 		art.punch(v.facing)
 	else:
+		AudioManager.play("cast_moon")
 		var length: float = v.rules.range if result=="wide" else v.pos.distance_to(other)
 		_blade(v.pos,v.pos+v.facing*length,v.last_strong)
 		_save()
@@ -621,23 +724,27 @@ func _hunt_attack(assisted: bool) -> void:
 	var info: Dictionary = v.world.hunt
 	var phase: String = v.rush.phase
 	if v.practice.count(v.practice.book.blade)==0:
+		AudioManager.play("essence_low")
 		hud.say(v.practice.ui.missing)
 		return
 	if not v.hunt_blade(assisted):
 		if phase in ["rush","hit"] or (phase=="warn" and not assisted):
 			return
+		AudioManager.play("essence_low")
 		if assisted and maxf(v.power,v.middle)>=v.rules.cast_cost:
 			hud.say(info.extra)
 		else:
 			hud.say(info.retreat if phase!="" else info.short)
 		return
 	_cooldown = v.rules.blade_delay
+	AudioManager.play("crit_hit" if assisted else "cast_moon")
 	art.release_blade(v.facing)
 	var kind: String = "hunt_light" if assisted else ("hunt_refined" if v.last_strong else "hunt")
 	var visual: Node2D = CompoundFX.new(cam,v.pos,other,kind)
 	hud.get_parent().add_child(visual)
 	hud.get_parent().move_child(visual,hud.get_index())
 	if v.hunt==5:
+		AudioManager.play("victory")
 		hud.say(info.boost if assisted and v.exam.stage!="field" else v.clue().note)
 	else:
 		hud.timer = 0
@@ -648,6 +755,7 @@ func _attack() -> void:
 	if book.visible or hud.expanded or panels.is_blocking() or _cooldown>0 or v.step<v.world.abilities.blade:
 		return
 	if v.practice.count(v.practice.book.blade)==0:
+		AudioManager.play("essence_low")
 		hud.say(v.practice.ui.missing)
 		return
 	if v.spar.active:
@@ -660,15 +768,20 @@ func _attack() -> void:
 	var offset: float = v.aim()
 	var index: int = v.cast(offset)
 	if index<0:
+		AudioManager.play("essence_low")
 		hud.say(hud.ui.empty if maxf(v.power,v.middle)<v.rules.cast_cost else hud.ui.miss)
 		return
 	_cooldown = v.rules.blade_delay
 	v.trail.clear()
 	var to: Vector2 = VillageWalk.vec(v.world.targets[index])
 	var wide: bool = absf(offset)>v.rules.miss_band or index==v.severed and v.outcome=="wide"
+	AudioManager.play("cast_moon")
 	_blade(v.pos,to if not wide else v.pos+v.facing*v.rules.range,v.last_strong,absf(offset) if wide else -absf(offset))
 	if not wide:
+		AudioManager.play("crit_hit" if v.outcome in ["cut","severed","perfect","finish"] else "hit")
 		art.hit_target(index,v.outcome in ["cut","severed","perfect","finish"])
+	if v.passed() and not prev_passed:
+		AudioManager.play("victory")
 	hud.say(v.world.combat[v.outcome])
 	panels.play_milestone_if_new(v.step, prev_passed, v, persist)
 	_save()
@@ -704,18 +817,15 @@ func _save() -> void:
 	if not persist:
 		return
 	panels.expedition.save_to_walk(v)
-	var file: FileAccess = FileAccess.open(SAVE+".tmp",FileAccess.WRITE)
-	if file!=null:
-		file.store_string(JSON.stringify(v.snapshot()))
-		file.flush()
-		var ok: bool = file.get_error()==OK
-		file.close()
-		if ok and DirAccess.rename_absolute(ProjectSettings.globalize_path(SAVE+".tmp"),ProjectSettings.globalize_path(SAVE))==OK:
-			_has_existing_save = true
-			return
+	if VillageSaveStore.save_atomic(active_slot, v.snapshot()):
+		_has_existing_save = true
+		return
+	_last_save_err = "槽 %d 写入失败" % (active_slot + 1)
 	hud.say(hud.ui.save_failed)
 
 
 func _exit_tree() -> void:
 	if _dirty or excursion!=null:
 		_save()
+	if is_instance_valid(AudioManager):
+		AudioManager.set_ambience("")

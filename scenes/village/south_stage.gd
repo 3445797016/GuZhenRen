@@ -248,9 +248,8 @@ func _scenery() -> void:
 			continue
 		if i==studio.structure[0] or i==studio.foliage[0]:
 			var growing: bool = i==studio.foliage[0]
-			var deck: Array[Texture2D] = Studio.PLANTS if growing else Studio.SCENES
 			var width: float = studio.foliage[1] if growing else studio.structure[1]
-			var local: Sprite3D = _place(Studio.cell(deck,studio.cell),p,width,false)
+			var local: Sprite3D = _place(Studio.cell_from("plants" if growing else "scenes", studio.cell), p, width, false)
 			local.offset.y = local.texture.get_height()*0.478
 			if field.site=="bladeplain":
 				local.scale.y = 0.48
@@ -363,6 +362,8 @@ func tick(input: Vector2, distance: float, dt: float) -> void:
 		distance *= walk.roads.pace(1.0-absf(field.pos.y)/4.0)
 	var shift: Vector2 = field.move(input,distance)
 	_pose(shift,dt)
+	if not shift.is_zero_approx():
+		AudioManager.play("footstep_grass", 0.08)
 	if _choosing and field.nearby()!=1:
 		_choosing = false
 		_clock = 0
@@ -388,6 +389,7 @@ func _use(choice: int = -1) -> void:
 	_choosing = result.get("choose",false)
 	if result.is_empty():
 		return
+	AudioManager.play("interact")
 	_msg = result.text
 	_clock = 6.5
 	changed.emit()

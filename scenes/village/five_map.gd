@@ -176,6 +176,7 @@ func open(state: Roads) -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	fit()
 	show()
+	AudioManager.play("page_flip")
 	_sheet("world")
 	choose(roads.at)
 
@@ -198,6 +199,8 @@ func choose(id: String) -> void:
 	selected = id
 	route = roads.plan(id)
 	_notice = ""
+	if visible and id != roads.at:
+		AudioManager.play("ui_click")
 	queue_redraw()
 
 
@@ -209,6 +212,7 @@ func start() -> void:
 	running = true
 	_elapsed = 0
 	_notice = ""
+	AudioManager.play("interact")
 
 
 func _stop() -> void:

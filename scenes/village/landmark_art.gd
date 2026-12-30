@@ -1,28 +1,33 @@
 extends RefCounted
 ## 五域共用的图集读取和透明度处理，进入西漠时仅生成一次去底后的纹理。
-const SHEETS: Dictionary = {
-	"south": preload("res://assets/art/village/regions/south.webp"),
-	"central": preload("res://assets/art/village/regions/central.webp"),
-	"north": preload("res://assets/art/village/regions/north.webp"),
-	"west": preload("res://assets/art/village/regions/west.webp"),
-	"east": preload("res://assets/art/village/regions/east.webp"),
+const SHEET_PATHS: Dictionary = {
+	"south": "res://assets/art/village/regions/south.webp",
+	"central": "res://assets/art/village/regions/central.webp",
+	"north": "res://assets/art/village/regions/north.webp",
+	"west": "res://assets/art/village/regions/west.webp",
+	"east": "res://assets/art/village/regions/east.webp",
 }
-const VIEWS: Array[Texture2D] = [
-	preload("res://assets/art/village/regions/view_0.webp"),
-	preload("res://assets/art/village/regions/view_1.webp"),
-	preload("res://assets/art/village/regions/view_2.webp"),
-	preload("res://assets/art/village/regions/view_3.webp"),
+const VIEW_PATHS: Array[String] = [
+	"res://assets/art/village/regions/view_0.webp",
+	"res://assets/art/village/regions/view_1.webp",
+	"res://assets/art/village/regions/view_2.webp",
+	"res://assets/art/village/regions/view_3.webp",
 ]
+static var _sheet_cache: Dictionary = {}
+static var _view_cache: Dictionary = {}
 static var _west: ImageTexture
 static var _first: ImageTexture
 
 
 ## 去掉西漠画件的半透明纸底，保留轮廓的渐变。
 static func sheet(region: String) -> Texture2D:
+	if not _sheet_cache.has(region):
+		_sheet_cache[region] = load(str(SHEET_PATHS[region])) as Texture2D
+	var raw: Texture2D = _sheet_cache[region] as Texture2D
 	if region != "west":
-		return SHEETS[region]
+		return raw
 	if _west == null:
-		_west = _clear_paper(SHEETS.west)
+		_west = _clear_paper(raw)
 	return _west
 
 
@@ -46,11 +51,14 @@ static func _clear_paper(source: Texture2D) -> ImageTexture:
 
 ## 取出本站独有的画件，按图集编号和行列寻址。
 static func piece(index: int) -> AtlasTexture:
+	var bucket: int = floori(index/16.0)
+	if not _view_cache.has(bucket):
+		_view_cache[bucket] = load(VIEW_PATHS[bucket]) as Texture2D
 	if index<16:
 		if _first == null:
-			_first = _clear_paper(VIEWS[0])
+			_first = _clear_paper(_view_cache[0] as Texture2D)
 		return cell(_first,index)
-	return cell(VIEWS[floori(index/16.0)],index%16)
+	return cell(_view_cache[bucket] as Texture2D,index%16)
 
 
 ## 画件之间留出透明隔离带。

@@ -120,8 +120,8 @@ func test_local_paintings_and_crossings() -> void:
 		var art: Dictionary = plan.studio
 		assert_false(unique.has(art.cell),id)
 		unique[art.cell] = true
-		var painting: AtlasTexture = Studio.cell(Studio.SCENES,art.cell)
-		var plants: AtlasTexture = Studio.cell(Studio.PLANTS,art.cell)
+		var painting: AtlasTexture = Studio.cell_from("scenes", art.cell)
+		var plants: AtlasTexture = Studio.cell_from("plants", art.cell)
 		assert_ne(painting.atlas,plants.atlas)
 		assert_true(painting.region.size.x>=300 and plants.region.size.y>=300,id)
 		assert_true(art.cell>=0 and art.cell<62,id)

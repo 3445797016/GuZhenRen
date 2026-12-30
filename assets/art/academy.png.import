@@ -15,9 +15,9 @@ dest_files=["res://.godot/imported/academy.png-70ecbe29f83d3d06fe64c2de2e3b7910.
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.86
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

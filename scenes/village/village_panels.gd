@@ -11,6 +11,9 @@ signal switch_to_village_map
 signal toast_requested(msg: String)
 signal save_requested
 signal overlay_changed
+signal slot_selected(slot: int)
+signal restore_backup_requested(slot: int)
+signal copy_diag_requested(slot: int)
 
 var story: VillageStory = VillageStory.new()
 var expedition: VillageExpedition = VillageExpedition.new()
@@ -20,6 +23,7 @@ var story_overlay: VillageStoryOverlay = VillageStoryOverlay.new()
 var journal_overlay: VillageMemoryJournal = VillageMemoryJournal.new()
 var expedition_overlay: VillageExpeditionOverlay = VillageExpeditionOverlay.new()
 var mode_select: ModeSelectPanel = ModeSelectPanel.new()
+var key_guide: VillageKeyGuide = VillageKeyGuide.new()
 
 
 func _ready() -> void:
@@ -66,6 +70,9 @@ func _ready() -> void:
 		overlay_changed.emit()
 	)
 
+	add_child(key_guide)
+	key_guide.closed.connect(func() -> void: overlay_changed.emit())
+
 	add_child(title_overlay)
 	title_overlay.continue_requested.connect(func() -> void:
 		overlay_changed.emit()
@@ -76,15 +83,21 @@ func _ready() -> void:
 		new_life_started.emit()
 	)
 	title_overlay.settings_changed.connect(func() -> void: settings_updated.emit())
+	title_overlay.slot_selected.connect(func(slot: int) -> void: slot_selected.emit(slot))
+	title_overlay.restore_backup_requested.connect(func(slot: int) -> void: restore_backup_requested.emit(slot))
+	title_overlay.copy_diag_requested.connect(func(slot: int) -> void: copy_diag_requested.emit(slot))
 
 
 ## 当前是否有任意统一弹窗遮罩处于打开状态。
 func is_blocking() -> bool:
-	return title_overlay.visible or story_overlay.visible or journal_overlay.visible or expedition_overlay.visible or mode_select.visible
+	return title_overlay.visible or story_overlay.visible or journal_overlay.visible or expedition_overlay.visible or mode_select.visible or key_guide.visible
 
 
 ## 关闭最上层打开的弹窗（供 Esc 键调用）；若成功关闭返回 true。
 func close_top() -> bool:
+	if key_guide.visible:
+		key_guide.close()
+		return true
 	if story_overlay.visible:
 		story_overlay.visible = false
 		overlay_changed.emit()
@@ -108,18 +121,31 @@ func close_top() -> bool:
 	return false
 
 
+## 开关 F1 / ? 键位速查卡。
+func toggle_key_guide() -> void:
+	if key_guide.visible:
+		key_guide.close()
+	else:
+		key_guide.open()
+		overlay_changed.emit()
+
+
 ## 打开统一启动标题页（或游戏中 Esc 菜单）。
-func open_title(has_save: bool, walk: VillageWalk) -> void:
+func open_title(has_save: bool, walk: VillageWalk, active_slot: int = 0) -> void:
 	var summary: String = ""
 	if has_save and walk != null:
 		var realm_str: String = walk.practice.realm() if walk.step >= walk.world.abilities.aperture else walk.world.ui.young
-		summary = "当前存档：第 %d 世 · 第 %d 日 · %s · 元石 %d" % [
+		summary = "当前槽 %d：第 %d 世 · 第 %d 日 · %s · 元石 %d" % [
+			active_slot + 1,
 			walk.rebirth_count + 1,
 			walk.practice.day,
 			realm_str,
 			walk.stones,
 		]
-	title_overlay.open(has_save, summary)
+	var slot_sums: Array[String] = []
+	for i: int in range(VillageSaveStore.SLOT_COUNT):
+		slot_sums.append(VillageSaveStore.summarize_slot(i))
+	title_overlay.open(has_save, summary, active_slot, slot_sums, VillageSaveStore.has_backup(active_slot, 1))
 	overlay_changed.emit()
 
 

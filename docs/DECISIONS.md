@@ -1,5 +1,15 @@
 # 设计与架构决策记录（DECISIONS）
 
+## 2026-12-30 `v0.2.0-alpha` P0 体验急修（音效/WebP 瘦身/多槽位备份/键位速查）
+
+- **问题**：首版绿色包 `v0.1.0-alpha`（`236.72 MiB`）对外发测后，存在山寨主场景偏安静、部分大尺寸 PNG 背景体积冗余与五域图集启动期全量 `preload()`、单槽位无自动备份/诊断导出、新玩家缺少快捷健速查与开局提示、无自定义窗口图标以及 CI 发布缺少回归门禁等问题。
+- **决定**：
+  1. **零外部音频依赖**：继续使用 [audio_manager.gd](../autoload/audio_manager.gd) 内存 PCM 合成，扩展 10 项山寨/五域音效与 3 套循环环境底声（`village`/`cavern`/`wild`），并严格在 `_exit_tree()` 停止与清空播放器。
+  2. **保守瘦身边界**：仅删除确认无引用的 `assets/art/village/terrain.png`（`3.37 MB`）；`town.png`（`3×3`）与 `hd/town.png`（`2×2`）用途不同予以保留；仅对 28 张纯不透明背景 `.png.import` 启用 Lossy WebP（`compress/mode=1`, `0.86`），不动透明图集与像素精灵。
+  3. **多槽位与损坏档静默校验**：[VillageSaveStore](../core/save/village_save_store.gd) 保留槽 1 为 `guyue_walk_v1.json` 兼容老玩家，写入前仅在旧主档通过 `JSON.new().parse()` 校验时滚动 `.bak1`/`.bak2`（避免损坏档污染有效备份且避免 `JSON.parse_string()` 触发引擎报错日志）。
+  4. **CI 发布门禁前置**：[.github/workflows/release-windows.yml](../.github/workflows/release-windows.yml) 先跑通全量 GUT 与 `/tmp` 无源码 PCK 冒烟后再上传 GitHub Release。
+- **理由**：在零第三方依赖、不改动既有玩法与存档格式的前提下，将 Windows 单文件包体积缩减 `34.46 MiB`（`-14.6%`），并显著提升外测版本的容错、反馈与新手引导体验。
+
 ## 2026-12-30 年中考核在山寨内续接
 
 - 对照上传本第七十至七十八章。采用白豕蛊每日一刻的增力、能扛起野猪但还推不动巨石、红圈树屋里的画像、王大误认双生子、绕过猪王、旧牙计分、迟到扣牙与族长另赏等线索。考核不另开战场。树屋发现与王大的行动通过交互短句呈现。

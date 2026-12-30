@@ -23,9 +23,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
-      - name: Install Godot 4.7.2-stable and Windows export template
+      - name: Install Godot 4.7.2-stable and export templates
         run: |
           set -euo pipefail
           mkdir -p "$HOME/.local/bin" "$HOME/.local/share/godot/export_templates/$GODOT_TEMPLATE_DIR"
@@ -43,7 +43,9 @@ jobs:
             templates/version.txt \
             templates/windows_release_x86_64.exe \
             templates/windows_release_x86_64_console.exe \
+            templates/linux_release.x86_64 \
             -d "$HOME/.local/share/godot/export_templates/$GODOT_TEMPLATE_DIR"
+          chmod +x "$HOME/.local/share/godot/export_templates/$GODOT_TEMPLATE_DIR/linux_release.x86_64"
           rm -f /tmp/templates.tpz
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
@@ -92,8 +94,8 @@ jobs:
           application/icon=""
           application/console_wrapper_icon=""
           application/icon_interpolation=4
-          application/file_version="0.1.0.0"
-          application/product_version="0.1.0.0"
+          application/file_version="0.2.0.0"
+          application/product_version="0.2.0.0"
           application/company_name="GuZhenRen"
           application/product_name="蛊途"
           application/file_description="蛊途 · 青茅山古月山寨 测试版"
@@ -108,10 +110,20 @@ jobs:
           mkdir -p build
           godot --headless --path . --import
 
-      - name: Export Windows standalone EXE
+      - name: Run full GUT regression suite
+        run: |
+          set -euo pipefail
+          godot --headless --path . -s res://addons/gut/gut_cmdln.gd -gdir=res://tests -ginclude_subdirs -gexit
+
+      - name: Export Windows standalone EXE and verify PCK smoke
         run: |
           set -euo pipefail
           godot --headless --path . --export-release "Windows Desktop" "build/${EXE_NAME}"
+          godot --headless --path . --export-pack "Windows Desktop" /tmp/ci_verify.pck
+          cp "$HOME/.local/share/godot/export_templates/$GODOT_TEMPLATE_DIR/linux_release.x86_64" /tmp/ci_verify
+          chmod +x /tmp/ci_verify
+          (cd /tmp && ./ci_verify --headless --quit-after 25)
+          rm -f /tmp/ci_verify /tmp/ci_verify.pck
           ls -lh "build/${EXE_NAME}"
           file "build/${EXE_NAME}"
           SHA256="$(sha256sum "build/${EXE_NAME}" | awk '{print $1}')"
@@ -137,6 +149,8 @@ jobs:
           > **提示**：首次启动因未购置代码签名证书，Windows Defender SmartScreen 可能弹出「未知发布者」提示，点击 **「更多信息」→「仍要运行」** 即可。
 
           ### 本版包含内容
+          - **体验与音画升级（P0）**：新增程序化山寨/溶洞/荒野循环环境音与 10 项关键音效（脚步/翻页/炼蛊/突破/野猪蓄势与掀翻/低真元提示）；新增游戏窗口图标；大图转 Lossy WebP 瘦身并改为图集懒加载
+          - **内测护航**：标题页支持 3 存档槽位（槽 1 兼容原档）、写入前 `.bak1/.bak2` 滚动备份与一键恢复、一键复制内测诊断摘要；右上角及 `F1`/`?` 可呼出键位速查卡，开局 `step < 3` 显示新手操作提示
           - **统一主世界**：2.5D 古月山寨（开窍大典、月刃考核、花酒遗藏、山下猎径野猪冲撞与小光蛊合击、白豕映体与年中考核两条路线）
           - **图鉴与空窍养炼**：16 张图谱 360 格原画、439 项库存、60 条炼方、38 项杀招/联用（含运道夺蛊、阎帝、小南疆封天山镇压炼化）、1–9 转境界与晶膜冲关
           - **五域舆图 · 天地行记 · 南疆全境**：50 处五域地标（62 处独立外景与小地图点击寻路）、13 处界壁/天域外景、40 道道痕谱、定仙游/翠流珠/天地游，以及 16 处南疆工笔水墨详图远行
@@ -147,12 +161,13 @@ jobs:
           - **构建版本**：Godot \`4.7.2-stable\` / \`gl_compatibility\`（Embed PCK 单文件绿色包，含全部 27 份 \`data/*.json\` 与 8 份着色器）
           - **文件大小**：约 \`${SIZE_MB} MB\`
           - **SHA-256**：\`${SHA256}\`
-          - **存档位置**：\`%APPDATA%\\Godot\\app_userdata\\蛊途\\guyue_walk_v1.json\`
+          - **存档位置**：\`%APPDATA%\\Godot\\app_userdata\\蛊途\\guyue_walk_v1.json\`（槽 2/3 为 \`guyue_walk_slot2.json\` / \`slot3.json\`，自动保留 \`.bak1\` / \`.bak2\`）
 
           ### 常用按键
           - \`WASD\` / 方向键 / 左键点击地面：移动与寻路（\`Shift\` 疾跑）
           - \`E\`：交互 / \`空格\`：月刃 / \`J\`：拳脚·引猪·掀猪 / \`1-4\`：催蛊与杀招
-          - \`G\`：图鉴 / \`H\`：空窍养炼 / \`M\`：山寨舆图 / \`Tab\`：五域舆图 / \`K\`：前世卷宗 / \`F11\`：全屏 / \`Esc\`：菜单
+          - \`G\`：图鉴 / \`H\`：空窍养炼 / \`M\`：山寨舆图 / \`Tab\`：五域舆图 / \`K\`：前世卷宗
+          - \`F1\` / \`?\`：键位速查卡 / \`F11\`：全屏 / \`Esc\`：菜单
           EOF
 
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then

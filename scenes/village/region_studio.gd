@@ -1,27 +1,48 @@
 extends RefCounted
 ## 每站两张新画件，每座桥独立取格。格边的透明带防止缩小时串色。
-const SCENES: Array[Texture2D] = [
-	preload("res://assets/art/village/regions/place0.webp"),
-	preload("res://assets/art/village/regions/place1.webp"),
-	preload("res://assets/art/village/regions/place2.webp"),
-	preload("res://assets/art/village/regions/place3.webp"),
+const SCENE_PATHS: Array[String] = [
+	"res://assets/art/village/regions/place0.webp",
+	"res://assets/art/village/regions/place1.webp",
+	"res://assets/art/village/regions/place2.webp",
+	"res://assets/art/village/regions/place3.webp",
 ]
-const PLANTS: Array[Texture2D] = [
-	preload("res://assets/art/village/regions/grove0.webp"),
-	preload("res://assets/art/village/regions/grove1.webp"),
-	preload("res://assets/art/village/regions/grove2.webp"),
-	preload("res://assets/art/village/regions/grove3.webp"),
+const PLANT_PATHS: Array[String] = [
+	"res://assets/art/village/regions/grove0.webp",
+	"res://assets/art/village/regions/grove1.webp",
+	"res://assets/art/village/regions/grove2.webp",
+	"res://assets/art/village/regions/grove3.webp",
 ]
-const CROSSINGS: Array[Texture2D] = [
-	preload("res://assets/art/village/regions/span0.webp"),
-	preload("res://assets/art/village/regions/span1.webp"),
-	preload("res://assets/art/village/regions/span2.webp"),
+const CROSSING_PATHS: Array[String] = [
+	"res://assets/art/village/regions/span0.webp",
+	"res://assets/art/village/regions/span1.webp",
+	"res://assets/art/village/regions/span2.webp",
 ]
+static var _cache: Dictionary = {}
+
+
+static func _sheet_at(paths: Array[String], idx: int) -> Texture2D:
+	var path: String = paths[idx]
+	if not _cache.has(path):
+		_cache[path] = load(path) as Texture2D
+	return _cache[path] as Texture2D
+
+
+## 建筑及植物按站编号，桥梁按两岸通行点编号（按需懒加载单张图集）。
+static func cell_from(kind: String, index: int) -> AtlasTexture:
+	var is_cross: bool = kind == "crossings"
+	var cols: int = 5 if is_cross else 4
+	var paths: Array[String] = CROSSING_PATHS if is_cross else (PLANT_PATHS if kind == "plants" else SCENE_PATHS)
+	var sprite: AtlasTexture = AtlasTexture.new()
+	sprite.atlas = _sheet_at(paths, floori(index/(4.0*cols)))
+	var unit: Vector2 = sprite.atlas.get_size()/Vector2(cols,4)
+	sprite.region = Rect2(Vector2(index%cols,floori(float(index)/cols)%4)*unit,unit).grow(-4)
+	sprite.filter_clip = true
+	return sprite
 
 
 ## 建筑及植物按站编号，桥梁按两岸通行点编号。
 static func cell(sheets: Array[Texture2D], index: int) -> AtlasTexture:
-	var cols: int = 5 if sheets==CROSSINGS else 4
+	var cols: int = 5 if sheets.size() == 3 else 4
 	var sprite: AtlasTexture = AtlasTexture.new()
 	sprite.atlas = sheets[floori(index/(4.0*cols))]
 	var unit: Vector2 = sprite.atlas.get_size()/Vector2(cols,4)
@@ -33,7 +54,7 @@ static func cell(sheets: Array[Texture2D], index: int) -> AtlasTexture:
 ## 桥面随地面倾角，延长至河岸外，两侧留栏杆和绳索空间。
 static func bridge(parent: Node3D, x: float, index: int, sun: Color) -> void:
 	var deck: Sprite3D = Sprite3D.new()
-	deck.texture = cell(CROSSINGS,index)
+	deck.texture = cell_from("crossings", index)
 	deck.name = "Crossing%d"%index
 	deck.rotation.x = -PI/2.0+atan(VillageArt.SLOPE)
 	deck.position = VillageArt.at(Vector2(x,0),0.025)

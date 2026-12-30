@@ -1,12 +1,13 @@
 extends RefCounted
 ## 每幅新增景观与原有基座对齐，地面纹理由同一组坐标定位。
 const Art = preload("res://scenes/village/landmark_art.gd")
-const SHEETS: Array[Texture2D] = [
-	preload("res://assets/art/village/regions/relief_0.webp"),
-	preload("res://assets/art/village/regions/relief_1.webp"),
-	preload("res://assets/art/village/regions/relief_2.webp"),
-	preload("res://assets/art/village/regions/relief_3.webp"),
+const SHEET_PATHS: Array[String] = [
+	"res://assets/art/village/regions/relief_0.webp",
+	"res://assets/art/village/regions/relief_1.webp",
+	"res://assets/art/village/regions/relief_2.webp",
+	"res://assets/art/village/regions/relief_3.webp",
 ]
+static var _sheet_cache: Dictionary = {}
 const TYPES: Array[String] = [
 	"terrace",
 	"yard",
@@ -34,7 +35,10 @@ const TYPES: Array[String] = [
 
 ## 四张图集共六十四格，前五十八格为独立景观，末六格为岸边和林下配景。
 static func piece(index: int) -> AtlasTexture:
-	return Art.cell(SHEETS[floori(index/16.0)],index%16)
+	var bucket: int = floori(index/16.0)
+	if not _sheet_cache.has(bucket):
+		_sheet_cache[bucket] = load(SHEET_PATHS[bucket]) as Texture2D
+	return Art.cell(_sheet_cache[bucket] as Texture2D,index%16)
 
 
 ## 五域地表以主景和次景两个位置为中心。未指定的河湖沿用原来的材质。

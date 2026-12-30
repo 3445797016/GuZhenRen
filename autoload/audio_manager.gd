@@ -13,11 +13,20 @@ const MIN_INTERVALS: Dictionary = {
 	"cast_blood": 0.10,
 	"ui_click": 0.04,
 	"player_hurt": 0.15,
+	"footstep_grass": 0.24,
+	"footstep_stone": 0.24,
+	"page_flip": 0.08,
+	"interact": 0.09,
+	"essence_low": 0.28,
+	"boar_roar": 0.40,
 }
 
 var master_volume: float = 0.8
+var current_ambience: String = ""
 var _streams: Dictionary = {}
+var _ambience_streams: Dictionary = {}
 var _players: Array[AudioStreamPlayer] = []
+var _ambience_player: AudioStreamPlayer = null
 var _next_player_idx: int = 0
 var _last_play_ms: Dictionary = {}
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -31,12 +40,23 @@ func _ready() -> void:
 	_synthesize_all()
 
 
-## 更新主音量（0.0 静音，1.0 满音量）并可同步至 MetaProgress。
+func _exit_tree() -> void:
+	for p: AudioStreamPlayer in _players:
+		if is_instance_valid(p):
+			p.stop()
+			p.stream = null
+	if _ambience_player != null and is_instance_valid(_ambience_player):
+		_ambience_player.stop()
+		_ambience_player.stream = null
+
+
+## 更新主音量（0.0 静音，1.0 满音量）并可同步至 MetaProgress 与环境音。
 func set_master_volume(volume: float, save_to_meta: bool = false) -> void:
 	master_volume = clampf(volume, 0.0, 1.0)
 	if save_to_meta and GameState != null and GameState.meta != null:
 		GameState.master_volume = master_volume
 		GameState.meta.settings["master_volume"] = master_volume
+	_refresh_ambience_volume()
 
 
 ## 返回当前主音量。
@@ -56,6 +76,33 @@ func get_sfx_names() -> Array[String]:
 		out.append(str(k))
 	out.sort()
 	return out
+
+
+## 返回已合成的环境音模式键名列表（已排序）。
+func get_ambience_names() -> Array[String]:
+	var out: Array[String] = []
+	for k: Variant in _ambience_streams.keys():
+		out.append(str(k))
+	out.sort()
+	return out
+
+
+## 切换极轻量的程序化环境底声（"" / "village" / "cavern" / "wild"）。
+func set_ambience(mode: String) -> void:
+	if mode == current_ambience:
+		_refresh_ambience_volume()
+		return
+	current_ambience = mode
+	if _ambience_player == null:
+		return
+	if mode.is_empty() or not _ambience_streams.has(mode):
+		_ambience_player.stop()
+		_ambience_player.stream = null
+		return
+	_ambience_player.stream = _ambience_streams[mode] as AudioStream
+	_refresh_ambience_volume()
+	if not is_muted():
+		_ambience_player.play()
 
 
 ## 播放指定程序化音效（静音或超过节流阈值时安全忽略）。
@@ -78,11 +125,24 @@ func play(sfx_name: String, pitch_jitter: float = 0.05) -> bool:
 	return true
 
 
+func _refresh_ambience_volume() -> void:
+	if _ambience_player == null:
+		return
+	if is_muted() or current_ambience.is_empty():
+		_ambience_player.stop()
+		return
+	_ambience_player.volume_db = linear_to_db(maxf(0.001, master_volume * 0.18))
+	if not _ambience_player.playing and _ambience_player.stream != null:
+		_ambience_player.play()
+
+
 func _build_players() -> void:
 	for _i: int in range(POOL_SIZE):
 		var p: AudioStreamPlayer = AudioStreamPlayer.new()
 		add_child(p)
 		_players.append(p)
+	_ambience_player = AudioStreamPlayer.new()
+	add_child(_ambience_player)
 
 
 func _synthesize_all() -> void:
@@ -97,6 +157,50 @@ func _synthesize_all() -> void:
 	_streams["player_hurt"] = _make_tone(150.0, 62.0, 0.18, "square", 0.34, 0.25)
 	_streams["victory"] = _make_arpeggio([392.0, 493.88, 587.33, 783.99], 0.11, 0.28)
 	_streams["defeat"] = _make_arpeggio([293.66, 261.63, 220.0, 164.81], 0.16, 0.30)
+	# 古月山寨与五域探索音效
+	_streams["footstep_grass"] = _make_tone(145.0, 72.0, 0.055, "sine", 0.12, 0.72)
+	_streams["footstep_stone"] = _make_tone(340.0, 150.0, 0.045, "tri", 0.13, 0.42)
+	_streams["page_flip"] = _make_tone(480.0, 920.0, 0.07, "sine", 0.14, 0.55)
+	_streams["interact"] = _make_tone(520.0, 680.0, 0.08, "tri", 0.20, 0.05)
+	_streams["refine_ok"] = _make_arpeggio([440.0, 554.37, 659.25], 0.085, 0.22)
+	_streams["refine_fail"] = _make_tone(220.0, 128.0, 0.20, "tri", 0.24, 0.30)
+	_streams["breakthrough"] = _make_chord([261.63, 392.0, 523.25, 659.25], 0.65, 0.32)
+	_streams["boar_roar"] = _make_tone(132.0, 68.0, 0.28, "square", 0.22, 0.40)
+	_streams["boar_throw"] = _make_tone(260.0, 88.0, 0.22, "tri", 0.28, 0.28)
+	_streams["essence_low"] = _make_tone(310.0, 235.0, 0.12, "sine", 0.18, 0.0)
+	# 极轻量循环环境音（竹风溪水 / 溶洞低鸣 / 旷野山风）
+	_ambience_streams["village"] = _make_ambience(2.6, 0.06, 0.18, 174.61)
+	_ambience_streams["cavern"] = _make_ambience(3.2, 0.05, 0.10, 98.0)
+	_ambience_streams["wild"] = _make_ambience(2.8, 0.07, 0.26, 130.81)
+
+
+func _make_ambience(dur: float, lp_alpha: float, gain: float, drone_freq: float) -> AudioStreamWAV:
+	var n: int = maxi(64, int(round(dur * float(SAMPLE_RATE))))
+	var bytes: PackedByteArray = PackedByteArray()
+	bytes.resize(n * 2)
+	var lp: float = 0.0
+	var fade_n: int = maxi(1, int(float(n) * 0.12))
+	var raw: PackedFloat32Array = PackedFloat32Array()
+	raw.resize(n)
+	for i: int in range(n):
+		var noise: float = _rng.randf_range(-1.0, 1.0)
+		lp += (noise - lp) * lp_alpha
+		var sec: float = float(i) / float(SAMPLE_RATE)
+		var lfo: float = 0.72 + 0.28 * sin(TAU * sec / dur)
+		var drone: float = sin(TAU * drone_freq * sec) * 0.14
+		raw[i] = (lp * 2.2 * lfo + drone) * gain
+	# 首尾淡入淡出叠加，避免循环接缝咔哒声。
+	for i: int in range(n):
+		var s: float = raw[i]
+		if i < fade_n:
+			var w: float = float(i) / float(fade_n)
+			s = s * w + raw[n - fade_n + i] * (1.0 - w)
+		_write_pcm16(bytes, i, s)
+	var wav: AudioStreamWAV = _pack_wav(bytes)
+	wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	wav.loop_begin = 0
+	wav.loop_end = n
+	return wav
 
 
 func _make_tone(f_start: float, f_end: float, dur: float, wave: String, gain: float, noise_mix: float) -> AudioStreamWAV:

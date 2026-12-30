@@ -5,6 +5,9 @@ extends Control
 signal continue_requested
 signal new_game_requested
 signal settings_changed
+signal slot_selected(slot: int)
+signal restore_backup_requested(slot: int)
+signal copy_diag_requested(slot: int)
 
 const TITLE_BG: Texture2D = preload("res://assets/art/title_bg.png")
 
@@ -17,6 +20,10 @@ var _vol_slider: HSlider = null
 var _vol_lbl: Label = null
 var _touch_chk: CheckButton = null
 var _dmg_chk: CheckButton = null
+var _slot_btns: Array[Button] = []
+var _restore_btn: Button = null
+var _active_slot: int = 0
+var _diag_note_lbl: Label = null
 
 
 func _ready() -> void:
@@ -27,7 +34,8 @@ func _ready() -> void:
 
 
 ## 打开统一标题页并刷新存档状态与设置选项。
-func open(has_save: bool, status_text: String = "") -> void:
+func open(has_save: bool, status_text: String = "", active_slot: int = 0, slot_summaries: Array[String] = [], has_backup: bool = false) -> void:
+	_active_slot = clampi(active_slot, 0, VillageSaveStore.SLOT_COUNT - 1)
 	if _continue_btn != null:
 		_continue_btn.visible = has_save
 		_continue_btn.disabled = not has_save
@@ -36,13 +44,28 @@ func open(has_save: bool, status_text: String = "") -> void:
 		_status_lbl.visible = not status_text.is_empty()
 	if _settings_card != null:
 		_settings_card.visible = false
+	for i: int in range(_slot_btns.size()):
+		var btn: Button = _slot_btns[i]
+		var label: String = slot_summaries[i] if i < slot_summaries.size() else "槽 %d" % (i + 1)
+		btn.text = label
+		var is_cur: bool = i == _active_slot
+		btn.add_theme_stylebox_override("normal", UiTheme.make_panel_style(
+			Color(0.14, 0.27, 0.22, 0.96) if is_cur else Color(0.07, 0.13, 0.12, 0.92),
+			UiTheme.BORDER_GOLD if is_cur else UiTheme.BORDER_BRONZE,
+			8, 5, 2 if is_cur else 1, 5
+		))
+	if _restore_btn != null:
+		_restore_btn.disabled = not has_backup
+		_restore_btn.visible = has_backup
+	if _diag_note_lbl != null:
+		_diag_note_lbl.text = ""
 	_sync_settings_controls()
 	visible = true
 
 
 ## 仅打开设置面板（从游戏中 Esc 菜单呼出）。
 func open_settings(has_save: bool, status_text: String = "") -> void:
-	open(has_save, status_text)
+	open(has_save, status_text, _active_slot)
 	if _settings_card != null:
 		_settings_card.visible = true
 
@@ -66,12 +89,12 @@ func _build_ui() -> void:
 
 	var root_box: VBoxContainer = VBoxContainer.new()
 	root_box.alignment = BoxContainer.ALIGNMENT_CENTER
-	root_box.add_theme_constant_override("separation", 18)
+	root_box.add_theme_constant_override("separation", 16)
 	center.add_child(root_box)
 
 	var header: PanelContainer = PanelContainer.new()
-	header.custom_minimum_size = Vector2(540, 0)
-	header.add_theme_stylebox_override("panel", UiTheme.make_panel_style(Color(0.05, 0.10, 0.09, 0.90), UiTheme.BORDER_GOLD, 28, 22, 2, 10))
+	header.custom_minimum_size = Vector2(600, 0)
+	header.add_theme_stylebox_override("panel", UiTheme.make_panel_style(Color(0.05, 0.10, 0.09, 0.90), UiTheme.BORDER_GOLD, 28, 20, 2, 10))
 	root_box.add_child(header)
 
 	var hv: VBoxContainer = VBoxContainer.new()
@@ -91,6 +114,24 @@ func _build_ui() -> void:
 	subtitle.add_theme_font_size_override("font_size", 15)
 	subtitle.add_theme_color_override("font_color", Color("99e9ce"))
 	hv.add_child(subtitle)
+
+	var slot_row: HBoxContainer = HBoxContainer.new()
+	slot_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	slot_row.add_theme_constant_override("separation", 8)
+	hv.add_child(slot_row)
+	_slot_btns.clear()
+	for i: int in range(VillageSaveStore.SLOT_COUNT):
+		var sb: Button = Button.new()
+		sb.text = "槽 %d" % (i + 1)
+		sb.custom_minimum_size = Vector2(174, 34)
+		sb.add_theme_font_size_override("font_size", 12)
+		var slot_idx: int = i
+		sb.pressed.connect(func() -> void:
+			AudioManager.play("ui_click")
+			slot_selected.emit(slot_idx)
+		)
+		slot_row.add_child(sb)
+		_slot_btns.append(sb)
 
 	_status_lbl = Label.new()
 	_status_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -125,13 +166,26 @@ func _build_ui() -> void:
 	)
 	btn_box.add_child(_settings_btn)
 
+	_restore_btn = Button.new()
+	_restore_btn.text = "恢复该槽位最近备份 (.bak1)"
+	_restore_btn.visible = false
+	_restore_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_restore_btn.custom_minimum_size = Vector2(260, 32)
+	_restore_btn.add_theme_font_size_override("font_size", 13)
+	_restore_btn.add_theme_stylebox_override("normal", UiTheme.make_panel_style(Color(0.14, 0.12, 0.08, 0.92), UiTheme.BORDER_BRONZE, 10, 4, 1, 5))
+	_restore_btn.pressed.connect(func() -> void:
+		AudioManager.play("ui_click")
+		restore_backup_requested.emit(_active_slot)
+	)
+	btn_box.add_child(_restore_btn)
+
 	_build_settings_card(root_box)
 
 
 func _make_btn(label_text: String, primary: bool) -> Button:
 	var btn: Button = Button.new()
 	btn.text = label_text
-	btn.custom_minimum_size = Vector2(360, 46)
+	btn.custom_minimum_size = Vector2(360, 44)
 	btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	btn.add_theme_font_size_override("font_size", 19 if primary else 17)
 	var border: Color = UiTheme.BORDER_GOLD if primary else UiTheme.BORDER_BRONZE
@@ -143,13 +197,13 @@ func _make_btn(label_text: String, primary: bool) -> Button:
 
 func _build_settings_card(parent: Control) -> void:
 	_settings_card = PanelContainer.new()
-	_settings_card.custom_minimum_size = Vector2(540, 0)
+	_settings_card.custom_minimum_size = Vector2(600, 0)
 	_settings_card.visible = false
-	_settings_card.add_theme_stylebox_override("panel", UiTheme.make_panel_style(Color(0.06, 0.11, 0.10, 0.96), UiTheme.BORDER_BRONZE, 20, 16, 1, 8))
+	_settings_card.add_theme_stylebox_override("panel", UiTheme.make_panel_style(Color(0.06, 0.11, 0.10, 0.96), UiTheme.BORDER_BRONZE, 20, 14, 1, 8))
 	parent.add_child(_settings_card)
 
 	var v: VBoxContainer = VBoxContainer.new()
-	v.add_theme_constant_override("separation", 10)
+	v.add_theme_constant_override("separation", 8)
 	_settings_card.add_child(v)
 
 	var vol_row: HBoxContainer = HBoxContainer.new()
@@ -191,6 +245,26 @@ func _build_settings_card(parent: Control) -> void:
 		settings_changed.emit()
 	)
 	v.add_child(_dmg_chk)
+
+	var diag_row: HBoxContainer = HBoxContainer.new()
+	diag_row.add_theme_constant_override("separation", 10)
+	v.add_child(diag_row)
+	var copy_btn: Button = Button.new()
+	copy_btn.text = "复制存档路径与内测诊断摘要"
+	copy_btn.custom_minimum_size = Vector2(240, 32)
+	copy_btn.add_theme_font_size_override("font_size", 13)
+	copy_btn.add_theme_stylebox_override("normal", UiTheme.make_panel_style(Color(0.09, 0.17, 0.15, 0.94), UiTheme.BORDER_BRONZE, 10, 4, 1, 5))
+	copy_btn.pressed.connect(func() -> void:
+		AudioManager.play("ui_click")
+		copy_diag_requested.emit(_active_slot)
+		if _diag_note_lbl != null:
+			_diag_note_lbl.text = "已复制至剪贴板"
+	)
+	diag_row.add_child(copy_btn)
+	_diag_note_lbl = Label.new()
+	_diag_note_lbl.add_theme_font_size_override("font_size", 13)
+	_diag_note_lbl.add_theme_color_override("font_color", Color("99e9ce"))
+	diag_row.add_child(_diag_note_lbl)
 
 
 func _sync_settings_controls() -> void:
