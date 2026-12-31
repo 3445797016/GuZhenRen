@@ -1,8 +1,60 @@
 extends SceneTree
 ## 从新档逐章推进并回读 JSON，不修改玩家文件。
+const VolumeStage = preload("res://scenes/village/volume_stage.gd")
 var game: Node
 var v: VillageWalk
 var count: int = 0
+var report_dir: String
+var shots: int = 0
+var evidence: bool = false
+var last_image: Image
+
+
+func _proof(n: int, suffix: String) -> bool:
+	if not evidence:
+		return true
+	await RenderingServer.frame_post_draw
+	var image := root.get_texture().get_image()
+	if image==null or image.is_empty() or image.get_width()<640:
+		return false
+	if image.save_jpg(report_dir.path_join("%03d_%s.jpg" % [n,suffix]),0.88)!=OK:
+		return false
+	image.resize(40,24)
+	var changed: int = 0
+	var lo: float = 1
+	var hi: float = 0
+	for y in range(3,20):
+		for x in range(40):
+			var c := image.get_pixel(x,y)
+			lo = minf(lo,c.get_luminance())
+			hi = maxf(hi,c.get_luminance())
+			if last_image!=null and absf(c.get_luminance()-last_image.get_pixel(x,y).get_luminance())>0.025:
+				changed += 1
+	if hi-lo<0.05 or (suffix=="action" and changed==0):
+		push_error("Blank or unchanged frame %d %s" % [n,suffix])
+		return false
+	last_image = image
+	shots += 1
+	return true
+
+
+func _disk(n: int) -> Dictionary:
+	var path := report_dir.path_join("%03d.json" % n)
+	if not game.call("write_checkpoint",path):
+		return {}
+	var saved: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if not saved is Dictionary:
+		return {}
+	var probe := VillageWalk.new()
+	if not probe.migrate_save(saved):
+		push_error("Clean save load rejected chapter %d" % n)
+		return {}
+	if probe.destination()!=v.destination() or probe.step!=v.step or probe.inside!=v.inside or probe.pos.distance_to(v.pos)>0.005:
+		return {}
+	if probe.practice.rank!=v.practice.rank or probe.stones!=v.stones or probe.practice.bag!=v.practice.bag:
+		return {}
+	return saved
+
 
 
 func _initialize() -> void:
@@ -35,6 +87,14 @@ func _lesson(n: int) -> bool:
 		return false
 	s.set_process(false)
 	await process_frame
+	if not await _proof(n,"start"):
+		return false
+	var captured := false
+	var battle := false
+	if s.page is VolumeStage:
+		for beat: Array in s.page.beats:
+			if beat[0] in ["射","斩","护","躲","引","飞","封"]:
+				battle = true
 	s.act()
 	if s.closed:
 		return false
@@ -55,8 +115,25 @@ func _lesson(n: int) -> bool:
 		s.tick(axis*0.55 if n==32 else axis,0.04)
 		if not s.closed:
 			s.act()
+		var capture_now: bool = frame>=12
+		if battle:
+			capture_now = (s.page.mode in ["躲","引"] and s.page.active and s.page.wind>=0.28) or (s.page.last_action in ["射","斩","护","飞","封"] and s.page.impact>0 and s.page.impact<=0.23)
+			if s.page.mode=="引" and s.page.active:
+				capture_now = true
+		elif n in [196,197,198,199]:
+			capture_now = s.page.phase>=[2,2,3,3][n-196]
+		elif n in [24,28,30,34,35,46,51,85]:
+			capture_now = s.page.phase>=1
+		if n==157:
+			capture_now = s.page.last_action=="射" and s.page.impact>0 and s.page.impact<0.12
+		if n==30 and s.page.wind>0.4:
+			capture_now = true
+		if not captured and not s.closed and capture_now:
+			if not await _proof(n,"action"):
+				return false
+			captured = true
 		if s.closed:
-			return int(v.forest.volume.current().get("n",200))==(n+1)
+			return captured and int(v.forest.volume.current().get("n",200))==(n+1)
 	return false
 
 
@@ -67,6 +144,7 @@ func _visit(n: int) -> bool:
 		return false
 	for attempt: int in range(4):
 		var id: String = v.destination()
+		print("ROUTE ",n," ",id," ",v.pos)
 		if not _travel(id):
 			return false
 		if id!=row.id:
@@ -91,7 +169,9 @@ func _visit(n: int) -> bool:
 
 
 func _checkpoint(n: int) -> bool:
-	var data: Dictionary = JSON.parse_string(JSON.stringify(v.snapshot()))
+	var data := _disk(n)
+	if data.is_empty():
+		return false
 	var target: String = v.destination()
 	var state: Dictionary = v.forest.volume.finale()
 	if n>=195:
@@ -121,7 +201,11 @@ func _opening(n: int) -> bool:
 		return false
 	scene.set_process(false)
 	await process_frame
+	if not await _proof(n,"start"):
+		return false
 	for frame: int in range(1100):
+		if frame==[100,115,120,113,128,220][n-1] and not await _proof(n,"action"):
+			return false
 		var goal: Vector2 = scene.objective()
 		var p: Vector2 = scene.foot
 		scene.tick(p.direction_to(goal) if p.distance_to(goal)>5 else Vector2.ZERO,0.033)
@@ -131,7 +215,12 @@ func _opening(n: int) -> bool:
 			var following: Variant = game.get("opening")
 			if following!=null:
 				following.set_process(false)
-			var copy: Dictionary = JSON.parse_string(JSON.stringify(v.snapshot()))
+			if evidence and shots!=2*n:
+				push_error("Missing opening action frame in chapter %d" % n)
+				return false
+			var copy := _disk(n)
+			if copy.is_empty():
+				return false
 			if not v.migrate_save(copy):
 				return false
 			if n<=3 and v.opening_chapter!=n+1:
@@ -149,6 +238,15 @@ func _opening(n: int) -> bool:
 
 
 func _run() -> void:
+	evidence = DisplayServer.get_name()!="headless"
+	report_dir = OS.get_environment("GU_VOLUME_QA")
+	if report_dir.is_empty():
+		report_dir = ProjectSettings.globalize_path("user://volume_qa_%d" % Time.get_ticks_usec())
+	if not report_dir.is_absolute_path() or DirAccess.dir_exists_absolute(report_dir) or DirAccess.make_dir_recursive_absolute(report_dir)!=OK:
+		push_error("Expected a new local QA output directory")
+		quit(2)
+		return
+	print("REPORT ",report_dir)
 	game = load("res://scenes/village/guyue.tscn").instantiate()
 	game.set("persist",false)
 	game.set("play_opening",true)
@@ -164,8 +262,8 @@ func _run() -> void:
 		if not passed:
 			push_error("FAIL %d at %s nearest %s objective %s" % [n,v.pos,v.nearest(),v.destination()])
 			break
-	print("CHECKPOINTS ",count)
-	var ok: bool = count==199 and v.forest.volume.departed() and v.forest.volume.finale().bai_companion and v.destination()=="gate"
+	print("CHECKPOINTS ",count," SHOTS ",shots)
+	var ok: bool = count==199 and (not evidence or shots==398) and v.forest.volume.departed() and v.forest.volume.finale().bai_companion and v.destination()=="gate"
 	game.queue_free()
 	await process_frame
 	quit(0 if ok else 1)

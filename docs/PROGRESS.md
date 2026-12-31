@@ -1,5 +1,21 @@
 # 开发进度（PROGRESS）
 
+## 2026-12-31 合并 `origin/feat/guyue-mainline-gu`（`3b21c2e`）演出修复与离线验收工具
+
+- **合并内容（6 笔提交 `f18b8c8..3b21c2e`）**：
+  - [chapter_157.gd](../scenes/village/volume/chapter_157.gd)：试射血月阶段补齐草人靶标、胸前准环及命中刀痕/血滴演出。
+  - [chapter_196.gd](../scenes/village/volume/chapter_196.gd)：光阴长河阶段补齐 7 组旋涡光弧及更精细的春秋蝉双翼与体节绘制，避免闪光遮挡主体。
+  - 新增 Windows Sandbox、Linux 断网命名空间与容器版离线 QA 工具链（`tests/prepare_offline_qa.py`、`tests/verify_offline_qa.py`、`tests/run_volume_container.py`、`tests/run_volume_namespace.py`、`tests/test_volume_namespace.py`、`tests/*.ps1`）及对应说明与 Windows 4.8 双轮 199 章/398 帧图形验收记录（[volume199-windows-result.md](volume199-windows-result.md)）。
+  - [tests/volume_walkthrough.gd](../tests/volume_walkthrough.gd) 升级为逐章落盘 JSON 并由新建 `VillageWalk` 回读验证，图形模式下抓取开场/动作共 398 帧校验非空非静止。
+- **冲突消解**：
+  - [scenes/village/guyue.gd](../scenes/village/guyue.gd)：保留 `main` 多槽位原子备份存档 `_save()`（`VillageSaveStore.save_atomic` + `expedition.save_to_walk`），同时合入独立检查点写入方法 `write_checkpoint(path)` 供走查脚本验证落盘。
+  - [docs/PROGRESS.md](PROGRESS.md)：消除冲突标记并保留双方记录。
+- **验证结果（Godot `4.7.2-stable` + GUT `v9.7.1`）**：
+  - 字体子集重跑无新缺字（`2681` 唯一字符，`1,081,576` / `1,454,012` 字节）；`godot --headless --path . --import` 通过。
+  - `python3 tests/test_volume_namespace.py`：**2/2 OK**；`python3 tests/check_volume_continuity.py`：199 路线/模型/三区连通通过；5 个新增 Python 脚本 `py_compile` 全部通过。
+  - `GU_VOLUME_QA=/tmp/gu_vol_qa_check godot --headless --path . --script res://tests/volume_walkthrough.gd`：**`CHECKPOINTS 199 SHOTS 0`，199 份落盘 JSON 全部经新实例回读校验通过，`exit 0`，零警告**（测试后已清理 `/tmp/gu_vol_qa_check`）。
+  - 全量 GUT 回归：**50 个脚本、289/289 通过、28,930 条断言（`59.258s`），0 失败、0 警告、0 孤儿节点**。
+
 ## 2026-12-30 合并 `origin/feat/guyue-mainline-gu`（`f18b8c8`）青茅山卷一 199 章增量包
 
 - **合并内容（9 笔提交 `4b88847..f18b8c8`）**：
@@ -71,6 +87,28 @@
 - 安装 Godot `4.7.2-stable` 官方导出模板，新增本地忽略的 `export_presets.cfg`（`Embed PCK` 单文件绿色包、`x86_64`、`include_filter="*.json,*.gdshaderinc"`、排除 `tests/*,tools/*,addons/gut/*,docs/*,build/*,*.md`），并将 `build/` 加入 [.gitignore](../.gitignore)、同步更新 [EXPORT_GUIDE.md](EXPORT_GUIDE.md) 默认主场景为 `guyue.tscn`。
 - 导出产物 `build/GuZhenRen_v0.1.exe`（约 `237 MB`，PE32+ x86-64 GUI 可执行文件，SHA-256 `ad20c09fecf113c95d3463f86ef818893c672db1bf2d1646327ca864c4c090ab`）：导出日志 0 报错 0 警告，核对 27/27 `data/*.json` 与 8/8 `.gdshader`/`.gdshaderinc` 均已打入 PCK。
 - 在 `/tmp` 无源码环境下以 Godot `4.7.2` 发布模板实测导出 PCK：无头运行（25 帧）与 OpenGL3 兼容模式渲染（1280×720，30 帧）均 `exit 0` 且零脚本/着色器/资源报错。
+
+## 第一卷离线实机验收工具（尚未完成实机通关）
+
+测试以单独的 VillageWalk 新档启动。每章通过游戏共用的临时文件、刷新和重命名流程写入编号快照，再交给新实例及当前实例分别读回，检查地图位置、目标、元石、蛊袋、修为和章节。报告目录必须不存在。渲染模式额外检查开场和动作帧变化。截图检查只能发现大范围空白或画面停滞，仍需目检演出和遮挡。
+
+### Windows Sandbox
+
+在已导入资源的 Godot 4.8 项目根目录，使用本机已有的 Godot 可执行文件。以下路径为示例。
+
+```powershell
+python tests/prepare_offline_qa.py "C:\Godot\Godot_v4.8-stable_win64.exe"
+```
+
+打开输出的 volume.wsb。此配置关闭沙箱网络与剪贴板，只读映射项目副本与引擎，只有新建的 reports 目录可回写。测试不启动编辑器或 GUT 插件，不使用玩家存档。沙箱内如检测到活动网卡，脚本在启动 Godot 前停止。等待 reports/exitcode.txt 出现，再在主机上校验报告。
+
+```powershell
+python tests/verify_offline_qa.py "C:\path\to\reports"
+```
+
+完整报告需要引擎正常退出、无错误、顺序通过 1–199 章、199 个 JSON 存档、398 张截图以及方白同行标记。若检查失败，先查看 engine.log 中最后的 ROUTE、PASS、FAIL 和错误栈。测试日志和画面只保留在本地。
+
+本次已检查配置生成、报告校验器的正反例、进度模型、地图连通性并复跑现有离线动作模拟。当前主机无法建立断网子容器且未安装 Windows Sandbox，尚未运行此版 Godot 验收。未确认先前外部请求的具体来源。
 
 ## 卷一新档逐章路线
 

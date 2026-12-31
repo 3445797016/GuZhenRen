@@ -1129,6 +1129,19 @@ func _save() -> void:
 	hud.say(hud.ui.save_failed)
 
 
+## 写入独立检查点 JSON（供全卷走查脚本验证落盘与回读，不影响玩家槽位）。
+func write_checkpoint(path: String) -> bool:
+	var file: FileAccess = FileAccess.open(path+".tmp",FileAccess.WRITE)
+	if file!=null:
+		file.store_string(JSON.stringify(v.snapshot()))
+		file.flush()
+		var ok: bool = file.get_error()==OK
+		file.close()
+		if ok and DirAccess.rename_absolute(ProjectSettings.globalize_path(path+".tmp"),ProjectSettings.globalize_path(path))==OK:
+			return true
+	return false
+
+
 func _add_juice(shake: float, hitstop: float = 0.0) -> void:
 	juice.trigger(shake, hitstop)
 
