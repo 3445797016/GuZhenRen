@@ -774,15 +774,20 @@ func _save() -> void:
 	_dirty = false
 	if not persist:
 		return
-	var file: FileAccess = FileAccess.open(SAVE+".tmp",FileAccess.WRITE)
+	if not write_checkpoint(SAVE):
+		hud.say(hud.ui.save_failed)
+
+
+func write_checkpoint(path: String) -> bool:
+	var file: FileAccess = FileAccess.open(path+".tmp",FileAccess.WRITE)
 	if file!=null:
 		file.store_string(JSON.stringify(v.snapshot()))
 		file.flush()
 		var ok: bool = file.get_error()==OK
 		file.close()
-		if ok and DirAccess.rename_absolute(ProjectSettings.globalize_path(SAVE+".tmp"),ProjectSettings.globalize_path(SAVE))==OK:
-			return
-	hud.say(hud.ui.save_failed)
+		if ok and DirAccess.rename_absolute(ProjectSettings.globalize_path(path+".tmp"),ProjectSettings.globalize_path(path))==OK:
+			return true
+	return false
 
 
 func _switch_scene(scene_path: String) -> void:
