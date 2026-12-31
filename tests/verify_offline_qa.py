@@ -30,18 +30,22 @@ def check(folder):
     if len(list((folder / "frames").glob("*.jpg"))) != 398:
         raise ValueError("Expected exactly 398 JPEGs")
     for n in chapters:
-        stem = folder / "frames" / f"{n:03d}"
-        data = json.loads(stem.with_suffix(".json").read_text(encoding="utf-8"))
-        if n >= 6 and (data["forest"]["chapter"] != n+1 or data["forest"]["recall"]):
-            raise ValueError(f"Bad chapter {n} cursor")
-        if n <= 3 and data["opening_chapter"] != n + 1:
-            raise ValueError(f"Bad opening cursor after {n}")
-        if (n == 4 and data["step"] != 1) or (n == 5 and data["opening_chapter"] != 6) or (n == 6 and data["step"] != 2):
-            raise ValueError(f"Bad village transition after {n}")
-        start, action = [frame(stem.with_name(f"{n:03d}_{tag}.jpg")) for tag in ("start", "action")]
-        if start.size != action.size or not ImageChops.difference(start, action).getbbox():
-            raise ValueError(f"Mismatched dimensions or identical frames: {n}")
-    if not data["forest"]["finale"]["bai_companion"]:
+        check_chapter(folder, n)
+
+
+def check_chapter(folder, n):
+    stem = folder / "frames" / f"{n:03d}"
+    data = json.loads(stem.with_suffix(".json").read_text(encoding="utf-8"))
+    if n >= 6 and (data["forest"]["chapter"] != n+1 or data["forest"]["recall"]):
+        raise ValueError(f"Bad chapter {n} cursor")
+    if n <= 3 and data["opening_chapter"] != n + 1:
+        raise ValueError(f"Bad opening cursor after {n}")
+    if (n == 4 and data["step"] != 1) or (n == 5 and data["opening_chapter"] != 6) or (n == 6 and data["step"] != 2):
+        raise ValueError(f"Bad village transition after {n}")
+    start, action = [frame(stem.with_name(f"{n:03d}_{tag}.jpg")) for tag in ("start", "action")]
+    if start.size != action.size or not ImageChops.difference(start, action).getbbox():
+        raise ValueError(f"Mismatched dimensions or identical frames: {n}")
+    if n == 199 and not data["forest"]["finale"]["bai_companion"]:
         raise ValueError("Final companion flag missing")
 
 
