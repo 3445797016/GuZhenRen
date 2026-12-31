@@ -44,6 +44,13 @@ func setup(index: int, village: VillageWalk, painter: VillageArt) -> void:
 		26: page = preload("res://scenes/village/elder_watch.gd").new()
 		27: page = preload("res://scenes/village/school_gate.gd").new()
 		28: page = preload("res://scenes/village/clan_rush.gd").new()
+		29: page = preload("res://scenes/village/wine_mist.gd").new()
+		30: page = preload("res://scenes/village/second_levy.gd").new()
+		31: page = preload("res://scenes/village/portrait.gd").new()
+		32: page = preload("res://scenes/village/wrong_twin.gd").new()
+		33: page = preload("res://scenes/village/night_watch.gd").new()
+		34: page = preload("res://scenes/village/cold_dawn.gd").new()
+		35: page = preload("res://scenes/village/moon_chase.gd").new()
 	if index>=24:
 		words = words.duplicate(true)
 		words.exit = "退出重试 Esc"

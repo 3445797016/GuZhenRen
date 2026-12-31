@@ -509,7 +509,7 @@ func _interact() -> void:
 	var story := v.forest.volume
 	if story.running:
 		return
-	if story.recall in range(24,29) and not v.inside and v.nearest()==story.current().id and v.destination()==v.nearest():
+	if story.recall in range(24,36) and not v.inside and v.nearest()==story.current().id and v.destination()==v.nearest():
 		v.trail.clear()
 		_begin_opening(story.recall,true)
 		return

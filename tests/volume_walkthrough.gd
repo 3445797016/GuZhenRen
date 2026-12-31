@@ -71,7 +71,8 @@ func _lesson(n: int) -> bool:
 				var side: int = 1-2*s.page.phase
 				target = Vector2(640-side*70,520 if s.page.rival.x!=640 else 382)
 		var delta: Vector2 = target-s.foot
-		s.tick(delta.normalized() if delta.length()>6 else Vector2.ZERO,0.04)
+		var axis := delta.normalized() if delta.length()>6 else Vector2.ZERO
+		s.tick(axis*0.55 if n==32 else axis,0.04)
 		if not s.closed:
 			s.act()
 		if s.closed:
@@ -91,7 +92,7 @@ func _visit(n: int) -> bool:
 		if id!=row.id:
 			game.call("_interact")
 			continue
-		if n in range(24,29):
+		if n in range(24,36):
 			if not _lesson(n):
 				return false
 			count += 1
@@ -147,7 +148,7 @@ func _run() -> void:
 			push_error("FAIL %d at %s nearest %s objective %s" % [n,v.pos,v.nearest(),v.destination()])
 			break
 	print("TOTAL ",count," EVENTS ",fights)
-	var ok: bool = count==138 and fights==24 and v.forest.volume.departed() and v.destination()=="gate"
+	var ok: bool = count==138 and fights==21 and v.forest.volume.departed() and v.destination()=="gate"
 	game.queue_free()
 	await process_frame
 	quit(0 if ok else 1)
