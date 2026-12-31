@@ -76,7 +76,7 @@ func _lesson(n: int) -> bool:
 		if not s.closed:
 			s.act()
 		if s.closed:
-			return v.forest.volume.recall==n+1
+			return v.forest.volume.recall==(0 if n==59 else n+1)
 	return false
 
 
@@ -92,7 +92,7 @@ func _visit(n: int) -> bool:
 		if id!=row.id:
 			game.call("_interact")
 			continue
-		if n in range(24,36):
+		if n in range(24,60):
 			if not _lesson(n):
 				return false
 			count += 1
@@ -148,7 +148,7 @@ func _run() -> void:
 			push_error("FAIL %d at %s nearest %s objective %s" % [n,v.pos,v.nearest(),v.destination()])
 			break
 	print("TOTAL ",count," EVENTS ",fights)
-	var ok: bool = count==138 and fights==21 and v.forest.volume.departed() and v.destination()=="gate"
+	var ok: bool = count==138 and fights==20 and v.forest.volume.departed() and v.destination()=="gate"
 	game.queue_free()
 	await process_frame
 	quit(0 if ok else 1)

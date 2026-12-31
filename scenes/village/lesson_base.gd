@@ -16,3 +16,16 @@ func hero(s: Variant) -> void:
 
 func ring(s: Variant, p: Vector2) -> void:
 	s.draw_arc(p,29+3*sin(s.clock*5),0,TAU,48,Color("ffe2a2"),3)
+
+
+func house(s: Variant, x: float, y: float) -> void:
+	s.prop(1,Vector2(x,y),355,true)
+
+
+func tree(s: Variant, x: float, y: float) -> void:
+	s.prop(0,Vector2(x,y),303)
+
+
+func person(s: Variant, p: Vector2, label: String) -> void:
+	s.actor(p,p.direction_to(s.foot),0,Color("e1b69b"),129)
+	s.caption(p+Vector2.UP*144,label,18)
