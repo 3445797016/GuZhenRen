@@ -6,6 +6,8 @@ var _replaying: bool = false
 const CompoundFX = preload("res://scenes/village/compound_fx.gd")
 const SAVE: String = "user://guyue_walk_v1.json"
 @export var persist: bool = true
+## 临时走查可以显式开启开篇，不必启用存档写入。
+var play_opening: bool = false
 var v: VillageWalk = VillageWalk.new()
 var art: VillageArt = VillageArt.new()
 var hud: VillageHud = VillageHud.new()
@@ -92,7 +94,8 @@ func _ready() -> void:
 		_regions()
 	art.update_actor(v,Vector2.ZERO,1.0)
 	cam.position = _camera_at()
-	if persist and v.step==0 and v.opening_chapter<=3 and v.roads.at=="home":
+	play_opening = play_opening or persist
+	if play_opening and v.step==0 and v.opening_chapter<=3 and v.roads.at=="home":
 		_begin_opening(v.opening_chapter,false)
 
 
@@ -494,7 +497,7 @@ func _interact() -> void:
 		hud.say(v.world.combat.alert)
 		art.sync_spar(v)
 		return
-	if persist and v.step<2 and v.nearest()==v.world.tasks[v.step].id:
+	if play_opening and v.step<2 and v.nearest()==v.world.tasks[v.step].id:
 		_begin_opening(4+v.step,false)
 		return
 	_apply_interaction()

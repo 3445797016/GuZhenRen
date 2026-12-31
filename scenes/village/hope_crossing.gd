@@ -54,10 +54,12 @@ func paint(s: Variant) -> void:
 	for i: int in range(109):
 		var p: Vector2 = Vector2(fmod(173*i+33*s.clock,1270),230+i*79%380)
 		s.draw_line(p,p+Vector2(16+8*sin(i+s.clock),1),Color("83e5ee44"),2)
+	var water: PackedVector2Array = []
+	for i: int in range(28):
+		water.append(_ford(i))
+	s.draw_polyline(water,Color("42a6a342"),94,true)
 	for i: int in range(28):
 		var p: Vector2 = _ford(i)
-		if i>0:
-			s.draw_line(_ford(i-1),p,Color("42a6a342"),94)
 		for side: int in [-1,1]:
 			var q: Vector2 = p+Vector2(0,side*(77+12*cos(i)))
 			for j: int in range(5):
