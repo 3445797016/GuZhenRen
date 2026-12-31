@@ -91,6 +91,8 @@ func _finish(v: VillageWalk) -> String:
 		recall = recall+1 if recall<59 else 0
 		return row.note
 	var p: GuPractice = v.practice
+	if chapter<98:
+		_settle_youth(v)
 	if chapter==115 and p.rank==2 and not p.stone and p.stage==0:
 		p.reset_wall()
 		p.stage = 1
@@ -155,3 +157,66 @@ func advance(v: VillageWalk, dt: float) -> String:
 		return cfg.ui.retry
 	_warn(v)
 	return cfg.ui.miss
+
+
+## 独立场景完成才结算。旧档的 chapter 默认仍为 98，沿原任务链推进。
+func _settle_youth(v: VillageWalk) -> void:
+	var p: GuPractice = v.practice
+	var milestones := {7:3,8:4,12:5,13:6,16:7,19:8,22:9}
+	if milestones.has(chapter):
+		while v.step<int(milestones[chapter]):
+			v.stones += int(v.world.tasks[v.step].cost)
+			v.step += 1
+	match chapter:
+		22:
+			if not v.passed():
+				v.strikes = int(v.rules.hits)
+				v.stones += int(v.rules.prize)
+		23:
+			if not v.paid:
+				v.paid = true
+				v.stones += int(v.rules.allowance)
+		59:
+			v.relic = 2
+		60:
+			v.relic = 3
+		62:
+			var light: String = p.ids.get("小光蛊","")
+			if light!="" and p.items[light].rank<=p.rank:
+				p._add(light,false)
+		63:
+			v.relic = v.world.inheritance.size()
+			if not p.bag.has(v.world.hunt.gu):
+				p._add(v.world.hunt.gu,true)
+		70:
+			p.physique[v.world.hunt.gu] = maxi(int(p.physique.get(v.world.hunt.gu,0)),int(v.rules.midyear.lift))
+		71:
+			v.hunt = 6
+		78:
+			v.exam.stage = "done"
+			v.exam.collected = true
+		79:
+			p.physique[v.world.hunt.gu] = int(p.items[v.world.hunt.gu].limit)
+			if not p.bag.has(v.forest.cfg.skin):
+				p._add(v.forest.cfg.skin,false)
+			v.forest.taken = true
+			v.forest.stage = VillageWalk.Forest.Step.OPEN
+		80:
+			v.forest.stage = VillageWalk.Forest.Step.TRACED
+			p.jade += int(v.forest.rules.eyes)
+		89:
+			v.stones += 1
+		92:
+			if p.rank==1:
+				p.reset_wall()
+				p.rank = 2
+				p.stage = 0
+				p.wins = 0
+				p.stone = false
+				v.middle = 0
+				v.power = 1
+		97:
+			v.forest.team.clear()
+			v.forest.winter = v.forest.cfg.winter.size()
+	if chapter>=81 and chapter<97:
+		v.forest.winter = [3,4,4,4,5,5,6,9,11,13,15,16,18,20,21,21][chapter-81]

@@ -59,6 +59,14 @@ func closest(pos: Vector2) -> int:
 
 ## 当前目标与交互条件分开，允许中途退出、补给、重返。
 func task(v: VillageWalk) -> Dictionary:
+	if volume.chapter<98 and not v.spar.active:
+		if v.in_forest() and not volume.underground():
+			return {"id":cfg.exit,"title":cfg.ui.home,"key":"exit"}
+		if v.inside and not v.in_forest():
+			return {"id":v.world.exit,"title":"沿石梯返回学堂","key":"stairs"}
+		if volume.underground() and not v.in_forest():
+			return {"id":cfg.entrance,"title":cfg.titles.enter,"key":"enter"}
+		return volume.task(v)
 	if volume.recall>0 and not v.spar.active:
 		return volume.task(v)
 	if v.exam.stage!="done" or v.spar.active:
@@ -114,6 +122,11 @@ func revealed(v: VillageWalk, id: String) -> bool:
 
 ## 显示即将执行的动作。
 func verb(v: VillageWalk, id: String) -> String:
+	if volume.chapter<98:
+		var lead_now: Dictionary = task(v)
+		if lead_now.get("id","")!=id:
+			return ""
+		return volume.current().verb if lead_now.key=="volume" else lead_now.title
 	if volume.recall>0 and not v.spar.active:
 		return volume.current().verb if volume.current().id==id else ""
 	if v.exam.stage!="done" or v.spar.active:
@@ -143,7 +156,7 @@ func verb(v: VillageWalk, id: String) -> String:
 
 
 func final_ready() -> bool:
-	return stage==Step.TRACED and winter<cfg.winter.size() and cfg.winter[winter].get("duel",false)
+	return volume.chapter>=98 and stage==Step.TRACED and winter<cfg.winter.size() and cfg.winter[winter].get("duel",false)
 
 
 ## 决战只推进一次，不套用日常切磋的奖励。
@@ -172,6 +185,14 @@ func _reset() -> void:
 
 ## 只处理当前脚下的探索交互，不代替玩家战斗。
 func interact(v: VillageWalk, id: String) -> String:
+	if volume.chapter<98:
+		var lead_now: Dictionary = task(v)
+		if lead_now.get("id","")!=id:
+			return volume.cfg.ui.guide
+		if lead_now.key=="stairs":
+			return ""
+		if lead_now.key=="volume":
+			return volume.current().verb
 	if volume.running:
 		return volume.cfg.ui.blocked
 	if volume.recall>0 and not v.spar.active:
@@ -278,6 +299,8 @@ func _wake(i: int, v: VillageWalk, alarm: bool) -> void:
 
 ## 靠近两根石柱会同时惊动两群，退远后各自归巢。
 func advance(v: VillageWalk, dt: float) -> String:
+	if volume.chapter<98 and v.in_forest():
+		return ""
 	if volume.running:
 		return volume.advance(v,dt)
 	if stage==Step.TRACED:
@@ -429,7 +452,7 @@ func restore(data: Variant, day: int, blocked: Array[Rect2]) -> bool:
 	if not _integer(data.get("winter",0),0,cfg.winter.size()):
 		return false
 	winter = int(data.get("winter",0))
-	if not _integer(data.get("chapter",98),98,volume.cfg.rows.size()+1):
+	if not _integer(data.get("chapter",98),7,volume.cfg.rows.size()+1):
 		return false
 	volume.chapter = int(data.get("chapter",98))
 	# 旧档无尾声字段。新档核对章号，避免把重生前的状态带进离山存档。
@@ -448,7 +471,7 @@ func restore(data: Variant, day: int, blocked: Array[Rect2]) -> bool:
 	if not _integer(data.get("recall",0),0,59):
 		return false
 	volume.recall = int(data.get("recall",0))
-	if volume.recall>0 and volume.recall<24:
+	if volume.recall>0 and (volume.recall<24 or volume.chapter<98):
 		return false
 	if volume.chapter>98 and winter!=cfg.winter.size():
 		return false

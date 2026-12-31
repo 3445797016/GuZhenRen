@@ -1,5 +1,5 @@
 extends SceneTree
-## 在内存内构造两个章节入口，沿真实主线寻路和交互。运行时不写入存档。
+## 从新档逐章推进并回读 JSON，不修改玩家文件。
 var game: Node
 var v: VillageWalk
 var count: int = 0
@@ -34,6 +34,7 @@ func _lesson(n: int) -> bool:
 	if s==null:
 		return false
 	s.set_process(false)
+	await process_frame
 	s.act()
 	if s.closed:
 		return false
@@ -55,7 +56,7 @@ func _lesson(n: int) -> bool:
 		if not s.closed:
 			s.act()
 		if s.closed:
-			return int(v.forest.volume.current().get("n",200))==(98 if n==59 else n+1)
+			return int(v.forest.volume.current().get("n",200))==(n+1)
 	return false
 
 
@@ -71,7 +72,9 @@ func _visit(n: int) -> bool:
 		if id!=row.id:
 			game.call("_interact")
 			continue
-		if not _lesson(n):
+		if not await _lesson(n):
+			return false
+		if n==92 and v.practice.rank!=2:
 			return false
 		if n==115 and v.practice.stage!=1:
 			return false
@@ -105,38 +108,64 @@ func _checkpoint(n: int) -> bool:
 		return false
 	if v.forest.volume.finale()!=state or v.destination()!=target:
 		return false
-	return int(v.forest.volume.current().get("n",200))==(98 if n==59 else n+1)
+	return int(v.forest.volume.current().get("n",200))==(n+1)
+
+
+func _opening(n: int) -> bool:
+	if n in [4,5]:
+		if not _travel(v.destination()):
+			return false
+		game.call("_interact")
+	var scene: Variant = game.get("opening")
+	if scene==null or scene.chapter!=n:
+		return false
+	scene.set_process(false)
+	await process_frame
+	for frame: int in range(1100):
+		var goal: Vector2 = scene.objective()
+		var p: Vector2 = scene.foot
+		scene.tick(p.direction_to(goal) if p.distance_to(goal)>5 else Vector2.ZERO,0.033)
+		if game.get("opening")==scene and p.distance_to(goal)<12:
+			scene.act()
+		if game.get("opening")!=scene:
+			var following: Variant = game.get("opening")
+			if following!=null:
+				following.set_process(false)
+			var copy: Dictionary = JSON.parse_string(JSON.stringify(v.snapshot()))
+			if not v.migrate_save(copy):
+				return false
+			if n<=3 and v.opening_chapter!=n+1:
+				return false
+			if n==4 and v.step!=1:
+				return false
+			if n==5 and v.opening_chapter!=6:
+				return false
+			if n==6 and (v.step!=2 or v.forest.volume.chapter!=7):
+				return false
+			count += 1
+			print("PASS ",n)
+			return true
+	return false
 
 
 func _run() -> void:
 	game = load("res://scenes/village/guyue.tscn").instantiate()
 	game.set("persist",false)
+	game.set("play_opening",true)
 	root.add_child(game)
 	game.set_process(false)
 	v = game.get("v")
-	v.step = v.world.tasks.size()
-	v.strikes = int(v.rules.hits)
-	v.paid = true
-	v.forest.volume.recall = 24
-	await process_frame
-	for n: int in range(24,200):
-		if n>=60 and n<98:
-			continue
-		if n==98:
-			v.relic = v.world.inheritance.size()
-			v.hunt = 6
-			v.exam.stage = "done"
-			v.forest.stage = 4
-			v.forest.taken = true
-			v.forest.winter = v.forest.cfg.winter.size()
-			v.practice.rank = 2
-			v.practice._add(v.world.hunt.gu,true)
-			v.practice.physique[v.world.hunt.gu] = int(v.practice.items[v.world.hunt.gu].limit)
-		if not await _visit(n):
+	for n: int in range(1,200):
+		var passed: bool
+		if n<=6:
+			passed = await _opening(n)
+		else:
+			passed = await _visit(n)
+		if not passed:
 			push_error("FAIL %d at %s nearest %s objective %s" % [n,v.pos,v.nearest(),v.destination()])
 			break
 	print("CHECKPOINTS ",count)
-	var ok: bool = count==138 and v.forest.volume.departed() and v.forest.volume.finale().bai_companion and v.destination()=="gate"
+	var ok: bool = count==199 and v.forest.volume.departed() and v.forest.volume.finale().bai_companion and v.destination()=="gate"
 	game.queue_free()
 	await process_frame
 	quit(0 if ok else 1)

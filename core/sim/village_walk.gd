@@ -644,7 +644,7 @@ func migrate_save(value: Variant) -> bool:
 	if not value is Dictionary or (value.get("save_version")!=1 and value.get("save_version")!=2):
 		return false
 	var intro_value: Variant = value.get("opening_chapter",4)
-	if typeof(intro_value) not in [TYPE_INT,TYPE_FLOAT] or not is_finite(intro_value) or intro_value<1 or intro_value>4 or int(intro_value)!=intro_value:
+	if typeof(intro_value) not in [TYPE_INT,TYPE_FLOAT] or not is_finite(intro_value) or intro_value<1 or (intro_value>4 and intro_value!=6) or int(intro_value)!=intro_value:
 		return false
 	var pair: Variant = value.get("pos")
 	if not pair is Array or pair.size()!=2 or not value.get("seen") is Array or not value.get("inside") is bool:
@@ -655,6 +655,8 @@ func migrate_save(value: Variant) -> bool:
 	if value.step < 0 or value.step > world.tasks.size() or int(value.step)!=value.step:
 		return false
 	if value.strikes < 0 or value.strikes > rules.hits or int(value.strikes)!=value.strikes or (value.strikes>0 and value.step<world.abilities.trial):
+		return false
+	if intro_value==6 and value.step!=1:
 		return false
 	var legacy: bool = value.save_version==1
 	var extras: Dictionary = {"middle":0.0,"spent":0,"hours":0.0,"paid":false} if legacy else value
@@ -728,6 +730,14 @@ func migrate_save(value: Variant) -> bool:
 		valid = valid and next_forest.stage>=Forest.Step.CHAMBER and next_forest.area(next_forest.stage).has_point(restored)
 	if next_forest.volume.recall>0 and (inside or not extras.paid or track in [3,4,5]):
 		valid = false
+	var cursor: int = next_forest.volume.chapter
+	if cursor<98:
+		if value.step<2 or (cursor>=24 and not extras.paid) or (cursor>=64 and progress!=world.inheritance.size()):
+			valid = false
+		if cursor>=80 and next_forest.stage<Forest.Step.OPEN:
+			valid = false
+		if cursor>=93 and next.rank<2:
+			valid = false
 	if next_forest.volume.chapter>152 and next.rank<3 and not next.stone:
 		valid = false
 	if not valid:
@@ -753,7 +763,7 @@ func migrate_save(value: Variant) -> bool:
 			inside = prior
 			return false
 	inside = value.inside
-	opening_chapter = 4 if int(value.step)>0 else int(intro_value)
+	opening_chapter = 4 if int(value.step)>0 and intro_value!=6 else int(intro_value)
 	forest = next_forest
 	exam = next_exam
 	practice = next

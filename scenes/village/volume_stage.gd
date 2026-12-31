@@ -285,7 +285,7 @@ func paint(s: Variant) -> void:
 	var enemy := anchor+Vector2(side*142,0)
 	var cyan := Color("a3edff")
 	var red := Color("fa7159")
-	if mode in ["斩","射","引","追"] and s.chapter not in [99,100,114,116,120,122,129,130,131,132,147,149,150,157,161,162,163,164,165,168,187,194]:
+	if mode in ["斩","射","引","追"] and s.chapter not in [13,22,60,61,71,77,80,84,95,99,100,114,116,120,122,129,130,131,132,147,149,150,157,161,162,163,164,165,168,187,194]:
 		if mode=="追":
 			enemy = dest
 		elif mode=="引" and active:

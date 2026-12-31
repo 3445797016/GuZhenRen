@@ -118,7 +118,7 @@ func _begin_opening(index: int, replay: bool) -> void:
 	opening.setup(index,v,art)
 	hud.get_parent().add_child(opening)
 	opening.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	if index>=24:
+	if index>=7:
 		opening.finished.connect(_close_lesson.bind(true))
 		opening.leave.connect(_close_lesson.bind(false))
 		return
@@ -141,6 +141,8 @@ func _close_lesson(won: bool) -> void:
 func _opening_next() -> void:
 	var index: int = opening.chapter+1
 	if index==6 and not _replaying:
+		v.opening_chapter = 6
+		_save()
 		_begin_opening(6,false)
 		return
 	if index>3 or _replaying:
@@ -511,7 +513,7 @@ func _interact() -> void:
 		return
 	var index := int(story.current().get("n",0))
 	var memory: bool = story.recall in range(24,60) and not v.inside
-	var mainline: bool = index in range(98,200) and v.forest.task(v).get("key","")=="volume"
+	var mainline: bool = index in range(7,200) and v.forest.task(v).get("key","")=="volume"
 	if (memory or mainline) and story.task(v).get("id","")==v.nearest() and v.nearest()!="" and v.destination()==v.nearest():
 		v.trail.clear()
 		_begin_opening(index,memory)
@@ -526,17 +528,17 @@ func _interact() -> void:
 		art.sync_spar(v)
 		return
 	if play_opening and v.step<2 and v.nearest()==v.world.tasks[v.step].id:
-		_begin_opening(4+v.step,false)
+		_begin_opening(6 if v.opening_chapter==6 else 4+v.step,false)
 		return
 	_apply_interaction()
 
 
 func _apply_interaction() -> void:
 	var prior: bool = v.inside
-	var paid_before: bool = v.paid
+	var old_step: int = v.step
 	var msg: String = v.interact()
-	if not paid_before and v.paid and v.relic==0 and v.forest.volume.chapter==98:
-		v.forest.volume.recall = 24
+	if play_opening and old_step==1 and v.step==2:
+		v.forest.volume.chapter = 7
 	if v.spar.active:
 		art.sync_spar(v)
 	if msg.is_empty():

@@ -122,7 +122,7 @@ func _screen(p: Vector2, height: float = 0.0) -> Vector2:
 
 
 func _focus_site() -> String:
-	if v.forest.volume.recall>0:
+	if v.forest.volume.chapter<98 or v.forest.volume.recall>0:
 		return v.destination()
 	var task: Dictionary = v.exam.lead(v)
 	if not task.is_empty():
@@ -278,7 +278,7 @@ func _draw() -> void:
 		hint = v.world.volume.ui.counter if v.forest.volume.opening else v.world.volume.ui.dodge
 		if not v.forest.volume.opening and v.forest.volume.event.shape=="ring":
 			hint = v.world.volume.ui.safe
-	elif v.paid and v.relic==0 and v.forest.volume.recall==0:
+	elif v.forest.volume.chapter>=98 and v.paid and v.relic==0 and v.forest.volume.recall==0:
 		hint = v.world.volume.ui.hint
 	elif v.forest.volume.departed():
 		hint = v.world.volume.ui.done
@@ -292,7 +292,7 @@ func turn_page(delta: int) -> void:
 			folio = 0
 		elif v.forest.volume.recall>0:
 			folio = v.forest.volume.recall
-		elif v.forest.winter==v.forest.cfg.winter.size():
+		elif v.forest.volume.chapter<98 or v.forest.winter==v.forest.cfg.winter.size():
 			folio = mini(199,v.forest.volume.chapter)
 		else:
 			folio = 1
@@ -322,7 +322,7 @@ func _journal() -> void:
 		_text(label,middle+Vector2.UP*73,16,JADE,true)
 	elif folio<=6:
 		_tag("_opening",v.world.opening.review,middle+Vector2.UP*73,220,GOLD,32,16)
-	elif v.paid and not v.inside and v.hunt in [0,6] and not v.forest.volume.running and not v.spar.active:
+	elif v.forest.volume.chapter>=98 and v.paid and not v.inside and v.hunt in [0,6] and not v.forest.volume.running and not v.spar.active:
 		_tag("_recall",labels.cancel if v.forest.volume.recall>0 else labels.resume,middle+Vector2.UP*73,258,GOLD,32,15)
 	else:
 		_text(labels.page % [v.world.places[row.id].name,int(row.page)],middle+Vector2.UP*73,16,JADE,true)
