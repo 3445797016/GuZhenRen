@@ -213,7 +213,12 @@ func _opening(n: int) -> bool:
 			var following: Variant = game.get("opening")
 			if following!=null:
 				following.set_process(false)
+			if evidence and shots!=2*n:
+				push_error("Missing opening action frame in chapter %d" % n)
+				return false
 			var copy := _disk(n)
+			if copy.is_empty():
+				return false
 			if not v.migrate_save(copy):
 				return false
 			if n<=3 and v.opening_chapter!=n+1:
