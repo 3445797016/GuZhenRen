@@ -48,7 +48,11 @@ func step(s: Variant, shift: Vector2, dt: float) -> void:
 
 
 func paint(s: Variant) -> void:
-	s.draw_rect(Rect2(0,0,1280,720),Color("102732"))
+	s.paving(Rect2(0,0,1280,720),Color("387392"),3)
+	s.draw_rect(Rect2(0,0,1280,720),Color("0d4a67a0"))
+	for i in range(14):
+		var p := Vector2(i*96,185+29*cos(i))
+		s.prop(6,p,62+18*sin(i),false,Color("bafaff"))
 	for i: int in range(9):
 		s.prop(3,Vector2(i*167,244),225+58*sin(i),false,Color("699697"))
 	for i: int in range(109):

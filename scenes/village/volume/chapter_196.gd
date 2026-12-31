@@ -58,6 +58,13 @@ func paint(s: Variant) -> void:
 		hero(s)
 	else:
 		s.draw_rect(Rect2(0,0,1280,720),Color("102535"))
+		for strand in range(16):
+			var ribbon := PackedVector2Array()
+			for x in range(-20,1321,16):
+				var y: float = 154+strand*29+34*sin(x*0.006+s.clock+strand*0.24)+11*cos(x*0.015-s.clock)
+				ribbon.append(Vector2(x,y))
+			s.draw_polyline(ribbon,Color("80d8ff12"),9,true)
+			s.draw_polyline(ribbon,Color("ffe6b440") if strand%4==0 else Color("99e6ff35"),1.5,true)
 		for i in range(165):
 			var p := Vector2(fmod(i*139+s.clock*280,1440)-160,164+i*73%431)
 			s.draw_line(p,p+Vector2(98,7*sin(i)),Color("adf5ff55"),2)

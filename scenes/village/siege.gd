@@ -71,7 +71,12 @@ func paint(s: Variant) -> void:
 	s.draw_circle(Vector2(892,130),82,Color("efbf8a"))
 	for i: int in range(12):
 		s.prop(3,Vector2(i*135-40,326),240+69*sin(i*3.7),false,Color("ad9693"))
-	s.draw_colored_polygon(PackedVector2Array([Vector2(90,226),Vector2(1130,178),Vector2(1240,580),Vector2(908,664),Vector2(92,604)]),Color("383338"))
+	var cliff := PackedVector2Array([Vector2(90,226),Vector2(1130,178),Vector2(1240,580),Vector2(908,664),Vector2(92,604)])
+	var uv := PackedVector2Array()
+	for v in cliff:
+		uv.append(Vector2(0.51+v.x*0.00038,0.51+v.y*0.00068))
+	s.draw_colored_polygon(cliff,Color("ad8787"),uv,s.SCENERY)
+	s.draw_polyline(cliff,Color("e9b69a88"),3)
 	for i: int in range(108):
 		var at: Vector2 = Vector2(156+(i*229)%970,245+(i*97)%350)
 		s.draw_line(at,at+Vector2(15+i%33,-5),Color("bea28b36"),2)

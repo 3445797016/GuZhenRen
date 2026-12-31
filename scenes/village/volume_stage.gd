@@ -204,24 +204,11 @@ func step(s: Variant, shift: Vector2, dt: float) -> void:
 
 func landscape(s: Variant) -> void:
 	var tone := Color(str(TONES[terrain]))
-	if terrain in ["堂","店","炉","街"]:
-		floor_tiles(s,tone)
-	else:
-		s.draw_rect(Rect2(0,0,1280,720),tone.darkened(0.22))
-		for i in range(180):
-			var p := Vector2((i*157+s.chapter*47)%1280,(i*i*13+61*i)%720)
-			s.draw_circle(p,18+i%13*5,Color(0.74,0.78,0.64,0.027))
-		for i in range(45):
-			var x: float = i*32-47
-			var y: float = 378+79*sin(i*0.19+s.chapter)
-			s.draw_circle(Vector2(x,y),76,Color("d4bd8512"))
+	surface(s,tone,terrain)
 	if terrain in ["河","血","冰"]:
 		for i in range(74):
 			var q := Vector2(fmod(i*109+s.clock*29,1360)-80,179+i*53%417)
 			s.draw_line(q,q+Vector2(21+i%37,sin(i)*4),Color("daf4f54d"),2)
-	if terrain in ["林","坡","洞","雷","雪","冰"]:
-		for i in range(8):
-			s.prop(3 if terrain=="洞" else i%2,Vector2(i*185,163+33*sin(i+s.chapter)),227,false,tone.lightened(0.41))
 	if terrain=="炉":
 		for i in range(6):
 			s.draw_arc(Vector2(640,396),143+12*i,0,TAU,80,Color("f6c46644"),2)
@@ -234,23 +221,40 @@ func draw_prop(s: Variant, item: Array) -> void:
 		tint.a = 0.34
 	match item[0]:
 		"楼","殿","门":
-			s.prop(1 if item[0]=="楼" else 0,p,317 if item[0]=="殿" else 260,true,tint)
+			var facade: int = 0 if item[0]=="殿" else 1
+			if item[0]=="楼":
+				facade = 2 if terrain in ["街","店","炉"] else (3 if terrain in ["林","坡","河"] else 1)
+			s.prop(facade,p,305 if item[0]=="殿" else 235,true,tint)
+			for edge in [-1,1]:
+				s.prop(5 if edge==1 else 4,p+Vector2(edge*123,8),61,false,tint)
 		"竹","石","草":
-			s.prop({"竹":1,"石":3,"草":13}[item[0]],p,{"竹":251,"石":148,"草":76}[item[0]],false,tint)
+			s.prop({"竹":0,"石":3,"草":4}[item[0]],p,{"竹":251,"石":148,"草":76}[item[0]],false,tint)
 		"案":
-			s.draw_rect(Rect2(p.x-98,p.y-52,196,52),Color("432f25"))
-			s.draw_rect(Rect2(p.x-108,p.y-68,216,36),Color("ae744c"))
-			s.draw_rect(Rect2(p.x-48,p.y-65,96,27),Color("eedba5"))
+			for dx in [-86,86]:
+				s.draw_line(p+Vector2(dx,0),p+Vector2(dx,-51),Color("42221c"),12)
+				s.draw_line(p+Vector2(dx-3,-5),p+Vector2(dx-3,-48),Color("b67541"),2)
+			s.draw_rect(Rect2(p.x-98,p.y-52,196,19),Color("54291b"))
+			s.draw_rect(Rect2(p.x-108,p.y-68,216,29),Color("936039"))
+			for y in [-67,-43,-35]:
+				s.draw_line(p+Vector2(-106,y),p+Vector2(106,y),Color("e2af68"),2)
+			if terrain in ["店","炉"]:
+				s.prop(9,p-Vector2(39,50),69)
+			else:
+				s.draw_rect(Rect2(p.x-63,p.y-66,84,22),Color("eedba5"))
+				for j in range(7):
+					s.draw_line(p+Vector2(-52+j*10,-63),p+Vector2(-52+j*10,-48),Color("69462d"),2)
+			s.draw_circle(p+Vector2(66,-57),12,Color("242326"))
+			s.draw_line(p+Vector2(66,-55),p+Vector2(75,-93),Color("ebbc73"),4)
 		"灯","旗":
 			s.draw_line(p,p-Vector2(0,156),Color("3f3025"),8)
 			if item[0]=="灯":
 				s.draw_circle(p-Vector2(0,137),44,Color("ffaa4320"))
-				s.draw_circle(p-Vector2(0,137),21,Color("fa8945"))
+				s.prop(8,p,183,false,tint)
 			else:
 				s.draw_rect(Rect2(p.x,p.y-154,60,92),Color("923a2c"))
 				s.caption(p+Vector2(30,-98),"盟")
 		"碑":
-			s.draw_rect(Rect2(p.x-43,p.y-142,86,142),Color("343e43"))
+			s.prop(7,p,155,false,tint)
 			s.caption(p-Vector2(0,71),"古月",19)
 		"蜂":
 			for i in range(22):
@@ -319,7 +323,17 @@ func paint(s: Variant) -> void:
 		if last_action in ["射","斩"]:
 			var center := source.lerp(end_at,t)-Vector2(0,72)
 			var angle: float = 0 if side>0 else PI
-			s.draw_arc(center,38,angle-1.2,angle+1.2,32,red if s.chapter==157 else cyan,9)
+			var blade := red if s.chapter==157 else cyan
+			for i in range(5,0,-1):
+				var tail := center-Vector2(side*i*8,0)
+				s.draw_arc(tail,36+i,angle-1.24,angle+1.24,36,Color(blade,0.11),9+i*2,true)
+			s.draw_arc(center,38,angle-1.2,angle+1.2,36,blade,8,true)
+			s.draw_arc(center,40,angle-1.1,angle+1.1,36,Color.WHITE,2,true)
+			if t>0.61:
+				for i in range(13):
+					var dir := Vector2.from_angle(i*2.4)
+					var hit := end_at-Vector2(0,72)+dir*(t-0.61)*(120+i*6)
+					s.draw_line(hit,hit+dir*13,blade,2,true)
 		else:
 			s.draw_arc(s.foot,32+54*t,0,TAU,56,s.GOLD,3)
 	if terrain in ["雷","雪","冰"]:

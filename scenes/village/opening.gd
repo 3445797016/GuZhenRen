@@ -2,6 +2,7 @@ extends Control
 ## 共用投影、人物图集和输入。地形、胜负与演出由各章独立处理。
 signal finished
 signal leave
+const PaintedStage = preload("res://scenes/village/volume_stage.gd")
 const Siege = preload("res://scenes/village/siege.gd")
 const Chamber = preload("res://scenes/village/rain_room.gd")
 const Brothers = preload("res://scenes/village/brothers.gd")
@@ -318,9 +319,23 @@ func caption(p: Vector2, value: String, px: int = 22, tint: Color = GOLD) -> voi
 	draw_string(font,left,value,HORIZONTAL_ALIGNMENT_LEFT,-1,px,tint)
 
 
+const SCENERY = preload("res://assets/art/village/hd/terrain.png")
+
+func paving(area: Rect2, tint: Color, cell: int = 1) -> void:
+	var unit := SCENERY.get_size()*0.5
+	var region := Rect2(Vector2(cell%2,cell>>1)*unit+Vector2(3,3),unit-Vector2(6,6))
+	for row in range(2):
+		for col in range(3):
+			var tile_size := area.size/Vector2(3,2)
+			draw_texture_rect_region(SCENERY,Rect2(area.position+Vector2(col,row)*tile_size,tile_size+Vector2.ONE),region,tint)
+
+
 func prop(id: int, p: Vector2, height: float, town: bool = false, tint: Color = Color.WHITE) -> void:
 	var tex: Texture2D = art._piece(id,town)
 	var w: float = height*tex.get_width()/tex.get_height()
+	draw_set_transform(margin_ui+p*scale_ui,0,Vector2(1,0.24)*scale_ui)
+	draw_circle(Vector2.ZERO,w*0.39,Color(0.02,0.06,0.06,0.32*tint.a))
+	reset_view()
 	draw_texture_rect(tex,Rect2(p-Vector2(w*0.5,height),Vector2(w,height)),false,tint)
 
 
@@ -333,7 +348,22 @@ func actor(p: Vector2, facing: Vector2, stride: float, tint: Color = Color.WHITE
 	var k: float = h/600.0*clampf(0.86+p.y/3300.0,0.9,1.06)
 	draw_set_transform(margin_ui+p*scale_ui,0,Vector2(1,0.28)*scale_ui)
 	draw_circle(Vector2.ZERO,h*0.23,Color("05121680"))
-	draw_set_transform(margin_ui+p*scale_ui,0,Vector2(-k if row==1 and facing.x<0 else k,k)*scale_ui)
+	var pose := p
+	var lean := 0.0
+	if stride>0:
+		pose.y -= 4*absf(sin(stride*PI/30))
+		lean = facing.x*0.045
+	if p==foot and page is PaintedStage:
+		if page.impact>0 and page.last_action in ["射","斩","护"]:
+			var thrust := sin(PI*float(page.impact)/0.38)
+			var sign_x: float = page.side
+			lean = sign_x*thrust*0.18
+			pose += Vector2(sign_x*thrust*12,thrust*6)
+			row = 1
+			facing = Vector2(sign_x,0)
+			img = VillageArt.WALK
+			pivot = VillageArt.WALK_FEET[row]
+	draw_set_transform(margin_ui+pose*scale_ui,lean,Vector2(-k if row==1 and facing.x<0 else k,k)*scale_ui)
 	draw_texture_rect_region(img,Rect2(-pivot,tile),Rect2(Vector2(row%2,row>>1)*tile,tile),tint)
 	reset_view()
 

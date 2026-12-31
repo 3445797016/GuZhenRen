@@ -57,11 +57,12 @@ func step(s: Variant, shift: Vector2, dt: float) -> void:
 
 func paint(s: Variant) -> void:
 	s.draw_rect(Rect2(0,0,1280,720),Color("223d32"))
-	for y: int in range(9):
-		for x: int in range(18):
-			if y<5 and x<10:
-				continue
-			s.draw_rect(Rect2(x*79-40*(y%2),159+y*49,77,47),Color("677368").darkened(0.03*((x*7+y*3)%5)))
+	s.paving(Rect2(0,0,1280,720),Color("9bc18a"),0)
+	s.paving(Rect2(0,401,1280,319),Color("dbc5ad"))
+	s.paving(Rect2(728,80,552,328),Color("dbc5ad"))
+	for x in [236,488,665]:
+		s.prop(5,Vector2(x,412),74)
+	s.prop(8,Vector2(785,361),162)
 	s.prop(1,Vector2(401,382),428,true)
 	s.prop(0,Vector2(975,245),360,true)
 	s.prop(1,Vector2(29,428),316)

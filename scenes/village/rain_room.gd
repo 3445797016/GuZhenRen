@@ -64,6 +64,11 @@ func paint(s: Variant) -> void:
 	s.draw_rect(Rect2(886,224,168,155),Color("39251a"))
 	s.draw_circle(Vector2(970,284),73,Color("9a7344"))
 	s.draw_circle(Vector2(970,284),64,Color("77918b"))
+	for x in [68,1190]:
+		s.prop(8,Vector2(x,218),189)
+	s.prop(9,Vector2(1123,396),105)
+	for i in range(12):
+		s.draw_circle(Vector2(970,284),61-i*4,Color("ddfaff06"))
 	if mirror:
 		s.actor(Vector2(970,335),Vector2.DOWN,0,Color("e7efd9"),100)
 	s.actor(s.foot,s.face,s.walk)

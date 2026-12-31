@@ -35,11 +35,16 @@ func step(s: Variant, shift: Vector2, dt: float) -> void:
 
 
 func paint(s: Variant) -> void:
-	s.draw_rect(Rect2(0,0,1280,720),Color("1b4551"))
+	s.paving(Rect2(0,0,1280,720),Color("387392"),3)
+	s.draw_rect(Rect2(0,0,1280,720),Color("0d4a67a0"))
+	for i in range(14):
+		var p := Vector2(i*96,185+29*cos(i))
+		s.prop(6,p,62+18*sin(i),false,Color("bafaff"))
 	for i: int in range(12):
 		s.prop(3,Vector2(i*128,222),175+28*cos(i),false,Color("67939b"))
-	for i: int in range(8):
-		s.draw_rect(Rect2(0,438+i*38,1280,37),Color("4d5c54").darkened(i*0.04))
+	s.paving(Rect2(0,438,1280,282),Color("9bada0"))
+	for x in [76,1187]:
+		s.prop(6,Vector2(x,501),96)
 	var rival: Vector2 = Vector2(178+20*steps,366)
 	for i: int in range(44):
 		s.draw_circle(Vector2(178+i*20,386),5 if i==27 else 3,Color("fcd791") if i<=steps else Color("649aa4"))
