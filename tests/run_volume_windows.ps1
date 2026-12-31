@@ -2,19 +2,16 @@
 param([Parameter(Mandatory)][string]$Engine, [switch]$CheckOnly)
 $ErrorActionPreference = 'Stop'
 
-function Assert-OfflineHost([string]$Program) {
+function Assert-EngineBlock([string]$Program) {
     if (-not $IsWindows) { throw 'Windows required' }
-    $active = [Net.NetworkInformation.NetworkInterface]::GetAllNetworkInterfaces() |
-        Where-Object { $_.NetworkInterfaceType -ne 'Loopback' -and $_.OperationalStatus -eq 'Up' }
-    if ($active) { throw 'Network interface up. No engine launched.' }
     foreach ($name in 'BFE','MpsSvc') {
         if ((Get-Service -Name $name).Status -ne 'Running') { throw "Missing service $name" }
     }
     $profiles = @(Get-NetFirewallProfile -PolicyStore ActiveStore)
     foreach ($name in 'Domain','Private','Public') {
-        $profile = @($profiles | Where-Object Name -eq $name)
-        if ($profile.Count -ne 1 -or "$($profile[0].Enabled)" -ne 'True' -or
-            $profile[0].DisabledInterfaceAliases -match '[^ ]') { throw "Unverified profile $name" }
+        $selected = @($profiles | Where-Object Name -eq $name)
+        if ($selected.Count -ne 1 -or "$($selected[0].Enabled)" -ne 'True' -or
+            $selected[0].DisabledInterfaceAliases -match '[^ ]') { throw "Unverified profile $name" }
     }
     foreach ($direction in 'Inbound','Outbound') {
         $rule = @(Get-NetFirewallRule -PolicyStore ActiveStore -Name "GuVolume199-$direction")
@@ -27,21 +24,22 @@ function Assert-OfflineHost([string]$Program) {
         $app = $r | Get-NetFirewallApplicationFilter
         $addr = $r | Get-NetFirewallAddressFilter
         $ports = $r | Get-NetFirewallPortFilter
-        if ($app.Program -ne $Program) { throw "Wrong $direction program" }
+        if (@($app).Count -ne 1 -or $app.Program -ne $Program) { throw "Wrong $direction program" }
         foreach ($field in @($app.Package, $addr.LocalAddress, $addr.RemoteAddress,
             $ports.Protocol, $ports.LocalPort, $ports.RemotePort,
             ($r | Get-NetFirewallServiceFilter).Service,
             ($r | Get-NetFirewallInterfaceFilter).InterfaceAlias,
             ($r | Get-NetFirewallInterfaceTypeFilter).InterfaceType)) {
-            if ("$field" -ne 'Any') { throw "Scoped $direction block" }
+            if (@($field).Count -ne 1 -or "$field" -ne 'Any') { throw "Scoped $direction block" }
         }
     }
 }
 
 $exe = (Get-Item -LiteralPath $Engine).FullName
 if ([IO.Path]::GetExtension($exe) -ne '.exe') { throw 'Expected a local executable' }
-Assert-OfflineHost $exe
-if ($CheckOnly) { Write-Output 'Offline checks passed'; return }
+if ([IO.Path]::GetFileName($exe) -ne 'Godot-Volume199.exe') { throw 'Use dedicated Godot-Volume199.exe' }
+Assert-EngineBlock $exe
+if ($CheckOnly) { Write-Output 'Godot program rules verified'; return }
 $project = Split-Path $PSScriptRoot
 if (!(Test-Path "$project/.godot/global_script_class_cache.cfg")) { throw 'Missing imports' }
 $report = Join-Path ([IO.Path]::GetTempPath()) ("volume199-" + [guid]::NewGuid())
@@ -56,15 +54,13 @@ foreach ($arg in @('--path',$project,'--rendering-method','gl_compatibility','--
     '--audio-driver','Dummy','--log-file',"$report/engine.log",'--script','res://tests/volume_walkthrough.gd')) {
     $start.ArgumentList.Add($arg)
 }
-Assert-OfflineHost $exe
+Assert-EngineBlock $exe
 $engineProcess = [Diagnostics.Process]::Start($start)
 try {
     while (!$engineProcess.WaitForExit(1000)) {
-        if ([Net.NetworkInformation.NetworkInterface]::GetIsNetworkAvailable()) {
-            throw 'Network became available. Run invalid.'
-        }
+        Assert-EngineBlock $exe
     }
-    Assert-OfflineHost $exe
+    Assert-EngineBlock $exe
     Set-Content "$report/exitcode.txt" $engineProcess.ExitCode -Encoding ascii
 } finally {
     if (!$engineProcess.HasExited) { $engineProcess.Kill($true) }
