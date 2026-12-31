@@ -121,9 +121,11 @@ func _lesson(n: int) -> bool:
 			if s.page.mode=="引" and s.page.active:
 				capture_now = true
 		elif n in [196,197,198,199]:
-			capture_now = s.page.phase>=[1,2,3,3][n-196]
+			capture_now = s.page.phase>=[2,2,3,3][n-196]
 		elif n in [24,28,30,34,35,46,51,85]:
 			capture_now = s.page.phase>=1
+		if n==157:
+			capture_now = s.page.last_action=="射" and s.page.impact>0 and s.page.impact<0.12
 		if n==30 and s.page.wind>0.4:
 			capture_now = true
 		if not captured and not s.closed and capture_now:

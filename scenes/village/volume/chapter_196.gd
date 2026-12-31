@@ -61,10 +61,24 @@ func paint(s: Variant) -> void:
 		for i in range(165):
 			var p := Vector2(fmod(i*139+s.clock*280,1440)-160,164+i*73%431)
 			s.draw_line(p,p+Vector2(98,7*sin(i)),Color("adf5ff55"),2)
+		var vortex := goal(s)
+		for i in range(7):
+			var angle: float = s.clock*2+i*TAU/7
+			for j in range(12):
+				var radius: float = 24+j*6
+				var start: float = angle+j*0.13
+				s.draw_arc(vortex,radius,start,start+0.16,5,Color(0.45,0.94,1,0.75-j*0.05),4)
+		var body: Vector2 = s.foot
 		for k in [-1,1]:
-			var a: float = k*(0.8+0.38*sin(s.clock*31))
-			s.draw_line(s.foot,s.foot+Vector2.from_angle(a)*57,Color("ffefc894"),19)
-		s.draw_line(s.foot-Vector2(19,0),s.foot+Vector2(27,0),s.GOLD,12)
+			var a: float = k*(0.74+0.24*sin(s.clock*31))
+			var wing := PackedVector2Array([body,body+Vector2(29,-k*8).rotated(a),body+Vector2(64,0).rotated(a),body+Vector2(44,k*13).rotated(a),body])
+			s.draw_colored_polygon(wing,Color("ffefc888"))
+			s.draw_polyline(wing,s.GOLD,2)
+			s.draw_line(body,wing[2],s.GOLD,1)
+		for i in range(7):
+			s.draw_circle(body+Vector2(i*6-13,0),11-i,Color("68462b"))
+			s.draw_arc(body+Vector2(i*6-13,0),11-i,-1.4,1.4,12,s.GOLD,2)
+		s.draw_circle(body-Vector2(16,0),9,Color("dfb25d"))
 		s.caption(Vector2(640,129),"蝉力  %.1f" % vitality)
 	ring(s,goal(s))
 	if flash>0:
