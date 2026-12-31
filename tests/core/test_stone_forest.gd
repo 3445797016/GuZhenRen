@@ -214,7 +214,7 @@ func test_scout_two_dodges_crack_pickup_and_real_food() -> void:
 	_go("hall")
 	v.interact()
 	_load_copy()
-	assert_eq(v.destination(),"patrol")
+	assert_eq(v.destination(),"room")
 	var corrupt: Dictionary = v.snapshot()
 	corrupt.forest.winter = 99
 	assert_false(VillageWalk.new().migrate_save(corrupt))

@@ -5,6 +5,7 @@ extends RefCounted
 const FILE: String = "res://data/guyue.json"
 var world: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(FILE))
 var rules: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/balance.json")).village
+var opening_chapter: int = 1
 var pos: Vector2
 var facing: Vector2 = Vector2.DOWN
 var inside: bool = false
@@ -633,7 +634,7 @@ func cast(offset: float = 0.0) -> int:
 
 ## 只持久化已经消耗的资源与已结算的奖励，重进场景重新开考或约战。
 func snapshot() -> Dictionary:
-	var saved: Dictionary = {"save_version":2,"mainline":true,"midyear":exam.snapshot(),"forest":forest.snapshot(),"practice":practice.snapshot(), "pos":[pos.x,pos.y], "step":step,"seen":seen.duplicate(),
+	var saved: Dictionary = {"opening_chapter":opening_chapter,"save_version":2,"mainline":true,"midyear":exam.snapshot(),"forest":forest.snapshot(),"practice":practice.snapshot(), "pos":[pos.x,pos.y], "step":step,"seen":seen.duplicate(),
 		"power":power,"strikes":strikes if passed() else 0,"inside":inside,
 		"middle":middle,"spent":spent,"south":south.snapshot(),"roads":roads.snapshot(),"hunt":hunt,"relic":relic,"paid":paid,"hours":hours,
 		"rebirth_count":rebirth_count,"seen_stories":seen_stories.duplicate(),"expedition":expedition_data.duplicate(true)}
@@ -646,6 +647,9 @@ func snapshot() -> Dictionary:
 func migrate_save(value: Variant) -> bool:
 	if not value is Dictionary or (value.get("save_version")!=1 and value.get("save_version")!=2):
 		return false
+	var intro_value: Variant = value.get("opening_chapter",4)
+	if typeof(intro_value) not in [TYPE_INT,TYPE_FLOAT] or not is_finite(intro_value) or intro_value<1 or (intro_value>4 and intro_value!=6) or int(intro_value)!=intro_value:
+		return false
 	var pair: Variant = value.get("pos")
 	if not pair is Array or pair.size()!=2 or not value.get("seen") is Array or not value.get("inside") is bool:
 		return false
@@ -655,6 +659,8 @@ func migrate_save(value: Variant) -> bool:
 	if value.step < 0 or value.step > world.tasks.size() or int(value.step)!=value.step:
 		return false
 	if value.strikes < 0 or value.strikes > rules.hits or int(value.strikes)!=value.strikes or (value.strikes>0 and value.step<world.abilities.trial):
+		return false
+	if intro_value==6 and value.step!=1:
 		return false
 	var legacy: bool = value.save_version==1
 	var extras: Dictionary = {"middle":0.0,"spent":0,"hours":0.0,"paid":false} if legacy else value
@@ -721,11 +727,23 @@ func migrate_save(value: Variant) -> bool:
 	var valid: bool = next_forest.restore(value.get("forest",{}),next.day,blocks)
 	for index: int in range(next_forest.winter):
 		if next_forest.cfg.winter[index].get("breakthrough",false) and next.rank<2:
-			return false
+			valid = false
 	if next_forest.stage>Forest.Step.SEALED:
 		valid = valid and next_exam.stage=="done" and next.physique.get(world.hunt.gu,0)>=next.items[world.hunt.gu].limit
 	if underground:
 		valid = valid and next_forest.stage>=Forest.Step.CHAMBER and next_forest.area(next_forest.stage).has_point(restored)
+	if next_forest.volume.recall>0 and (inside or not extras.paid or track in [3,4,5]):
+		valid = false
+	var cursor: int = next_forest.volume.chapter
+	if cursor<98:
+		if value.step<2 or (cursor>=24 and not extras.paid) or (cursor>=64 and progress!=world.inheritance.size()):
+			valid = false
+		if cursor>=80 and next_forest.stage<Forest.Step.OPEN:
+			valid = false
+		if cursor>=93 and next.rank<2:
+			valid = false
+	if next_forest.volume.chapter>152 and next.rank<3 and not next.stone:
+		valid = false
 	if not valid:
 		inside = prior
 		return false
@@ -749,6 +767,7 @@ func migrate_save(value: Variant) -> bool:
 			inside = prior
 			return false
 	inside = value.inside
+	opening_chapter = 4 if int(value.step)>0 and intro_value!=6 else int(intro_value)
 	forest = next_forest
 	exam = next_exam
 	practice = next
@@ -803,6 +822,7 @@ func reset_run(keep_intel: bool = false, next_rebirth: int = 0) -> void:
 	pos = vec(world.spawn)
 	facing = Vector2.DOWN
 	inside = false
+	opening_chapter = 1
 	step = 0
 	warned_until = -1.0
 	power = 0.0

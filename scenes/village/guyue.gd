@@ -1,8 +1,13 @@
 extends Node3D
 ## 山腰村落入口，键盘、点击和摇杆共用同一个行走状态。
+const Opening = preload("res://scenes/village/opening.gd")
+var opening: Opening
+var _replaying: bool = false
 const CompoundFX = preload("res://scenes/village/compound_fx.gd")
 const SAVE: String = "user://guyue_walk_v1.json"
 @export var persist: bool = true
+## 临时走查可以显式开启开篇，不必启用存档写入。
+var play_opening: bool = false
 var v: VillageWalk = VillageWalk.new()
 var art: VillageArt = VillageArt.new()
 var fx: VillageFxOverlay = VillageFxOverlay.new()
@@ -71,6 +76,7 @@ func _ready() -> void:
 	hud.v = v
 	layer.add_child(hud)
 	hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	hud.revisit.connect(_revisit)
 	hud.map_toggle.connect(_map)
 	hud.atlas_toggle.connect(_atlas)
 	hud.practice_toggle.connect(_practice)
@@ -131,10 +137,93 @@ func _ready() -> void:
 	art.update_actor(v,Vector2.ZERO,1.0)
 	cam.position = _camera_at()
 	_sync_ambience()
+	play_opening = play_opening or persist
+	panels.story_overlay.finished.connect(func(mid: String) -> void:
+		if mid == "prologue" and play_opening and not panels.is_blocking() and v.step == 0 and v.opening_chapter <= 3 and v.roads.at == "home":
+			_begin_opening(v.opening_chapter, false)
+	)
 	if persist and not GameState.village_bridge.session_started:
 		panels.open_title(_has_existing_save, v, active_slot)
 	elif v.roads.at!="home":
 		_regions()
+	elif play_opening and v.step==0 and v.opening_chapter<=3:
+		_begin_opening(v.opening_chapter,false)
+	_sync_stick_visibility()
+
+
+func _revisit(index: int) -> void:
+	hud.folio = 0
+	_begin_opening(index,true)
+
+
+func _begin_opening(index: int, replay: bool) -> void:
+	if is_instance_valid(opening):
+		opening.set_process_input(false)
+		opening.set_process(false)
+		opening.hide()
+		opening.queue_free()
+	_replaying = replay
+	stick.reset()
+	stick.hide()
+	hud.hide()
+	opening = Opening.new()
+	opening.setup(index,v,art)
+	hud.get_parent().add_child(opening)
+	opening.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	if index>=7:
+		opening.finished.connect(_close_lesson.bind(true))
+		opening.leave.connect(_close_lesson.bind(false))
+		return
+	opening.finished.connect(_opening_next)
+	opening.leave.connect(_opening_end)
+
+
+func _close_lesson(won: bool) -> void:
+	var index: int = opening.chapter
+	_reset_overlay()
+	_replaying = false
+	hud.show()
+	_sync_stick_visibility()
+	var story := v.forest.volume
+	if won and int(story.current().get("n",0))==index and v.nearest()==story.current().id:
+		hud.say(story._finish(v))
+		_save()
+
+
+func _opening_next() -> void:
+	var index: int = opening.chapter+1
+	if index==6 and not _replaying:
+		v.opening_chapter = 6
+		_save()
+		_begin_opening(6,false)
+		return
+	if index>3 or _replaying:
+		_opening_end()
+		return
+	v.opening_chapter = index
+	_save()
+	_begin_opening(index,false)
+
+
+func _reset_overlay() -> void:
+	opening.set_process_input(false)
+	opening.set_process(false)
+	opening.hide()
+	opening.queue_free()
+	opening = null
+
+
+func _opening_end() -> void:
+	var ritual: bool = not _replaying and opening.chapter>=4
+	_reset_overlay()
+	if not _replaying:
+		v.opening_chapter = 4
+		if ritual:
+			_apply_interaction()
+		else:
+			_save()
+	_replaying = false
+	hud.show()
 	_sync_stick_visibility()
 
 
@@ -149,6 +238,14 @@ func _keyboard() -> Vector2:
 
 
 func _sky() -> void:
+	if v.south.era()<3 and not v.inside and v.forest.volume.recall==0:
+		match v.forest.volume.chapter:
+			194,197,198:
+				sky_tint.color = Color("a50e2330")
+				return
+			195,196,199,200:
+				sky_tint.color = Color("9eeaff47")
+				return
 	match v.south.era():
 		3: sky_tint.color = Color("64488422")
 		4: sky_tint.color = Color("1a225d4a")
@@ -233,6 +330,23 @@ func _leave_south(target: String="") -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if opening!=null:
+		return
+	if is_instance_valid(hud) and hud.folio>0:
+		if event is InputEventKey and event.pressed and not event.echo:
+			match event.keycode:
+				KEY_LEFT: hud.turn_page(-1)
+				KEY_RIGHT: hud.turn_page(1)
+				KEY_UP: hud.turn_page(-10)
+				KEY_DOWN: hud.turn_page(10)
+				KEY_ESCAPE, KEY_B: hud.turn_page(0)
+		elif event is InputEventMouseButton and event.pressed:
+			if event.button_index==MOUSE_BUTTON_LEFT:
+				hud.click(event.position)
+			elif event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
+				hud.turn_page(1 if event.button_index==MOUSE_BUTTON_WHEEL_DOWN else -1)
+		get_viewport().set_input_as_handled()
+		return
 	if excursion!=null:
 		if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_TAB:
 			_leave_south()
@@ -247,7 +361,9 @@ func _input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
-	if atlas.visible or hud.expanded or book.visible or panels.is_blocking():
+	if opening!=null:
+		return
+	if hud.folio>0 or atlas.visible or hud.expanded or book.visible or panels.is_blocking():
 		_reset_camera_shake()
 		return
 	var dt: float = minf(delta,0.08)
@@ -277,7 +393,10 @@ func _process(delta: float) -> void:
 		AudioManager.play("footstep_stone" if v.inside else "footstep_grass", 0.08)
 	var before: float = v.power
 	var shots: int = v.spar.blades
+	var old_chapter: int = v.forest.volume.chapter
 	var result: String = v.advance(dt)
+	if old_chapter!=v.forest.volume.chapter:
+		_save()
 	if v.in_forest() and result!="":
 		_dirty = true
 	if not visual_freeze:
@@ -319,6 +438,8 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if opening!=null:
+		return
 	if excursion!=null:
 		excursion.handle(event)
 		return
@@ -358,6 +479,9 @@ func _unhandled_input(event: InputEvent) -> void:
 				KEY_F11:
 					var win: Window = get_window()
 					win.mode = Window.MODE_WINDOWED if win.mode == Window.MODE_FULLSCREEN else Window.MODE_FULLSCREEN
+				KEY_B:
+					if not v.spar.active and not v.forest.volume.running:
+						hud.turn_page(0)
 				KEY_G: _atlas()
 				KEY_H: _practice()
 				KEY_K: _journal()
@@ -550,6 +674,8 @@ func _on_continue_life() -> void:
 	_sync_ambience()
 	if v.roads.at != "home":
 		_regions()
+	elif play_opening and v.step == 0 and v.opening_chapter <= 3:
+		_begin_opening(v.opening_chapter, false)
 	_sync_stick_visibility()
 
 
@@ -658,7 +784,7 @@ func _on_copy_diag(slot: int) -> void:
 func _sync_stick_visibility() -> void:
 	stick.reset()
 	var want_touch: bool = bool(GameState.meta.settings.get("village_touch_joystick", DisplayServer.is_touchscreen_available()))
-	stick.visible = want_touch and not atlas.visible and not hud.expanded and not book.visible and not panels.is_blocking()
+	stick.visible = want_touch and opening == null and hud.folio == 0 and not atlas.visible and not hud.expanded and not book.visible and not panels.is_blocking()
 
 
 func _go(id: String) -> void:
@@ -669,7 +795,20 @@ func _go(id: String) -> void:
 
 
 func _interact() -> void:
-	if hud.expanded or _entrance_time>0 or v.spar.active or panels.is_blocking():
+	if opening!=null or hud.expanded or _entrance_time>0 or v.spar.active or panels.is_blocking():
+		return
+	var story := v.forest.volume
+	if story.running:
+		return
+	var index := int(story.current().get("n",0))
+	var memory: bool = story.recall in range(24,60) and not v.inside
+	var mainline: bool = index in range(7,200) and v.forest.task(v).get("key","")=="volume"
+	if (memory or mainline) and story.task(v).get("id","")==v.nearest() and v.nearest()!="" and v.destination()==v.nearest():
+		v.trail.clear()
+		_begin_opening(index,memory)
+		return
+	if v.forest.volume.departed() and not v.inside and v.nearest()=="gate":
+		_regions()
 		return
 	if v.passed() and v.nearest()=="patrol" and v.spar.begin(v.world.patrol,v.rules,v.pos):
 		v.trail.clear()
@@ -678,10 +817,19 @@ func _interact() -> void:
 		hud.say(v.world.combat.alert)
 		art.sync_spar(v)
 		return
+	if play_opening and v.step<2 and v.nearest()==v.world.tasks[v.step].id:
+		_begin_opening(6 if v.opening_chapter==6 else 4+v.step,false)
+		return
+	_apply_interaction()
+
+
+func _apply_interaction() -> void:
 	var prior: bool = v.inside
 	var prev_step: int = v.step
 	var prev_passed: bool = v.passed()
 	var msg: String = v.interact()
+	if play_opening and prev_step==1 and v.step==2:
+		v.forest.volume.chapter = 7
 	if v.spar.active:
 		art.sync_spar(v)
 	if msg.is_empty():
@@ -706,6 +854,10 @@ func _action(kind: String) -> void:
 	if hud.expanded or book.visible or panels.is_blocking() or v.step<v.world.abilities.blade:
 		return
 	var labels: Dictionary = v.world.combat
+	if v.forest.volume.running:
+		if kind=="punch":
+			_volume_hit(true)
+		return
 	if v.in_forest():
 		if kind=="spar":
 			var note: String = v.forest.protect(v)
@@ -873,8 +1025,29 @@ func _stone_attack(melee: bool) -> void:
 	_save()
 
 
+func _volume_hit(melee: bool) -> void:
+	var story := v.forest.volume
+	if not story.opening or _cooldown>0:
+		return
+	var mark: Vector2 = story.target
+	var note: String = story.counter(v,melee)
+	hud.say(note)
+	if note==story.cfg.ui.short:
+		return
+	v.facing = v.pos.direction_to(mark)
+	if melee:
+		art.punch(v.facing)
+	else:
+		_blade(v.pos,mark,v.last_strong)
+	_cooldown = v.rules.spar.punch_delay
+	_save()
+
+
 func _attack() -> void:
 	if book.visible or hud.expanded or panels.is_blocking() or _cooldown>0 or v.step<v.world.abilities.blade:
+		return
+	if v.forest.volume.running:
+		_volume_hit(false)
 		return
 	if v.practice.count(v.practice.book.blade)==0:
 		AudioManager.play("essence_low")
@@ -943,6 +1116,7 @@ func _blade(start: Vector2, end: Vector2, strong: bool, offset: float = 0.0, eff
 
 
 func _save() -> void:
+	_sky()
 	_save_time = 0.0
 	_dirty = false
 	if not persist:

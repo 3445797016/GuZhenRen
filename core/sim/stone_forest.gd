@@ -2,6 +2,8 @@ extends RefCounted
 ## 花酒遗藏第二段。村落仍拥有角色、空窍和时钟。仅场内追击在退出或读档时重置。
 const Pack = preload("res://core/combat/jade_pack.gd")
 enum Step { SEALED, CHAMBER, OPEN, JADE, TRACED }
+const Volume = preload("res://core/sim/qingmao_volume.gd")
+var volume: Volume
 const Team = preload("res://core/combat/village_team.gd")
 var team: Team = Team.new()
 var winter: int = 0
@@ -22,6 +24,7 @@ var fired: bool = false
 
 
 func _init(world: Dictionary, balance: Dictionary) -> void:
+	volume = Volume.new(world,balance)
 	cfg = world.stone_forest
 	rules = balance.forest
 	guard = int(rules.guard)
@@ -56,8 +59,24 @@ func closest(pos: Vector2) -> int:
 
 ## 当前目标与交互条件分开，允许中途退出、补给、重返。
 func task(v: VillageWalk) -> Dictionary:
+	if volume.chapter<98 and not v.spar.active:
+		if v.in_forest() and not volume.underground():
+			return {"id":cfg.exit,"title":cfg.ui.home,"key":"exit"}
+		if v.inside and not v.in_forest():
+			return {"id":v.world.exit,"title":"沿石梯返回学堂","key":"stairs"}
+		if volume.underground() and not v.in_forest():
+			return {"id":cfg.entrance,"title":cfg.titles.enter,"key":"enter"}
+		return volume.task(v)
+	if volume.recall>0 and not v.spar.active:
+		return volume.task(v)
 	if v.exam.stage!="done" or v.spar.active:
 		return {}
+	if stage==Step.TRACED and winter==cfg.winter.size():
+		var next: Dictionary = volume.task(v)
+		if not next.is_empty():
+			return next
+		if volume.underground() and not v.inside:
+			return {"id":cfg.entrance,"key":"enter","title":cfg.titles.enter}
 	var key: String
 	var id: String
 	if v.in_forest():
@@ -103,8 +122,17 @@ func revealed(v: VillageWalk, id: String) -> bool:
 
 ## 显示即将执行的动作。
 func verb(v: VillageWalk, id: String) -> String:
+	if volume.chapter<98:
+		var lead_now: Dictionary = task(v)
+		if lead_now.get("id","")!=id:
+			return ""
+		return volume.current().verb if lead_now.key=="volume" else lead_now.title
+	if volume.recall>0 and not v.spar.active:
+		return volume.current().verb if volume.current().id==id else ""
 	if v.exam.stage!="done" or v.spar.active:
 		return ""
+	if stage==Step.TRACED and winter==cfg.winter.size() and volume.task(v).get("id","")==id and id!="":
+		return volume.cfg.ui.done if volume.departed() else volume.current().verb
 	if v.in_forest():
 		for key: String in ["exit","flower","door","scout","drop","trace"]:
 			if id==cfg[key] and revealed(v,id):
@@ -128,7 +156,7 @@ func verb(v: VillageWalk, id: String) -> String:
 
 
 func final_ready() -> bool:
-	return stage==Step.TRACED and winter<cfg.winter.size() and cfg.winter[winter].get("duel",false)
+	return volume.chapter>=98 and stage==Step.TRACED and winter<cfg.winter.size() and cfg.winter[winter].get("duel",false)
 
 
 ## 决战只推进一次，不套用日常切磋的奖励。
@@ -157,6 +185,23 @@ func _reset() -> void:
 
 ## 只处理当前脚下的探索交互，不代替玩家战斗。
 func interact(v: VillageWalk, id: String) -> String:
+	if volume.chapter<98:
+		var lead_now: Dictionary = task(v)
+		if lead_now.get("id","")!=id:
+			return volume.cfg.ui.guide
+		if lead_now.key=="stairs":
+			return ""
+		if lead_now.key=="volume":
+			return volume.current().verb
+	if volume.running:
+		return volume.cfg.ui.blocked
+	if volume.recall>0 and not v.spar.active:
+		return volume.start(v) if volume.current().id==id else volume.cfg.ui.guide
+	if stage==Step.TRACED and winter==cfg.winter.size() and volume.task(v).get("id","")==id and id!="" and not v.spar.active:
+		if volume.departed():
+			return volume.cfg.ui.done
+		active.clear()
+		return volume.start(v)
 	if verb(v,id)=="":
 		return ""
 	var ui: Dictionary = cfg.ui
@@ -254,6 +299,10 @@ func _wake(i: int, v: VillageWalk, alarm: bool) -> void:
 
 ## 靠近两根石柱会同时惊动两群，退远后各自归巢。
 func advance(v: VillageWalk, dt: float) -> String:
+	if volume.chapter<98 and v.in_forest():
+		return ""
+	if volume.running:
+		return volume.advance(v,dt)
 	if stage==Step.TRACED:
 		if v.inside or v.spar.active or winter>=cfg.winter.size():
 			if team.group!="":
@@ -384,7 +433,7 @@ func snapshot() -> Dictionary:
 	var days: Dictionary = {}
 	for i: int in cleared:
 		days[str(i)] = cleared[i]
-	return {"winter":winter,"stage":stage,"taken":taken,"days":days,"drops":drops,"guard":guard}
+	return {"finale":volume.finale(),"recall":volume.recall,"chapter":volume.chapter,"winter":winter,"stage":stage,"taken":taken,"days":days,"drops":drops,"guard":guard}
 
 
 func _integer(x: Variant, low: int, high: int) -> bool:
@@ -403,6 +452,29 @@ func restore(data: Variant, day: int, blocked: Array[Rect2]) -> bool:
 	if not _integer(data.get("winter",0),0,cfg.winter.size()):
 		return false
 	winter = int(data.get("winter",0))
+	if not _integer(data.get("chapter",98),7,volume.cfg.rows.size()+1):
+		return false
+	volume.chapter = int(data.get("chapter",98))
+	# 旧档无尾声字段。新档核对章号，避免把重生前的状态带进离山存档。
+	if data.has("finale"):
+		var expected: Dictionary = volume.finale()
+		if not data.finale is Dictionary or data.finale.size()!=expected.size():
+			return false
+		for key: String in expected:
+			if not data.finale.has(key):
+				return false
+			if expected[key] is bool:
+				if not data.finale[key] is bool or data.finale[key]!=expected[key]:
+					return false
+			elif not _integer(data.finale[key],int(expected[key]),int(expected[key])):
+				return false
+	if not _integer(data.get("recall",0),0,59):
+		return false
+	volume.recall = int(data.get("recall",0))
+	if volume.recall>0 and (volume.recall<24 or volume.chapter<98):
+		return false
+	if volume.chapter>98 and winter!=cfg.winter.size():
+		return false
 	if winter>0 and stage!=Step.TRACED:
 		return false
 	guard = int(data.get("guard",rules.guard))
