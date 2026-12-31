@@ -118,8 +118,24 @@ func _begin_opening(index: int, replay: bool) -> void:
 	opening.setup(index,v,art)
 	hud.get_parent().add_child(opening)
 	opening.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	if index>=24:
+		opening.finished.connect(_close_lesson.bind(true))
+		opening.leave.connect(_close_lesson.bind(false))
+		return
 	opening.finished.connect(_opening_next)
 	opening.leave.connect(_opening_end)
+
+
+func _close_lesson(won: bool) -> void:
+	var index: int = opening.chapter
+	_reset_overlay()
+	_replaying = false
+	hud.show()
+	stick.visible = DisplayServer.is_touchscreen_available()
+	var story := v.forest.volume
+	if won and story.recall==index and v.nearest()==story.current().id:
+		hud.say(story._finish(v))
+		_save()
 
 
 func _opening_next() -> void:
@@ -135,13 +151,17 @@ func _opening_next() -> void:
 	_begin_opening(index,false)
 
 
-func _opening_end() -> void:
-	var ritual: bool = not _replaying and opening.chapter>=4
+func _reset_overlay() -> void:
 	opening.set_process_input(false)
 	opening.set_process(false)
 	opening.hide()
 	opening.queue_free()
 	opening = null
+
+
+func _opening_end() -> void:
+	var ritual: bool = not _replaying and opening.chapter>=4
+	_reset_overlay()
 	if not _replaying:
 		v.opening_chapter = 4
 		if ritual:
@@ -484,9 +504,14 @@ func _go(id: String) -> void:
 
 
 func _interact() -> void:
-	if hud.expanded or _entrance_time>0 or v.spar.active:
+	if opening!=null or hud.expanded or _entrance_time>0 or v.spar.active:
 		return
-	if v.forest.volume.running:
+	var story := v.forest.volume
+	if story.running:
+		return
+	if story.recall in range(24,29) and not v.inside and v.nearest()==story.current().id and v.destination()==v.nearest():
+		v.trail.clear()
+		_begin_opening(story.recall,true)
 		return
 	if v.forest.volume.departed() and not v.inside and v.nearest()=="gate":
 		_regions()

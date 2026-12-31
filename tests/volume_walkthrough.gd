@@ -42,6 +42,43 @@ func _avoid() -> void:
 	game.call("_process",0.06)
 
 
+func _lesson(n: int) -> bool:
+	game.call("_interact")
+	var s: Variant = game.get("opening")
+	if s==null or s.chapter!=n:
+		return false
+	s.leave.emit()
+	if v.forest.volume.recall!=n or game.get("opening")!=null:
+		return false
+	game.call("_interact")
+	s = game.get("opening")
+	if s==null:
+		return false
+	s.set_process(false)
+	s.act()
+	if s.closed:
+		return false
+	for frame: int in range(900):
+		var target: Vector2 = s.objective()
+		match n:
+			24:
+				if s.page.phase==1:
+					target = Vector2(575,510)
+			26:
+				if s.page.elder.x>=160:
+					target = s.foot
+			28:
+				var side: int = 1-2*s.page.phase
+				target = Vector2(640-side*70,520 if s.page.rival.x!=640 else 382)
+		var delta: Vector2 = target-s.foot
+		s.tick(delta.normalized() if delta.length()>6 else Vector2.ZERO,0.04)
+		if not s.closed:
+			s.act()
+		if s.closed:
+			return v.forest.volume.recall==n+1
+	return false
+
+
 func _visit(n: int) -> bool:
 	var story := v.forest.volume
 	var row: Dictionary = story.current()
@@ -54,6 +91,12 @@ func _visit(n: int) -> bool:
 		if id!=row.id:
 			game.call("_interact")
 			continue
+		if n in range(24,29):
+			if not _lesson(n):
+				return false
+			count += 1
+			print("LESSON ",n)
+			return true
 		var before: bool = row.has("event")
 		if before:
 			game.call("_interact")
@@ -104,7 +147,7 @@ func _run() -> void:
 			push_error("FAIL %d at %s nearest %s objective %s" % [n,v.pos,v.nearest(),v.destination()])
 			break
 	print("TOTAL ",count," EVENTS ",fights)
-	var ok: bool = count==138 and fights==25 and v.forest.volume.departed() and v.destination()=="gate"
+	var ok: bool = count==138 and fights==24 and v.forest.volume.departed() and v.destination()=="gate"
 	game.queue_free()
 	await process_frame
 	quit(0 if ok else 1)

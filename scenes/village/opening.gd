@@ -39,6 +39,17 @@ func setup(index: int, village: VillageWalk, painter: VillageArt) -> void:
 		4: page = Assembly.new()
 		5: page = Crossing.new()
 		6: page = Aptitude.new()
+		24: page = preload("res://scenes/village/boxing.gd").new()
+		25: page = preload("res://scenes/village/stipend.gd").new()
+		26: page = preload("res://scenes/village/elder_watch.gd").new()
+		27: page = preload("res://scenes/village/school_gate.gd").new()
+		28: page = preload("res://scenes/village/clan_rush.gd").new()
+	if index>=24:
+		words = words.duplicate(true)
+		words.exit = "退出重试 Esc"
+		words.titles = []
+		for row: Dictionary in village.world.volume.rows:
+			words.titles.append("第%d章 · %s" % [row.n,row.title])
 	page.enter(self)
 
 
