@@ -133,7 +133,7 @@ func _close_lesson(won: bool) -> void:
 	hud.show()
 	stick.visible = DisplayServer.is_touchscreen_available()
 	var story := v.forest.volume
-	if won and story.recall==index and v.nearest()==story.current().id:
+	if won and int(story.current().get("n",0))==index and v.nearest()==story.current().id:
 		hud.say(story._finish(v))
 		_save()
 
@@ -509,9 +509,12 @@ func _interact() -> void:
 	var story := v.forest.volume
 	if story.running:
 		return
-	if story.recall in range(24,60) and not v.inside and v.nearest()==story.current().id and v.destination()==v.nearest():
+	var index := int(story.current().get("n",0))
+	var memory: bool = story.recall in range(24,60) and not v.inside
+	var mainline: bool = index in range(98,196) and v.forest.task(v).get("key","")=="volume"
+	if (memory or mainline) and story.task(v).get("id","")==v.nearest() and v.nearest()!="" and v.destination()==v.nearest():
 		v.trail.clear()
-		_begin_opening(story.recall,true)
+		_begin_opening(index,memory)
 		return
 	if v.forest.volume.departed() and not v.inside and v.nearest()=="gate":
 		_regions()

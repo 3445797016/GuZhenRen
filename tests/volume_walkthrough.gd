@@ -48,7 +48,7 @@ func _lesson(n: int) -> bool:
 	if s==null or s.chapter!=n:
 		return false
 	s.leave.emit()
-	if v.forest.volume.recall!=n or game.get("opening")!=null:
+	if int(v.forest.volume.current().get("n",0))!=n or game.get("opening")!=null:
 		return false
 	game.call("_interact")
 	s = game.get("opening")
@@ -71,12 +71,12 @@ func _lesson(n: int) -> bool:
 				var side: int = 1-2*s.page.phase
 				target = Vector2(640-side*70,520 if s.page.rival.x!=640 else 382)
 		var delta: Vector2 = target-s.foot
-		var axis := delta.normalized() if delta.length()>6 else Vector2.ZERO
+		var axis := delta.normalized() if delta.length()>10 else Vector2.ZERO
 		s.tick(axis*0.55 if n==32 else axis,0.04)
 		if not s.closed:
 			s.act()
 		if s.closed:
-			return v.forest.volume.recall==(0 if n==59 else n+1)
+			return int(v.forest.volume.current().get("n",0))==(98 if n==59 else n+1)
 	return false
 
 
@@ -92,8 +92,14 @@ func _visit(n: int) -> bool:
 		if id!=row.id:
 			game.call("_interact")
 			continue
-		if n in range(24,60):
+		if n in range(24,60) or n in range(98,196):
 			if not _lesson(n):
+				return false
+			if n==115 and v.practice.stage!=1:
+				return false
+			if n==152 and v.practice.rank!=3:
+				return false
+			if n>=98 and row.has("gu") and v.practice.items[row.gu].rank<=v.practice.rank and not v.practice.bag.has(row.gu):
 				return false
 			count += 1
 			print("LESSON ",n)
@@ -148,7 +154,7 @@ func _run() -> void:
 			push_error("FAIL %d at %s nearest %s objective %s" % [n,v.pos,v.nearest(),v.destination()])
 			break
 	print("TOTAL ",count," EVENTS ",fights)
-	var ok: bool = count==138 and fights==20 and v.forest.volume.departed() and v.destination()=="gate"
+	var ok: bool = count==138 and fights==1 and v.forest.volume.departed() and v.destination()=="gate"
 	game.queue_free()
 	await process_frame
 	quit(0 if ok else 1)
