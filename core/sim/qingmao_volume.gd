@@ -26,6 +26,21 @@ func current() -> Dictionary:
 	return cfg.rows[chapter-1] if chapter<=cfg.rows.size() else {}
 
 
+## 仅由已结算的章节推导。重试和中途退出不改动蛊袋或练功进度。
+func finale() -> Dictionary:
+	return {
+		"reborn":chapter>=197,
+		"blood_skull":chapter>=198,
+		"yin":chapter>=198 and chapter<200,
+		"yang":chapter>=198,
+		"frozen":chapter>=199,
+		"story_rank":1 if chapter>=199 else 3,
+		"aptitude":90 if chapter>=199 else 43,
+		"bai_companion":chapter>=200,
+		"central_continent":chapter>=200
+	} if chapter>=196 else {}
+
+
 func departed() -> bool:
 	return chapter>cfg.rows.size() and recall==0
 

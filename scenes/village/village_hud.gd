@@ -310,7 +310,17 @@ func _journal() -> void:
 	draw_rect(Rect2(Vector2.ZERO,size),Color("020c0dcc"))
 	_panel(Rect2(middle-Vector2(w/2,165),Vector2(w,330)))
 	_text(labels.book % [folio,row.title],middle+Vector2.UP*113,24,GOLD,true,true)
-	if folio<=6:
+	if folio>=196 and v.forest.volume.chapter>folio:
+		var status: Dictionary = v.forest.volume.finale()
+		var label: String = "已逆流重生"
+		if status.bai_companion:
+			label = "方白同行 · 阳蛊在手 · 方正赴中洲"
+		elif status.frozen:
+			label = "剧情 · 一转初阶 · 甲等九成 · 青茅冰封"
+		elif status.blood_skull:
+			label = "已夺血颅蛊与阴阳转身蛊"
+		_text(label,middle+Vector2.UP*73,16,JADE,true)
+	elif folio<=6:
 		_tag("_opening",v.world.opening.review,middle+Vector2.UP*73,220,GOLD,32,16)
 	elif v.paid and not v.inside and v.hunt in [0,6] and not v.forest.volume.running and not v.spar.active:
 		_tag("_recall",labels.cancel if v.forest.volume.recall>0 else labels.resume,middle+Vector2.UP*73,258,GOLD,32,15)

@@ -186,10 +186,10 @@ func _keyboard() -> Vector2:
 func _sky() -> void:
 	if v.south.era()<3 and not v.inside and v.forest.volume.recall==0:
 		match v.forest.volume.chapter:
-			194,195,197,198:
+			194,197,198:
 				sky_tint.color = Color("a50e2330")
 				return
-			196,199,200:
+			195,196,199,200:
 				sky_tint.color = Color("9eeaff47")
 				return
 	match v.south.era():
@@ -511,7 +511,7 @@ func _interact() -> void:
 		return
 	var index := int(story.current().get("n",0))
 	var memory: bool = story.recall in range(24,60) and not v.inside
-	var mainline: bool = index in range(98,196) and v.forest.task(v).get("key","")=="volume"
+	var mainline: bool = index in range(98,200) and v.forest.task(v).get("key","")=="volume"
 	if (memory or mainline) and story.task(v).get("id","")==v.nearest() and v.nearest()!="" and v.destination()==v.nearest():
 		v.trail.clear()
 		_begin_opening(index,memory)
@@ -533,7 +533,10 @@ func _interact() -> void:
 
 func _apply_interaction() -> void:
 	var prior: bool = v.inside
+	var paid_before: bool = v.paid
 	var msg: String = v.interact()
+	if not paid_before and v.paid and v.relic==0 and v.forest.volume.chapter==98:
+		v.forest.volume.recall = 24
 	if v.spar.active:
 		art.sync_spar(v)
 	if msg.is_empty():

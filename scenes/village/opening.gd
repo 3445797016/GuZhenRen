@@ -173,6 +173,10 @@ func setup(index: int, village: VillageWalk, painter: VillageArt) -> void:
 		193: page = preload("res://scenes/village/volume/chapter_193.gd").new()
 		194: page = preload("res://scenes/village/volume/chapter_194.gd").new()
 		195: page = preload("res://scenes/village/volume/chapter_195.gd").new()
+		196: page = preload("res://scenes/village/volume/chapter_196.gd").new()
+		197: page = preload("res://scenes/village/volume/chapter_197.gd").new()
+		198: page = preload("res://scenes/village/volume/chapter_198.gd").new()
+		199: page = preload("res://scenes/village/volume/chapter_199.gd").new()
 	if index>=24:
 		words = words.duplicate(true)
 		words.exit = "退出重试 Esc"

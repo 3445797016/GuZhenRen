@@ -410,7 +410,7 @@ func snapshot() -> Dictionary:
 	var days: Dictionary = {}
 	for i: int in cleared:
 		days[str(i)] = cleared[i]
-	return {"recall":volume.recall,"chapter":volume.chapter,"winter":winter,"stage":stage,"taken":taken,"days":days,"drops":drops,"guard":guard}
+	return {"finale":volume.finale(),"recall":volume.recall,"chapter":volume.chapter,"winter":winter,"stage":stage,"taken":taken,"days":days,"drops":drops,"guard":guard}
 
 
 func _integer(x: Variant, low: int, high: int) -> bool:
@@ -432,6 +432,19 @@ func restore(data: Variant, day: int, blocked: Array[Rect2]) -> bool:
 	if not _integer(data.get("chapter",98),98,volume.cfg.rows.size()+1):
 		return false
 	volume.chapter = int(data.get("chapter",98))
+	# 旧档无尾声字段。新档核对章号，避免把重生前的状态带进离山存档。
+	if data.has("finale"):
+		var expected: Dictionary = volume.finale()
+		if not data.finale is Dictionary or data.finale.size()!=expected.size():
+			return false
+		for key: String in expected:
+			if not data.finale.has(key):
+				return false
+			if expected[key] is bool:
+				if not data.finale[key] is bool or data.finale[key]!=expected[key]:
+					return false
+			elif not _integer(data.finale[key],int(expected[key]),int(expected[key])):
+				return false
 	if not _integer(data.get("recall",0),0,59):
 		return false
 	volume.recall = int(data.get("recall",0))
