@@ -3,6 +3,9 @@ extends "res://scenes/village/lesson_base.gd"
 var bai := Vector2(385,383)
 var thaw: float = 0
 var echo: float = 0
+var stride := 0.0
+const COFFIN := Vector2(869,365)
+const BROTHER := Vector2(461,441)
 
 func enter(s: Variant) -> void:
 	s.foot = Vector2(180,490)
@@ -14,12 +17,16 @@ func goal(s: Variant) -> Vector2:
 		return Vector2(532,304)
 	if phase==3:
 		return Vector2(754,494)
-	if phase in [3,4] and s.foot.distance_to(bai)>246:
-		return bai
 	return Vector2(1044,331)
 
 func hint(_s: Variant) -> String:
-	return ["靠近冰雕，按 E 送入阴蛊","冰层消融，等待白凝冰醒来","收起阳蛊，按 E 约定同行","沿山腰绕过断冰","等同伴赶到山口，按 E 一同离山","两日后 · 天鹤上人带方正前往中洲"][phase]
+	if phase==5:
+		if echo<1.8:
+			return "两日后 · 天鹤上人破开玉棺"
+		if echo<4.0:
+			return "月霓裳余光未散 · 冰下还有一人"
+		return "方正获救 · 随天鹤上人前往中洲"
+	return ["冰封青茅山 · 靠近白凝冰按 E 送入阴蛊","冰层消融，等待白凝冰醒来","留下阳蛊，按 E 相约前往白骨山","沿山腰绕过断冰","等同伴赶到山口，按 E 一同离山"][phase]
 
 func use(s: Variant) -> void:
 	if goal(s).distance_to(s.foot)>60:
@@ -33,7 +40,7 @@ func use(s: Variant) -> void:
 func step(s: Variant, shift: Vector2, dt: float) -> void:
 	if phase==5:
 		echo += dt
-		if echo>=3.2:
+		if echo>=6.0:
 			s.complete()
 		return
 	if phase==1:
@@ -44,8 +51,12 @@ func step(s: Variant, shift: Vector2, dt: float) -> void:
 	move(s,shift)
 	if phase>=3:
 		var gap: float = bai.distance_to(s.foot)
-		if gap>84 and gap<263:
-			bai = bai.move_toward(s.foot,276*dt)
+		if gap>84:
+			var previous := bai
+			bai = bai.move_toward(s.foot,minf(gap-84,dt*(390 if gap>205 else 276)))
+			stride += previous.distance_to(bai)
+		else:
+			stride = 0.0
 		if phase==3 and Vector2(754,494).distance_to(s.foot)<60:
 			phase = 4
 
@@ -57,18 +68,68 @@ func paint(s: Variant) -> void:
 		var p := Vector2(i*127%1280,fmod(i*81+s.clock*39,720))
 		s.draw_circle(p,2,Color("edffffad"))
 	if phase==5:
-		person(s,Vector2(542,428),"方正")
-		person(s,Vector2(755,391),"天鹤上人")
-		for k in [-1,1]:
-			s.draw_line(Vector2(684,208),Vector2(684+k*120,182+32*sin(echo*5)),Color.WHITE,14)
+		_aftermath(s)
 		return
+	_jade(s,0.0)
 	s.draw_line(Vector2(754,494),Vector2(1095,311),Color("efffff77"),66)
-	s.actor(bai,bai.direction_to(s.foot),bai.x if phase>=3 else 0,Color("c1f6ff"),128)
+	s.actor(bai,bai.direction_to(s.foot),stride,Color("c1f6ff"),128)
 	if phase<2:
-		s.draw_circle(bai-Vector2(0,60),84,Color(0.7,0.94,1,0.9-0.48*thaw))
-		s.draw_circle(bai-Vector2(0,60),10,Color.BLACK)
+		var core := bai-Vector2(0,60)
+		var t := clampf(thaw/1.6,0,1)
+		for i in range(12):
+			var ray := Vector2.from_angle(i*TAU/12)
+			var drift := ray*maxf(t-0.65,0)*242
+			var a := core+drift
+			var b := a+ray*Vector2(61,92)
+			var c := a+ray.rotated(TAU/12)*Vector2(61,92)
+			s.draw_colored_polygon(PackedVector2Array([a,b,c]),Color(0.68,0.91,1.0,(1-t)*(0.66+0.2*sin(i))))
+			s.draw_line(b,c,Color(0.9,1,1,1-t),3,true)
+		var yin: Vector2 = (s.foot+Vector2(26,-71)).lerp(core,minf(1,t*3))
+		s.draw_circle(yin,11,Color.BLACK)
+		if phase==1:
+			for i in range(6):
+				var angle: float = i*TAU/6+s.clock*6
+				s.draw_arc(core,28+66*(1-t),angle,angle+0.79,20,Color("211837db"),6,true)
 	else:
 		s.caption(bai+Vector2.UP*148,"白凝冰")
-	s.draw_circle(s.foot+Vector2(26,-71),11,Color.WHITE)
+	if phase<3:
+		s.draw_circle(s.foot+Vector2(47,-71),11,Color.WHITE)
 	ring(s,goal(s))
 	hero(s)
+
+
+func _jade(s: Variant, opening: float) -> void:
+	var center := COFFIN-Vector2(0,64)
+	for side in [-1,1]:
+		var p := center+Vector2(side*opening*95,-opening*53)
+		var panel := PackedVector2Array([p+Vector2(0,-94),p+Vector2(side*42,-72),p+Vector2(side*35,68),p+Vector2(0,86)])
+		s.draw_colored_polygon(panel,Color(0.19,0.8,0.64,0.66*(1-opening)))
+		s.draw_polyline(panel,Color(0.6,1,0.9,1-opening),3,true)
+
+
+func _aftermath(s: Variant) -> void:
+	var release := clampf((echo-0.6)/1.0,0,1)
+	var rescue := clampf((echo-1.8)/2.2,0,1)
+	var flight := clampf((echo-4.0)/2.0,0,1)
+	var elder := COFFIN.lerp(BROTHER+Vector2(107,-22),rescue)
+	var travel := Vector2(385,-202)*flight
+	s.actor(elder+travel,Vector2.LEFT,0,Color("d6e3ce"),131)
+	_jade(s,release)
+	if release>=1:
+		s.caption(elder+travel-Vector2(0,135),"天鹤上人",18)
+	if echo<1.8:
+		return
+	s.actor(BROTHER+travel,Vector2.RIGHT,0,Color("bce4ff"),121)
+	if rescue<1:
+		var p := BROTHER-Vector2(0,60)
+		s.draw_circle(p,72,Color(0.51,0.83,1,0.57*(1-rescue)))
+		s.draw_arc(p,64,0.2,4.9,52,Color("ceffff"),4,true)
+		s.caption(p-Vector2(0,85),"月霓裳",18)
+	else:
+		s.caption(BROTHER+travel-Vector2(0,132),"方正",18)
+		var body := BROTHER+travel+Vector2(52,7)
+		s.draw_line(body+Vector2(-87,3),body+Vector2(95,-4),Color("e5ebea"),21,true)
+		for k in [-1,1]:
+			for i in range(6):
+				var tip := body+Vector2(k*(116+i*8),36*sin(echo*6)-45+i*8)
+				s.draw_line(body,tip,Color("d3e4ee"),8,true)
