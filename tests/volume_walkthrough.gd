@@ -120,6 +120,10 @@ func _lesson(n: int) -> bool:
 			capture_now = (s.page.mode in ["躲","引"] and s.page.active and s.page.wind>=0.28) or (s.page.last_action in ["射","斩","护","飞","封"] and s.page.impact>0 and s.page.impact<=0.23)
 			if s.page.mode=="引" and s.page.active:
 				capture_now = true
+		elif n==194:
+			capture_now = s.page.phase==3 and s.page.harvest>=2.9
+		elif n==195:
+			capture_now = s.page.phase==3 and s.page.retreat and s.page.elapsed>=2.35
 		elif n in [196,197,198,199]:
 			capture_now = s.page.phase>=[2,2,3,3][n-196]
 		elif n in [24,28,30,34,35,46,51,85]:
