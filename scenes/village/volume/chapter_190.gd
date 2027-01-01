@@ -1,4 +1,4 @@
-extends "res://scenes/village/mist_field.gd"
+extends "res://scenes/village/wolf_spider.gd"
 ## 三战白凝冰
 const BACK := Vector2(464,392)
 const FLANK := Vector2(472,538)
@@ -101,15 +101,6 @@ func _blades(s: Variant, bai: Vector2, retreat: float) -> void:
 			var dir := Vector2.from_angle(i*2.4)
 			var chip := STRIKE+dir*elapsed*132+Vector2(0,elapsed*elapsed*128)
 			s.draw_line(chip,chip+dir*14,Color(ICE,1-minf(elapsed,1)),4,true)
-
-func _spider(s: Variant, p: Vector2) -> void:
-	for side in [-1,1]:
-		for i in range(3):
-			var knee := p+Vector2(side*(84+i*21),-44+i*23+9*sin(i+s.clock*9))
-			s.draw_polyline(PackedVector2Array([p,knee,knee+Vector2(side*32,77)]),Color("281e34"),9,true)
-	s.draw_circle(p,55,Color("372039"))
-	for i in range(5):
-		s.draw_circle(p+Vector2(i*13-26,8),4,BLOOD)
 
 func _serpent(s: Variant, p: Vector2) -> void:
 	for i in range(38,-1,-1):

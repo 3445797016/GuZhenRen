@@ -120,6 +120,10 @@ func _lesson(n: int) -> bool:
 			capture_now = (s.page.mode in ["躲","引"] and s.page.active and s.page.wind>=0.28) or (s.page.last_action in ["射","斩","护","飞","封"] and s.page.impact>0 and s.page.impact<=0.23)
 			if s.page.mode=="引" and s.page.active:
 				capture_now = true
+		elif n==188:
+			capture_now = s.page.phase==4 and s.page.resting
+		elif n==189:
+			capture_now = s.page.phase==3 and s.page.elapsed>=1.24
 		elif n==190:
 			capture_now = s.page.phase==2 and s.page.elapsed>=0.54
 		elif n==191:
@@ -279,4 +283,5 @@ func _run() -> void:
 	game.queue_free()
 	await process_frame
 	quit(0 if ok else 1)
+
 
