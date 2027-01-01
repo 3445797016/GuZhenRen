@@ -2,15 +2,24 @@ extends "res://scenes/village/lesson_base.gd"
 ## 冰隙 → 石窍崩解 → 光阴长河。失速只重来逆流段。
 var vitality: float = 10.0
 var flash: float = 0
+var extraction := 0.0
+const END_OF_DRAIN := 3.2
+const DROPS := [Vector2(508,287),Vector2(390,453),Vector2(647,429)]
 
 func enter(s: Variant) -> void:
 	s.foot = Vector2(183,539)
 
 func goal(_s: Variant) -> Vector2:
-	return [Vector2(559,390),Vector2(892,296),Vector2(623,503),Vector2(318,330),Vector2(647,429)][phase]
+	return [Vector2(559,390),Vector2(892,296),Vector2(623,503),Vector2(318,330),DROPS[2]][phase]
 
 func hint(_s: Variant) -> String:
-	return ["赶到冰隙，按 E 引爆石窍，送意志入蝉","逆流穿过第一道光涡","向左下折返，借第二道光涡续力","向上游冲出长河","回到血罩落下前，按 E 记住封印位置"][phase]
+	if phase==4 and extraction<END_OF_DRAIN:
+		if extraction<1.0:
+			return "白眉缠身 · 符底抽薪蛊拘出血颅蛊"
+		if extraction<2.0:
+			return "第二团黄光 · 阴阳转身蛊仍在封中"
+		return "第三道黄芒 · 族人正要击碎血幕天华蛊"
+	return ["赶到冰隙，按 E 引爆石窍，送意志入蝉","逆流穿过第一道光涡","向左下折返，借第二道光涡续力","向上游冲出长河","白眉已断 · 走近血幕裂痕，按 E 确认出手时机"][phase]
 
 func use(s: Variant) -> void:
 	if flash>0 or goal(s).distance_to(s.foot)>55:
@@ -20,12 +29,15 @@ func use(s: Variant) -> void:
 		s.foot = Vector2(1090,426)
 		s.aim = Vector2.INF
 		flash = 0.6
-	elif phase==4:
+	elif phase==4 and extraction>=END_OF_DRAIN:
 		s.complete()
 
 func step(s: Variant, shift: Vector2, dt: float) -> void:
 	if flash>0:
 		flash -= dt
+		return
+	if phase==4 and extraction<END_OF_DRAIN:
+		extraction = minf(END_OF_DRAIN,extraction+dt)
 		return
 	if phase==0 or phase==4:
 		move(s,shift)
@@ -43,6 +55,7 @@ func step(s: Variant, shift: Vector2, dt: float) -> void:
 		if phase==4:
 			flash = 0.52
 			s.foot = Vector2(282,496)
+			s.aim = Vector2.INF
 
 func paint(s: Variant) -> void:
 	if phase==0:
@@ -52,9 +65,7 @@ func paint(s: Variant) -> void:
 		hero(s)
 	elif phase==4:
 		floor_tiles(s,Color("61313b"))
-		person(s,Vector2(905,361),"古月一代")
-		for x in [582,741]:
-			s.draw_circle(Vector2(x,268),37,Color("ffdc78"))
+		_rewind(s)
 		hero(s)
 	else:
 		s.draw_rect(Rect2(0,0,1280,720),Color("102535"))
@@ -87,6 +98,50 @@ func paint(s: Variant) -> void:
 			s.draw_arc(body+Vector2(i*6-13,0),11-i,-1.4,1.4,12,s.GOLD,2)
 		s.draw_circle(body-Vector2(16,0),9,Color("dfb25d"))
 		s.caption(Vector2(640,129),"蝉力  %.1f" % vitality)
-	ring(s,goal(s))
+	if phase!=4 or extraction>=END_OF_DRAIN:
+		ring(s,goal(s))
 	if flash>0:
 		s.draw_rect(Rect2(0,0,1280,720),Color(1,0.96,0.76,flash))
+
+
+func _rewind(s: Variant) -> void:
+	var elder := Vector2(695,380)
+	var crane := Vector2(1120,400)
+	var split := smoothstep(2.7,END_OF_DRAIN,extraction)
+	person(s,elder,"古月一代")
+	person(s,crane,"天鹤上人")
+	for i in range(4):
+		var p := elder-Vector2(0,44+14*i)
+		s.draw_line(p-Vector2(25,7),p+Vector2(25,7),Color("242c34"),8,true)
+		s.draw_line(p-Vector2(25,8),p+Vector2(25,6),Color("adb8be"),2,true)
+	var brow := crane-Vector2(0,106)
+	var seal := elder-Vector2(0,111)
+	s.draw_rect(Rect2(seal-Vector2(8,6),Vector2(16,36)),s.GOLD)
+	if split<1:
+		for target: Vector2 in [s.foot-Vector2(0,56),elder-Vector2(0,72)]:
+			var strand := PackedVector2Array()
+			for j in range(25):
+				var t := j/24.0
+				strand.append(brow.lerp(target,t*(1-split))+Vector2(0,sin(t*PI)*(47+11*sin(j+s.clock*6))))
+			s.draw_polyline(strand,Color("fff4dc"),4,true)
+	for i in range(3):
+		if extraction<i or (i==2 and split>0):
+			continue
+		var u := smoothstep(0,0.74,extraction-i)
+		var pos := seal.lerp(DROPS[i],u)-Vector2(0,86*sin(u*PI))
+		s.draw_circle(pos,32,Color("ffc451aa"))
+		s.draw_arc(pos,33,0,TAU,40,s.GOLD,2,true)
+		if i==1:
+			for side in [-1,1]:
+				s.draw_circle(pos+Vector2.from_angle(s.clock*4)*12*side,12,Color.WHITE if side>0 else Color.BLACK)
+		else:
+			s.draw_circle(pos,16,Color("ecd6b2") if i==0 else Color("d32342"))
+			if i==0:
+				for side in [-1,1]:
+					s.draw_circle(pos+Vector2(7*side,0),4,Color("652129"))
+		if u>=1:
+			s.caption(pos+Vector2(0,57),["血颅蛊","阴阳转身蛊","血幕天华蛊"][i],17)
+	if split>0:
+		var center: Vector2 = DROPS[2].lerp(Vector2(555,405),split)
+		s.draw_circle(center,414*split,Color("ea243123"))
+		s.draw_arc(center,414*split,0,TAU,96,Color("ff655b"),9,true)
